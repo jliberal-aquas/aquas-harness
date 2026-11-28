@@ -81,7 +81,10 @@ func TestProductOverridesAtlas(t *testing.T) {
 	files := roster(nil)
 	files[".product-governance/agents/atlas.json"] = `{"roles": {"gate": {"effort": "high"}}}`
 	dir := tree(t, files)
-	run(t, dir)
+	out := run(t, dir)
+	if want := ".claude/agents/gate.md  (atlas: governance + product · directrices: governance)"; !strings.Contains(out, want) {
+		t.Errorf("la salida debe nombrar las capas de cada parte; falta %q:\n%s", want, out)
+	}
 	if got := read(t, dir, ".claude/agents/gate.md"); !strings.Contains(got, "effort: high\n") || !strings.Contains(got, "model: claude-opus-5-5\n") {
 		t.Errorf("la fusión del atlas no se aplicó:\n%s", got)
 	}

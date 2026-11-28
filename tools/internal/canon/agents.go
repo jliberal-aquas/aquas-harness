@@ -64,6 +64,7 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		return nil, fmt.Errorf("%s: %w", atlasKey, err)
 	}
 
+	atlasFrom := "atlas: " + outs[atlasKey].layerNames()
 	files := map[string]file{}
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
 		r := a.Roles[id]
@@ -73,7 +74,7 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		body := outs[mdKey(id)]
 		files[path.Join(h.agents, id+".md")] = file{
 			data: renderAgent(id, r, built[mdKey(id)], built),
-			from: "atlas + " + body.layerNames(),
+			from: atlasFrom + " · directrices: " + body.layerNames(),
 		}
 	}
 	if !slices.Contains(a.Roles[a.DefaultAgent].Harness, name) {
@@ -83,7 +84,7 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 	if err != nil {
 		return nil, err
 	}
-	files[h.settings] = file{data: settings, from: "atlas"}
+	files[h.settings] = file{data: settings, from: atlasFrom}
 	return files, nil
 }
 
