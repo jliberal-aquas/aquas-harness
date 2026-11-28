@@ -99,6 +99,21 @@ type output struct {
 // key identifica el archivo sin depender del arnés: «<tipo>/<rel>».
 func (o *output) key() string { return path.Join(string(o.kind), o.rel) }
 
+// Merged compila las capas en memoria, sin mirar arneses ni escribir nada.
+// Las claves son «<sección>/<ruta>», p. ej. «config/contracts/need.schema.json».
+func Merged(rootPath string) (map[string][]byte, error) {
+	root, err := os.OpenRoot(rootPath)
+	if err != nil {
+		return nil, fmt.Errorf("no pude abrir la raíz %q: %w", rootPath, err)
+	}
+	defer root.Close()
+	outs, err := collect(root)
+	if err != nil {
+		return nil, err
+	}
+	return buildAll(outs)
+}
+
 // Run compila las capas para cada arnés declarado; con check no escribe nada.
 // stale = true si algún archivo difiere; si algo no compila, no escribe ninguno.
 func Run(rootPath string, check bool, w io.Writer) (stale bool, err error) {
@@ -318,7 +333,7 @@ func concatText(o *output) []byte {
 		for i, p := range o.parts {
 			srcs[i] = p.src
 		}
-		fmt.Fprintf(&b, "<!-- Generado por canonc desde %s. No editar aquí: edita las fuentes. -->\n\n", strings.Join(srcs, " + "))
+		fmt.Fprintf(&b, "<!-- Generado por aquas compile desde %s. No editar aquí: edita las fuentes. -->\n\n", strings.Join(srcs, " + "))
 	}
 
 	wrote := false

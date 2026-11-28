@@ -66,7 +66,7 @@ func TestMarkdownGovernanceBeforeProduct(t *testing.T) {
 	if g < 0 || p < 0 || g > p {
 		t.Fatalf("orden incorrecto o contenido faltante:\n%s", got)
 	}
-	if !strings.HasPrefix(got, "<!-- Generado por canonc") {
+	if !strings.HasPrefix(got, "<!-- Generado por aquas compile") {
 		t.Errorf("falta la cabecera de archivo generado:\n%s", got)
 	}
 	if !strings.Contains(got, "regla G\n\n# Producto") {

@@ -1,4 +1,4 @@
-<!-- Generado por canonc desde .aquas-governance/canon/governance-directives/rules.md + .product-governance/canon/governance-directives/rules.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/canon/governance-directives/rules.md + .product-governance/canon/governance-directives/rules.md. No editar aquí: edita las fuentes. -->
 
 # Constitución
 

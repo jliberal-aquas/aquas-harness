@@ -7,7 +7,7 @@ skills:
   - verify
 ---
 
-<!-- Generado por canonc desde .aquas-governance/agents/qa.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/agents/qa.md. No editar aquí: edita las fuentes. -->
 
 # QA
 

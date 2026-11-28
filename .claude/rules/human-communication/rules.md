@@ -1,4 +1,4 @@
-<!-- Generado por canonc desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
 
 # Comunicación agente → humano · v0.3
 Misión: que el humano entienda rápido el estado real y aporte solo el input necesario.

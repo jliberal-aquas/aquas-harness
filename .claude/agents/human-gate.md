@@ -8,7 +8,7 @@ skills:
   - human-gate
 ---
 
-<!-- Generado por canonc desde .aquas-governance/agents/human-gate.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/agents/human-gate.md. No editar aquí: edita las fuentes. -->
 
 # Human Gate
 

@@ -1,4 +1,4 @@
-<!-- Generado por canonc desde .aquas-governance/canon/insights/rules.md + .product-governance/canon/insights/rules.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/canon/insights/rules.md + .product-governance/canon/insights/rules.md. No editar aquí: edita las fuentes. -->
 
 # Insights: aprender y evitar reincidencia · v0.3
 Misión: comunicar conocimiento nuevo y protección comprobable. Sin elogios ni frases genéricas.

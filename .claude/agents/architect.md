@@ -7,7 +7,7 @@ skills:
   - design
 ---
 
-<!-- Generado por canonc desde .aquas-governance/agents/architect.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/agents/architect.md. No editar aquí: edita las fuentes. -->
 
 # Architect
 

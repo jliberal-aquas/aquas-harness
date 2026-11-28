@@ -1,7 +1,7 @@
 ---
 name: capability-docs
 description: Escribe o actualiza en docs/ el manual de referencia de una capacidad del gobierno (qué hace, cómo funciona y cómo se construyó), con un mapa «Estás aquí», diagramas de entrada y resultado sobre un caso conductor ejecutado de verdad, síntesis y detalle desplegable. Cárgala antes de crear, cambiar o revisar cualquier archivo en docs/ que no sea un ADR.
-when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `docscheck` reporta enlaces rotos, cajas sin enlace, menciones sin definir o páginas sin vigencia.
+when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `aquas docs check` reporta enlaces rotos, cajas sin enlace, menciones sin definir o páginas sin vigencia.
 ---
 
 # Documentación de capacidades · v0.2
@@ -27,7 +27,7 @@ docs/
 ```
 - Nombres de carpeta y archivo: castellano, minúsculas, guiones, sin tildes (`compilacion-del-canon`).
 - Se baja otro nivel mientras una caja tenga bifurcaciones o pasos internos. Una **hoja** (una sola función sin bifurcaciones) se explica en una sección de la página padre y su caja enlaza a esa sección (`#ancla`).
-- `docs/` nunca entra en la compilación de `canonc`.
+- `docs/` nunca entra en la compilación de `aquas compile`.
 
 ## Flujo de trabajo
 1. **Leer el código y sus pruebas** de la capacidad. Anotar cada función con decisiones: son candidatas a página.
@@ -36,9 +36,9 @@ docs/
 4. **Ejecutar el caso conductor** con datos de prueba en `product/.tmp/<capacidad>/`. Elegir datos que muestren cada regla en acción (p. ej. una clave que gana, una lista que se reemplaza, un objeto que se mezcla) y un caso que se detiene. Pegar comandos y salidas reales, sin editar. Nunca escribir una salida a mano.
 5. **Escribir las páginas** de arriba hacia abajo con el ritmo de abajo.
 6. **Ver los diagramas dibujados** en un navegador antes de entregar: que ninguno dé error y que ninguno cruce flechas al punto de no leerse.
-7. **Correr `docscheck`** desde la raíz y corregir hasta que salga con código 0: `go run ./tools/cmd/docscheck`
-8. **Revisión humana** con la lista final (lo que `docscheck` no puede ver).
-9. **Reportar** la salida de `docscheck` y lo que quedó sin comprobar.
+7. **Correr `aquas docs check`** desde la raíz y corregir hasta que salga con código 0: `go run ./tools/cmd/aquas docs check`
+8. **Revisión humana** con la lista final (lo que `aquas docs check` no puede ver).
+9. **Reportar** la salida de `aquas docs check` y lo que quedó sin comprobar.
 
 ## Ritmo de cada página (unidad de explicación)
 Siempre en este orden. Una sección se omite solo si no tiene contenido real (p. ej. no hay «Cuándo se detiene» si el proceso no puede fallar).
@@ -135,13 +135,13 @@ Cada tipo responde una sola pregunta y la oración anterior dice qué muestra:
 - Texto alternativo de imágenes descriptivo.
 
 ## Comprobación final
-Determinista (`go run ./tools/cmd/docscheck` → código 0):
+Determinista (`go run ./tools/cmd/aquas docs check` → código 0):
 - Enlaces relativos y anclas existen.
 - Cada caja `[...]` de cada diagrama tiene su enlace en la lista de debajo; datos `[/.../]` y títulos de `subgraph` no lo necesitan.
 - Primera mención de cada término del glosario enlazada o en negrita, incluidas las etiquetas de diagramas.
 - Cada página de capacidad trae `sources` y `verified`, y ningún archivo de `sources` cambió después de `verified`.
 
-Revisión humana (`docscheck` no lo ve):
+Revisión humana (`aquas docs check` no lo ve):
 - «En una frase» se entiende sin leer el resto.
 - La página sigue el ritmo y el nombre aparece después de Entrada y Resultado.
 - Entrada y Resultado salen del caso conductor y su salida es real.

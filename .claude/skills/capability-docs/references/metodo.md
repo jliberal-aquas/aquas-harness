@@ -13,7 +13,7 @@ Reglas depuradas el 2026-11-26 del kit editorial «kit-libros-pliego» (método 
 | Diagramas verticales, ~10 nodos, etiquetas ≤3 palabras | `METODO.md` §C.4 y §D | `flowchart TD`; más nodos = página hija. |
 | Demostración rotulada real o sintética | `METODO.md` §B | El caso conductor siempre es real. |
 | Causa con «queríamos X; ocurrió Y; significa Z» | `METODO.md` §B | Igual. |
-| Controles deterministas donde se pueda | `tools/orden_conceptos.py`, `tools/controles.py` | Reescritos como `docscheck` en Go; ahora también leen diagramas. |
+| Controles deterministas donde se pueda | `tools/orden_conceptos.py`, `tools/controles.py` | Reescritos como `aquas docs check` en Go; ahora también leen diagramas. |
 
 ## Unidad de explicación · v0.2 (ritmo de página)
 1. **En una frase**: el resultado, para quien solo lee una línea.

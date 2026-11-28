@@ -8,7 +8,7 @@ skills:
   - go-engineering
 ---
 
-<!-- Generado por canonc desde .aquas-governance/agents/implementer.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/agents/implementer.md. No editar aquí: edita las fuentes. -->
 
 # Implementer
 
