@@ -36,6 +36,36 @@ _Avoid_: parte, fragmento
 Un archivo dentro de las carpetas del arnés que ninguna capa produce; se avisa, nunca se borra solo.
 _Avoid_: sobrante, basura
 
+## Roster de agentes
+
+**Roster**:
+El conjunto de roles de agente que el gobierno define y compila en cada arnés.
+_Avoid_: equipo, plantilla de agentes
+
+**Atlas**:
+La configuración del roster: por cada rol, su modelo exacto, esfuerzo, descripción, arneses, skills y contratos, más el agente por defecto. Es la única fuente de esos datos.
+_Avoid_: registro de agentes, config de agentes
+
+**Rol**:
+Un agente del roster con una función fija; su nombre técnico va en inglés (p. ej. `human-gate`, `orchestrator`).
+_Avoid_: perfil, persona
+
+**Human gate**:
+El rol que conversa con el humano; es el agente por defecto y el único que se dirige a él.
+_Avoid_: asistente, interfaz
+
+**Turno**:
+Una necesidad del humano, desde el mensaje que la trae hasta que su contrato queda completo, aunque tome varios mensajes.
+_Avoid_: pedido, mensaje, sesión
+
+**Contrato**:
+Un JSON tipado que un agente entrega a otro y que se valida con código contra su schema: `raw`, `turn`, `need`, `plan`, `task`, `result` o `answer`.
+_Avoid_: mensaje, payload
+
+**Tarea**:
+La unidad de trabajo que el orquestador entrega a un trabajador como contrato `task`.
+_Avoid_: slice (reservado para la metodología), tramo, paso
+
 ## Documentación de capacidades
 
 **Capacidad**:
