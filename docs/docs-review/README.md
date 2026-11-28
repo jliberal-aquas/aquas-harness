@@ -59,25 +59,30 @@ Cada error de la entrada produce un hallazgo con su archivo y su línea. Un bloq
 flowchart TD
   subgraph K1["Enlaces"]
     direction LR
-    a1[/"example.md"/] --> c1[/"README.md:3: enlace roto"/]
+    a1[/"example.md"/] --> c1[/"README.md, línea 3:<br/>enlace roto"/]
   end
-  subgraph K2["Diagramas y términos"]
+  subgraph K2["Diagramas"]
     direction LR
-    a2[/"Escribir saludo · capa"/] --> c2[/"README.md:7 caja sin enlace<br/>README.md:3 término sin enlace"/]
+    a2[/"caja «Escribir saludo»"/] --> c2[/"README.md, línea 7:<br/>caja sin enlace"/]
   end
-  subgraph K3["Vigencia"]
+  subgraph K3["Términos"]
     direction LR
-    a3[/"sin sources ni verified"/] --> c3[/"README.md:1: falta la cabecera"/]
+    a3[/"«Cada capa»"/] --> c3[/"README.md, línea 3:<br/>término sin enlace"/]
   end
-  subgraph K4["Cobertura"]
+  subgraph K4["Vigencia"]
     direction LR
-    a4[/"greet.go · hello.go"/] --> c4[/"greet.go:0 · hello.go:0<br/>ninguna página lo declara"/]
+    a4[/"sin sources ni verified"/] --> c4[/"README.md, línea 1:<br/>falta la cabecera"/]
   end
-  K1 ~~~ K2 ~~~ K3 ~~~ K4
+  subgraph K5["Cobertura"]
+    direction LR
+    a5[/"greet.go<br/>hello.go"/] --> c5[/"greet.go y hello.go:<br/>ninguna página los declara"/]
+  end
+  K1 ~~~ K2 ~~~ K3 ~~~ K4 ~~~ K5
   style c1 fill:#ffd54f,color:#000
   style c2 fill:#ffd54f,color:#000
   style c3 fill:#ffd54f,color:#000
   style c4 fill:#ffd54f,color:#000
+  style c5 fill:#ffd54f,color:#000
 ```
 
 Las revisiones no se detienen en el primer error: todas corren sobre todas las páginas, para que un solo intento muestre todo lo que hay que corregir. Ejecución real del 2026-11-28, con el código del commit `422171f` más el control de cobertura de esta sesión, todavía sin commit:
@@ -98,7 +103,7 @@ código de salida: 1
 
 Recién aquí el nombre: la **revisión determinista** de la documentación son las reglas de la skill `capability-docs` que se pueden comprobar con código, aplicadas siempre igual y sin el juicio de un modelo. Se diseñó así para que un agente no pueda declarar terminada una página que rompe una regla comprobable. Lo que el código no puede ver (si la frase se entiende, si el diagrama se lee) queda para la revisión humana de la skill.
 
-Cada hallazgo usa el formato `ruta:línea: mensaje`, que los editores convierten en un enlace al lugar exacto. La línea `0` significa «todo el archivo».
+Cada hallazgo usa el formato `ruta:línea: mensaje`: `README.md:3: enlace roto` significa «en `README.md`, línea 3, hay un enlace roto». Los editores convierten ese formato en un enlace al lugar exacto. La línea `0` significa «todo el archivo». Los diagramas de esta página lo escriben en palabras para que se lea mejor.
 
 ### Leer docs
 
