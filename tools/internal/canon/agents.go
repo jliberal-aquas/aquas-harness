@@ -1,0 +1,205 @@
+package canon
+
+import (
+	"bytes"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"maps"
+	"path"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// atlasKey es el atlas ya unido: la única fuente de modelo, esfuerzo y
+// alcance de cada rol. Los <rol>.md solo traen las directrices.
+const atlasKey = string(kindAgents) + "/atlas.json"
+
+// contractsDir es la carpeta, dentro de config, de los JSON Schema de contrato.
+const contractsDir = string(kindConfig) + "/contracts/"
+
+// atlas es la configuración del roster de agentes.
+type atlas struct {
+	DefaultAgent string          `json:"default_agent"`
+	Roles        map[string]role `json:"roles"`
+}
+
+// role es un agente del roster tal como lo declara el atlas.
+type role struct {
+	Description string   `json:"description"`
+	Model       string   `json:"model"`
+	Effort      string   `json:"effort"`
+	Harness     []string `json:"harness"`
+	Skills      []string `json:"skills"`
+	Tools       []string `json:"tools"`
+	Contracts   []string `json:"contracts"`
+}
+
+// modelID exige el ID exacto del modelo («claude-opus-5-5»). Un alias como
+// «opus» se rechaza para que el modelo quede fijo y nadie tenga que adivinarlo.
+var modelID = regexp.MustCompile(`^claude-[a-z]+-[0-9]+(-[0-9]+)*$`)
+
+// roleID es el formato de un nombre de rol: inglés en minúsculas con guiones.
+var roleID = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+// efforts son los niveles de esfuerzo que acepta un agente.
+var efforts = []string{"low", "medium", "high", "xhigh", "max"}
+
+// agentTargets arma, para un arnés, un archivo por rol que aplica a ese arnés
+// y su archivo de configuración con el agente por defecto. Sin atlas no hay roster.
+func agentTargets(name string, h harness, outs map[string]*output, built map[string][]byte) (map[string]file, error) {
+	data, ok := built[atlasKey]
+	if !ok {
+		if stray := agentSources(outs); len(stray) > 0 {
+			return nil, fmt.Errorf("hay archivos en agents/ sin %s: %s", atlasKey, strings.Join(stray, ", "))
+		}
+		return nil, nil
+	}
+	var a atlas
+	if err := json.Unmarshal(data, &a, json.RejectUnknownMembers(true)); err != nil {
+		return nil, fmt.Errorf("%s: %w", atlasKey, err)
+	}
+	if err := checkAtlas(a, outs, built); err != nil {
+		return nil, fmt.Errorf("%s: %w", atlasKey, err)
+	}
+
+	files := map[string]file{}
+	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
+		r := a.Roles[id]
+		if !slices.Contains(r.Harness, name) {
+			continue
+		}
+		body := outs[mdKey(id)]
+		files[path.Join(h.agents, id+".md")] = file{
+			data: renderAgent(id, r, built[mdKey(id)], built),
+			from: "atlas + " + body.layerNames(),
+		}
+	}
+	if !slices.Contains(a.Roles[a.DefaultAgent].Harness, name) {
+		return nil, fmt.Errorf("%s: el agente por defecto %q no declara el arnés %q", atlasKey, a.DefaultAgent, name)
+	}
+	settings, err := encodeObject(map[string]any{"agent": a.DefaultAgent})
+	if err != nil {
+		return nil, err
+	}
+	files[h.settings] = file{data: settings, from: "atlas"}
+	return files, nil
+}
+
+// mdKey es la clave de las directrices de un rol: «agents/<rol>.md».
+func mdKey(id string) string { return path.Join(string(kindAgents), id+".md") }
+
+// agentSources lista los archivos de la sección agents, sin el atlas.
+func agentSources(outs map[string]*output) []string {
+	var keys []string
+	for k, o := range outs {
+		if o.kind == kindAgents && k != atlasKey {
+			keys = append(keys, k)
+		}
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+// checkAtlas rechaza un atlas incompleto o que nombra cosas que no existen.
+// Reúne todos los problemas para mostrarlos juntos.
+func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error {
+	var errs []error
+	if len(a.Roles) == 0 {
+		errs = append(errs, errors.New("no declara ningún rol en «roles»"))
+	}
+	if _, ok := a.Roles[a.DefaultAgent]; !ok {
+		errs = append(errs, fmt.Errorf("default_agent %q no es un rol del atlas", a.DefaultAgent))
+	}
+	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
+		r := a.Roles[id]
+		bad := func(format string, args ...any) {
+			errs = append(errs, fmt.Errorf("rol %q: "+format, append([]any{id}, args...)...))
+		}
+		if !roleID.MatchString(id) {
+			bad("el nombre debe ir en inglés, en minúsculas y con guiones")
+		}
+		if strings.TrimSpace(r.Description) == "" {
+			bad("falta description")
+		}
+		if !modelID.MatchString(r.Model) {
+			bad("model %q no es un ID exacto de modelo (ej.: claude-opus-5-5)", r.Model)
+		}
+		if !slices.Contains(efforts, r.Effort) {
+			bad("effort %q no es válido (válidos: %s)", r.Effort, strings.Join(efforts, ", "))
+		}
+		if len(r.Harness) == 0 {
+			bad("falta harness")
+		}
+		for _, h := range r.Harness {
+			if _, ok := harnesses[h]; !ok {
+				bad("el arnés %q no está soportado", h)
+			}
+		}
+		if _, ok := outs[mdKey(id)]; !ok {
+			bad("falta %s con sus directrices", mdKey(id))
+		}
+		for _, s := range r.Skills {
+			if _, ok := outs[path.Join(string(kindSkills), s, "SKILL.md")]; !ok {
+				bad("la skill %q no existe en ninguna capa", s)
+			}
+		}
+		for _, c := range r.Contracts {
+			if _, ok := built[contractsDir+c+".schema.json"]; !ok {
+				bad("el contrato %q no tiene schema en %s", c, contractsDir)
+			}
+		}
+	}
+	for _, k := range agentSources(outs) {
+		id, ok := strings.CutSuffix(strings.TrimPrefix(k, string(kindAgents)+"/"), ".md")
+		if _, known := a.Roles[id]; !ok || !known {
+			errs = append(errs, fmt.Errorf("%s no corresponde a ningún rol del atlas", k))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// renderAgent escribe el agente en el formato de Claude Code: cabecera YAML
+// desde el atlas, las directrices del rol y el schema de cada contrato que
+// produce, para que el agente siempre vea la forma exacta que debe entregar.
+func renderAgent(id string, r role, body []byte, built map[string][]byte) []byte {
+	var b bytes.Buffer
+	b.WriteString("---\n")
+	fmt.Fprintf(&b, "name: %s\n", id)
+	fmt.Fprintf(&b, "description: %s\n", yamlString(r.Description))
+	fmt.Fprintf(&b, "model: %s\n", r.Model)
+	fmt.Fprintf(&b, "effort: %s\n", r.Effort)
+	if len(r.Tools) > 0 {
+		fmt.Fprintf(&b, "tools: %s\n", strings.Join(r.Tools, ", "))
+	}
+	if len(r.Skills) > 0 {
+		b.WriteString("skills:\n")
+		for _, s := range r.Skills {
+			fmt.Fprintf(&b, "  - %s\n", s)
+		}
+	}
+	b.WriteString("---\n\n")
+	b.Write(body)
+
+	if len(r.Contracts) > 0 {
+		b.WriteString("\n## Contratos que produces\n\n")
+		b.WriteString("Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` antes de entregarlo. Si falla, corrígelo con el error exacto.\n")
+		for _, c := range r.Contracts {
+			fmt.Fprintf(&b, "\n### `%s`\n\n```json\n", c)
+			b.Write(bytes.TrimRight(built[contractsDir+c+".schema.json"], "\n"))
+			b.WriteString("\n```\n")
+		}
+	}
+	return b.Bytes()
+}
+
+// yamlString cita un texto como cadena YAML de comillas dobles; el escape de
+// JSON es válido en YAML, así que dos puntos o comillas no rompen la cabecera.
+func yamlString(s string) string {
+	out, err := json.Marshal(s)
+	if err != nil { // un string siempre se puede codificar
+		panic(err)
+	}
+	return string(out)
+}

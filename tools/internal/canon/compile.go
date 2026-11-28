@@ -34,6 +34,7 @@ const (
 	kindRules  kind = "rules"
 	kindConfig kind = "config"
 	kindSkills kind = "skills"
+	kindAgents kind = "agents"
 )
 
 // sections asocia cada subcarpeta de una capa con el tipo que aporta.
@@ -48,15 +49,29 @@ var sections = []struct {
 	{src: "canon", kind: kindRules, merge: true},
 	{src: "config", kind: kindConfig, merge: true},
 	{src: "skills", kind: kindSkills, merge: false},
+	{src: "agents", kind: kindAgents, merge: true},
 }
 
-// harnesses dice, por cada arnés soportado, en qué carpeta de la raíz va cada
-// tipo. Soportar otro arnés es agregar una fila aquí; la lógica no cambia.
-var harnesses = map[string]map[kind]string{
+// harness dice dónde lee cada arnés lo compilado. dirs ubica las reglas, la
+// configuración y las skills; agents y settings, los agentes del roster y el
+// archivo de configuración propio del arnés, que se arman desde el atlas.
+type harness struct {
+	dirs     map[kind]string
+	agents   string
+	settings string
+}
+
+// harnesses es la tabla de arneses soportados. Soportar otro arnés es agregar
+// una fila aquí (y su formato de agente en agents.go si difiere).
+var harnesses = map[string]harness{
 	"claude-code": {
-		kindRules:  ".claude/rules",
-		kindSkills: ".claude/skills",
-		kindConfig: ".claude/aquas",
+		dirs: map[kind]string{
+			kindRules:  ".claude/rules",
+			kindSkills: ".claude/skills",
+			kindConfig: ".claude/aquas",
+		},
+		agents:   ".claude/agents",
+		settings: ".claude/settings.json",
 	},
 }
 
@@ -109,28 +124,63 @@ func Run(rootPath string, check bool, w io.Writer) (stale bool, err error) {
 		return false, err
 	}
 
+	files := map[string]map[string]file{}
 	var errs []error
 	for _, name := range names {
-		s, err := sync(root, harnesses[name], outs, built, check, w)
+		f, err := targets(name, harnesses[name], outs, built)
+		files[name] = f
+		errs = append(errs, err)
+	}
+	if err := errors.Join(errs...); err != nil {
+		return false, err // nada se escribe si algún arnés no compila
+	}
+	for _, name := range names {
+		s, err := sync(root, files[name], harnesses[name].owned(), check, w)
 		stale = stale || s
 		errs = append(errs, err)
 	}
 	return stale, errors.Join(errs...)
 }
 
-// sync deja las carpetas de un arnés iguales a lo compilado y avisa de los huérfanos.
-func sync(root *os.Root, dirs map[kind]string, outs map[string]*output, built map[string][]byte, check bool, w io.Writer) (stale bool, err error) {
-	var errs []error
-	owned := map[string]bool{}
-	for _, k := range slices.Sorted(maps.Keys(outs)) {
-		o := outs[k]
-		target := path.Join(dirs[o.kind], o.rel)
-		owned[target] = true
-		want := built[k]
+// file es un archivo listo para escribir en el arnés y las capas que lo originan.
+type file struct {
+	data []byte
+	from string
+}
 
+// owned devuelve las carpetas que el compilador administra en el arnés; solo
+// en ellas se avisan huérfanos.
+func (h harness) owned() []string {
+	dirs := slices.Collect(maps.Values(h.dirs))
+	return append(dirs, h.agents)
+}
+
+// targets traduce lo compilado a los archivos de un arnés: reglas, configuración
+// y skills van a su carpeta; los agentes y la configuración del arnés salen del atlas.
+func targets(name string, h harness, outs map[string]*output, built map[string][]byte) (map[string]file, error) {
+	files := map[string]file{}
+	for k, o := range outs {
+		if o.kind == kindAgents {
+			continue
+		}
+		files[path.Join(h.dirs[o.kind], o.rel)] = file{data: built[k], from: o.layerNames()}
+	}
+	agentFiles, err := agentTargets(name, h, outs, built)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(files, agentFiles)
+	return files, nil
+}
+
+// sync deja las carpetas de un arnés iguales a lo compilado y avisa de los huérfanos.
+func sync(root *os.Root, files map[string]file, owned []string, check bool, w io.Writer) (stale bool, err error) {
+	var errs []error
+	for _, target := range slices.Sorted(maps.Keys(files)) {
+		f := files[target]
 		have, err := readFile(root, target)
 		switch {
-		case err == nil && bytes.Equal(have, want):
+		case err == nil && bytes.Equal(have, f.data):
 			fmt.Fprintf(w, "sin cambios     %s\n", target)
 			continue
 		case err != nil && !errors.Is(err, fs.ErrNotExist):
@@ -143,14 +193,14 @@ func sync(root *os.Root, dirs map[kind]string, outs map[string]*output, built ma
 			fmt.Fprintf(w, "desactualizado  %s\n", target)
 			continue
 		}
-		if err := writeFileAtomic(root, target, want); err != nil {
+		if err := writeFileAtomic(root, target, f.data); err != nil {
 			errs = append(errs, fmt.Errorf("escribiendo %s: %w", target, err))
 			continue
 		}
-		fmt.Fprintf(w, "escrito         %s  (%s)\n", target, o.layerNames())
+		fmt.Fprintf(w, "escrito         %s  (%s)\n", target, f.from)
 	}
 
-	for _, orphan := range orphans(root, dirs, owned) {
+	for _, orphan := range orphans(root, owned, files) {
 		fmt.Fprintf(w, "aviso: %s no viene de ninguna capa; revísalo o bórralo\n", orphan)
 	}
 	return stale, errors.Join(errs...)
@@ -324,15 +374,15 @@ func deepMerge(dst, src map[string]any) {
 }
 
 // orphans lista, sin borrarlos, los archivos de las carpetas del compilador que
-// ninguna capa produce. El resto del arnés (p. ej. .claude/settings.json) no se mira.
-func orphans(root *os.Root, dirs map[kind]string, owned map[string]bool) []string {
+// ninguna capa produce. El resto del arnés (p. ej. .claude/settings.local.json) no se mira.
+func orphans(root *os.Root, owned []string, files map[string]file) []string {
 	var found []string
-	for _, dir := range slices.Sorted(maps.Values(dirs)) {
+	for _, dir := range slices.Sorted(slices.Values(owned)) {
 		_ = fs.WalkDir(root.FS(), dir, func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() { // carpeta ausente o ilegible: no hay huérfanos que avisar
 				return nil
 			}
-			if !owned[p] {
+			if _, ok := files[p]; !ok {
 				found = append(found, p)
 			}
 			return nil
