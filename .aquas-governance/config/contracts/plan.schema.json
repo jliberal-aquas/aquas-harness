@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aquas.local/contracts/plan.schema.json",
+  "title": "plan",
+  "description": "Lista de tareas con la que el orquestador cumple un contrato need.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["turn_path", "tasks"],
+  "properties": {
+    "turn_path": { "$ref": "need.schema.json#/properties/turn_path" },
+    "tasks": { "type": "array", "minItems": 1, "items": { "$ref": "task.schema.json" } }
+  }
+}

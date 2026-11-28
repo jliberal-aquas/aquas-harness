@@ -1,0 +1,179 @@
+{
+  "$defs": {
+    "turn_id": {
+      "pattern": "^\\d{8}-\\d{6}$",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.aquas.local/contracts/turn.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ready"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "need"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "contains": {
+              "properties": {
+                "kind": {
+                  "const": "error"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "required": [
+          "error_evidence"
+        ]
+      }
+    }
+  ],
+  "description": "Registro de un turno del human-gate: una necesidad, su refinación y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
+  "properties": {
+    "classification": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "comment",
+              "question",
+              "answer",
+              "need",
+              "error",
+              "order"
+            ]
+          },
+          "summary": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "error_evidence": {
+      "additionalProperties": false,
+      "description": "Obligatorio si alguna parte del mensaje se clasificó como error.",
+      "properties": {
+        "expected": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "observed": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "reproduce": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected",
+        "observed",
+        "reproduce"
+      ],
+      "type": "object"
+    },
+    "need": {
+      "$ref": "need.schema.json"
+    },
+    "refinement": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "context": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^Q[0-9]+$",
+            "type": "string"
+          },
+          "question": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "recommendation": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "why": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "context",
+          "why",
+          "recommendation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "response": {
+      "description": "La respuesta que el human-gate entregó al final del turno.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "status": {
+      "description": "refining: aún hay preguntas abiertas. ready: el contrato need está completo. on_hold: hay otro pedido en curso y la necesidad queda por definir.",
+      "enum": [
+        "refining",
+        "ready",
+        "on_hold"
+      ]
+    },
+    "turn_id": {
+      "$ref": "#/$defs/turn_id"
+    }
+  },
+  "required": [
+    "turn_id",
+    "status",
+    "classification",
+    "refinement",
+    "response"
+  ],
+  "title": "turn",
+  "type": "object"
+}
