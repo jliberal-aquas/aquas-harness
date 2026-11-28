@@ -21,6 +21,9 @@
 10. No publiques (tag, release, push) ni borres lo que no creaste sin orden del humano; git push lo corre siempre el humano.
 11. Los archivos de contexto (canon, reglas y skills) no citan ADR, p. ej. «(ADR 0001)». La decisión vive solo en su ADR, que no se carga en contexto salvo petición explícita del humano.
 
+## Nombres
+12. Todo nombre técnico va en inglés: carpetas, archivos, roles de agente, skills, comandos, campos JSON, tipos e identificadores de código. El castellano va solo en la prosa: contenido de reglas, documentación, comentarios y mensajes. Ejemplo: `work/turns/`, nunca `trabajo/pedidos/`.
+
 # Reglas solo del repositorio central
 
 1. Todo cambio en `canon/` obliga a recompilar los archivos del arnés antes del commit.
