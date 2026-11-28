@@ -18,6 +18,13 @@ const (
 	glossaryFile = "GLOSSARY.md"
 )
 
+// codeDirs son las carpetas cuyo contenido alguna página debe documentar,
+// con la extensión que cuenta en cada una. Las pruebas («_test.go») no cuentan.
+var codeDirs = []struct{ dir, ext string }{
+	{"tools", ".go"},
+	{".aquas-governance/config/contracts", ".json"},
+}
+
 // Run lee docs/ y el glosario bajo root, revisa todo y escribe un hallazgo por línea.
 // Devuelve cuántos hallazgos hubo; err solo si no se pudo leer o consultar git.
 func Run(ctx context.Context, rootPath string, w io.Writer) (int, error) {
@@ -77,7 +84,32 @@ func load(root *os.Root) (Site, error) {
 		return s, fmt.Errorf("leyendo %s: %w", glossaryFile, err)
 	}
 	s.Markdown[glossaryFile] = string(data)
-	return s, nil
+	s.Code, err = listCode(root)
+	return s, err
+}
+
+// listCode recorre codeDirs y devuelve los archivos que deben estar documentados.
+// Una carpeta que no existe no es un error: ese repositorio no tiene ese código.
+func listCode(root *os.Root) ([]string, error) {
+	var out []string
+	for _, c := range codeDirs {
+		err := fs.WalkDir(root.FS(), c.dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			if strings.HasSuffix(p, c.ext) && !strings.HasSuffix(p, "_test.go") {
+				out = append(out, p)
+			}
+			return nil
+		})
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("recorriendo %s: %w", c.dir, err)
+		}
+	}
+	return out, nil
 }
 
 // gitChanges lista los commits y cambios sin commit que tocaron sources

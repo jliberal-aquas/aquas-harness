@@ -58,6 +58,10 @@ _Avoid_: asistente, interfaz
 Una necesidad del humano, desde el mensaje que la trae hasta que su contrato queda completo, aunque tome varios mensajes.
 _Avoid_: pedido, mensaje, sesión
 
+**Refinamiento**:
+Las preguntas con que el human gate afina la necesidad de un turno, cada una con su porqué, su recomendación y la respuesta del humano, hasta que no queda ninguna abierta.
+_Avoid_: refinación, aclaración
+
 **Contrato**:
 Un JSON tipado que un agente entrega a otro y que se valida con código contra su schema: `raw`, `turn`, `need`, `plan`, `task`, `result` o `answer`.
 _Avoid_: mensaje, payload

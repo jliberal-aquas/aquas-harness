@@ -7,6 +7,8 @@ Aquí se explica, de lo abstracto a lo detallado, cada [capacidad](../GLOSSARY.m
 | Capacidad | Qué hace |
 |---|---|
 | [Compilación del canon](canon-compilation/README.md) | Une las reglas, la configuración, las skills y los agentes de cada [capa](../GLOSSARY.md) y las escribe donde las lee cada [arnés](../GLOSSARY.md). |
+| [Validación de contratos](contract-validation/README.md) | Revisa con código que cada JSON que un agente le entrega a otro cumpla su schema. |
+| [Revisión de la documentación](docs-review/README.md) | Revisa con código los enlaces, diagramas, términos y [vigencia](../GLOSSARY.md) de `docs/`, y que todo el código tenga página. |
 
 ## Cómo se mantiene
-Estas páginas las escribe la skill `capability-docs` y las revisa `go run ./tools/cmd/aquas docs check` desde la raíz: enlaces, cajas de diagramas sin enlace, términos usados antes de explicarse y páginas desactualizadas respecto de su código.
+Estas páginas las escribe la skill `capability-docs` y las revisa `go run ./tools/cmd/aquas docs check` desde la raíz: enlaces, cajas de diagramas sin enlace, términos usados antes de explicarse, páginas desactualizadas respecto de su código y archivos de `tools/` o de `.aquas-governance/config/contracts/` que ninguna página documenta.

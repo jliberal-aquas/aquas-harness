@@ -138,7 +138,7 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       }
     }
   ],
-  "description": "Registro de un turno del human-gate: una necesidad, su refinación y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
+  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
   "properties": {
     "classification": {
       "items": {

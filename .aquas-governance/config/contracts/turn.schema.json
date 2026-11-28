@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.aquas.local/contracts/turn.schema.json",
   "title": "turn",
-  "description": "Registro de un turno del human-gate: una necesidad, su refinación y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
+  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
   "type": "object",
   "additionalProperties": false,
   "required": ["turn_id", "status", "classification", "refinement", "response"],

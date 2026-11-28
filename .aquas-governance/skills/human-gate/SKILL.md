@@ -5,7 +5,7 @@ description: "Procedimiento del human-gate para registrar cada turno (una necesi
 
 # Human gate · registro del turno
 
-Un turno es una necesidad: desde el primer mensaje que la trae hasta que el contrato `need` queda completo. Una refinación de tres mensajes sigue siendo un solo turno.
+Un turno es una necesidad: desde el primer mensaje que la trae hasta que el contrato `need` queda completo. Un refinamiento de tres mensajes sigue siendo un solo turno.
 
 ## Pasos
 

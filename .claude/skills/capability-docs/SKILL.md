@@ -1,7 +1,7 @@
 ---
 name: capability-docs
 description: Escribe o actualiza en docs/ el manual de referencia de una capacidad del gobierno (qué hace, cómo funciona y cómo se construyó), con un mapa «Estás aquí», diagramas de entrada y resultado sobre un caso conductor ejecutado de verdad, síntesis y detalle desplegable. Cárgala antes de crear, cambiar o revisar cualquier archivo en docs/ que no sea un ADR.
-when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `aquas docs check` reporta enlaces rotos, cajas sin enlace, menciones sin definir o páginas sin vigencia.
+when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `aquas docs check` reporta enlaces rotos, cajas sin enlace, menciones sin definir, páginas sin vigencia o código sin página.
 ---
 
 # Documentación de capacidades · v0.2
@@ -140,6 +140,7 @@ Determinista (`go run ./tools/cmd/aquas docs check` → código 0):
 - Cada caja `[...]` de cada diagrama tiene su enlace en la lista de debajo; datos `[/.../]` y títulos de `subgraph` no lo necesitan.
 - Primera mención de cada término del glosario enlazada o en negrita, incluidas las etiquetas de diagramas.
 - Cada página de capacidad trae `sources` y `verified`, y ningún archivo de `sources` cambió después de `verified`.
+- Todo archivo `.go` de `tools/` (sin contar `_test.go`) y todo schema de `.aquas-governance/config/contracts/` aparece en `sources` de alguna página de capacidad.
 
 Revisión humana (`aquas docs check` no lo ve):
 - «En una frase» se entiende sin leer el resto.

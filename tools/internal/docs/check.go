@@ -1,6 +1,6 @@
 // Package docs revisa la documentación de capacidades de docs/: enlaces,
 // cajas de diagramas sin enlace, términos del glosario usados antes de
-// explicarse y páginas sin vigencia declarada.
+// explicarse, páginas sin vigencia declarada y código que ninguna página documenta.
 package docs
 
 import (
@@ -33,6 +33,9 @@ type Site struct {
 	Exists   func(p string) bool
 	// Stale devuelve los cambios de sources posteriores a verified; error si verified no existe.
 	Stale func(verified string, sources []string) ([]string, error)
+	// Code son los archivos de código y de contratos que alguna página debe
+	// declarar en «sources»; si ninguna lo hace, falta documentar su capacidad.
+	Code []string
 }
 
 // capabilityPage dice si una página pertenece a una capacidad (docs/<x>/...),
@@ -51,8 +54,14 @@ func conceptPage(p string) bool {
 func Check(s Site) []Finding {
 	terms := glossaryTerms(s.Markdown[s.Glossary])
 	var out []Finding
+	documented := map[string]bool{}
 	for _, p := range slices.Sorted(maps.Keys(s.Pages)) {
 		doc := parse(s.Pages[p])
+		if capabilityPage(p) {
+			for _, src := range doc.sources {
+				documented[src] = true
+			}
+		}
 		out = append(out, checkLinks(s, p, doc)...)
 		if conceptPage(p) {
 			out = append(out, checkDiagrams(p, doc)...)
@@ -62,6 +71,7 @@ func Check(s Site) []Finding {
 			out = append(out, checkFreshness(s, p, doc)...)
 		}
 	}
+	out = append(out, checkCoverage(s.Code, documented)...)
 	slices.SortStableFunc(out, func(a, b Finding) int {
 		if c := strings.Compare(a.Page, b.Page); c != 0 {
 			return c
@@ -413,6 +423,18 @@ func checkFreshness(s Site, page string, d doc) []Finding {
 	}
 	for _, c := range changes {
 		out = append(out, Finding{page, 1, fmt.Sprintf("desactualizada: las fuentes cambiaron después de %s (%s)", d.verified, c)})
+	}
+	return out
+}
+
+// checkCoverage avisa de cada archivo de code que ninguna página de capacidad
+// declara en «sources»: así una capacidad sin documentar no pasa en silencio.
+func checkCoverage(code []string, documented map[string]bool) []Finding {
+	var out []Finding
+	for _, c := range code {
+		if !documented[c] {
+			out = append(out, Finding{c, 0, "ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece"})
+		}
 	}
 	return out
 }

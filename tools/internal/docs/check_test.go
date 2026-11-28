@@ -191,3 +191,29 @@ func TestRunDetectsChangeAfterVerified(t *testing.T) {
 		t.Fatalf("got %d findings, err %v, want 1 uncommitted change:\n%s", n, err, out.String())
 	}
 }
+
+// uncovered es el hallazgo que produce a.go cuando ninguna página lo documenta.
+const uncovered = "a.go:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece\n"
+
+// TestCoverage comprueba que un archivo de código sin página se reporta y que
+// declararlo en «sources» de una página de capacidad lo deja cubierto.
+func TestCoverage(t *testing.T) {
+	tests := []struct {
+		name  string
+		pages map[string]string
+		want  string
+	}{
+		{"undocumented file fails", map[string]string{"docs/README.md": "# Índice\n"}, uncovered},
+		{"file in sources passes", map[string]string{"docs/cap/README.md": meta + "# T\n"}, ""},
+		{"sources of an ADR do not count", map[string]string{"docs/adr/0001-x.md": meta + "# D\n"}, uncovered},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := site(tt.pages, nil)
+			s.Code = []string{"a.go"}
+			if got := messages(Check(s)); got != tt.want {
+				t.Errorf("got:\n%s\nwant:\n%s", got, tt.want)
+			}
+		})
+	}
+}
