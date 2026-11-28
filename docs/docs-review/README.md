@@ -3,7 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/docs/check.go
   - tools/internal/docs/io.go
-verified: 422171f
+verified: 1c20b85
 ---
 
 # Revisión de la documentación

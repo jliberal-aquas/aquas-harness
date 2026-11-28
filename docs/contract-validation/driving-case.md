@@ -4,7 +4,7 @@ sources:
   - tools/internal/contract/validate.go
   - .aquas-governance/config/contracts/raw.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
-verified: 422171f
+verified: 1c20b85
 ---
 
 # Caso conductor: el registro de un turno pasa por el validador
