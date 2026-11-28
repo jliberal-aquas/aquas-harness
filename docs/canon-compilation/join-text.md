@@ -1,39 +1,40 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Unir texto
 
-> **En una frase.** Para un archivo `.md` o `.txt`, `canonc` limpia cada [aporte](../../GLOSSARY.md) y los pega en orden de [capa](../../GLOSSARY.md), con una línea en blanco entre ellos; en Markdown agrega arriba un aviso para que nadie edite la copia que lee el [arnés](../../GLOSSARY.md).
+> **En una frase.** Para un archivo `.md` o `.txt`, `aquas compile` limpia cada [aporte](../../GLOSSARY.md) y los pega en orden de [capa](../../GLOSSARY.md), con una línea en blanco entre ellos; en Markdown agrega arriba un aviso para que nadie edite la copia que lee el [arnés](../../GLOSSARY.md).
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style T fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): arma los grupos.
-- [Compilar archivos](compilar-archivos.md): manda aquí los grupos `.md` y `.txt`.
-- [Unir texto](unir-texto.md): esta página.
-- [Fusionar JSON](fusionar-json.md): el camino de los `.json`.
-- [Copiar intacto](compilar-archivos.md#copiar-intacto): el camino de las skills.
-- [Elegir arneses](elegir-arneses.md): lee a qué arneses escribir.
-- [Sincronizar arnés](sincronizar-arnes.md): escribe en `.claude/`.
+- [Recolectar capas](collect-layers.md): arma los grupos.
+- [Compilar archivos](compile-files.md): manda aquí los grupos `.md` y `.txt`.
+- [Unir texto](join-text.md): esta página.
+- [Fusionar JSON](merge-json.md): el camino de los `.json`.
+- [Copiar intacto](compile-files.md#copiar-intacto): el camino de las skills.
+- [Elegir arneses](choose-harnesses.md): lee a qué arneses escribir.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.
 
 ## Lo que ya sabes
 
-[Compilar archivos](compilar-archivos.md) mandó aquí el grupo `rules/human-communication/rules.md`, con dos aportes: el del gobierno y el del producto. El del producto se escribió en un editor de Windows, que agrega marcas invisibles.
+[Compilar archivos](compile-files.md) mandó aquí el grupo `rules/human-communication/rules.md`, con dos aportes: el del gobierno y el del producto. El del producto se escribió en un editor de Windows, que agrega marcas invisibles.
 
 ## Entrada
 
-Los dos aportes del [caso conductor](caso-conductor.md), con lo que no se ve a simple vista. Los saltos de línea de Linux y macOS son `\n` (LF); los de Windows son `\r\n` (CRLF):
+Los dos aportes del [caso conductor](driving-case.md), con lo que no se ve a simple vista. Los saltos de línea de Linux y macOS son `\n` (LF); los de Windows son `\r\n` (CRLF):
 
 ```mermaid
 flowchart TD
@@ -73,7 +74,7 @@ flowchart TD
 Archivo real del paso 1, `.claude/rules/human-communication/rules.md`:
 
 ```markdown
-<!-- Generado por canonc desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
 
 # Comunicación
 - Responde primero con el resultado.
@@ -102,7 +103,7 @@ flowchart TD
 - [Normalizar texto](#normalizar-y-unir): limpia cada aporte.
 - [Agregar con separación](#normalizar-y-unir): pega el aporte con una línea en blanco.
 
-Se diseñó así porque, sin normalizar, la unión dejaría un BOM a mitad de archivo y mezclaría tipos de salto de línea. Además, `canonc -check` compara bytes: el mismo texto debe dar siempre los mismos bytes.
+Se diseñó así porque, sin normalizar, la unión dejaría un BOM a mitad de archivo y mezclaría tipos de salto de línea. Además, `aquas compile -check` compara bytes: el mismo texto debe dar siempre los mismos bytes.
 
 ### Escribir cabecera
 
@@ -131,4 +132,4 @@ El resultado es el texto de cada capa, limpio y en orden, separado por una líne
 
 </details>
 
-**Siguiente:** [Fusionar JSON](fusionar-json.md). Lo que le pasa al grupo de configuración.
+**Siguiente:** [Fusionar JSON](merge-json.md). Lo que le pasa al grupo de configuración.

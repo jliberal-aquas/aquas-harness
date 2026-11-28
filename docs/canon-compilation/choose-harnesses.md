@@ -2,39 +2,40 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Elegir arneses
 
-> **En una frase.** `canonc` lee la lista `harness` del `settings.json` ya fusionado y comprueba que conoce las carpetas de cada [arnés](../../GLOSSARY.md), sin importar qué [capa](../../GLOSSARY.md) lo declaró; si un nombre no existe, se detiene en vez de saltarlo.
+> **En una frase.** `aquas compile` lee la lista `harness` del `settings.json` ya fusionado y comprueba que conoce las carpetas de cada [arnés](../../GLOSSARY.md), sin importar qué [capa](../../GLOSSARY.md) lo declaró; si un nombre no existe, se detiene en vez de saltarlo.
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style C fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): arma los grupos.
-- [Compilar archivos](compilar-archivos.md): produce el contenido de cada archivo.
-- [Unir texto](unir-texto.md): reglas en Markdown.
-- [Fusionar JSON](fusionar-json.md): produce el JSON que se lee aquí.
-- [Copiar intacto](compilar-archivos.md#copiar-intacto): skills.
-- [Elegir arneses](elegir-arneses.md): esta página.
-- [Sincronizar arnés](sincronizar-arnes.md): usa las carpetas que salen de aquí.
+- [Recolectar capas](collect-layers.md): arma los grupos.
+- [Compilar archivos](compile-files.md): produce el contenido de cada archivo.
+- [Unir texto](join-text.md): reglas en Markdown.
+- [Fusionar JSON](merge-json.md): produce el JSON que se lee aquí.
+- [Copiar intacto](compile-files.md#copiar-intacto): skills.
+- [Elegir arneses](choose-harnesses.md): esta página.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): usa las carpetas que salen de aquí.
 
 ## Lo que ya sabes
 
-[Fusionar JSON](fusionar-json.md) dejó en memoria un solo `settings.json`, con [aportes](../../GLOSSARY.md) de las dos capas. Todavía no se sabe a qué carpetas escribir: eso depende de qué programa va a leer las reglas.
+[Fusionar JSON](merge-json.md) dejó en memoria un solo `settings.json`, con [aportes](../../GLOSSARY.md) de las dos capas. Todavía no se sabe a qué carpetas escribir: eso depende de qué programa va a leer las reglas.
 
 ## Entrada
 
-Del JSON fusionado del [caso conductor](caso-conductor.md) solo importa una clave:
+Del JSON fusionado del [caso conductor](driving-case.md) solo importa una clave:
 
 ```mermaid
 flowchart LR
@@ -68,11 +69,11 @@ flowchart TD
   style c3 fill:#ffd54f,color:#000
 ```
 
-La configuración va a `.claude/aquas/` y no a `.claude/settings.json`, porque ese archivo es la configuración propia de Claude Code y `canonc` no lo toca.
+La configuración va a `.claude/aquas/` y no a `.claude/settings.json`: ese archivo lo arma [Armar agentes](build-agents.md) desde el atlas, solo con lo que Claude Code necesita para abrir la sesión con su agente por defecto.
 
 ## Tabla de arneses
 
-Cada arnés soportado es una fila de la tabla **`harnesses`** en `compile.go`. Hoy tiene una sola fila, `claude-code`. Antes de aceptar la lista, `canonc` hace tres comprobaciones en fila:
+Cada arnés soportado es una fila de la tabla **`harnesses`** en `compile.go`. Hoy tiene una sola fila, `claude-code`, que además de las carpetas del diagrama dice dónde van los agentes (`.claude/agents`) y cuál es su archivo de configuración propio (`.claude/settings.json`). Antes de aceptar la lista, `aquas compile` hace tres comprobaciones en fila:
 
 ```mermaid
 flowchart TD
@@ -92,12 +93,12 @@ Se diseñó así para que soportar otro arnés sea agregar una fila a la tabla, 
 Un nombre desconocido es error, no se salta. Si se saltara, ese arnés se quedaría sin reglas y nadie lo notaría. Paso 7 del caso conductor, con un guion bajo en vez de guion:
 
 ```text
-> canonc -root compilacion-del-canon
+> aquas compile -root canon-compilation
 error: config/settings.json: el arnés "claude_code" no está soportado (soportados: claude-code)
 código de salida: 2
 ```
 
-El producto declaró `"harness": ["claude_code"]` y su lista reemplazó entera la del gobierno, como explica [Fusionar JSON](fusionar-json.md). El mensaje nombra los arneses que sí existen.
+El producto declaró `"harness": ["claude_code"]` y su lista reemplazó entera la del gobierno, como explica [Fusionar JSON](merge-json.md). El mensaje nombra los arneses que sí existen.
 
 ## Síntesis
 
@@ -118,8 +119,8 @@ La lista `harness` dice a quién escribir y la tabla `harnesses` dice dónde. Un
 - La clave que se busca es `config/settings.json` (`settingsKey`), ya compilada.
 - `decodeHarness` lee solo `harness` como lista de textos e ignora el resto de claves.
 - Los tres mensajes de error: «falta config/settings.json en las capas», «no declara ningún arnés en «harness»» y «el arnés "x" no está soportado (soportados: …)».
-- `Run` llama a `sync` una vez por cada nombre de la lista, en el orden declarado.
+- `Run` arma con `targets` los archivos de cada nombre de la lista, en el orden declarado; si ninguno falla, llama a `sync` una vez por arnés.
 
 </details>
 
-**Siguiente:** [Sincronizar arnés](sincronizar-arnes.md). Escribe en estas carpetas solo lo que cambió.
+**Siguiente:** [Sincronizar arnés](sync-harness.md). Escribe en estas carpetas solo lo que cambió.

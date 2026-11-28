@@ -2,39 +2,40 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Fusionar JSON
 
-> **En una frase.** Cuando dos [capas](../../GLOSSARY.md) traen el mismo `settings.json`, `canonc` los combina en el único archivo de configuración que recibe cada [arnés](../../GLOSSARY.md): el producto gana donde chocan, salvo dentro de objetos, que se mezclan clave por clave.
+> **En una frase.** Cuando dos [capas](../../GLOSSARY.md) traen el mismo `settings.json`, `aquas compile` los combina en el único archivo de configuración que recibe cada [arnés](../../GLOSSARY.md): el producto gana donde chocan, salvo dentro de objetos, que se mezclan clave por clave.
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style J fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): arma los grupos.
-- [Compilar archivos](compilar-archivos.md): manda aquí los grupos `.json`.
-- [Unir texto](unir-texto.md): el camino de los `.md` y `.txt`.
-- [Fusionar JSON](fusionar-json.md): esta página.
-- [Copiar intacto](compilar-archivos.md#copiar-intacto): el camino de las skills.
-- [Elegir arneses](elegir-arneses.md): lee el JSON que sale de aquí.
-- [Sincronizar arnés](sincronizar-arnes.md): escribe en `.claude/`.
+- [Recolectar capas](collect-layers.md): arma los grupos.
+- [Compilar archivos](compile-files.md): manda aquí los grupos `.json`.
+- [Unir texto](join-text.md): el camino de los `.md` y `.txt`.
+- [Fusionar JSON](merge-json.md): esta página.
+- [Copiar intacto](compile-files.md#copiar-intacto): el camino de las skills.
+- [Elegir arneses](choose-harnesses.md): lee el JSON que sale de aquí.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.
 
 ## Lo que ya sabes
 
-[Compilar archivos](compilar-archivos.md) mandó aquí el grupo `config/settings.json`, con dos [aportes](../../GLOSSARY.md): uno del gobierno y otro del producto. Pegarlos uno debajo del otro daría un JSON roto, así que hay que combinarlos.
+[Compilar archivos](compile-files.md) mandó aquí el grupo `config/settings.json`, con dos [aportes](../../GLOSSARY.md): uno del gobierno y otro del producto. Pegarlos uno debajo del otro daría un JSON roto, así que hay que combinarlos.
 
 ## Entrada
 
-Los dos archivos del [caso conductor](caso-conductor.md). El gobierno va primero y el producto después:
+Los dos archivos del [caso conductor](driving-case.md). El gobierno va primero y el producto después:
 
 ```mermaid
 flowchart LR
@@ -102,7 +103,7 @@ El producto gana porque va después. La excepción es `paths`: es un objeto en l
 
 ## Fusionar en profundidad
 
-La regla que produce ese resultado se llama **fusionar en profundidad**. Para cada clave del producto, `canonc` mira si los dos valores son objetos:
+La regla que produce ese resultado se llama **fusionar en profundidad**. Para cada clave del producto, `aquas compile` mira si los dos valores son objetos:
 
 ```mermaid
 flowchart TD
@@ -115,10 +116,10 @@ Se diseñó así para que el producto pueda **cambiar un detalle sin reescribir 
 
 ## Cuándo se detiene
 
-Si un archivo repite una clave, `canonc` no elige uno de los dos valores. Nombra el archivo culpable, sale con código 2 y no escribe nada en `.claude/`. Paso 6 del caso conductor:
+Si un archivo repite una clave, `aquas compile` no elige uno de los dos valores. Nombra el archivo culpable, sale con código 2 y no escribe nada en `.claude/`. Paso 6 del caso conductor:
 
 ```text
-> canonc -root compilacion-del-canon
+> aquas compile -root canon-compilation
 error: .product-governance/config/settings.json: JSON inválido: jsontext: duplicate object member name "central_repo"
 código de salida: 2
 ```
@@ -132,7 +133,7 @@ flowchart TD
   Q -->|clave repetida en un archivo| Z([Error, no se escribe nada])
 ```
 
-La última capa gana, salvo dentro de objetos, donde se mezcla. Si el JSON es ambiguo, `canonc` se detiene. Una consecuencia directa: si el producto declara `"harness"`, su lista reemplaza entera la del gobierno; el paso 7 del caso conductor lo muestra.
+La última capa gana, salvo dentro de objetos, donde se mezcla. Si el JSON es ambiguo, `aquas compile` se detiene. Una consecuencia directa: si el producto declara `"harness"`, su lista reemplaza entera la del gobierno; el paso 7 del caso conductor lo muestra.
 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
@@ -147,7 +148,7 @@ La última capa gana, salvo dentro de objetos, donde se mezcla. Si el JSON es am
 
 **Cómo se escribe el resultado**
 - Las claves van en orden alfabético (`json.Deterministic(true)`), con sangría de dos espacios y un salto de línea al final.
-- Ordenar importa porque `canonc -check` compara bytes. En Go, un mapa no tiene orden fijo, así que sin ordenar el mismo JSON podría salir distinto en cada ejecución y parecer «desactualizado».
+- Ordenar importa porque `aquas compile -check` compara bytes. En Go, un mapa no tiene orden fijo, así que sin ordenar el mismo JSON podría salir distinto en cada ejecución y parecer «desactualizado».
 
 **Recorrido completo**
 
@@ -169,4 +170,4 @@ flowchart TD
 
 </details>
 
-**Siguiente:** [Elegir arneses](elegir-arneses.md). Lee la lista `harness` de este JSON ya fusionado.
+**Siguiente:** [Elegir arneses](choose-harnesses.md). Lee la lista `harness` de este JSON ya fusionado.

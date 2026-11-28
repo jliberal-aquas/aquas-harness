@@ -8,7 +8,7 @@ when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación
 Misión: que un lector que nunca vio el chat entienda qué sabe hacer el gobierno, cómo funciona y por qué se construyó así, viendo lo que pasa antes de leer el nombre de lo que pasa.
 Es un **manual de referencia**, no un manual de entrenamiento: afirma y muestra; no pregunta, no pide predecir ni propone ejercicios.
 No aplica a: ADR (`docs/adr/`), glosario como tal, comentarios de código, mensajes al humano.
-Términos: los define `GLOSSARY.md` en la raíz (Capacidad, Proceso, Hoja, Caso conductor, Unidad de explicación, Primera mención, Vigencia). Método completo y su procedencia: [references/metodo.md](references/metodo.md).
+Términos: los define `GLOSSARY.md` en la raíz (Capacidad, Proceso, Hoja, Caso conductor, Unidad de explicación, Primera mención, Vigencia). Método completo y su procedencia: [references/method.md](references/method.md).
 
 ## Prioridad si dos reglas chocan
 1. Verdad: lo documentado coincide con el código y con una ejecución real de esta sesión.
@@ -22,10 +22,10 @@ Términos: los define `GLOSSARY.md` en la raíz (Capacidad, Proceso, Hoja, Caso 
 docs/
   README.md                       índice: una línea por capacidad
   <capacidad>/README.md           nivel 0: el viaje completo, mapa sin resaltar, cómo se construyó
-  <capacidad>/caso-conductor.md   el ejemplo de principio a fin, ejecutado y con salida real
+  <capacidad>/driving-case.md   el ejemplo de principio a fin, ejecutado y con salida real
   <capacidad>/<proceso>.md        una página por caja que tenga decisiones o pasos internos
 ```
-- Nombres de carpeta y archivo: castellano, minúsculas, guiones, sin tildes (`compilacion-del-canon`).
+- Nombres de carpeta y archivo: inglés, minúsculas y guiones (`canon-compilation`, `driving-case.md`). La prosa va en castellano.
 - Se baja otro nivel mientras una caja tenga bifurcaciones o pasos internos. Una **hoja** (una sola función sin bifurcaciones) se explica en una sección de la página padre y su caja enlaza a esa sección (`#ancla`).
 - `docs/` nunca entra en la compilación de `aquas compile`.
 

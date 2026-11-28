@@ -2,56 +2,57 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Sincronizar arnés
 
-> **En una frase.** Para cada [arnés](../../GLOSSARY.md), `canonc` toma lo que compiló de todas las [capas](../../GLOSSARY.md), lo compara cada archivo compilado con el que ya está en disco y escribe solo los que cambiaron; con `-check` no escribe nada y solo los marca.
+> **En una frase.** Para cada [arnés](../../GLOSSARY.md), `aquas compile` toma lo que compiló de todas las [capas](../../GLOSSARY.md), lo compara cada archivo compilado con el que ya está en disco y escribe solo los que cambiaron; con `-check` no escribe nada y solo los marca.
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style D fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): arma los grupos.
-- [Compilar archivos](compilar-archivos.md): produce el contenido de cada archivo.
-- [Unir texto](unir-texto.md): reglas en Markdown.
-- [Fusionar JSON](fusionar-json.md): configuración.
-- [Copiar intacto](compilar-archivos.md#copiar-intacto): skills.
-- [Elegir arneses](elegir-arneses.md): da las carpetas de destino.
-- [Sincronizar arnés](sincronizar-arnes.md): esta página, la única que escribe en disco.
+- [Recolectar capas](collect-layers.md): arma los grupos.
+- [Compilar archivos](compile-files.md): produce el contenido de cada archivo.
+- [Unir texto](join-text.md): reglas en Markdown.
+- [Fusionar JSON](merge-json.md): configuración.
+- [Copiar intacto](compile-files.md#copiar-intacto): skills.
+- [Elegir arneses](choose-harnesses.md): da las carpetas de destino.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): esta página, la única que escribe en disco.
 
 ## Lo que ya sabes
 
-Hasta aquí todo ocurrió en memoria: [Compilar archivos](compilar-archivos.md) dejó el contenido final de cada archivo y [Elegir arneses](elegir-arneses.md) dejó sus carpetas. Esta es la última caja y la única que toca `.claude/`.
+Hasta aquí todo ocurrió en memoria: [Compilar archivos](compile-files.md) dejó el contenido final de cada archivo , [Elegir arneses](choose-harnesses.md) dejó sus carpetas y [Armar agentes](build-agents.md) agregó los agentes y `.claude/settings.json`. Esta es la última caja y la única que toca `.claude/`.
 
 ## Entrada
 
-Por cada archivo, dos versiones: la que acaba de compilarse y la que ya está en disco. En el paso 4 del [caso conductor](caso-conductor.md), después de que el producto agregó una regla:
+Por cada archivo, dos versiones: la que acaba de compilarse y la que ya está en disco. En el paso 4 del [caso conductor](driving-case.md), después de que el producto agregó una regla:
 
 ```mermaid
 flowchart LR
   subgraph M["Compilado en memoria"]
     direction TB
-    m1[/"settings.json"/] ~~~ m2[/"rules.md con la regla nueva"/] ~~~ m3[/"saludo/SKILL.md"/]
+    m1[/"settings.json"/] ~~~ m2[/"rules.md con la regla nueva"/] ~~~ m3[/"greeting/SKILL.md"/]
   end
   subgraph D["Ya en .claude/"]
     direction TB
-    d1[/"settings.json"/] ~~~ d2[/"rules.md sin la regla nueva"/] ~~~ d3[/"saludo/SKILL.md"/] ~~~ d4[/"rules/viejo.md, puesto a mano"/]
+    d1[/"settings.json"/] ~~~ d2[/"rules.md sin la regla nueva"/] ~~~ d3[/"greeting/SKILL.md"/] ~~~ d4[/"rules/old.md, puesto a mano"/]
   end
   M ~~~ D
 ```
 
 ## Resultado
 
-Un bloque por situación. Cada uno muestra la línea real que imprimió `canonc`:
+Un bloque por situación. Cada uno muestra la línea real que imprimió `aquas compile`:
 
 ```mermaid
 flowchart TD
@@ -65,7 +66,7 @@ flowchart TD
   end
   subgraph S3["Nadie lo produce · se avisa y se deja"]
     direction LR
-    a3[/"viejo.md"/] --> c3[/"aviso: no viene de ninguna capa"/]
+    a3[/"old.md"/] --> c3[/"aviso: no viene de ninguna capa"/]
   end
   S1 ~~~ S2 ~~~ S3
   style c1 fill:#ffd54f,color:#000
@@ -76,15 +77,15 @@ flowchart TD
 Salida real del paso 4:
 
 ```text
-> canonc -root compilacion-del-canon
+> aquas compile -root canon-compilation
 sin cambios     .claude/aquas/settings.json
 escrito         .claude/rules/human-communication/rules.md  (governance + product)
-sin cambios     .claude/skills/saludo/SKILL.md
-aviso: .claude/rules/viejo.md no viene de ninguna capa; revísalo o bórralo
+sin cambios     .claude/skills/greeting/SKILL.md
+aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo
 código de salida: 0
 ```
 
-`viejo.md` es un **[huérfano](../../GLOSSARY.md)**: un archivo de las carpetas del arnés que ninguna capa produce.
+`old.md` es un **[huérfano](../../GLOSSARY.md)**: un archivo de las carpetas del arnés que ninguna capa produce.
 
 ## Comparar antes de escribir
 
@@ -114,14 +115,14 @@ Primero se escribe `<archivo>.tmp` y luego se renombra sobre el destino; el reno
 
 ## Cuándo se detiene
 
-Con `-check`, un archivo distinto hace que `canonc` salga con código 1, sin escribir nada. Paso 3 del caso conductor:
+Con `-check`, un archivo distinto hace que `aquas compile` salga con código 1, sin escribir nada. Paso 3 del caso conductor:
 
 ```text
-> canonc -root compilacion-del-canon -check
+> aquas compile -root canon-compilation -check
 sin cambios     .claude/aquas/settings.json
 desactualizado  .claude/rules/human-communication/rules.md
-sin cambios     .claude/skills/saludo/SKILL.md
-el arnés está desactualizado: ejecuta canonc sin -check
+sin cambios     .claude/skills/greeting/SKILL.md
+el arnés está desactualizado: ejecuta aquas compile sin -check
 código de salida: 1
 ```
 
@@ -137,7 +138,7 @@ flowchart TD
   Q -->|nadie lo produce| H([aviso de huérfano, se deja])
 ```
 
-Sincronizar escribe solo lo que cambió y nunca borra. Una consecuencia directa: ejecutar `canonc` dos veces seguidas no cambia nada la segunda vez, como muestra el paso 2 del caso conductor.
+Sincronizar escribe solo lo que cambió y nunca borra. Una consecuencia directa: ejecutar `aquas compile` dos veces seguidas no cambia nada la segunda vez, como muestra el paso 2 del caso conductor.
 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
@@ -147,7 +148,7 @@ Sincronizar escribe solo lo que cambió y nunca borra. Una consecuencia directa:
 - `sync` recorre los archivos en orden alfabético de clave e imprime una línea por archivo.
 - Un error de lectura que no sea «no existe» se acumula y termina en código 2.
 - `writeFileAtomic` crea las carpetas que faltan con `MkdirAll` antes de escribir.
-- `orphans` solo revisa las carpetas que maneja el compilador (`.claude/rules`, `.claude/skills`, `.claude/aquas`); el resto de `.claude/`, como `.claude/settings.json`, no se mira. No ignora archivos que empiezan con punto.
+- `orphans` solo revisa las carpetas que maneja el compilador (`.claude/rules`, `.claude/skills`, `.claude/aquas`, `.claude/agents`); el resto de `.claude/`, como `.claude/settings.local.json`, no se mira. `.claude/settings.json` sí se escribe, pero es un archivo suelto y no una carpeta, así que no se revisan huérfanos a su alrededor. No ignora archivos que empiezan con punto.
 - `main` traduce el estado: con `-check` y algún archivo distinto, código 1 y el mensaje «el arnés está desactualizado»; sin `-check`, código 0 tras escribir.
 
 </details>

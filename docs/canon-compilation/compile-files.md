@@ -1,39 +1,40 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Compilar archivos
 
-> **En una frase.** `canonc` toma cada grupo de [aportes](../../GLOSSARY.md) que trajeron las [capas](../../GLOSSARY.md) y produce el contenido final que recibirá cada [arnés](../../GLOSSARY.md): lo une como texto, lo fusiona como JSON o lo copia intacto, según su [sección](../../GLOSSARY.md) y su extensión.
+> **En una frase.** `aquas compile` toma cada grupo de [aportes](../../GLOSSARY.md) que trajeron las [capas](../../GLOSSARY.md) y produce el contenido final que recibirá cada [arnés](../../GLOSSARY.md): lo une como texto, lo fusiona como JSON o lo copia intacto, según su [sección](../../GLOSSARY.md) y su extensión.
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style B fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): de ahí salen los grupos.
-- [Compilar archivos](compilar-archivos.md): esta página.
-- [Unir texto](unir-texto.md): una de las tres salidas de esta caja.
-- [Fusionar JSON](fusionar-json.md): otra de las tres salidas.
+- [Recolectar capas](collect-layers.md): de ahí salen los grupos.
+- [Compilar archivos](compile-files.md): esta página.
+- [Unir texto](join-text.md): una de las tres salidas de esta caja.
+- [Fusionar JSON](merge-json.md): otra de las tres salidas.
 - [Copiar intacto](#copiar-intacto): la tercera, explicada aquí mismo.
-- [Elegir arneses](elegir-arneses.md): usa la configuración ya compilada.
-- [Sincronizar arnés](sincronizar-arnes.md): escribe el resultado.
+- [Elegir arneses](choose-harnesses.md): usa la configuración ya compilada.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): escribe el resultado.
 
 ## Lo que ya sabes
 
-[Recolectar capas](recolectar-capas.md) dejó tres grupos en orden de capa: las reglas del [canon](../../GLOSSARY.md), la configuración y una skill. No se pueden tratar igual: pegar un JSON debajo de otro da un JSON roto, y partir una skill en dos rompe su cabecera.
+[Recolectar capas](collect-layers.md) dejó tres grupos en orden de capa: las reglas del [canon](../../GLOSSARY.md), la configuración y una skill. No se pueden tratar igual: pegar un JSON debajo de otro da un JSON roto, y partir una skill en dos rompe su cabecera.
 
 ## Entrada
 
-Los tres grupos del [caso conductor](caso-conductor.md):
+Los tres grupos del [caso conductor](driving-case.md):
 
 ```mermaid
 flowchart TD
@@ -44,7 +45,7 @@ flowchart TD
     s[/"config/settings.json<br/>gobierno + producto"/]
   end
   subgraph K3["Sección skills"]
-    k[/"skills/saludo/SKILL.md<br/>solo gobierno"/]
+    k[/"skills/greeting/SKILL.md<br/>solo gobierno"/]
   end
   K1 ~~~ K2 ~~~ K3
 ```
@@ -77,7 +78,7 @@ Todo ocurre en memoria: esta caja todavía no escribe en disco. El paso 1 del ca
 
 ## Elegir cómo combinar
 
-`canonc` decide primero por la sección y después por la extensión:
+`aquas compile` decide primero por la sección y después por la extensión:
 
 ```mermaid
 flowchart TD
@@ -94,27 +95,27 @@ flowchart TD
 ```
 
 - [Copiar intacto](#copiar-intacto): el archivo pasa sin cambios.
-- [Unir texto](unir-texto.md): los aportes se pegan en orden.
-- [Fusionar JSON](fusionar-json.md): los objetos se combinan clave por clave.
+- [Unir texto](join-text.md): los aportes se pegan en orden.
+- [Fusionar JSON](merge-json.md): los objetos se combinan clave por clave.
 
 Se diseñó así porque la sección dice qué se puede combinar y la extensión dice cómo.
 
 ### Copiar intacto
 
-Las skills siempre se copian intactas, y también cualquier archivo de `canon` o `config` cuya extensión no sea `.md`, `.txt` ni `.json`. En los dos casos se exige que una sola capa traiga el archivo, porque no hay forma segura de combinarlo. Es una **[hoja](../../GLOSSARY.md)**: una sola regla, sin más pasos. En el caso conductor, `saludo/SKILL.md` llega a `.claude/skills/` byte por byte.
+Las skills siempre se copian intactas, y también cualquier archivo de `canon` o `config` cuya extensión no sea `.md`, `.txt` ni `.json`. En los dos casos se exige que una sola capa traiga el archivo, porque no hay forma segura de combinarlo. Es una **[hoja](../../GLOSSARY.md)**: una sola regla, sin más pasos. En el caso conductor, `greeting/SKILL.md` llega a `.claude/skills/` byte por byte.
 
 ## Cuándo se detiene
 
-Si un grupo no se puede compilar, `canonc` sigue con los demás y al final muestra **todos** los errores juntos, con código 2. Paso 5 del caso conductor, con dos errores a la vez:
+Si un grupo no se puede compilar, `aquas compile` sigue con los demás y al final muestra **todos** los errores juntos, con código 2. Paso 5 del caso conductor, con dos errores a la vez:
 
 ```text
-> canonc -root compilacion-del-canon
+> aquas compile -root canon-compilation
 error: .product-governance/config/settings.json: JSON inválido: jsontext: duplicate object member name "central_repo"
-skills/saludo/SKILL.md viene de varias capas (governance + product): debe existir en una sola
+skills/greeting/SKILL.md viene de varias capas (governance + product): debe existir en una sola
 código de salida: 2
 ```
 
-Queríamos que quien corrige lo haga en una sola ronda; si `canonc` parara en el primer error, el segundo solo aparecería después de arreglar el primero.
+Queríamos que quien corrige lo haga en una sola ronda; si `aquas compile` parara en el primer error, el segundo solo aparecería después de arreglar el primero.
 
 ## Síntesis
 
@@ -140,4 +141,4 @@ La sección decide si se combina y la extensión decide cómo. Una consecuencia 
 
 </details>
 
-**Siguiente:** [Unir texto](unir-texto.md). Lo que le pasa al grupo de reglas.
+**Siguiente:** [Unir texto](join-text.md). Lo que le pasa al grupo de reglas.

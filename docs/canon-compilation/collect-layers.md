@@ -1,35 +1,36 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 018d405
+verified: f0cd644
 ---
 
 # Recolectar capas
 
-> **En una frase.** `canonc` recorre cada [capa](../../GLOSSARY.md) en orden y junta en un grupo los archivos que terminarán en el mismo lugar de cada [arnés](../../GLOSSARY.md), con lo del gobierno siempre antes que lo del producto.
+> **En una frase.** `aquas compile` recorre cada [capa](../../GLOSSARY.md) en orden y junta en un grupo los archivos que terminarán en el mismo lugar de cada [arnés](../../GLOSSARY.md), con lo del gobierno siempre antes que lo del producto.
 
 ## Estás aquí
 
 ```mermaid
 flowchart LR
-  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> D[Sincronizar arnés]
+  A[Recolectar capas] --> B[Compilar archivos] --> C[Elegir arneses] --> R[Armar agentes] --> D[Sincronizar arnés]
   B -.-> T[Unir texto]
   B -.-> J[Fusionar JSON]
   B -.-> K[Copiar intacto]
   style A fill:#ffd54f,stroke:#333,stroke-width:3px,color:#000
 ```
 
-- [Recolectar capas](recolectar-capas.md): esta página.
-- [Compilar archivos](compilar-archivos.md): recibe los grupos que salen de aquí.
-- [Unir texto](unir-texto.md): une reglas en Markdown.
-- [Fusionar JSON](fusionar-json.md): fusiona configuración.
-- [Copiar intacto](compilar-archivos.md#copiar-intacto): copia skills.
-- [Elegir arneses](elegir-arneses.md): lee a qué arneses escribir.
-- [Sincronizar arnés](sincronizar-arnes.md): escribe en `.claude/`.
+- [Recolectar capas](collect-layers.md): esta página.
+- [Compilar archivos](compile-files.md): recibe los grupos que salen de aquí.
+- [Unir texto](join-text.md): une reglas en Markdown.
+- [Fusionar JSON](merge-json.md): fusiona configuración.
+- [Copiar intacto](compile-files.md#copiar-intacto): copia skills.
+- [Elegir arneses](choose-harnesses.md): lee a qué arneses escribir.
+- [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
+- [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.
 
 ## Lo que ya sabes
 
-En el [caso conductor](caso-conductor.md) hay dos `rules.md` en carpetas distintas que deben terminar en un solo archivo. Antes de unirlos, `canonc` necesita saber que son «el mismo archivo» y en qué orden van. Esta es la primera caja del mapa: todavía no une nada, solo ordena.
+En el [caso conductor](driving-case.md) hay dos `rules.md` en carpetas distintas que deben terminar en un solo archivo. Antes de unirlos, `aquas compile` necesita saber que son «el mismo archivo» y en qué orden van. Esta es la primera caja del mapa: todavía no une nada, solo ordena.
 
 ## Entrada
 
@@ -39,7 +40,7 @@ Cada capa tiene hasta tres subcarpetas. A cada una la llamamos **[sección](../.
 flowchart LR
   subgraph G["Capa de gobierno · se lee primero"]
     direction TB
-    g1[/"canon/human-communication/rules.md"/] ~~~ g0[/"canon/.borrador.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/saludo/SKILL.md"/]
+    g1[/"canon/human-communication/rules.md"/] ~~~ g0[/"canon/.draft.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/greeting/SKILL.md"/]
   end
   subgraph P["Capa de producto · se lee después"]
     direction TB
@@ -64,11 +65,11 @@ flowchart TD
     a2[/"1 · gobierno"/] --> c2[/"grupo"/]
     b2[/"2 · producto"/] --> c2
   end
-  subgraph K3["Grupo skills/saludo/SKILL.md · un aporte"]
+  subgraph K3["Grupo skills/greeting/SKILL.md · un aporte"]
     direction LR
     a3[/"1 · gobierno"/] --> c3[/"grupo"/]
   end
-  subgraph K4["canon/.borrador.md · se ignora"]
+  subgraph K4["canon/.draft.md · se ignora"]
     direction LR
     a4[/"empieza con punto"/] -. fuera .-> c4[/"ningún grupo"/]
   end
@@ -97,11 +98,11 @@ Se diseñó así para que el orden de los aportes salga del orden de lectura, si
 
 ## Cuándo se detiene
 
-Si al terminar no hay ningún grupo, `canonc` sale con código 2. Casi siempre significa que `-root` apunta a la carpeta equivocada. Paso 8 del caso conductor:
+Si al terminar no hay ningún grupo, `aquas compile` sale con código 2. Casi siempre significa que `-root` apunta a la carpeta equivocada. Paso 8 del caso conductor:
 
 ```text
-> canonc -root vacio
-error: no encontré archivos en "vacio": revisa -root
+> aquas compile -root empty
+error: no encontré archivos en "empty": revisa -root
 código de salida: 2
 ```
 
@@ -147,4 +148,4 @@ flowchart TD
 
 </details>
 
-**Siguiente:** [Compilar archivos](compilar-archivos.md). Recibe estos tres grupos y decide cómo combinar cada uno.
+**Siguiente:** [Compilar archivos](compile-files.md). Recibe estos tres grupos y decide cómo combinar cada uno.
