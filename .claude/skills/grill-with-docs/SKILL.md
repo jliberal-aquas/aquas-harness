@@ -68,9 +68,9 @@ _Avoid_: Purchase, transaction
  
 Rules: be opinionated (pick the best word, list others under `_Avoid_`); one or two sentences, defining what it IS; only project-specific terms, never general programming concepts; group under subheadings when clusters emerge.
  
-### ADRs — offer sparingly
+### ADRs — one per hard-to-reverse decision
  
-Offer an ADR only when all three are true: (1) hard to reverse, (2) surprising without context, (3) the result of a real trade-off. Format:
+Write an ADR whenever a decision is hard to reverse, in the same session it is made. A decision that lives only in the agent's memory or in a commit message is not documented. Format:
  
 ```md
 # {Short title of the decision}
