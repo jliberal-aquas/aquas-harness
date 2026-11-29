@@ -9,7 +9,7 @@ sources:
   - .aquas-governance/config/contracts/result.schema.json
   - .aquas-governance/config/contracts/task.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
-verified: 1c20b85
+verified: e1e2713
 ---
 
 # Validación de contratos
