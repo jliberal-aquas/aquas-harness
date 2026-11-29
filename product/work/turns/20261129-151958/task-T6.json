@@ -1,0 +1,32 @@
+{
+  "id": "T6",
+  "role": "auditor",
+  "goal": "Auditar el slice S1 de closing-check: que cada criterio AC1 a AC7 tenga evidencia real en los result de T2 a T5, que el cambio haga lo que pide el need y nada de scope_out (chequeos de implementer, qa y human-gate, settings.json, otros arneses, ediciones a mano en .claude/), y que no haya hallazgos hard abiertos.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6",
+    "AC7"
+  ],
+  "depends_on": [
+    "T4",
+    "T5",
+    "T7",
+    "T8"
+  ],
+  "inputs": [
+    "product/work/needs/1.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261129-151958/plan.json",
+    "product/work/turns/20261129-151958/result-T2.json",
+    "product/work/turns/20261129-151958/result-T3.json",
+    "product/work/turns/20261129-151958/result-T4.json",
+    "product/work/turns/20261129-151958/result-T5.json",
+    "product/work/turns/20261129-151958/result-T7.json",
+    "product/work/turns/20261129-151958/result-T8.json",
+    "skill audit"
+  ]
+}

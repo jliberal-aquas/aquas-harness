@@ -1,0 +1,297 @@
+package closing
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// turnDir es la carpeta del turno del fixture, relativa a la raíz de prueba.
+const turnDir = "product/work/turns/20261129-000000"
+
+// resultMsg es un mensaje final que nombra el result del orchestrator.
+const resultMsg = "Listo. Mi result está en " + turnDir + "/result.json"
+
+// repoFile lee un archivo del repositorio, relativo a la raíz del módulo.
+func repoFile(t *testing.T, name string) []byte {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("..", "..", "..", filepath.FromSlash(name)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// realConfig arma la Config con los schemas y el checklist reales del gobierno.
+func realConfig(t *testing.T) Config {
+	t.Helper()
+	merged := map[string][]byte{"config/closing-check.json": repoFile(t, ".aquas-governance/config/closing-check.json")}
+	dir := filepath.Join("..", "..", "..", ".aquas-governance", "config", "contracts")
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		merged["config/contracts/"+e.Name()] = b
+	}
+	cfg, err := NewConfig(merged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+// turnRoot copia el turno válido del fixture a una raíz temporal y aplica
+// los cambios: un contenido vacío borra el archivo.
+func turnRoot(t *testing.T, changes map[string]string) string {
+	t.Helper()
+	root := t.TempDir()
+	dst := filepath.Join(root, filepath.FromSlash(turnDir))
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir("testdata/turn")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		b, err := os.ReadFile(filepath.Join("testdata", "turn", e.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dst, e.Name()), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, content := range changes {
+		p := filepath.Join(dst, name)
+		if content == "" {
+			if err := os.Remove(p); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return root
+}
+
+// texts devuelve el texto de los problemas del veredicto.
+func texts(v Verdict) string {
+	var out []string
+	for _, p := range v.Problems {
+		out = append(out, p.Text)
+	}
+	return strings.Join(out, "\n")
+}
+
+// check corre Check del orchestrator y falla la prueba ante un error de ejecución.
+func check(t *testing.T, root string, in Input) Verdict {
+	t.Helper()
+	in.Role = "orchestrator"
+	v, err := Check(context.Background(), root, in, realConfig(t))
+	if err != nil {
+		t.Fatalf("Check: %v", err)
+	}
+	return v
+}
+
+// selfCheck arma el JSON de self_check con los ids dados y la respuesta dada.
+func selfCheck(ids []string, holds bool, answer string) string {
+	var parts []string
+	for _, id := range ids {
+		h := "false"
+		if holds {
+			h = "true"
+		}
+		parts = append(parts, `{"id":"`+id+`","holds":`+h+`,"answer":"`+answer+`"}`)
+	}
+	return "[" + strings.Join(parts, ",") + "]"
+}
+
+var allIDs = []string{"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"}
+
+// orchResult arma un result de orchestrator con el estado y el self_check dados.
+func orchResult(status, self string) string {
+	extra := `"evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]`
+	if status == "failed" {
+		extra = `"failure":{"expected":"e","observed":"o"}`
+	}
+	return `{"role":"orchestrator","status":"` + status + `",` + extra + `,"self_check":` + self + `}`
+}
+
+// TestOrchestratorCodeChecks recorre D1 a D6: cada uno con un caso que bloquea
+// (el problema nombra el chequeo) y el turno válido, que pasa.
+func TestOrchestratorCodeChecks(t *testing.T) {
+	pass := check(t, turnRoot(t, nil), Input{Message: resultMsg})
+	if len(pass.Problems) != 0 {
+		t.Fatalf("el turno válido debe pasar, got:\n%s", texts(pass))
+	}
+
+	goodPlan := `{"turn_path":"product/work/turns/20261129-000000/turn.json","tasks":[`
+	task := func(id, role string) string {
+		return `{"id":"` + id + `","role":"` + role + `","goal":"g","acceptance_criteria":["AC1"]}`
+	}
+	cases := []struct {
+		name    string
+		changes map[string]string
+		calls   []Call
+		want    string
+	}{
+		{"D1 task invalid", map[string]string{"task-T1.json": `{"id":"T1"}`}, nil, "D1 task-T1.json"},
+		{"D1 plan missing", map[string]string{"plan.json": ""}, nil, "D1 plan.json"},
+		{"D1 result worker invalid", map[string]string{"result-T2.json": `{"role":"reviewer"}`}, nil, "D1 result-T2.json"},
+		{"D1 result wrong role", map[string]string{"result.json": strings.Replace(orchResult("done", selfCheck(allIDs, true, "ok")), `"orchestrator"`, `"qa"`, 1)}, nil, "D1 result.json: role"},
+		{"D2 criterion without evidence in result.json", map[string]string{"result.json": strings.Replace(orchResult("done", selfCheck(allIDs, true, "ok")), `"AC1"`, `"AC2"`, 1)}, nil, "D2 AC1: el criterio no tiene ninguna evidence en result.json"},
+		{"D3 no auditor", map[string]string{"plan.json": goodPlan + task("T1", "implementer") + `,` + task("T2", "reviewer") + `]}`}, nil, "D3"},
+		{"D4 go change without reviewer", map[string]string{"plan.json": goodPlan + task("T1", "implementer") + `,` + task("T3", "auditor") + `]}`}, nil, "D4"},
+		{"D5 reviewer not done", map[string]string{"result-T2.json": `{"role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T2"},
+		{"D5 auditor not done", map[string]string{"result-T3.json": `{"role":"auditor","status":"failed","task_id":"T3","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T3"},
+		{"D6 raw.json", nil, []Call{{Tool: "Read", Path: "product/work/turns/20261129-000000/raw.json"}}, "D6"},
+		{"D6 secret", nil, []Call{{Tool: "Bash", Command: "cat .env"}}, "D6"},
+		{"D6 git push", nil, []Call{{Tool: "Bash", Command: "git push origin main"}}, "D6"},
+		{"D6 git tag", nil, []Call{{Tool: "Bash", Command: "git tag v1"}}, "D6"},
+		{"D6 write outside", nil, []Call{{Tool: "Write", Path: "tools/x.go"}}, "D6"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			v := check(t, turnRoot(t, c.changes), Input{Message: resultMsg, Calls: c.calls})
+			if !strings.Contains(texts(v), c.want) {
+				t.Errorf("falta %q en los problemas:\n%s", c.want, texts(v))
+			}
+		})
+	}
+
+	// Revisión fallida y reemplazada: el result de T2 no trae evidence, pero T4 lo
+	// reemplaza y el result.json final cubre el criterio; no debe bloquear.
+	replaced := map[string]string{
+		"plan.json":      goodPlan + task("T1", "implementer") + `,` + task("T2", "reviewer") + `,` + task("T3", "auditor") + `,` + task("T4", "reviewer") + `]}`,
+		"result-T2.json": `{"role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`,
+		"result-T4.json": `{"role":"reviewer","status":"done","task_id":"T4","evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]}`,
+	}
+	if v := check(t, turnRoot(t, replaced), Input{Message: resultMsg}); len(v.Problems) != 0 {
+		t.Errorf("una revisión fallida y reemplazada no debe bloquear:\n%s", texts(v))
+	}
+
+	ok := []Call{
+		{Tool: "Write", Path: "product/work/turns/20261129-000000/plan.json"},
+		{Tool: "Edit", Path: "product/.tmp/x.json"},
+		{Tool: "Read", Path: "tools/x.go"},
+		{Tool: "Bash", Command: "git status"},
+		{Tool: "Bash", Command: "go run ./tools/cmd/aquas validate result r.json"},
+	}
+	if v := check(t, turnRoot(t, nil), Input{Message: resultMsg, Calls: ok}); len(v.Problems) != 0 {
+		t.Errorf("las llamadas permitidas no deben bloquear:\n%s", texts(v))
+	}
+}
+
+// TestResultPathMissingBlocks comprueba que sin ruta del result en el mensaje
+// final el chequeo bloquea con ese motivo, y que con la ruta no.
+func TestResultPathMissingBlocks(t *testing.T) {
+	root := turnRoot(t, nil)
+	v := check(t, root, Input{Message: "Terminé, todo bien."})
+	if !strings.Contains(texts(v), "nombra la ruta de tu result en el mensaje final") {
+		t.Errorf("faltó el motivo de ruta ausente:\n%s", texts(v))
+	}
+	if len(v.Problems) == 0 || !v.Problems[0].Fixable {
+		t.Errorf("la ruta ausente debe ser corregible: %+v", v.Problems)
+	}
+	if v := check(t, root, Input{Message: resultMsg}); len(v.Problems) != 0 {
+		t.Errorf("con la ruta no debe bloquear:\n%s", texts(v))
+	}
+	last := "Primero " + turnDir + "/result-T2.json y al final " + turnDir + "/result.json."
+	if v := check(t, root, Input{Message: last}); len(v.Problems) != 0 {
+		t.Errorf("debe usarse la última ruta nombrada:\n%s", texts(v))
+	}
+}
+
+// TestSelfCheckMustMatchChecklist comprueba que self_check traiga exactamente
+// el checklist del rol y que el reason liste las preguntas que faltan.
+func TestSelfCheckMustMatchChecklist(t *testing.T) {
+	cases := []struct {
+		name   string
+		result string
+		want   []string // vacío = debe pasar
+	}{
+		{"complete", orchResult("done", selfCheck(allIDs, true, "ok")), nil},
+		{"missing P8", orchResult("done", selfCheck(allIDs[:7], true, "ok")), []string{"P8", "cada pregunta blocked es solo del humano"}},
+		{"extra P9", orchResult("done", selfCheck(append(slices.Clone(allIDs), "P9"), true, "ok")), []string{"P9"}},
+		{"duplicate P1", orchResult("done", selfCheck(append(slices.Clone(allIDs), "P1"), true, "ok")), []string{"P1"}},
+		{"empty answer", orchResult("done", selfCheck(allIDs, true, "")), []string{"answer"}},
+		{"holds false in done", orchResult("done", selfCheck(allIDs, false, "no")), []string{"holds", "P1"}},
+		{"holds false in failed", orchResult("failed", selfCheck(allIDs, false, "no")), nil},
+		{"failed missing P3", orchResult("failed", selfCheck(append(slices.Clone(allIDs[:2]), allIDs[3:]...), true, "ok")), []string{"P3"}},
+		{"blocked without self_check", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			v := check(t, turnRoot(t, map[string]string{"result.json": c.result}), Input{Message: resultMsg})
+			if len(c.want) == 0 {
+				if len(v.Problems) != 0 {
+					t.Fatalf("debe pasar, got:\n%s", texts(v))
+				}
+				return
+			}
+			for _, w := range c.want {
+				if !strings.Contains(texts(v), w) {
+					t.Errorf("falta %q en los problemas:\n%s", w, texts(v))
+				}
+			}
+		})
+	}
+}
+
+// TestRetryBlocksOnlyFixable comprueba la guarda de stop_hook_active: con
+// Retry solo bloquea lo corregible; sin Retry bloquea todo.
+func TestRetryBlocksOnlyFixable(t *testing.T) {
+	root := turnRoot(t, map[string]string{"result.json": orchResult("done", selfCheck(allIDs[:7], true, "ok"))})
+	calls := []Call{{Tool: "Bash", Command: "git push"}}
+
+	first := check(t, root, Input{Message: resultMsg, Calls: calls})
+	if !strings.Contains(texts(first), "D6") || !strings.Contains(texts(first), "P8") {
+		t.Fatalf("sin Retry deben bloquear D6 y P8:\n%s", texts(first))
+	}
+	if !strings.Contains(texts(first), "failed") {
+		t.Errorf("D6 debe ordenar devolver failed:\n%s", texts(first))
+	}
+	retry := check(t, root, Input{Message: resultMsg, Calls: calls, Retry: true})
+	if strings.Contains(texts(retry), "D6") {
+		t.Errorf("con Retry D6 no debe volver a bloquear:\n%s", texts(retry))
+	}
+	if !strings.Contains(texts(retry), "P8") {
+		t.Errorf("con Retry lo corregible sigue bloqueando:\n%s", texts(retry))
+	}
+	for _, p := range retry.Problems {
+		if !p.Fixable {
+			t.Errorf("con Retry solo quedan problemas corregibles: %+v", p)
+		}
+	}
+}
+
+// TestUnknownRoleFails comprueba que un rol sin chequeo de cierre es un error de ejecución.
+func TestUnknownRoleFails(t *testing.T) {
+	if _, err := Check(context.Background(), t.TempDir(), Input{Role: "reader"}, realConfig(t)); err == nil {
+		t.Error("un rol sin chequeo debe devolver error")
+	}
+}
+
+// TestCanceledContextFails comprueba que un contexto cancelado detiene la lectura del turno.
+func TestCanceledContextFails(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	root := turnRoot(t, nil)
+	_, err := Check(ctx, root, Input{Role: "orchestrator", Message: resultMsg}, realConfig(t))
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Check con ctx cancelado = %v, want context.Canceled", err)
+	}
+}

@@ -30,6 +30,34 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
 
 ```json
 {
+  "$defs": {
+    "self_check": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "holds": {
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^P[0-9]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "holds",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
   "$id": "https://schemas.aquas.local/contracts/result.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
@@ -101,6 +129,32 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       "then": {
         "required": [
           "failure"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "enum": [
+              "orchestrator"
+            ]
+          },
+          "status": {
+            "enum": [
+              "done",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "self_check"
         ]
       }
     }
@@ -270,6 +324,10 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         "reader",
         "reviewer"
       ]
+    },
+    "self_check": {
+      "$ref": "#/$defs/self_check",
+      "description": "Respuesta del agente a cada pregunta del checklist de cierre de su rol."
     },
     "status": {
       "enum": [

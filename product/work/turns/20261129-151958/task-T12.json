@@ -1,0 +1,18 @@
+{
+  "id": "T12",
+  "role": "qa",
+  "goal": "Reejecutar go vet ./tools/... y go test ./tools/... y confirmar que el rojo de T11 en TestOrchestratorCodeChecks fue real por el caso de la revisión fallida y reemplazada, y que el caso sin evidence en result.json sigue bloqueando. Leer solo los inputs salvo que haga falta; datos de prueba en product/.tmp/; no cambiar código.",
+  "acceptance_criteria": [
+    "AC3"
+  ],
+  "depends_on": [
+    "T11"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-151958/task-T11.json",
+    "product/work/turns/20261129-151958/result-T11.json",
+    "tools/internal/closing/orchestrator.go (función turnVerdicts, chequeo D2)",
+    "tools/internal/closing/closing_test.go (TestOrchestratorCodeChecks)",
+    "tools/internal/closing/testdata/turn/"
+  ]
+}

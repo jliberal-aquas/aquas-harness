@@ -1,0 +1,50 @@
+{
+  "role": "qa",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v ./tools/internal/canon -run 'TestAtlasEventsCompileToStopHook|TestChecklistRenderedInAgent|TestInvalidEventOrCheckFails'; grep -c '^hooks' .claude/agents/*.md; grep -n 'P1\\|P8' .claude/agents/orchestrator.md",
+      "output": "--- PASS: TestAtlasEventsCompileToStopHook / --- PASS: TestChecklistRenderedInAgent / --- PASS: TestInvalidEventOrCheckFails / ok aquas-tools/tools/internal/canon. Cabecera hooks solo en orchestrator.md (1); architect, auditor, human-gate, implementer, qa, reader y reviewer: 0 (rol sin events no recibe hooks). orchestrator.md linea 36 '**P1** la evidencia prueba el criterio' y linea 43 '**P8** cada pregunta blocked es solo del humano'. Rojo de T2 real por el criterio: las salidas rojas de result-T2 son FAIL de pruebas, sin 'build failed' ni 'undefined' en el texto completo de los 5 rojos."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "hook -root product/.tmp/qa4/root2 con SubagentStop y mensaje que nombra product/work/turns/20261129-999999/result.json (turno valido copiado del fixture); y sin ruta; y arnes, rol y chequeo desconocidos",
+      "output": "pasa: stdout vacio, exit=0. Sin ruta: {\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aun no puedes terminar.\n- nombra la ruta de tu result en el mensaje final\"} exit=0. Arnes 'nope': stdout vacio, stderr 'error: el arnés \"nope\" no tiene adaptador (soportados: claude-code)', exit=1. Rol 'nope': stderr 'error: el rol \"nope\" no tiene chequeo de cierre', exit=1. Chequeo 'nope': stderr 'error: chequeo desconocido \"nope\" (único: closing-check)', exit=1. Ninguno escribe decision ni sale con 2. Nota: la ruta nombrada debe ser product/work/turns/<8 digitos>-<6 digitos>/result.json (regex resultRef); una ruta en product/.tmp cuenta como ausente."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 ./tools/internal/closing; hook con transcript de product/.tmp/qa4 (raw.jsonl) y transcript real modificado (mod.jsonl)",
+      "output": "go test ./tools/... : ok aquas-tools/tools/internal/closing 1.598s (TestOrchestratorCodeChecks, TestResultPathMissingBlocks, TestUnknownRoleFails pasan). Hook sobre transcript con Read de .../raw.json: 'D6 el transcript muestra: tocó raw.json (Read product/work/turns/x/raw.json)'. Sobre copia del transcript real de subagente con Write en .claude/, Edit en tools/, Read de raw.json y Bash git push: D6 lista cada una con su ruta o comando. Transcript real sin modificar: sin D6."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "python product/.tmp/qa4/run.py <transcript real agent-a1b699f959ce782f1.jsonl> product/.tmp/qa4/mod.jsonl; hook sobre original y sobre mod.jsonl (contraste de T2 sobre el formato JSONL del transcript)",
+      "output": "El transcript real de esta sesion (subagents/agent-a1b699f959ce782f1.jsonl, 15 Bash, 1 Write, 1 Read, 2 Edit, WebFetch, ToolSearch, SubagentHandback, mas registros no-mensaje: attachment, shape, records, params) se lee sin error. Las llamadas Write, Edit, Read y Bash se extraen con herramienta, file_path y command correctos (verificado porque D6 las reporta con el valor sustituido en mod.jsonl). Los registros sin message se ignoran. Limite: el fixture tools/internal/adapter/testdata/subagent-stop.json y agent-transcript.jsonl siguen siendo sinteticos (T2 tiene razon); lo que se confirmo es el formato del transcript, no el JSON de stdin de un SubagentStop real; esos campos (agent_transcript_path, last_assistant_message, stop_hook_active) salen solo de la documentacion."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate result product/.tmp/qa4/o-done.json | o-failed.json | o-blocked.json (orchestrator sin self_check)",
+      "output": "done sin self_check: inválido ... 'allOf' failed - missing property 'self_check', exit=1. failed sin self_check: igual, exit=1. blocked sin self_check: válido (result), exit=0. go test TestResultSelfCheckRequiredForOrchestrator y TestSelfCheckMustMatchChecklist pasan. Con 7 de 8 self_check el hook responde: 'self_check: faltan estas preguntas del checklist: P8 «cada pregunta blocked es solo del humano»'."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "hook con -root product/.tmp/qa4/root2, transcript con raw.json, stop_hook_active false y true; y result con 7 self_check con stop_hook_active true",
+      "output": "active=false: bloquea con 'D6 ... tocó raw.json'. active=true: stdout vacio, exit=0 (D6 no vuelve a bloquear). active=true con self_check incompleto: bloquea solo con el motivo de self_check (corregible), sin D6. go test TestRetryBlocksOnlyFixable pasa."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; git status --short .claude; ls .aquas-governance/canon/architecture-directives .claude/rules/architecture-directives",
+      "output": "compile-check: salida sin lineas distintas de 'sin cambios', exit=0, es decir .claude/ coincide byte a byte con lo que compila el canon (sin ediciones a mano). git status .claude: M agents/{architect,auditor,implementer,orchestrator,qa,reader,reviewer}.md, aquas/contracts/result.schema.json, skills/orchestrate/SKILL.md; ?? aquas/closing-check.json y rules/architecture-directives/; los 9 modificados salen de aquas compile. Ambos rules.md existen."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check; git diff de agents/orchestrator.md y skills/orchestrate/SKILL.md; ls docs/closing-check",
+      "output": "go vet exit=0. go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs (test=0). compile-check=0. docs check: '46 páginas revisadas, 44 hallazgos', exit 1: los 44 son 'desactualizada: las fuentes cambiaron después de <commit> (sin commit: M <archivo>)' (conteo 44 de 44; 0 hallazgos de otro tipo: sin enlaces rotos, cajas sin enlace, menciones sin definir ni código sin página), y solo se resuelven con commit. orchestrator.md y SKILL.md dicen 'nombra la ruta de tu result' y 'llenas/llena self_check' antes de terminar. docs/closing-check/README.md existe. AC7 por tanto NO pasa mientras docs check salga con 1; lo bloquea el estado sin commit, no un defecto del contenido."
+    }
+  ],
+  "artifacts": [
+    "product/.tmp/qa4/"
+  ]
+}

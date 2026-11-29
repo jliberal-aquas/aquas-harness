@@ -1,0 +1,1 @@
+{"role":"auditor","status":"done","task_id":"T3","evidence":[{"criterion_id":"AC1","command":"go test ./...","output":"ok"}]}

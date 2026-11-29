@@ -147,3 +147,84 @@ func TestAgentOrphanIsWarned(t *testing.T) {
 		t.Error("el huérfano no debía borrarse")
 	}
 }
+
+// eventsAtlas es rosterAtlas con el rol reader declarando finish: closing-check.
+var eventsAtlas = strings.Replace(rosterAtlas, `"effort": "low", "harness"`, `"effort": "low", "events": {"finish": "closing-check"}, "harness"`, 1)
+
+// checklistFile es un checklist con dos preguntas para reader.
+const checklistFile = `{"reader": [{"id": "P1", "question": "¿cumpliste lo uno?"}, {"id": "P2", "question": "lo dos"}]}`
+
+// eventsRoster es el roster válido con eventos y checklist, con los cambios dados.
+func eventsRoster(changes map[string]string) map[string]string {
+	files := roster(map[string]string{
+		".aquas-governance/agents/atlas.json":         eventsAtlas,
+		".aquas-governance/config/closing-check.json": checklistFile,
+	})
+	for k, v := range changes {
+		if v == "" {
+			delete(files, k)
+			continue
+		}
+		files[k] = v
+	}
+	return files
+}
+
+// TestAtlasEventsCompileToStopHook comprueba que finish: closing-check se
+// compile a hooks > Stop en la cabecera del agente y que un rol sin events no recibe hooks.
+func TestAtlasEventsCompileToStopHook(t *testing.T) {
+	dir := tree(t, eventsRoster(nil))
+	run(t, dir)
+	reader := read(t, dir, ".claude/agents/reader.md")
+	want := "hooks:\n  Stop:\n    - hooks:\n        - type: command\n          command: " +
+		`"go run -C \"${CLAUDE_PROJECT_DIR}\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check"` + "\n---\n"
+	if !strings.Contains(reader, want) {
+		t.Errorf("reader.md: falta la cabecera de hooks:\nwant %q\n%s", want, reader)
+	}
+	if gate := read(t, dir, ".claude/agents/gate.md"); strings.Contains(gate, "hooks:") {
+		t.Errorf("un rol sin events no recibe hooks:\n%s", gate)
+	}
+}
+
+// TestChecklistRenderedInAgent comprueba la sección Checklist de cierre con las preguntas del rol.
+func TestChecklistRenderedInAgent(t *testing.T) {
+	dir := tree(t, eventsRoster(nil))
+	run(t, dir)
+	reader := read(t, dir, ".claude/agents/reader.md")
+	for _, want := range []string{"## Checklist de cierre", "- **P1** ¿cumpliste lo uno?", "- **P2** lo dos"} {
+		if !strings.Contains(reader, want) {
+			t.Errorf("reader.md: falta %q:\n%s", want, reader)
+		}
+	}
+	if gate := read(t, dir, ".claude/agents/gate.md"); strings.Contains(gate, "Checklist de cierre") {
+		t.Errorf("un rol sin events no recibe checklist:\n%s", gate)
+	}
+}
+
+// TestInvalidEventOrCheckFails comprueba que un evento sin traducción, un chequeo
+// desconocido o un rol sin checklist fallen con el rol y el problema, sin escribir nada.
+func TestInvalidEventOrCheckFails(t *testing.T) {
+	cases := []struct {
+		name    string
+		changes map[string]string
+		wantErr string
+	}{
+		{"untranslated event", map[string]string{".aquas-governance/agents/atlas.json": strings.Replace(eventsAtlas, `"finish"`, `"start"`, 1)}, `rol "reader": el arnés "claude-code" no traduce el evento "start"`},
+		{"unknown check", map[string]string{".aquas-governance/agents/atlas.json": strings.Replace(eventsAtlas, `"closing-check"`, `"other-check"`, 1)}, `rol "reader": el chequeo "other-check" no existe`},
+		{"no checklist file", map[string]string{".aquas-governance/config/closing-check.json": ""}, `rol "reader": closing-check sin checklist`},
+		{"role without checklist", map[string]string{".aquas-governance/config/closing-check.json": `{"gate": [{"id": "P1", "question": "q"}]}`}, `rol "reader": closing-check sin checklist`},
+		{"bad question id", map[string]string{".aquas-governance/config/closing-check.json": `{"reader": [{"id": "x", "question": "q"}]}`}, `pregunta "x"`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := tree(t, eventsRoster(c.changes))
+			_, err := Run(dir, false, &bytes.Buffer{})
+			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
+				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
+			}
+			if exists(dir, ".claude/settings.json") {
+				t.Error("con un atlas inválido no debe escribirse nada")
+			}
+		})
+	}
+}

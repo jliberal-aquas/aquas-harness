@@ -114,6 +114,20 @@ _Avoid_: on hold, pendiente, bandeja
 La fila del backlog que cierra una feature cuando terminan todos sus slices: pruebas integrales, QA adversarial y revisión del arquitecto.
 _Avoid_: cierre, aprobación, QA final
 
+## Chequeo de cierre
+
+**Chequeo de cierre**:
+Lo que corre cuando un agente intenta terminar. Primero van los chequeos por código, que bloquean con el error exacto, y después el checklist de cierre.
+_Avoid_: hook, stop hook, recordatorio
+
+**Checklist de cierre**:
+Las preguntas sobre lo que el código no puede juzgar. El agente las responde en `self_check` antes de terminar.
+_Avoid_: autoevaluación, recordatorio, lista de verificación
+
+**Adaptador**:
+La pieza del binario `aquas` que traduce entre un arnés y la lógica central: lee lo que el arnés manda y responde en su formato.
+_Avoid_: wrapper, walker, shim
+
 ## Documentación de capacidades
 
 **Capacidad**:

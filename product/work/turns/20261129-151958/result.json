@@ -1,0 +1,83 @@
+{
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    "product/work/turns/20261129-151958/plan.json",
+    "product/work/turns/20261129-151958/task-T2.json",
+    "product/work/turns/20261129-151958/task-T3.json",
+    "product/work/turns/20261129-151958/task-T4.json",
+    "product/work/turns/20261129-151958/task-T5.json",
+    "product/work/turns/20261129-151958/task-T6.json",
+    "product/work/turns/20261129-151958/task-T7.json",
+    "product/work/turns/20261129-151958/task-T8.json",
+    "product/work/turns/20261129-151958/task-T9.json",
+    "product/work/turns/20261129-151958/task-T10.json",
+    "product/work/turns/20261129-151958/result-T2.json",
+    "product/work/turns/20261129-151958/result-T3.json",
+    "product/work/turns/20261129-151958/result-T4.json",
+    "product/work/turns/20261129-151958/result-T5.json",
+    "product/work/turns/20261129-151958/result-T6.json",
+    "product/work/turns/20261129-151958/result-T7.json",
+    "product/work/turns/20261129-151958/result-T8.json",
+    "product/work/turns/20261129-151958/result-T9.json",
+    "product/work/turns/20261129-151958/result-T10.json",
+    "product/work/turns/20261129-151958/task-T11.json",
+    "product/work/turns/20261129-151958/task-T12.json",
+    "product/work/turns/20261129-151958/task-T13.json",
+    "product/work/turns/20261129-151958/task-T14.json",
+    "product/work/turns/20261129-151958/result-T11.json",
+    "product/work/turns/20261129-151958/result-T12.json",
+    "product/work/turns/20261129-151958/result-T13.json",
+    "product/work/turns/20261129-151958/result-T14.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "auditor T10 (result-T10.json) reejecutó aquas compile y las pruebas TestAtlasEventsCompileToStopHook, TestChecklistRenderedInAgent y TestInvalidEventOrCheckFails",
+      "output": "AC1 se sostiene al reejecutar: .claude/agents/orchestrator.md trae hooks > Stop con el comando aquas hook -harness claude-code -role orchestrator closing-check y la sección Checklist de cierre con P1 a P8; ver result-T10.json."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "qa T4: aquas hook -root product/.tmp/qa4/root2 con SubagentStop que pasa, sin ruta, y con arnés, rol o chequeo 'nope'",
+      "output": "pasa: stdout vacío, exit=0. Sin ruta: {\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aun no puedes terminar.\n- nombra la ruta de tu result en el mensaje final\"} exit=0. Arnés, rol o chequeo desconocidos: error en stderr, exit=1, sin decision, nunca 2."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "implementer T11: go test ./internal/closing/ antes y después del cambio de D2; reviewer T13 y auditor T14 sobre el diff",
+      "output": "Antes: --- FAIL: TestOrchestratorCodeChecks/D2_criterion_without_evidence_in_result.json: falta \"D2 AC1: el criterio no tiene ninguna evidence en result.json\"; closing_test.go:183: una revisión fallida (reemplazada) bloqueaba. Después: ok aquas-tools/tools/internal/closing y go test ./tools/... en verde. T13 done sin hallazgos hard; T14 done sin hallazgos hard. El rojo no lo reejecutó QA (T12): se le negó el permiso para copiar y mutar código en product/.tmp; queda aceptado por la salida registrada en T11."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "qa T4 y auditor T10: aquas validate result sobre result de orchestrator done sin self_check y blocked sin él; TestSelfCheckMustMatchChecklist",
+      "output": "done sin self_check rechazado, blocked sin él válido; el chequeo lista las preguntas que faltan; ver result-T4.json y result-T10.json."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "TestRetryBlocksOnlyFixable (go test ./tools/...) y hook con stop_hook_active true y false en qa T4",
+      "output": "con Retry true solo bloquean los problemas corregibles; D6 no vuelve a bloquear; con false bloquean ambos. go test ./tools/...: ok en todos los paquetes."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check (orquestador)",
+      "output": "sin cambios     .claude/rules/architecture-directives/rules.md ... compile=0 (todos los archivos de .claude/ sin cambios respecto de aquas compile)."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet=0; go test ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs; compile=0; docs check: «46 páginas revisadas, 45 hallazgos», exit status 1; los 45 son «desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)». AC7 NO cumplido."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q3",
+      "question": "¿Listo para commit?",
+      "context": "La ronda de corrección del chequeo de evidencia (D2) quedó implementada y auditada (result-T14.json, done, sin hallazgos hard): D2 mira solo el result.json final del orquestador y exige evidence por cada criterio, que toma de la unión de acceptance_criteria de plan.json porque la carpeta del turno no enlaza el need. AC1 a AC6 siguen con evidencia; go vet, go test ./tools/... y aquas compile -check pasan. Falta solo AC7: aquas docs check sale con 1 por 45 hallazgos de vigencia que dependen del commit. Dos avisos para ese paso: docs/closing-check/README.md, línea 108, todavía describe el D2 anterior («cada criterio de cada tarea tiene evidence»), y conviene corregirla al actualizar la vigencia; el rojo de T11 no se reejecutó en QA por un permiso denegado.",
+      "why": "Según answer-1.json, el human-gate hace el commit, actualiza la vigencia de las páginas y devuelve la salida de aquas docs check para cerrar AC7 en done.",
+      "recommendation": "Sí: commit del slice S1, corregir la línea 108 de docs/closing-check/README.md junto con la vigencia, y pasarme la salida de aquas docs check para cerrar en done.",
+      "options": [
+        "listo para commit"
+      ]
+    }
+  ],
+  "findings": []
+}

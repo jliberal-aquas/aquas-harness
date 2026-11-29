@@ -1,0 +1,71 @@
+[
+  {
+    "id": 1,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S1",
+    "created_at": "2026-11-29T15:36:48Z",
+    "priority": 1,
+    "status": "in_progress",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "product/work/turns/20261129-151958/turn.json"
+    ]
+  },
+  {
+    "id": 2,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S2",
+    "created_at": "2026-11-29T15:36:48Z",
+    "priority": 2,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "product/work/turns/20261129-151958/turn.json"
+    ]
+  },
+  {
+    "id": 3,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S3",
+    "created_at": "2026-11-29T15:36:49Z",
+    "priority": 3,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "product/work/turns/20261129-151958/turn.json"
+    ]
+  },
+  {
+    "id": 4,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S4",
+    "created_at": "2026-11-29T15:36:49Z",
+    "priority": 4,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "product/work/turns/20261129-151958/turn.json"
+    ]
+  },
+  {
+    "id": 5,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T17:16:31Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  }
+]

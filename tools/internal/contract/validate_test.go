@@ -120,3 +120,38 @@ func TestTypes(t *testing.T) {
 		t.Errorf("got %s, want %s", got, want)
 	}
 }
+
+// TestResultSelfCheckRequiredForOrchestrator comprueba que un result de
+// orchestrator en done o failed exija self_check, y que uno blocked no.
+func TestResultSelfCheckRequiredForOrchestrator(t *testing.T) {
+	schemas := canonSchemas(t)
+	sc := `"self_check":[{"id":"P1","holds":true,"answer":"a"}]`
+	ev := `"evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]`
+	fail := `"failure":{"expected":"e","observed":"o"}`
+	q := `"questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]`
+	cases := []struct {
+		name, doc, wantErr string
+	}{
+		{"done without self_check", `{"role":"orchestrator","status":"done",` + ev + `}`, "self_check"},
+		{"failed without self_check", `{"role":"orchestrator","status":"failed",` + fail + `}`, "self_check"},
+		{"done with self_check", `{"role":"orchestrator","status":"done",` + ev + `,` + sc + `}`, ""},
+		{"failed with self_check", `{"role":"orchestrator","status":"failed",` + fail + `,` + sc + `}`, ""},
+		{"blocked without self_check", `{"role":"orchestrator","status":"blocked",` + q + `}`, ""},
+		{"qa done without self_check", `{"role":"qa","status":"done",` + ev + `}`, ""},
+		{"empty self_check", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[]}`, "self_check"},
+		{"self_check bad id", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"x","holds":true,"answer":"a"}]}`, "id"},
+		{"self_check empty answer", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":""}]}`, "answer"},
+		{"self_check extra field", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":"a","x":1}]}`, "x"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := Validate(schemas, "result", []byte(c.doc))
+			switch {
+			case c.wantErr == "" && err != nil:
+				t.Fatalf("debe pasar, got %v", err)
+			case c.wantErr != "" && (err == nil || !strings.Contains(err.Error(), c.wantErr)):
+				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
+			}
+		})
+	}
+}

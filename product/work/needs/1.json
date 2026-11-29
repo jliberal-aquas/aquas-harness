@@ -1,0 +1,56 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "goal": "Mecanismo común y chequeo de cierre del orchestrator: evento neutral finish en el atlas, aquas compile lo traduce a un hook Stop en la cabecera del agente de Claude Code, el adaptador claude-code y el subcomando aquas hook en el binario, la capa de código D1 a D6, el checklist P1 a P8 con self_check obligatorio en el schema result y la regla nueva del canon architecture-directives.",
+  "scope_in": [
+    ".aquas-governance/agents/atlas.json: campo events; orchestrator declara finish: closing-check",
+    ".aquas-governance/config/closing-check.json con el checklist P1 a P8 del orchestrator",
+    ".aquas-governance/config/contracts/result.schema.json: $defs.self_check y obligatorio para orchestrator en done o failed",
+    "tools/internal/canon: events y plantilla de comando en la fila claude-code, hooks Stop y sección Checklist de cierre en renderAgent, validación en checkAtlas",
+    "tools/internal/closing: Input, Verdict, Check, capa de código del orchestrator D1 a D6, comparación de self_check y guarda Retry",
+    "tools/internal/adapter: tabla adapters y adaptador claude-code de Stop y SubagentStop",
+    "tools/cmd/aquas/main.go: subcomando aquas hook",
+    ".aquas-governance/canon/architecture-directives/rules.md",
+    ".aquas-governance/agents/orchestrator.md y .aquas-governance/skills/orchestrate/SKILL.md: nombrar la ruta del result en el mensaje final y llenar self_check",
+    "docs/closing-check/README.md creada con la skill capability-docs",
+    "aquas compile para regenerar .claude/"
+  ],
+  "scope_out": [
+    "Chequeo de cierre de implementer, qa y human-gate (S2, S3, S4)",
+    "Hook en .claude/settings.json para el default_agent (S4)",
+    "Adaptadores de otros arneses",
+    "Editar a mano cualquier archivo de .claude/",
+    "Chequeo para architect, reviewer, auditor o reader"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Con orchestrator declarando events finish: closing-check, aquas compile escribe en .claude/agents/orchestrator.md una cabecera hooks > Stop con el comando aquas hook -harness claude-code -role orchestrator closing-check y la sección Checklist de cierre con P1 a P8; un rol sin events no recibe hooks; un evento que el arnés no traduce, un chequeo desconocido o un rol con closing-check sin checklist hacen fallar aquas compile con el rol y el problema en el error."
+    },
+    {
+      "id": "AC2",
+      "criterion": "aquas hook -harness claude-code -role orchestrator closing-check lee un JSON de SubagentStop por stdin y, si algo falla, escribe {decision: block, reason} con cada problema y su error exacto; si todo pasa, no escribe nada y sale con 0. Arnés, rol o chequeo desconocidos dan error en stderr, sin decision y con salida 1, nunca 2."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Cada chequeo D1 a D6 del orchestrator tiene un caso que bloquea y uno que pasa: contratos inválidos de la carpeta del turno, criterio sin evidence, falta auditor done, cambio Go sin reviewer done, último result de reviewer o auditor no done, y transcript con raw.json, secreto, git push, git tag o escritura fuera de product/work/ y product/.tmp/. Si el mensaje final no nombra la ruta del result, bloquea con ese motivo."
+    },
+    {
+      "id": "AC4",
+      "criterion": "aquas validate result rechaza un result de orchestrator en done o failed sin self_check y acepta uno blocked sin él. El chequeo bloquea si self_check no trae exactamente P1 a P8, si un answer está vacío o si en done algún holds es false; el reason lista las preguntas que faltan."
+    },
+    {
+      "id": "AC5",
+      "criterion": "Con stop_hook_active true, los problemas que el agente puede corregir siguen bloqueando y los del transcript (D6) no vuelven a bloquear; con stop_hook_active false, ambos bloquean."
+    },
+    {
+      "id": "AC6",
+      "criterion": "Existe .aquas-governance/canon/architecture-directives/rules.md con la regla de lógica central, configuración compilada y adaptador de formato por arnés, y fuentes solo en .aquas-governance/ y tools/; aquas compile la escribe en .claude/rules/architecture-directives/rules.md y git diff no muestra ediciones a mano en .claude/ fuera de lo que produce aquas compile."
+    },
+    {
+      "id": "AC7",
+      "criterion": "orchestrator.md y la skill orchestrate dicen que el mensaje final nombra la ruta del result y que self_check se llena antes de terminar; docs/closing-check/README.md existe; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."
+    }
+  ],
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S1"
+}

@@ -1,0 +1,18 @@
+{
+  "role": "implementer",
+  "task_id": "T9",
+  "status": "done",
+  "artifacts": ["docs/closing-check/README.md"],
+  "evidence": [
+    {
+      "criterion_id": "AC7",
+      "command": "go run ./tools/cmd/aquas docs check | grep -v desactualizada   (antes del cambio)",
+      "output": "tools/internal/closing/io.go:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece\n46 páginas revisadas, 45 hallazgos"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go run ./tools/cmd/aquas docs check | grep -v desactualizada   (después de agregar io.go a sources y readTurn al detalle)",
+      "output": "46 páginas revisadas, 45 hallazgos\nexit status 1\n(todos los hallazgos restantes son «desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)», que dependen de commit)"
+    }
+  ]
+}

@@ -15,7 +15,8 @@
       "effort": "medium",
       "harness": ["claude-code"],
       "skills": ["orchestrate"],
-      "contracts": ["plan", "task", "result"]
+      "contracts": ["plan", "task", "result"],
+      "events": { "finish": "closing-check" }
     },
     "architect": {
       "description": "Diseña una feature y la parte en slices cuando el human-gate la define, y la revisa contra ese diseño cuando se certifica. No entra en los slices. Nunca habla con el humano.",

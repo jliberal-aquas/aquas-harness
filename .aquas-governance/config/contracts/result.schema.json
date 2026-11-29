@@ -45,6 +45,10 @@
       "$ref": "feature.schema.json"
     },
     "artifacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "self_check": {
+      "description": "Respuesta del agente a cada pregunta del checklist de cierre de su rol.",
+      "$ref": "#/$defs/self_check"
+    },
     "findings": {
       "description": "Hallazgos de una revisión. Un hallazgo hard rompe una regla escrita o un criterio; uno judgement es un olor de código y no hace fallar la tarea.",
       "type": "array",
@@ -74,6 +78,22 @@
       }
     }
   },
+  "$defs": {
+    "self_check": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "holds", "answer"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^P[0-9]+$" },
+          "holds": { "type": "boolean" },
+          "answer": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
   "allOf": [
     {
       "if": { "properties": { "status": { "const": "done" } }, "required": ["status"] },
@@ -92,6 +112,16 @@
     {
       "if": { "properties": { "status": { "const": "failed" } }, "required": ["status"] },
       "then": { "required": ["failure"] }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": { "enum": ["orchestrator"] },
+          "status": { "enum": ["done", "failed"] }
+        },
+        "required": ["role", "status"]
+      },
+      "then": { "required": ["self_check"] }
     }
   ]
 }

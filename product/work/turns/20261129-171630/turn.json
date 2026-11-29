@@ -1,0 +1,28 @@
+{
+  "turn_id": "20261129-171630",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "answer",
+      "summary": "Aprueba las dos recomendaciones bloqueantes del primer slice de closing-check (corregir el chequeo de evidencia y hacer el commit); pertenece al turno 20261129-151958."
+    },
+    {
+      "kind": "need",
+      "summary": "Controlar el consumo de tokens para que una iteración no vuelva a gastar tanto; el humano reporta unos 13 USD en esta iteración."
+    },
+    {
+      "kind": "question",
+      "summary": "¿El human-gate es quien debe controlar ese consumo?"
+    },
+    {
+      "kind": "answer",
+      "summary": "Elige la ronda acotada para cerrar el primer slice de closing-check, sin bajar la calidad."
+    },
+    {
+      "kind": "need",
+      "summary": "Directiva de eficiencia: medir y anotar el consumo, evaluarlo y hacer retrospectivas; sin topes, presupuestos que bloqueen ni parches que luego haya que botar."
+    }
+  ],
+  "refinement": [],
+  "response": "Necesidad de control de consumo registrada en el inbox; se refina cuando termine el ítem en curso."
+}

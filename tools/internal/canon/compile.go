@@ -59,6 +59,11 @@ type harness struct {
 	dirs     map[kind]string
 	agents   string
 	settings string
+	// events traduce cada evento neutral del atlas al evento del arnés.
+	events map[string]string
+	// hookCommand es la plantilla del comando de hook; {harness}, {role} y
+	// {check} se reemplazan al compilar.
+	hookCommand string
 }
 
 // harnesses es la tabla de arneses soportados. Soportar otro arnés es agregar
@@ -72,6 +77,9 @@ var harnesses = map[string]harness{
 		},
 		agents:   ".claude/agents",
 		settings: ".claude/settings.json",
+		events:   map[string]string{"finish": "Stop"},
+		// go run -C cambia a la raíz del proyecto antes de compilar y correr aquas.
+		hookCommand: `go run -C "${CLAUDE_PROJECT_DIR}" ./tools/cmd/aquas hook -harness {harness} -role {role} {check}`,
 	},
 }
 

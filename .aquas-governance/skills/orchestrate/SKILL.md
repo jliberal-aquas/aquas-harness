@@ -16,4 +16,5 @@ description: "Procedimiento del orquestador: convertir un contrato need en un pl
    - Una tarea al `auditor` con todos los `result`.
    Un hallazgo `hard` de cualquiera de las dos vuelve al implementador. No mezcles ni reordenes los hallazgos de ambas.
 6. **Devolver.** Tu `result` final: `done` con la evidencia por criterio, `blocked` con preguntas, o `failed` con lo esperado y lo observado. En una certification, cada fallo nombra la feature y el slice dueño del criterio roto, para que entre como `bug`.
-7. **Retomar.** Si recibes un `answer`, continúa desde donde quedaste bloqueado.
+7. **Cerrar.** Antes de terminar, llena `self_check` en tu `result` (obligatorio en `done` y `failed`): una entrada `{id, holds, answer}` por cada pregunta de la sección «Checklist de cierre» de tu agente. Tu mensaje final nombra la ruta del `result`; sin eso el chequeo de cierre no te deja terminar.
+8. **Retomar.** Si recibes un `answer`, continúa desde donde quedaste bloqueado.

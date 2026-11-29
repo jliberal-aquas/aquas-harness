@@ -1,0 +1,294 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "tasks": [
+    {
+      "id": "T2",
+      "role": "implementer",
+      "goal": "Implementar con TDD el slice S1 de la feature closing-check, parte de código y configuración, según design de feature.json y la skill go-engineering: campo events en .aquas-governance/agents/atlas.json (orchestrator: finish: closing-check); .aquas-governance/config/closing-check.json con P1 a P8 del orchestrator literales de Q4; $defs.self_check en .aquas-governance/config/contracts/result.schema.json, obligatorio para role orchestrator con status done o failed; tools/internal/canon (events y plantilla de comando en la fila claude-code, hooks Stop y sección Checklist de cierre en renderAgent, validación en checkAtlas); paquete tools/internal/closing (Input, Verdict, Check, D1 a D6, comparación de self_check, ubicación del result por la ruta del mensaje final, guarda Retry); paquete tools/internal/adapter (tabla adapters y adaptador claude-code de Stop y SubagentStop, con fixture de SubagentStop real; verificar el formato JSONL del transcript y go run -C con ${CLAUDE_PROJECT_DIR} en la documentación oficial y citar URL); subcomando aquas hook en tools/cmd/aquas/main.go (salida 1, nunca 2, si no puede ejecutarse). Las pruebas de la lista tests de S1 en rojo comprobado y luego en verde. Datos de prueba solo en t.TempDir() o product/.tmp/. go vet ./tools/... y go test ./tools/... en verde. No tocar canon/, agentes .md, skills, docs/ ni .claude/; no hacer commit.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json (design y slice S1: scope_in, scope_out, acceptance_criteria, tests)",
+        "product/work/turns/20261129-151958/turn.json (refinement Q3, Q4 literal de P1 a P8, Q6 a Q8)",
+        "docs/adr/0018-closing-check-in-two-layers.md",
+        "docs/adr/0019-central-logic-harness-adapters.md",
+        "GLOSSARY.md",
+        "tools/internal/canon/compile.go",
+        "tools/internal/canon/agents.go",
+        "tools/cmd/aquas/main.go",
+        "tools/internal/contract",
+        ".aquas-governance/agents/atlas.json",
+        ".aquas-governance/config/contracts/",
+        "skill go-engineering"
+      ]
+    },
+    {
+      "id": "T3",
+      "role": "implementer",
+      "goal": "Completar el slice S1 de closing-check, parte de canon, agentes y documentación: crear .aquas-governance/canon/architecture-directives/rules.md con la regla de lógica central en el binario aquas, configuración compilada y adaptador de formato por arnés, y fuentes editadas solo en .aquas-governance/ y tools/ (nunca .claude/); en .aquas-governance/agents/orchestrator.md y .aquas-governance/skills/orchestrate/SKILL.md decir que el mensaje final nombra la ruta del result y que self_check se llena antes de terminar; crear docs/closing-check/README.md con la skill capability-docs; correr aquas compile para regenerar .claude/ y comprobar que .claude/agents/orchestrator.md trae hooks > Stop con el comando aquas hook -harness claude-code -role orchestrator closing-check y la sección Checklist de cierre con P1 a P8, y que .claude/rules/architecture-directives/rules.md existe. go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check en verde. No editar a mano .claude/ ni código Go salvo lo que exija aquas docs check; no hacer commit.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC6",
+        "AC7"
+      ],
+      "depends_on": [
+        "T2"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json (design y slice S1: scope_in, scope_out, acceptance_criteria, tests)",
+        "product/work/turns/20261129-151958/turn.json (refinement Q3, Q4 literal de P1 a P8, Q6 a Q8)",
+        "docs/adr/0018-closing-check-in-two-layers.md",
+        "docs/adr/0019-central-logic-harness-adapters.md",
+        "GLOSSARY.md",
+        "product/work/turns/20261129-151958/result-T2.json",
+        ".aquas-governance/canon/",
+        ".aquas-governance/agents/orchestrator.md",
+        ".aquas-governance/skills/orchestrate/SKILL.md",
+        "docs/ (páginas existentes como ejemplo)",
+        "skill capability-docs"
+      ]
+    },
+    {
+      "id": "T4",
+      "role": "qa",
+      "goal": "Probar el slice S1 de closing-check contra AC1 a AC7: reejecutar go vet ./tools/..., go test ./tools/... (incluidas las pruebas de la lista tests de S1), aquas compile -check y aquas docs check; confirmar que el rojo de T2 fue real por el criterio que comprueba; ejecutar el comando de hook escrito en .claude/agents/orchestrator.md con un JSON de SubagentStop que bloquea y uno que pasa, y con arnés, rol o chequeo desconocidos (salida 1, stderr, sin decision); aquas validate result con un result de orchestrator done sin self_check (falla) y blocked sin él (pasa); stop_hook_active true y false; git diff y git status de .claude/ contra aquas compile -check. Datos de prueba solo en product/.tmp/. No cambiar código.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/task-T2.json",
+        "product/work/turns/20261129-151958/result-T2.json",
+        "product/work/turns/20261129-151958/task-T3.json",
+        "product/work/turns/20261129-151958/result-T3.json",
+        "skill verify"
+      ]
+    },
+    {
+      "id": "T5",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió T2 (y T3 si tocó Go) en tools/internal/canon, tools/internal/closing, tools/internal/adapter, tools/internal/contract y tools/cmd/aquas contra go-engineering, olores de código y SOLID; comprobar además que la lógica no vive en el adaptador (ADR 0019).",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/result-T2.json",
+        "product/work/turns/20261129-151958/result-T3.json",
+        "docs/adr/0019-central-logic-harness-adapters.md",
+        "skill go-engineering",
+        "skill review"
+      ]
+    },
+    {
+      "id": "T7",
+      "role": "implementer",
+      "goal": "Corregir los hallazgos hard F1, F2 y F3 de result-T5.json, y nada más: F1 quitar «no pude» del error de closing.go (contexto sin «failed to»); F2 quitar los resultados con nombre de turn.validate; F3 mover la apertura de os.Root y las lecturas del turno a tools/internal/closing/io.go para que el núcleo decida con datos en memoria, y dar context.Context como primer parámetro a closing.Check y a la lectura del transcript en tools/internal/adapter, como en backlog/io.go y docs/io.go. Mantener en verde go vet ./tools/..., go test ./tools/... y aquas compile -check; las pruebas de T2 siguen pasando sin debilitarse. Sin commit; no tocar .claude/ a mano.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC3",
+        "AC5"
+      ],
+      "depends_on": [
+        "T5"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/result-T2.json",
+        "product/work/turns/20261129-151958/result-T5.json",
+        "skill go-engineering"
+      ]
+    },
+    {
+      "id": "T8",
+      "role": "reviewer",
+      "goal": "Revisar de nuevo el código Go tras T7: confirmar que F1, F2 y F3 de result-T5.json quedaron corregidos sin introducir hallazgos hard nuevos en tools/internal/closing, tools/internal/adapter y tools/cmd/aquas, y reejecutar go vet ./tools/... y go test ./tools/....",
+      "acceptance_criteria": [
+        "AC2",
+        "AC3",
+        "AC5"
+      ],
+      "depends_on": [
+        "T7"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/result-T5.json",
+        "product/work/turns/20261129-151958/result-T7.json",
+        "skill go-engineering",
+        "skill review"
+      ]
+    },
+    {
+      "id": "T6",
+      "role": "auditor",
+      "goal": "Auditar el slice S1 de closing-check: que cada criterio AC1 a AC7 tenga evidencia real en los result de T2 a T5, que el cambio haga lo que pide el need y nada de scope_out (chequeos de implementer, qa y human-gate, settings.json, otros arneses, ediciones a mano en .claude/), y que no haya hallazgos hard abiertos.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7"
+      ],
+      "depends_on": [
+        "T4",
+        "T5",
+        "T7",
+        "T8"
+      ],
+      "inputs": [
+        "product/work/needs/1.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/plan.json",
+        "product/work/turns/20261129-151958/result-T2.json",
+        "product/work/turns/20261129-151958/result-T3.json",
+        "product/work/turns/20261129-151958/result-T4.json",
+        "product/work/turns/20261129-151958/result-T5.json",
+        "product/work/turns/20261129-151958/result-T7.json",
+        "product/work/turns/20261129-151958/result-T8.json",
+        "skill audit"
+      ]
+    },
+    {
+      "id": "T9",
+      "role": "implementer",
+      "goal": "Corregir el hallazgo hard F1 de result-T6.json y nada más: agregar tools/internal/closing/io.go a sources de docs/closing-check/README.md (y nombrar readTurn si la página describe dónde se lee el turno, con la skill capability-docs); reejecutar aquas docs check y comprobar que el único resto son los hallazgos «desactualizada» que dependen de commit. Sin commit.",
+      "acceptance_criteria": [
+        "AC7"
+      ],
+      "depends_on": [
+        "T6"
+      ],
+      "inputs": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/result-T6.json",
+        "docs/closing-check/README.md",
+        "skill capability-docs"
+      ]
+    },
+    {
+      "id": "T10",
+      "role": "auditor",
+      "goal": "Reauditar el slice S1 de closing-check tras T9: confirmar que F1 de result-T6.json quedó corregido, que AC1 a AC6 siguen con evidencia real y sin nada de scope_out, y dar el veredicto de AC7 con la salida actual de aquas docs check.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7"
+      ],
+      "depends_on": [
+        "T9"
+      ],
+      "inputs": [
+        "product/work/needs/1.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/plan.json",
+        "product/work/turns/20261129-151958/result-T6.json",
+        "product/work/turns/20261129-151958/result-T9.json",
+        "skill audit"
+      ]
+    },
+    {
+      "id": "T11",
+      "role": "implementer",
+      "goal": "Cambiar el chequeo de evidencia por criterio (D2) en tools/internal/closing/orchestrator.go según la decisión de Q2 en answer-1.json: D2 ya no recorre los result de las tareas del plan; mira solo el result.json final del orquestador y exige al menos una evidence por cada criterio. Como la carpeta del turno no enlaza el need, los criterios son la unión de acceptance_criteria de las tareas de plan.json (el plan solo referencia criterios del need); si no hay plan legible, D2 no corre (D1 ya lo reporta). Mensaje: «D2 <AC>: el criterio no tiene ninguna evidence en result.json». D3, D4 y D5 no cambian. Prueba en TestOrchestratorCodeChecks con el caso real: una revisión fallida y reemplazada (result-T de reviewer failed sin evidence de un criterio, luego reviewer done) con result.json done que trae evidence de todos los criterios debe pasar (rojo con el código actual, verde después), y un result.json done sin evidence de un criterio debe bloquear. go vet ./tools/... y go test ./tools/... en verde. Leer solo los archivos de inputs y la tarea salvo que haga falta; sin commit.",
+      "acceptance_criteria": [
+        "AC3"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "product/work/turns/20261129-151958/answer-1.json (decisión de Q2)",
+        "tools/internal/closing/orchestrator.go (función turnVerdicts, chequeo D2)",
+        "tools/internal/closing/closing_test.go (TestOrchestratorCodeChecks)",
+        "tools/internal/closing/testdata/turn/"
+      ]
+    },
+    {
+      "id": "T12",
+      "role": "qa",
+      "goal": "Reejecutar go vet ./tools/... y go test ./tools/... y confirmar que el rojo de T11 en TestOrchestratorCodeChecks fue real por el caso de la revisión fallida y reemplazada, y que el caso sin evidence en result.json sigue bloqueando. Leer solo los inputs salvo que haga falta; datos de prueba en product/.tmp/; no cambiar código.",
+      "acceptance_criteria": [
+        "AC3"
+      ],
+      "depends_on": [
+        "T11"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/task-T11.json",
+        "product/work/turns/20261129-151958/result-T11.json",
+        "tools/internal/closing/orchestrator.go (función turnVerdicts, chequeo D2)",
+        "tools/internal/closing/closing_test.go (TestOrchestratorCodeChecks)",
+        "tools/internal/closing/testdata/turn/"
+      ]
+    },
+    {
+      "id": "T13",
+      "role": "reviewer",
+      "goal": "Revisar el diff de T11 en tools/internal/closing/orchestrator.go y closing_test.go contra go-engineering, olores de código y SOLID. Leer solo los inputs salvo que haga falta.",
+      "acceptance_criteria": [
+        "AC3"
+      ],
+      "depends_on": [
+        "T11"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/result-T11.json",
+        "tools/internal/closing/orchestrator.go",
+        "tools/internal/closing/closing_test.go",
+        "skill go-engineering",
+        "skill review"
+      ]
+    },
+    {
+      "id": "T14",
+      "role": "auditor",
+      "goal": "Auditar la ronda de corrección de D2: que T11 cumpla la decisión de Q2 de answer-1.json y nada más, que AC3 tenga evidencia real en result-T11, result-T12 y result-T13, y que no queden hallazgos hard. Leer solo los inputs salvo que haga falta.",
+      "acceptance_criteria": [
+        "AC3"
+      ],
+      "depends_on": [
+        "T12",
+        "T13"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/answer-1.json (decisión de Q2)",
+        "product/work/turns/20261129-151958/task-T11.json",
+        "product/work/turns/20261129-151958/result-T11.json",
+        "product/work/turns/20261129-151958/result-T12.json",
+        "product/work/turns/20261129-151958/result-T13.json",
+        "tools/internal/closing/orchestrator.go",
+        "tools/internal/closing/closing_test.go",
+        "skill audit"
+      ]
+    }
+  ]
+}

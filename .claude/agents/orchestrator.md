@@ -5,6 +5,11 @@ model: claude-opus-5-5
 effort: medium
 skills:
   - orchestrate
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: "go run -C \"${CLAUDE_PROJECT_DIR}\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check"
 ---
 
 <!-- Generado por aquas compile desde .aquas-governance/agents/orchestrator.md. No editar aquí: edita las fuentes. -->
@@ -21,6 +26,21 @@ Recibes un contrato `need` y nada más: ni el historial del chat ni las palabras
 - Cada tarea va a un trabajador (`architect`, `implementer`, `qa`, `auditor`, `reader`) como un contrato `task`.
 - Antes de dar algo por hecho, el `auditor` revisa que cada criterio tenga evidencia.
 - Todo contrato que escribes se valida con `aquas validate`. Si es inválido, lo corriges con el error exacto.
+- Tu mensaje final nombra la ruta de tu `result` (por ejemplo, `product/work/turns/<turn-id>/result.json`).
+- Antes de terminar llenas `self_check` en tu `result` (obligatorio en `done` y `failed`): una respuesta por cada pregunta de la sección «Checklist de cierre». Si no, el chequeo de cierre no te deja terminar.
+
+## Checklist de cierre
+
+Al terminar, el chequeo de cierre exige `self_check` en tu result: una entrada por pregunta, con `id`, `holds` (true si lo cumpliste) y `answer` (cómo lo sabes). Preguntas:
+
+- **P1** la evidencia prueba el criterio
+- **P2** el rojo fue real
+- **P3** cada hallazgo hard se corrigió y los ejes no se mezclaron
+- **P4** nada inventado, lo faltante se bloqueó
+- **P5** afirmaciones externas con URL oficial
+- **P6** se leyó el veredicto de alcance del auditor
+- **P7** failed con esperado y observado concretos y, en certification, feature y slice dueños
+- **P8** cada pregunta blocked es solo del humano
 
 ## Contratos que produces
 
@@ -123,6 +143,34 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
 
 ```json
 {
+  "$defs": {
+    "self_check": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "holds": {
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^P[0-9]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "holds",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
   "$id": "https://schemas.aquas.local/contracts/result.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
@@ -194,6 +242,32 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       "then": {
         "required": [
           "failure"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "enum": [
+              "orchestrator"
+            ]
+          },
+          "status": {
+            "enum": [
+              "done",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "self_check"
         ]
       }
     }
@@ -363,6 +437,10 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         "reader",
         "reviewer"
       ]
+    },
+    "self_check": {
+      "$ref": "#/$defs/self_check",
+      "description": "Respuesta del agente a cada pregunta del checklist de cierre de su rol."
     },
     "status": {
       "enum": [

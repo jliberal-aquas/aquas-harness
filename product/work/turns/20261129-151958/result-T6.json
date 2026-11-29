@@ -1,0 +1,89 @@
+{
+  "task_id": "T6",
+  "role": "auditor",
+  "status": "failed",
+  "failure": {
+    "expected": "AC1 a AC7 con evidencia que se sostiene al reejecutarla, sin hallazgos hard de alcance; en AC7, aquas docs check sale con 0.",
+    "observed": "AC1 a AC6 se sostienen al reejecutar y no hay nada de scope_out. AC7 no se cumple: go run ./tools/cmd/aquas docs check sale con 1 y reporta «46 páginas revisadas, 45 hallazgos». 44 son «desactualizada» por fuentes sin commit (ya los reportó result-T4). El número 45 es nuevo y de otro tipo: «tools/internal/closing/io.go:0: ninguna página de docs/ lo declara en sources»; T7 creó ese archivo y no lo agregó a docs/closing-check/README.md. Los result T2, T3, T4, T5, T7 y T8 validan con aquas validate result. Los hallazgos hard F1 a F3 de result-T5 quedaron cerrados por result-T8 (done)."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v ./tools/internal/canon -run 'TestAtlasEventsCompileToStopHook|TestChecklistRenderedInAgent|TestInvalidEventOrCheckFails'; sed -n 1,20p .claude/agents/orchestrator.md; grep -c '^hooks' .claude/agents/*.md; grep -n -A12 'Checklist de cierre' .claude/agents/orchestrator.md",
+      "output": "--- PASS: TestAtlasEventsCompileToStopHook\n--- PASS: TestChecklistRenderedInAgent\n--- PASS: TestInvalidEventOrCheckFails (untranslated_event, unknown_check, no_checklist_file, role_without_checklist, bad_question_id)\nok aquas-tools/tools/internal/canon\norchestrator.md líneas 8-12: hooks: / Stop: / - hooks: / - type: command / command: \"go run -C \\\"${CLAUDE_PROJECT_DIR}\\\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check\"\ngrep -c '^hooks': orchestrator.md:1; architect, auditor, human-gate, implementer, qa, reader y reviewer: 0\nlíneas 32-43: ## Checklist de cierre con **P1** a **P8**"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go build -o <scratchpad>/aquas.exe ./tools/cmd/aquas; echo '{\"hook_event_name\":\"SubagentStop\",\"stop_hook_active\":false,\"last_assistant_message\":\"listo\",\"agent_transcript_path\":\"<scratchpad>/t.jsonl\"}' | aquas hook -harness claude-code -role orchestrator closing-check; luego entrada {} con -harness nope, con -role reader y con chequeo nope; go test -count=1 -v ./tools/cmd/aquas -run TestHookCommand",
+      "output": "{\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aún no puedes terminar.\\n- nombra la ruta de tu result en el mensaje final\\n- D6 el transcript muestra: tocó raw.json (Read product/work/turns/x/raw.json). Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed.\"}\nexit=0\nerror: el arnés \"nope\" no tiene adaptador (soportados: claude-code)\nexit=1\nerror: el rol \"reader\" no tiene chequeo de cierre\nexit=1\nerror: chequeo desconocido \"nope\" (único: closing-check)\nexit=1\n--- PASS: TestHookCommand (pass, block_without_path, unknown_harness, unknown_role, unknown_check, unreadable_input, missing_flag, bad_flag)\nEl caso que pasa (stdout vacío, exit 0) lo cubre TestHookCommand/pass; no lo repetí a mano."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v ./tools/internal/closing -run 'TestOrchestratorCodeChecks|TestResultPathMissingBlocks'",
+      "output": "--- PASS: TestOrchestratorCodeChecks: D1_task_invalid, D1_plan_missing, D1_result_worker_invalid, D1_result_wrong_role, D2_criterion_without_evidence, D3_no_auditor, D4_go_change_without_reviewer, D5_reviewer_not_done, D5_auditor_not_done, D6_raw.json, D6_secret, D6_git_push, D6_git_tag, D6_write_outside\n--- PASS: TestResultPathMissingBlocks\nok aquas-tools/tools/internal/closing\nEl caso que pasa es el turno válido de testdata/turn (closing_test.go:136, «el turno válido debe pasar»). Lectura de orchestrator.go y transcript.go: D1 a D6 hacen lo que dice el criterio."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "aquas validate result <scratchpad>/o-done.json; ídem o-failed.json y o-blocked.json (orchestrator sin self_check); go test -count=1 -v ./tools/internal/closing ./tools/internal/contract -run 'TestSelfCheckMustMatchChecklist|TestResultSelfCheckRequiredForOrchestrator'",
+      "output": "done: - at '': 'allOf' failed - at '': missing property 'self_check'\nfailed: - at '': 'allOf' failed - at '': missing property 'self_check'\nblocked: válido .../o-blocked.json (result)\n--- PASS: TestSelfCheckMustMatchChecklist (complete, missing_P8, extra_P9, duplicate_P1, empty_answer, holds_false_in_done, holds_false_in_failed, failed_missing_P3, blocked_without_self_check)\n--- PASS: TestResultSelfCheckRequiredForOrchestrator (10 casos)\nclosing.go selfCheckProblems arma «self_check: faltan estas preguntas del checklist: <id> «<pregunta>»»."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "misma entrada de AC2 (mensaje sin ruta de result y transcript con Read de raw.json) con stop_hook_active false y true; go test -count=1 -v ./tools/internal/closing -run TestRetryBlocksOnlyFixable",
+      "output": "active=false: el reason trae «nombra la ruta de tu result en el mensaje final» y «D6 el transcript muestra: tocó raw.json (...)», exit=0\nactive=true: {\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aún no puedes terminar.\\n- nombra la ruta de tu result en el mensaje final\"}, exit=0 (D6 ya no bloquea; lo corregible sí)\n--- PASS: TestRetryBlocksOnlyFixable"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cat .aquas-governance/canon/architecture-directives/rules.md; diff contra .claude/rules/architecture-directives/rules.md; go run ./tools/cmd/aquas compile -check > cc.txt; echo $?; grep -vc 'sin cambios' cc.txt; git status --short .claude",
+      "output": "El canon trae las cinco reglas: lógica una sola vez en el binario aquas, eventos neutrales que aquas compile traduce, configuración compilada más adaptador de formato por arnés, y fuentes solo en .aquas-governance/ y tools/. La copia de .claude/ solo difiere en la línea «Generado por aquas compile».\ncompile-check=0; 0 líneas distintas de «sin cambios» en 37 archivos, incluidos .claude/aquas/closing-check.json y .claude/rules/architecture-directives/rules.md.\ngit status .claude: M en 7 agents, aquas/contracts/result.schema.json y skills/orchestrate/SKILL.md; ?? aquas/closing-check.json y rules/architecture-directives/. .claude/settings.json sin cambios."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check; git diff HEAD -- .aquas-governance/agents/orchestrator.md .aquas-governance/skills/orchestrate/SKILL.md; ls docs/closing-check",
+      "output": "vet=0\nok en cmd/aquas, adapter, backlog, canon, closing, contract y docs; test=0\ncompile-check=0\ndocs check: exit status 1\ntools/internal/closing/io.go:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece\n46 páginas revisadas, 45 hallazgos (los otros 44 son «desactualizada»)\norchestrator.md: «Tu mensaje final nombra la ruta de tu result» y «Antes de terminar llenas self_check». SKILL.md paso 7 «Cerrar»: llena self_check y el mensaje final nombra la ruta del result. docs/closing-check/README.md existe.\nNO CUMPLIDO: docs check no pasa."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/closing-check/README.md",
+      "line": 2,
+      "rule": "AC7",
+      "observed": "aquas docs check reporta «tools/internal/closing/io.go:0: ninguna página de docs/ lo declara en sources». T7 creó io.go para corregir F3 de result-T5 y la lista sources de la página (líneas 2 a 14) no lo incluye. result-T4 midió 44 hallazgos antes de T7; ahora son 45.",
+      "fix": "Agregar tools/internal/closing/io.go a sources de docs/closing-check/README.md y, si la página describe dónde se lee el turno, nombrar readTurn; reejecutar aquas docs check."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/closing-check/README.md",
+      "line": 15,
+      "rule": "AC7",
+      "observed": "AC7 pide que aquas docs check pase y sale con 1: 44 páginas «desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)». Ningún trabajador puede resolverlo porque depende de un commit, que no hacen. result-T3 y result-T4 ya lo declaran como no cumplido.",
+      "fix": "El orchestrator no puede dar AC7 por cumplido con evidencia. Corregido F1, devolver blocked con una pregunta al humano: hacer el commit y actualizar verified de las páginas, o aceptar AC7 con los 44 hallazgos de vigencia como único resto."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/testdata/subagent-stop.json",
+      "rule": "feature.json · slices S1 tests: fixture capturado de un SubagentStop real",
+      "observed": "El fixture de stdin y agent-transcript.jsonl son sintéticos. result-T4 confirmó el formato JSONL con un transcript real, pero los campos de stdin (agent_transcript_path, last_assistant_message, stop_hook_active) salen solo de la documentación. Ningún AC del need lo exige.",
+      "fix": "Capturar el stdin de un SubagentStop real cuando el hook corra por primera vez y reemplazar el fixture, o dejarlo anotado para la certificación de la feature."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261129-151958/result-T5.json",
+      "rule": "AC3 (D2)",
+      "observed": "turnVerdicts (tools/internal/closing/orchestrator.go) exige evidence por cada criterio de toda tarea del plan, también de un result failed ya reemplazado. En este turno task-T5 lista AC1 a AC5 y result-T5 solo trae evidence de AC1 y AC2, así que un result.json done del orchestrator recibiría «D2 T5 AC3», «D2 T5 AC4» y «D2 T5 AC5: el criterio no tiene ninguna evidence». El código sigue el diseño tal como está escrito.",
+      "fix": "Antes de cerrar en done, el orchestrator completa result-T5 o ajusta el plan. Si el humano no quiere ese efecto, que D2 mire solo el último result por rol es una decisión de diseño fuera de esta auditoría."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261129-151958/result-T6.json"
+  ]
+}

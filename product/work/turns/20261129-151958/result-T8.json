@@ -1,0 +1,67 @@
+{
+  "task_id": "T8",
+  "role": "reviewer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; tr -d '\\r' < <archivo> > ../product/.tmp/t8/x.go; gofmt -l ../product/.tmp/t8/x.go (internal/closing/*.go, internal/adapter/*.go, cmd/aquas/main.go, main_test.go)",
+      "output": "los 10 archivos: ok (sin salida de gofmt con fin de línea LF; la copia de trabajo usa CRLF por core.autocrlf)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t0.788s\nok  \taquas-tools/tools/internal/adapter\t0.286s\nok  \taquas-tools/tools/internal/backlog\t0.504s\nok  \taquas-tools/tools/internal/canon\t1.173s\nok  \taquas-tools/tools/internal/closing\t1.507s\nok  \taquas-tools/tools/internal/contract\t0.428s\nok  \taquas-tools/tools/internal/docs\t0.961s\ntest=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go build -o ../product/.tmp/t8/bin/ ./cmd/...",
+      "output": "(sin errores) build=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; grep -rn \"no pude\\|failed to\\|error al\" internal/closing internal/adapter",
+      "output": "(sin resultados) grep=1. F1 de result-T5 corregido: closing/io.go:19 dice fmt.Errorf(\"abriendo la raíz %q: %w\", rootPath, err)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "lectura de tools/internal/closing/closing.go:137 y io.go, tools/internal/adapter/adapter.go:38 y claudecode.go:70, tools/cmd/aquas/main.go runHook",
+      "output": "F2 corregido: func (t *turn) validate(name, typ string) ([]byte, *Problem) sin resultados con nombre. F3 corregido: os.OpenRoot y las lecturas del turno viven en closing/io.go readTurn(ctx, rootPath, dir); el núcleo lee de t.files en memoria; Check(ctx, root, in, cfg), adapter.Read(ctx, harness, r) y readTranscript(ctx, name) reciben ctx primero; TestCanceledContextFails cubre la cancelación. Sin hallazgos hard nuevos."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check > product/.tmp/t8/compile.txt; echo exit=$?; grep -vc \"sin cambios\" product/.tmp/t8/compile.txt",
+      "output": "exit=0\n0 (todas las líneas dicen «sin cambios»)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing.go",
+      "line": 132,
+      "rule": "Olor: Middle Man",
+      "observed": "func (t *turn) read(name string) []byte { return t.files[name] } solo reenvía el índice del mapa tras mover la lectura a io.go.",
+      "fix": "Usar t.files[name] directo en los llamadores y borrar read."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/orchestrator.go",
+      "line": 79,
+      "rule": "Olor: Mysterious Name / función larga",
+      "observed": "turnVerdicts sigue mezclando D2, D3, D4 y D5 en ~65 líneas con el mapa last y goChange (era F7 de result-T5, sin cambio en T7).",
+      "fix": "Separar en funciones por chequeo (evidencePerCriterion, requiredRoles, lastResultsDone) que turnVerdicts llame en orden."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261129-151958/result-T8.json"
+  ]
+}

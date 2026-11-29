@@ -1,0 +1,22 @@
+{
+  "role": "qa",
+  "status": "done",
+  "task_id": "T12",
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./... ; go test ./... (desde tools/)",
+      "output": "vet exit=0 sin salida\nok  \taquas-tools/tools/cmd/aquas\nok  \taquas-tools/tools/internal/adapter\nok  \taquas-tools/tools/internal/backlog\nok  \taquas-tools/tools/internal/canon\nok  \taquas-tools/tools/internal/closing\nok  \taquas-tools/tools/internal/contract\nok  \taquas-tools/tools/internal/docs"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run TestOrchestratorCodeChecks ./internal/closing/ | grep -E \"D2|^(ok|FAIL|---)\"",
+      "output": "=== RUN   TestOrchestratorCodeChecks/D2_criterion_without_evidence_in_result.json\n--- PASS: TestOrchestratorCodeChecks (0.62s)\n    --- PASS: TestOrchestratorCodeChecks/D2_criterion_without_evidence_in_result.json (0.03s)\nok  \taquas-tools/tools/internal/closing\t0.853s"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "Revisión del rojo de T11 en result-T11.json contra closing_test.go y orchestrator.go",
+      "output": "El rojo de T11 falla por el criterio: closing_test.go:183 'una revisión fallida y reemplazada no debe bloquear: D2 T2 AC1: el criterio no tiene ninguna evidence' (el código anterior exigía evidence en cada result de tarea, incluido el reviewer fallido T2 ya reemplazado por T4) y closing_test.go:170 'falta D2 AC1: ... en result.json' (el caso sin evidence aún no tenía el mensaje nuevo). No son errores de compilación. Hoy turnVerdicts lee solo result.json final y exige una evidence por criterio de la unión de plan.json; el caso D2 sigue bloqueando (PASS arriba) y el caso reemplazado pasa. Límite: no pude reproducir el rojo reejecutándolo, porque mi copia mutada del código en product/.tmp fue denegada por permisos y orchestrator.go no está en git; el rojo se acepta por la salida registrada en T11, coherente con el código."
+    }
+  ]
+}

@@ -8,9 +8,12 @@
 //	aquas docs check [-root carpeta]         revisa la documentación de capacidades en docs/
 //	aquas validate [-root carpeta] <tipo> <archivo>
 //	                                         valida un contrato JSON contra su schema
+//	aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>
+//	                                         corre un chequeo central para un hook del arnés
 //
 // Códigos de salida: 0 bien; 1 hallazgos, desactualizado, contrato inválido o fila rechazada;
-// 2 no se pudo ejecutar.
+// 2 no se pudo ejecutar. Excepción: hook sale con 1 cuando no puede ejecutarse, porque en
+// Claude Code el código 2 en Stop impide terminar y un fallo del chequeo no debe atrapar al agente.
 package main
 
 import (
@@ -25,8 +28,10 @@ import (
 	"strings"
 	"time"
 
+	"aquas-tools/tools/internal/adapter"
 	"aquas-tools/tools/internal/backlog"
 	"aquas-tools/tools/internal/canon"
+	"aquas-tools/tools/internal/closing"
 	"aquas-tools/tools/internal/contract"
 	"aquas-tools/tools/internal/docs"
 )
@@ -41,15 +46,16 @@ const usage = `uso:
   aquas backlog done [-root carpeta] <id>
   aquas compile [-root carpeta] [-check]
   aquas docs check [-root carpeta]
-  aquas validate [-root carpeta] <tipo> <archivo>`
+  aquas validate [-root carpeta] <tipo> <archivo>
+  aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>`
 
 // main elige el subcomando y traduce su resultado a código de salida.
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
 // run despacha el subcomando; separado de main para no llamar os.Exit en medio.
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
 		fmt.Fprintln(stderr, usage)
 		return 2
@@ -63,6 +69,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return docsCheck(args[2:], stdout, stderr)
 	case args[0] == "validate":
 		return validate(args[1:], stdout, stderr)
+	case args[0] == "hook":
+		return hookCmd(args[1:], stdin, stdout, stderr)
 	}
 	fmt.Fprintf(stderr, "subcomando desconocido %q\n%s\n", strings.Join(args, " "), usage)
 	return 2
@@ -141,6 +149,55 @@ func validate(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stdout, "válido %s (%s)\n", file, typ)
 	return 0
+}
+
+// closingCheckName es el único chequeo central que aquas hook sabe correr.
+const closingCheckName = "closing-check"
+
+// hookCmd corre un chequeo central para el hook de un arnés: lee su entrada, corre
+// closing.Check y escribe su respuesta. Si no puede ejecutarse sale con 1, nunca con 2.
+func hookCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("aquas hook", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	root := fs.String("root", ".", "carpeta raíz del arnés (de ahí salen los schemas, el checklist y los turnos)")
+	harnessName := fs.String("harness", "", "arnés que dispara el hook (claude-code)")
+	role := fs.String("role", "", "rol del agente que intenta terminar")
+	if err := fs.Parse(args); err != nil {
+		return 1
+	}
+	if err := runHook(context.Background(), *root, *harnessName, *role, fs.Args(), stdin, stdout); err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 1
+	}
+	return 0
+}
+
+// runHook valida los argumentos y encadena adaptador, chequeo y adaptador.
+func runHook(ctx context.Context, root, harnessName, role string, rest []string, stdin io.Reader, stdout io.Writer) error {
+	if harnessName == "" || role == "" || len(rest) != 1 {
+		return errors.New("uso: aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>")
+	}
+	if rest[0] != closingCheckName {
+		return fmt.Errorf("chequeo desconocido %q (único: %s)", rest[0], closingCheckName)
+	}
+	in, err := adapter.Read(ctx, harnessName, stdin)
+	if err != nil {
+		return err
+	}
+	in.Role = role
+	merged, err := canon.Merged(root)
+	if err != nil {
+		return err
+	}
+	cfg, err := closing.NewConfig(merged)
+	if err != nil {
+		return err
+	}
+	v, err := closing.Check(ctx, root, in, cfg)
+	if err != nil {
+		return err
+	}
+	return adapter.Write(harnessName, stdout, v)
 }
 
 // loadSchemas lee los schemas ya unidos de las capas, por nombre de archivo.

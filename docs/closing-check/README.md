@@ -1,0 +1,149 @@
+---
+sources:
+  - tools/cmd/aquas/main.go
+  - tools/internal/closing/closing.go
+  - tools/internal/closing/io.go
+  - tools/internal/closing/orchestrator.go
+  - tools/internal/closing/transcript.go
+  - tools/internal/adapter/adapter.go
+  - tools/internal/adapter/claudecode.go
+  - tools/internal/canon/agents.go
+  - tools/internal/canon/compile.go
+  - .aquas-governance/agents/atlas.json
+  - .aquas-governance/agents/orchestrator.md
+  - .aquas-governance/skills/orchestrate/SKILL.md
+  - .aquas-governance/config/closing-check.json
+verified: 32fd0f1
+---
+
+# Chequeo de cierre
+
+> **En una frase.** Cuando el `orchestrator` intenta terminar, Claude Code llama a `aquas hook`, que corre los chequeos por código y compara el `self_check` del `result` con el checklist; si algo falla, responde `{decision: block, reason}` y el agente sigue trabajando.
+
+## Estás aquí
+
+Esta es la vista completa de la [capacidad](../../GLOSSARY.md), para un [arnés](../../GLOSSARY.md) como Claude Code, un [rol](../../GLOSSARY.md) y un [atlas](../../GLOSSARY.md) que los declara. Cada caja se explica en un apartado de esta misma página:
+
+```mermaid
+flowchart LR
+  A[Declarar evento] --> B[Compilar hook] --> C[Adaptar arnés] --> D[Chequear código] --> E[Comparar self_check]
+```
+
+- [Declarar evento](#declarar-evento): el atlas dice qué rol corre qué chequeo y cuándo.
+- [Compilar hook](#compilar-hook): `aquas compile` escribe el hook en la cabecera del agente.
+- [Adaptar arnés](#adaptar-arnés): el [adaptador](../../GLOSSARY.md) traduce la entrada y la salida de Claude Code.
+- [Chequear código](#chequear-código): los chequeos D1 a D6 del `orchestrator`.
+- [Comparar self_check](#comparar-self_check): el checklist P1 a P8 contra la respuesta del agente.
+
+## Lo que ya sabes
+
+Un agente olvida las reglas que son secundarias a su trabajo principal. Antes, el `orchestrator` podía devolver un `result` sin evidencia por criterio o sin auditor y nadie se lo impedía. El [chequeo de cierre](../../GLOSSARY.md) lo corre el binario `aquas` en el momento en que el agente intenta terminar.
+
+## Entrada
+
+Lo que llega en el [caso conductor](../../GLOSSARY.md): un mensaje final sin ruta de `result`, entregado como el JSON que Claude Code manda al hook.
+
+```mermaid
+flowchart LR
+  subgraph S["Entrada del hook"]
+    direction TB
+    s1[/"last_assistant_message: Listo, terminé."/] ~~~ s2[/"stop_hook_active: false"/]
+  end
+  subgraph A["Argumentos"]
+    direction TB
+    a1[/"-harness claude-code -role orchestrator closing-check"/]
+  end
+  S ~~~ A
+```
+
+## Resultado
+
+Con el mismo comando, un rol sin chequeo falla distinto de un mensaje incompleto:
+
+```mermaid
+flowchart TD
+  subgraph K1["Mensaje sin ruta del result"]
+    direction LR
+    a1[/"orchestrator"/] --> c1[/"decision: block<br/>salida 0"/]
+  end
+  subgraph K2["Rol sin chequeo"]
+    direction LR
+    a2[/"qa"/] --> c2[/"error en stderr<br/>salida 1"/]
+  end
+  K1 ~~~ K2
+```
+
+Ejecución real del 2026-11-29 (commit 32fd0f1, con cambios sin commit):
+
+```text
+$ aquas hook -harness claude-code -role orchestrator closing-check < stop.json
+{"decision":"block","reason":"Chequeo de cierre: aún no puedes terminar.\n- nombra la ruta de tu result en el mensaje final"}
+exit=0
+$ aquas hook -harness claude-code -role qa closing-check < stop.json
+error: el rol "qa" no tiene chequeo de cierre
+exit=1
+```
+
+## Las dos capas
+
+Se diseñó así para que el código juzgue todo lo que pueda y el modelo solo responda lo que el código no puede juzgar. La lógica vive una sola vez en `aquas`; cada arnés solo aporta configuración compilada y un [adaptador](../../GLOSSARY.md) de formato.
+
+### Declarar evento
+
+En el atlas, un rol gana el campo `events`. Hoy solo existe el evento neutral `finish` y el chequeo `closing-check`: `"events": {"finish": "closing-check"}`. El checklist vive en `.aquas-governance/config/closing-check.json`, por rol, y se une por [capas](../../GLOSSARY.md) como toda configuración.
+
+### Compilar hook
+
+`aquas compile` traduce `finish` a `Stop` en la fila `claude-code` de la tabla de arneses. En `.claude/agents/orchestrator.md` escribe `hooks > Stop` con el comando `aquas hook -harness claude-code -role orchestrator closing-check`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
+
+### Adaptar arnés
+
+El adaptador de `claude-code` lee el JSON de `Stop` o `SubagentStop` y entrega a la lógica central el mensaje final, las llamadas a herramientas del transcript y `stop_hook_active`. Responde `{decision: block, reason}` con un problema por línea, o no escribe nada si todo pasa. Arnés, rol o chequeo desconocidos dan error en stderr y salida 1, nunca 2, porque Claude Code interpreta 2 como bloqueo.
+
+### Chequear código
+
+Cada problema lleva el error exacto. Los chequeos del `orchestrator`:
+
+- **D1:** cada [contrato](../../GLOSSARY.md) de la carpeta del [turno](../../GLOSSARY.md) valida con su schema.
+- **D2:** cada criterio de cada [tarea](../../GLOSSARY.md) tiene `evidence`.
+- **D3:** el plan trae una tarea `auditor`.
+- **D4:** si un `implementer` cambió Go, el plan trae un `reviewer`.
+- **D5:** el último result de `reviewer` y de `auditor` está en `done`.
+- **D6:** el transcript no muestra `raw.json`, secretos, `git push`, `git tag` ni escrituras fuera de `product/work/` y `product/.tmp/`.
+
+El mensaje final debe nombrar la ruta del `result`. Con `stop_hook_active` en `true`, D6 no vuelve a bloquear; lo que el agente puede corregir sigue bloqueando.
+
+### Comparar self_check
+
+El `self_check` del `result` debe traer exactamente P1 a P8, cada `answer` no vacío y, en `done`, `holds` en `true`. El schema `result` lo exige para el `orchestrator` en `done` y `failed`; un `blocked` no lo lleva. El `reason` lista las preguntas que faltan.
+
+## Cuándo se detiene
+
+El hook no escribe nada y sale con 0 cuando no hay problemas. Sale con 1 y un error en stderr cuando no puede ejecutarse: arnés, rol o chequeo desconocidos, o un rol sin checklist.
+
+## Síntesis
+
+```mermaid
+flowchart TD
+  I{¿Hay problemas?} -->|sí| B([decision block con el reason])
+  I -->|no| P([sin salida, el agente termina])
+```
+
+El agente no termina mientras el código encuentre un problema o el `self_check` esté incompleto. Por eso un `result` sin evidencia o sin respuestas del checklist no llega al humano.
+
+<details>
+<summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
+
+- `tools/internal/closing/closing.go`: `Check` abre la raíz con `os.Root`, ubica la carpeta del turno con la ruta del `result` del mensaje, corre la capa del rol y compara el `self_check`.
+- `tools/internal/closing/io.go`: `readTurn` lee a memoria los archivos de la carpeta del turno con `os.Root`.
+- `tools/internal/closing/orchestrator.go`: D1 a D5. `tools/internal/closing/transcript.go`: D6.
+- `tools/internal/adapter/`: tabla de adaptadores y lectura del transcript JSONL.
+- `tools/cmd/aquas/main.go`: subcomando `aquas hook`.
+- Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.
+
+</details>
+
+## Cómo se construyó
+
+- Dos capas, código primero y checklist después: decisión del turno `20261129-151958`, en `docs/adr/0018-closing-check-in-two-layers.md`.
+- Lógica central y un adaptador por arnés: `docs/adr/0019-central-logic-harness-adapters.md`.

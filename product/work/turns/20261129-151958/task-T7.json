@@ -1,0 +1,19 @@
+{
+  "id": "T7",
+  "role": "implementer",
+  "goal": "Corregir los hallazgos hard F1, F2 y F3 de result-T5.json, y nada más: F1 quitar «no pude» del error de closing.go (contexto sin «failed to»); F2 quitar los resultados con nombre de turn.validate; F3 mover la apertura de os.Root y las lecturas del turno a tools/internal/closing/io.go para que el núcleo decida con datos en memoria, y dar context.Context como primer parámetro a closing.Check y a la lectura del transcript en tools/internal/adapter, como en backlog/io.go y docs/io.go. Mantener en verde go vet ./tools/..., go test ./tools/... y aquas compile -check; las pruebas de T2 siguen pasando sin debilitarse. Sin commit; no tocar .claude/ a mano.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC3",
+    "AC5"
+  ],
+  "depends_on": [
+    "T5"
+  ],
+  "inputs": [
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261129-151958/result-T2.json",
+    "product/work/turns/20261129-151958/result-T5.json",
+    "skill go-engineering"
+  ]
+}
