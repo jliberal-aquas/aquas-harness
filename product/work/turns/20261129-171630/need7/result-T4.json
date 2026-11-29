@@ -1,32 +1,28 @@
 {
   "turn_path": "product/work/turns/20261129-171630/turn.json",
   "role": "auditor",
-  "status": "failed",
+  "status": "done",
   "task_id": "T4",
-  "failure": {
-    "expected": "AC2 completo: tras aquas compile, turn_path en required de task y result en cada .claude/agents/<rol>.md, y go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan (código 0).",
-    "observed": "Segunda pasada, tras la corrección del implementer. AC1 se sostiene. De AC2 se sostiene todo menos aquas docs check, que sigue saliendo con código 1. LO ÚNICO QUE QUEDA ES LA VIGENCIA «SIN COMMIT»: los 5 hallazgos son «desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M .aquas-governance/config/contracts/{task,result}.schema.json)» en docs/contract-validation/README.md, docs/request-cycle/orchestration.md y docs/request-cycle/review-and-audit.md; no hay enlaces rotos, menciones sin definir ni contenido viejo. El contenido ya está corregido: docs/request-cycle/orchestration.md:128 nombra turn_path. Ningún agente puede cerrar esa vigencia: exige el commit de los schemas (lo corre el humano) y luego actualizar verified. Alcance: sin comportamiento fuera de scope_in ni dentro de scope_out; orchestration.md no está nombrada literalmente en scope_in (ver F1)."
-  },
   "evidence": [
     {
       "criterion_id": "AC1",
-      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-171630/need7/result-T{1,2,3}.json",
-      "output": "válido result-T1.json (result) exit=0; válido result-T2.json (result) exit=0; válido result-T3.json (result) exit=0"
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-171630/need7/result-T{1,2,3}.json ; go run ./tools/cmd/aquas validate answer product/work/turns/20261129-171630/need7/answer-1.json",
+      "output": "válido result-T1.json (result) exit=0; válido result-T2.json (result) exit=0; válido result-T3.json (result) exit=0; válido answer-1.json (answer) exit=0"
     },
     {
       "criterion_id": "AC1",
-      "command": "go run ./tools/cmd/aquas validate task|result product/.tmp/audit7/{task,result}-{none,bad,ok}.json",
-      "output": "task-none: inválido, missing property 'turn_path' => exit 1\ntask-bad (product/work/turns/2026-1129/turn.json): inválido, does not match pattern '^product/work/turns/\\d{8}-\\d{6}/turn\\.json$' => exit 1\ntask-ok: válido (task) => exit 0\nresult-none: inválido, missing property 'turn_path' => exit 1\nresult-bad: inválido, does not match pattern '^product/work/turns/\\d{8}-\\d{6}/turn\\.json$' => exit 1\nresult-ok: válido (result) => exit 0"
+      "command": "go run ./tools/cmd/aquas validate task|result product/.tmp/audit7/{task,result}-{none,bad,ok}.json (sobre el commit 7fd0ef4)",
+      "output": "task-none: inválido, missing property 'turn_path' => exit 1\ntask-bad (product/work/turns/2026-1129/turn.json): inválido, does not match pattern '^product/work/turns/\\\\d{8}-\\\\d{6}/turn\\\\.json$' => exit 1\ntask-ok: válido (task) => exit 0\nresult-none: inválido, missing property 'turn_path' => exit 1\nresult-bad: inválido, does not match pattern '^product/work/turns/\\\\d{8}-\\\\d{6}/turn\\\\.json$' => exit 1\nresult-ok: válido (result) => exit 0"
     },
     {
       "criterion_id": "AC1",
       "command": "cd tools && go test -count=1 ./internal/contract -run RequiresTurnPath -v",
-      "output": "--- PASS: TestTaskRequiresTurnPath {missing, malformed, valid}\n--- PASS: TestResultRequiresTurnPath {missing, malformed, valid}\nok aquas-tools/tools/internal/contract 0.238s"
+      "output": "--- PASS: TestTaskRequiresTurnPath (missing, malformed, valid)\n--- PASS: TestResultRequiresTurnPath (missing, malformed, valid)\nok aquas-tools/tools/internal/contract 0.232s"
     },
     {
       "criterion_id": "AC2",
       "command": "go vet ./tools/... ; cd tools && go test -count=1 ./...",
-      "output": "vet=0 (sin salida)\nok cmd/aquas 1.234s; ok internal/adapter 0.246s; ok internal/backlog 0.433s; ok internal/canon 1.071s; ok internal/closing 1.521s; ok internal/contract 0.359s; ok internal/docs 0.794s\ntest=0"
+      "output": "vet=0 (sin salida)\nok cmd/aquas 1.575s; ok internal/adapter 0.245s; ok internal/backlog 0.449s; ok internal/canon 1.214s; ok internal/closing 1.780s; ok internal/contract 0.475s; ok internal/docs 1.005s\ntest=0"
     },
     {
       "criterion_id": "AC2",
@@ -35,30 +31,18 @@
     },
     {
       "criterion_id": "AC2",
-      "command": "por cada .claude/agents/*.md: grep -c del $id de result.schema.json y task.schema.json, y de '\"turn_path\",' en required; grep -n -A3 '\"required\": [' .claude/agents/orchestrator.md",
-      "output": "architect, auditor, implementer, qa, reader, reviewer: result embebido=1, task embebido=0, turn_path en required=1. orchestrator: result=1, task=1, turn_path en required=3 (plan línea 71, task línea 137, result línea 467). human-gate: no embebe task ni result (sus 2 son need y answer)."
+      "command": "por cada .claude/agents/*.md: grep -c del $id de result.schema.json y de task.schema.json, y de '\"turn_path\",' en required",
+      "output": "architect, auditor, implementer, qa, reader, reviewer: result embebido=1, task embebido=0, turn_path en required=1. orchestrator: result=1, task=1, turn_path en required=3 (plan, task y result). human-gate: no embebe task ni result (sus 2 son need y answer)."
     },
     {
       "criterion_id": "AC2",
       "command": "go run ./tools/cmd/aquas docs check",
-      "output": "docs/contract-validation/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M .aquas-governance/config/contracts/result.schema.json)\ndocs/contract-validation/README.md:1: desactualizada: ... (sin commit: M .aquas-governance/config/contracts/task.schema.json)\ndocs/request-cycle/orchestration.md:1: desactualizada: ... result.schema.json)\ndocs/request-cycle/orchestration.md:1: desactualizada: ... task.schema.json)\ndocs/request-cycle/review-and-audit.md:1: desactualizada: ... result.schema.json)\n47 páginas revisadas, 5 hallazgos\nexit status 1"
+      "output": "47 páginas revisadas, 0 hallazgos\ndocs=0 (antes del commit salía con 5 hallazgos de vigencia «sin commit» y exit status 1; se cerraron con los commits 7fd0ef4 y f7d87ad)"
     },
     {
       "criterion_id": "AC2",
-      "command": "git status --short ; git diff HEAD --stat -- .aquas-governance docs tools .claude (veredicto de alcance)",
-      "output": "Cambios del slice: 2 schemas del canon (3 líneas cada uno: turn_path en required y en properties con $ref a need.schema.json#/properties/turn_path), 3 archivos de prueba y 8 fixtures de tools/ (solo agregan turn_path), 9 generados de .claude/ idénticos a lo que produce aquas compile (compile -check=0) y 1 línea de docs/request-cycle/orchestration.md (línea 128: agrega turn_path a «Campos de una tarea», nada más). Sin cambios en .aquas-governance/skills ni .claude/skills, sin código de telemetría, sin task o result viejos de product/work/turns/ migrados. Nada dentro de scope_out. orchestration.md no figura literalmente en scope_in (que nombra docs/contract-validation/README.md «si nombra los campos de task o result»), pero es la página que sí nombra esos campos y AC2 exige docs check: el cambio es documentación de una línea, sin comportamiento nuevo, y lo doy por dentro de la intención del need."
-    }
-  ],
-  "findings": [
-    {
-      "id": "F1",
-      "axis": "spec",
-      "severity": "hard",
-      "file": "docs/request-cycle/orchestration.md",
-      "line": 128,
-      "rule": "AC2",
-      "observed": "Contenido: CORREGIDO. git diff HEAD -- docs muestra un solo cambio, la línea 128, que ahora empieza «Campos de una tarea: turn_path (ruta product/work/turns/<turn-id>/turn.json, copiada del contrato recibido), id, ...». Queda solo la vigencia: aquas docs check sale con código 1 por 5 hallazgos «sin commit» en 3 páginas que declaran verified: 01a8aa0, y AC2 exige que pase. El chequeo marca toda fuente con cambios sin commit, así que no puede pasar antes del commit.",
-      "fix": "Ya no hay nada que un agente pueda corregir. El orquestador debe llevarlo al humano: o hace el commit de los schemas y después el commit de vigencia de docs (verified al commit nuevo), o acepta AC2 con docs check pendiente de ese commit. De paso, que confirme que acepta el cambio de una línea en orchestration.md, que scope_in no nombra literalmente."
+      "command": "git log --oneline -4 ; git show --stat 7fd0ef4 ; git show --stat f7d87ad ; git status --short (veredicto de alcance)",
+      "output": "7fd0ef4 «feat: turn_path obligatorio en task y result (efficiency S1) y efficiency sin dependencia de closing-check» y f7d87ad «docs: vigencia de las páginas al commit 7fd0ef4», ambos con autor el humano. Del slice en 7fd0ef4: 2 schemas del canon (3 líneas cada uno), 3 archivos de prueba y 8 fixtures de tools/ (solo agregan turn_path y las dos pruebas nuevas), 9 generados de .claude/ (compile -check=0) y 1 línea de docs/request-cycle/orchestration.md:128 (nombra turn_path), cambio que el humano aceptó en answer-1.json (Q2). f7d87ad toca solo la línea verified de 3 páginas. Nada dentro de scope_out: sin cambios en skills, sin telemetría, sin migración de task o result viejos, sin edición a mano de .claude/. Nada fuera de scope_in salvo esa línea aceptada. El mismo commit lleva además contabilidad del turno (backlog, need, plan, task, result) y el cambio de depends_on de feature.json, que el humano declara en el mensaje del commit; no es parte del slice. Árbol de trabajo: solo product/work/backlog.json, backlog-archive.json y product/.tmp/ sin commit."
     }
   ],
   "artifacts": [
