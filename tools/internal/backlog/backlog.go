@@ -191,14 +191,38 @@ func (s *state) archiveRow(i int, status string) Item {
 	return it
 }
 
-// cancel archiva cualquier fila abierta como cancelada; no crea certification.
-func (s *state) cancel(id int) error {
+// cancel archiva cualquier fila abierta como cancelada y, si era el último slice
+// o bug abierto de una feature con uno terminado, crea y devuelve la certification.
+func (s *state) cancel(id int, now string) (*Item, error) {
 	i, ok := s.find(id)
 	if !ok {
-		return fmt.Errorf("%w: %d", errNotFound, id)
+		return nil, fmt.Errorf("%w: %d", errNotFound, id)
 	}
-	s.archiveRow(i, statusCancelled)
-	return nil
+	return s.certifyIfLast(s.archiveRow(i, statusCancelled), now), nil
+}
+
+// certifyIfLast crea la certification de la feature de it si it es slice o bug,
+// no queda fila abierta de esa feature y el archivo trae un slice o bug terminado.
+func (s *state) certifyIfLast(it Item, now string) *Item {
+	if it.Type != typeSlice && it.Type != typeBug {
+		return nil
+	}
+	if slices.ContainsFunc(s.open, func(o Item) bool { return o.Feature == it.Feature }) {
+		return nil
+	}
+	hasDone := slices.ContainsFunc(s.archive, func(a Item) bool {
+		return (a.Type == typeSlice || a.Type == typeBug) && a.Feature == it.Feature && a.Status == statusDone
+	})
+	if !hasDone {
+		return nil
+	}
+	c := Item{
+		ID: s.newID(), Type: typeCertification, Initiative: it.Initiative, Feature: it.Feature,
+		CreatedAt: now, Priority: it.Priority, Status: statusPending,
+		Paths: s.certificationPaths(it.Initiative, it.Feature),
+	}
+	s.open = append(s.open, c)
+	return &c
 }
 
 // done archiva la fila en curso y, si era el último slice o bug de su feature,
@@ -211,23 +235,10 @@ func (s *state) done(id int, now string) (*Item, error) {
 	if s.open[i].Status != statusInProgress {
 		return nil, fmt.Errorf("%w: %d", errNotInProgress, id)
 	}
-	it := s.archiveRow(i, statusDone)
-	if it.Type != typeSlice && it.Type != typeBug {
-		return nil, nil
-	}
-	if slices.ContainsFunc(s.open, func(o Item) bool { return o.Feature == it.Feature }) {
-		return nil, nil
-	}
-	c := Item{
-		ID: s.newID(), Type: typeCertification, Initiative: it.Initiative, Feature: it.Feature,
-		CreatedAt: now, Priority: it.Priority, Status: statusPending,
-		Paths: s.certificationPaths(it.Initiative, it.Feature),
-	}
-	s.open = append(s.open, c)
-	return &c, nil
+	return s.certifyIfLast(s.archiveRow(i, statusDone), now), nil
 }
 
-// add agrega una fila pendiente; la certification solo la crea done.
+// add agrega una fila pendiente; la certification la crean done y cancel.
 func (s *state) add(it Item, now string) (Item, error) {
 	if it.Type == typeCertification {
 		return Item{}, errManualCertification

@@ -101,7 +101,7 @@ func TestDoneAndCancelArchive(t *testing.T) {
 	if err != nil || made == nil || made.Type != typeCertification {
 		t.Fatalf("Done = %v, %v, want certification", made, err)
 	}
-	if err := Cancel(context.Background(), root, schemas, 2); err != nil {
+	if _, err := Cancel(context.Background(), root, schemas, 2, "2026-11-29T04:00:00Z"); err != nil {
 		t.Fatal(err)
 	}
 	open := readFile(t, root, file)

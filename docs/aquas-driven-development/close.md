@@ -6,7 +6,7 @@ verified: f92dda8
 
 # Cerrar fila
 
-> **En una frase.** `aquas backlog done` y `aquas backlog cancel` mueven una fila de `backlog.json` a `backlog-archive.json`, y `done` agrega la fila de [certification](../../GLOSSARY.md) cuando la fila cerrada era el último [slice](../../GLOSSARY.md) o [bug](../../GLOSSARY.md) abierto de su [feature](../../GLOSSARY.md).
+> **En una frase.** `aquas backlog done` y `aquas backlog cancel` mueven una fila de `backlog.json` a `backlog-archive.json`, y ambos agregan la fila de [certification](../../GLOSSARY.md) cuando la fila cerrada era el último [slice](../../GLOSSARY.md) o [bug](../../GLOSSARY.md) abierto de su [feature](../../GLOSSARY.md) y la feature ya tiene uno terminado.
 
 ## Estás aquí
 
@@ -120,7 +120,7 @@ Los `paths` de la certification son el `feature.json` de la feature y el de cada
 
 ## Cuándo se detiene
 
-`done` rechaza con código 1 si la fila no está en curso o si el id no está entre las filas abiertas. `cancel` rechaza con código 1 si el id no está entre las filas abiertas. Cancelar nunca crea una certification, aunque la fila cancelada fuera el último slice de su feature. Una certification no se pide a mano: `add -type certification` termina con código 1 (salida real en [Agregar fila](add.md)).
+`done` rechaza con código 1 si la fila no está en curso o si el id no está entre las filas abiertas. `cancel` rechaza con código 1 si el id no está entre las filas abiertas. Cancelar un slice o bug crea la certification solo si era el último abierto de su feature y la feature ya tiene un slice o bug en `done`; cancelar una certification o un inbox nunca la crea. Una certification no se pide a mano: `add -type certification` termina con código 1 (salida real en [Agregar fila](add.md)).
 
 ## Síntesis
 
@@ -128,7 +128,8 @@ Los `paths` de la certification son el `feature.json` de la feature y el de cada
 flowchart TD
   Q{¿Cómo se cierra la fila?} -->|done de slice o bug, último de su feature| C([Archivada y con certification])
   Q -->|done en otro caso| A([Archivada])
-  Q -->|cancel| X([Archivada como cancelled])
+  Q -->|cancel de slice o bug, último de su feature con uno done| C
+  Q -->|cancel en otro caso| X([Archivada como cancelled])
 ```
 
 Una fila cerrada sale de `backlog.json` y nunca vuelve; la historia vive en `backlog-archive.json`. Una consecuencia directa: el backlog que se carga en contexto contiene solo trabajo por hacer.
@@ -137,8 +138,9 @@ Una fila cerrada sale de `backlog.json` y nunca vuelve; la historia vive en `bac
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
 **Funciones en `tools/internal/backlog/backlog.go`**
-- `done`: `ErrNotFound` o `ErrNotInProgress` si no aplica; archiva con `archiveRow` y `status = done`. Si la fila era `slice` o `bug` y `open` no tiene ninguna fila de esa feature (ni slice, ni bug, ni certification pendiente), crea la certification con el mismo `priority` de la fila cerrada, `status = pending` y `paths` de `certificationPaths`.
-- `cancel`: archiva cualquier fila abierta con `status = cancelled`; no crea certification.
+- `done`: `ErrNotFound` o `ErrNotInProgress` si no aplica; archiva con `archiveRow` y `status = done`, y llama a `certifyIfLast`.
+- `cancel`: `ErrNotFound` si no aplica; archiva cualquier fila abierta con `status = cancelled` y llama a `certifyIfLast`; devuelve la certification que creó, si la hubo.
+- `certifyIfLast`: si la fila archivada es `slice` o `bug`, `open` no tiene ninguna fila de esa feature (ni slice, ni bug, ni certification pendiente) y `archive` trae un slice o bug de esa feature en `done`, crea la certification con el mismo `priority` de la fila archivada, `status = pending` y `paths` de `certificationPaths`.
 - `archiveRow`: quita la fila de `open`, le pone el estado final y la agrega al final de `archive`.
 - `dependents`: recorrido en anchura sobre el grafo inverso de `depends_on`, con conjunto de visitados que protege de ciclos.
 - `certificationPaths`: el `feature.json` de la feature más el de cada dependiente para el que `certified` es verdadero.

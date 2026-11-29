@@ -73,6 +73,50 @@ func TestBacklogFlow(t *testing.T) {
 	}
 }
 
+// TestBacklogCommandCancelCreatesCertification comprueba que done del S1 y cancel del S2
+// dejan una certification pendiente con los paths de la feature.
+func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	fdir := filepath.Join(root, "product", "work", "initiatives", "u", "features", "f")
+	if err := os.MkdirAll(fdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	steps := []struct {
+		args []string
+		out  string
+	}{
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1", "-priority", "1", "-path", "p"}, "fila 1 agregada"},
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2", "-priority", "1", "-path", "p"}, "fila 2 agregada"},
+		{[]string{"start", "1"}, "fila 1 en curso"},
+		{[]string{"done", "1"}, "fila 1 terminada y archivada"},
+		{[]string{"cancel", "2"}, "fila 3 agregada (certification de f)"},
+	}
+	for _, c := range steps {
+		var out, errOut bytes.Buffer
+		args := append([]string{"backlog", c.args[0], "-root", root}, c.args[1:]...)
+		if got := run(args, strings.NewReader(""), &out, &errOut); got != 0 {
+			t.Fatalf("%v: got %d\nstdout: %s\nstderr: %s", c.args, got, out.String(), errOut.String())
+		}
+		if !strings.Contains(out.String(), c.out) {
+			t.Errorf("%v: stdout %q no contiene %q", c.args, out.String(), c.out)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(root, "product", "work", "backlog.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"type": "certification"`, `"status": "pending"`, "product/work/initiatives/u/features/f/feature.json"} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("backlog.json no contiene %q:\n%s", want, data)
+		}
+	}
+}
+
 // TestRunExitCodes comprueba el despacho de subcomandos y sus códigos de salida
 // con los schemas reales del canon.
 func TestRunExitCodes(t *testing.T) {

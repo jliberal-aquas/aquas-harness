@@ -224,10 +224,10 @@ func TestAddRules(t *testing.T) {
 // TestCancelAndNotFound comprueba que cancelar archiva y que un id inexistente se rechaza.
 func TestCancelAndNotFound(t *testing.T) {
 	s := newState([]Item{row(1, typeSlice, "a", 1, "x", statusPending)}, map[string][]string{"a": nil})
-	if err := s.cancel(2); !errors.Is(err, errNotFound) {
+	if _, err := s.cancel(2, "x"); !errors.Is(err, errNotFound) {
 		t.Errorf("cancel(2) = %v, want errNotFound", err)
 	}
-	if err := s.cancel(1); err != nil {
+	if _, err := s.cancel(1, "x"); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.open) != 0 || len(s.archive) != 1 || s.archive[0].Status != statusCancelled {
@@ -235,5 +235,69 @@ func TestCancelAndNotFound(t *testing.T) {
 	}
 	if _, err := s.done(1, "x"); !errors.Is(err, errNotFound) {
 		t.Errorf("done(1) archivada = %v, want errNotFound", err)
+	}
+}
+
+// TestCancelLastOpenCreatesCertification comprueba que cancelar el único slice abierto, con otro ya terminado, crea la certification.
+func TestCancelLastOpenCreatesCertification(t *testing.T) {
+	s := newState([]Item{row(2, typeSlice, "a", 4, "2026-01-02T00:00:00Z", statusPending)}, map[string][]string{"a": nil})
+	s.archive = []Item{row(1, typeSlice, "a", 4, "2026-01-01T00:00:00Z", statusDone)}
+	made, err := s.cancel(2, "2026-02-01T00:00:00Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if made == nil || len(s.open) != 1 || s.open[0].ID != made.ID {
+		t.Fatalf("made=%v open=%+v, want una certification", made, s.open)
+	}
+	if made.Type != typeCertification || made.Feature != "a" || made.Priority != 4 || made.Status != statusPending || made.ID != 3 {
+		t.Errorf("certification = %+v", made)
+	}
+	if want := []string{featurePath("i", "a")}; !slices.Equal(made.Paths, want) {
+		t.Errorf("paths = %v, want %v", made.Paths, want)
+	}
+	if got := s.archive[len(s.archive)-1]; got.ID != 2 || got.Status != statusCancelled {
+		t.Errorf("archivada = %+v, want fila 2 cancelled", got)
+	}
+}
+
+// TestCancelWithoutDoneOrWithOpenRowsNoCertification comprueba los casos donde cancelar no crea certification.
+func TestCancelWithoutDoneOrWithOpenRowsNoCertification(t *testing.T) {
+	deps := map[string][]string{"a": nil}
+	cases := []struct {
+		name    string
+		open    []Item
+		archive []Item
+		id      int
+	}{
+		{"queda otra fila abierta", []Item{row(2, typeSlice, "a", 1, "x", statusPending), row(3, typeSlice, "a", 1, "y", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
+		{"ningun slice done", []Item{row(2, typeSlice, "a", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusCancelled)}, 2},
+		{"fila certification", []Item{row(2, typeCertification, "a", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
+		{"fila inbox", []Item{row(2, typeInbox, "", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			s := newState(c.open, deps)
+			s.archive = c.archive
+			n := len(c.open)
+			made, err := s.cancel(c.id, "now")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if made != nil || len(s.open) != n-1 {
+				t.Errorf("made=%v open=%+v, want sin certification", made, s.open)
+			}
+		})
+	}
+}
+
+// TestDoneStillCreatesCertification comprueba que done sigue creando la certification del último slice.
+func TestDoneStillCreatesCertification(t *testing.T) {
+	s := newState([]Item{row(1, typeSlice, "a", 2, "x", statusInProgress)}, map[string][]string{"a": nil})
+	made, err := s.done(1, "now")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if made == nil || made.Type != typeCertification || made.Feature != "a" || made.Priority != 2 {
+		t.Errorf("made = %+v, want certification de a", made)
 	}
 }

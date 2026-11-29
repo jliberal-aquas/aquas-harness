@@ -210,9 +210,15 @@ func Pause(ctx context.Context, rootPath string, schemas map[string][]byte, id i
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.pause(id, reason) })
 }
 
-// Cancel archiva la fila como cancelada.
-func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
-	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.cancel(id) })
+// Cancel archiva la fila como cancelada y devuelve la certification que creó, si la hubo.
+func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int, now string) (*Item, error) {
+	var made *Item
+	err := mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error {
+		var err error
+		made, err = s.cancel(id, now)
+		return err
+	})
+	return made, err
 }
 
 // Done archiva la fila como terminada y devuelve la certification que creó, si la hubo.

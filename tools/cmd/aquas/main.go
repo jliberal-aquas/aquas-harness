@@ -322,10 +322,14 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 		}
 		fmt.Fprintf(stdout, "fila %d en pausa: %s\n", id, reason)
 	case "cancel":
-		if err := backlog.Cancel(ctx, root, schemas, id); err != nil {
+		made, err := backlog.Cancel(ctx, root, schemas, id, now)
+		if err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "fila %d cancelada y archivada\n", id)
+		if made != nil {
+			fmt.Fprintf(stdout, "fila %d agregada (certification de %s)\n", made.ID, made.Feature)
+		}
 	case "done":
 		made, err := backlog.Done(ctx, root, schemas, id, now)
 		if err != nil {

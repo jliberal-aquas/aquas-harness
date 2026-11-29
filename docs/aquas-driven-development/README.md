@@ -25,7 +25,7 @@ flowchart LR
 - [Agregar fila](add.md): escribe la fila nueva si la [feature](../../GLOSSARY.md) que nombra existe y es válida.
 - [Elegir siguiente](next.md): ordena las filas pendientes y salta las que esperan a otra feature.
 - [Arrancar o pausar](start-and-pause.md): deja una sola fila en curso y exige motivo para pausarla.
-- [Cerrar fila](close.md): archiva la fila y crea la [certification](../../GLOSSARY.md) cuando termina la feature.
+- [Cerrar fila](close.md): archiva la fila y crea la [certification](../../GLOSSARY.md) cuando termina la feature, ya sea por `done` o por `cancel`.
 
 ## Lo que ya sabes
 
@@ -106,6 +106,10 @@ flowchart TD
 ```
 
 Un schema puede limitar cuántas filas están en curso, pero no ordena ni recorre dependencias. Por eso las reglas de forma viven en `backlog.schema.json` y las de orden y dependencias, en Go.
+
+## La certification también sale al cancelar
+
+`done` y `cancel` comparten una sola regla: al archivar un slice o [bug](../../GLOSSARY.md), si la feature ya no tiene filas abiertas y el archivo trae al menos un slice o bug de esa feature en `done`, el código agrega la fila certification con la prioridad de la fila archivada. Así una feature partida o recortada se certifica sin pasos a mano. No se crea si queda otra fila abierta de la feature, si ninguno de sus slices o bugs terminó, o si la fila cancelada es una certification o un [inbox](../../GLOSSARY.md). Mover un slice a otra feature es cancelarlo en la de origen y agregarlo en la de destino con `aquas backlog add`. La regla vive en `certifyIfLast`, en `tools/internal/backlog/backlog.go`.
 
 ## Cuándo se detiene
 
