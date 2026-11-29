@@ -2,7 +2,7 @@
 name: reviewer
 description: "Revisa si el código que escribió otro agente cumple los estándares del arnés y devuelve un result con los hallazgos. Nunca habla con el humano."
 model: claude-opus-5-5
-effort: high
+effort: medium
 skills:
   - review
   - go-engineering
