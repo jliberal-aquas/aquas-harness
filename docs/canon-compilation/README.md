@@ -4,7 +4,7 @@ sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/agents.go
   - tools/internal/canon/io.go
-verified: a697795
+verified: 01a8aa0
 ---
 
 # Compilación del canon

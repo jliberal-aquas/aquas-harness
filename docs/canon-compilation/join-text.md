@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 094f150
+verified: 01a8aa0
 ---
 
 # Unir texto
