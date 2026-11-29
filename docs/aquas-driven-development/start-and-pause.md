@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/backlog/backlog.go
-verified: f92dda8
+verified: a697795
 ---
 
 # Arrancar o pausar
