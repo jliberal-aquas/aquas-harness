@@ -1,0 +1,16 @@
+{
+  "turn_id": "20261129-201031",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "need",
+      "summary": "Auditoría de todo el repositorio de gobierno y sus capacidades: validaciones deterministas, cumplimiento de las directivas, compilación correcta y que todo quede sellado."
+    },
+    {
+      "kind": "need",
+      "summary": "Después, si la auditoría está bien, una POC con claude -p u otra sesión que construya algo sencillo (una landing page) y mida cómo se cumplen las directivas, p. ej. que el producto no se escriba fuera de product/."
+    }
+  ],
+  "refinement": [],
+  "response": "Quedó en el inbox detrás del bug de closing-check."
+}

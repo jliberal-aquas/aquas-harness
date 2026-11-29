@@ -1,0 +1,29 @@
+{
+  "role": "auditor",
+  "task_id": "T3",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/...",
+      "output": "Reejecutado por el auditor: vet sin salida, exit 0; ok aquas-tools/tools/cmd/aquas, adapter, backlog, canon, closing, contract, docs; exit 0. Coincide con la evidencia AC1 de result-T1.json (architect) y result-T2.json (qa). Ambos result validan: 'válido ... result-T1.json (result)' y 'válido ... result-T2.json (result)'."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "Reejecutado por el auditor: '47 páginas revisadas, 0 hallazgos', exit 0. Coincide con la evidencia AC2 de result-T1.json y result-T2.json."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestBacklogCommandCancelCreatesCertification ./tools/cmd/aquas/ -v",
+      "output": "Reejecutado por el auditor: '--- PASS: TestBacklogCommandCancelCreatesCertification (0.17s)', PASS, ok aquas-tools/tools/cmd/aquas, exit 0. Coincide con la evidencia AC3 de result-T1.json y result-T2.json."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git status --short -- tools docs ; git diff HEAD --stat -- tools docs",
+      "output": "Veredicto de alcance: DENTRO DE ALCANCE, sin cambios de código. git status muestra una sola línea, '?? docs/adr/0020-efficiency-by-measurement-and-split-closing-check.md'; git diff HEAD --stat sale vacío. tools/ no tiene ningún cambio. El único archivo en docs/ es un ADR sin seguimiento sobre eficiencia y closing-check, que ya estaba antes de esta certification, no figura en los artifacts de T1 ni T2 y no pertenece a cancel-certification. Los artifacts declarados son solo result-T1.json; T2 no declara artifacts."
+    }
+  ],
+  "findings": [],
+  "artifacts": ["product/work/turns/20261129-171630/need15/result-T3.json"]
+}

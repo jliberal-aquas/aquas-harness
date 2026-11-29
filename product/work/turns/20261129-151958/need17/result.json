@@ -1,0 +1,26 @@
+{
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    "product/work/turns/20261129-151958/need17/plan.json",
+    "product/work/turns/20261129-151958/need17/design-T1.md",
+    "product/work/turns/20261129-151958/need17/result-T1.json",
+    "product/work/turns/20261129-151958/need17/result-T2.json",
+    "product/work/turns/20261129-151958/need17/result-T3.json",
+    "product/work/turns/20261129-151958/need17/result-T4.json",
+    "product/work/turns/20261129-151958/need17/result-T5.json"
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Autorizas commitear el cambio del need 17 cuando el implementador cierre el hallazgo hard F1 del auditor, y después actualizar el campo verified de las páginas de docs/ al hash de ese commit, para que aquas docs check pase?",
+      "context": "AC1, AC3 y AC4 se sostienen: el auditor reejecutó go vet, go test -count=1 (7 paquetes) y compile -check sobre el código actual, todos con exit 0. Corrió además el hook compilado desde .aquas-governance y emitió decision:block. El reviewer cerró en segunda vuelta con 0 hallazgos hard (result-T4.json); F1 (CRLF) y F2 (VerifySeal) quedaron corregidos. El auditor (result-T5.json, failed) encontró un hallazgo hard nuevo, F1: aquas backlog done exige el sello también a filas inbox, que no tienen need, y por eso ya no las cierra. Ese hallazgo volvió al implementador y su corrección estaba EN CURSO al cerrar este result. aquas docs check sale 1 con 38 hallazgos, y todos son «sin commit».",
+      "why": "verified guarda el hash de un commit que todavía no existe, así que AC5 no puede pasar sin commit, y el need prohíbe commitear al orquestador.",
+      "recommendation": "Sí. Relanza el need con el answer. El orquestador espera result-T2.json corregido, reejecuta el reviewer y el auditor, y después del commit y de actualizar la vigencia de docs cierra AC5. El commit no debe incluir product/.tmp/, que trae binarios de unos 7 MB (judgement F3 del auditor).",
+      "options": [
+        "sí, commitear tras F1/F2",
+        "no, dejar AC5 pendiente"
+      ]
+    }
+  ]
+}

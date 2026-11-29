@@ -1,0 +1,125 @@
+{
+  "role": "implementer",
+  "status": "blocked",
+  "task_id": "T2",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test ./internal/canon (antes del cambio, en rojo)",
+      "output": "--- FAIL: TestHookRootComesFromSettings: reader.md no debe depender de CLAUDE_PROJECT_DIR: ... command: \"go run -C \\\"${CLAUDE_PROJECT_DIR}\\\" ./tools/cmd/aquas hook ...\"; agents_test.go:201: got <nil>, want error containing \"falta «root»\""
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test ./internal/canon -run 'TestHookRootComesFromSettings|TestAtlasEventsCompileToStopHook' -v (en verde)",
+      "output": "--- PASS: TestAtlasEventsCompileToStopHook\n--- PASS: TestHookRootComesFromSettings\nok  \taquas-tools/tools/internal/canon"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "sed -n 8,13p .claude/agents/orchestrator.md (regenerado con aquas compile)",
+      "output": "command: \"go run -C \\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\\\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check\" (raíz absoluta sacada de root en settings.json; sin ${CLAUDE_PROJECT_DIR}, así no depende de la subcarpeta donde se abrió la sesión)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./cmd/aquas (antes de implementar sello, en rojo)",
+      "output": "--- FAIL: TestHookWritesSeal: falta el sello: open ...need1\\closing-check.json: El sistema no puede encontrar el archivo especificado.\n--- FAIL: TestBacklogDoneRequiresSeal: sin sello: exit 0, stderr \"\"; want 1 con la ruta del sello"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; (temporal: comentar `v.Dir = t.dir` en closing.go y desactivar la comparación de sha256 en VerifySeal; restaurado después) go test ./internal/closing -run 'TestVerdictDirOnlyWhenClean|TestSealRoundTrip'",
+      "output": "--- FAIL: TestVerdictDirOnlyWhenClean: clean: Dir = \"\", want \"product/work/turns/20261129-000000/need1\"\n--- FAIL: TestSealRoundTrip: hash distinto: VerifySeal = <nil>, want error de cambio\nFAIL\taquas-tools/tools/internal/closing"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./internal/closing ./cmd/aquas -run 'TestVerdictDirOnlyWhenClean|TestSealRoundTrip|TestHookWritesSeal|TestBacklogDoneRequiresSeal' -v (en verde)",
+      "output": "--- PASS: TestVerdictDirOnlyWhenClean\n--- PASS: TestSealRoundTrip\n--- PASS: TestHookWritesSeal\n--- PASS: TestBacklogDoneRequiresSeal\nok  \taquas-tools/tools/internal/closing\nok  \taquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "claude -p --settings product/.tmp/capture-settings.json \"Usa la herramienta Agent con subagent_type reader ...\" (capturado en este equipo; luego cd tools; go test ./internal/adapter con el fixture viejo, en rojo)",
+      "output": "--- FAIL: TestClaudeCodeReadsSubagentStop: Message = \"No existe `README.md` en la raíz del repositorio. ...\", want \"Listo. Mi result está en ...\"; Calls = [{Tool:Read Path:D:\\Sillicon Saint\\AQUAS\\Projects\u0007quas-harness\\README.md}], want [... datos de relleno]"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test ./internal/adapter -v -run TestClaudeCodeReadsSubagentStop (en verde, con la captura real)",
+      "output": "--- PASS: TestClaudeCodeReadsSubagentStop\nPASS\nok  \taquas-tools/tools/internal/adapter"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./internal/closing (antes de cambiar resultRef, en rojo)",
+      "output": "--- FAIL: TestResultRefNeedFolder: Message \"Listo product/work/turns/20261129-000000/need1/result.json\" debe pasar, got: nombra la ruta de tu result en el mensaje final (también con \\); --- FAIL: TestOrchestratorCodeChecks, TestResultPathMissingBlocks, TestSelfCheckMustMatchChecklist"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./internal/closing -run TestResultRefNeedFolder -v (en verde)",
+      "output": "--- PASS: TestResultRefNeedFolder (acepta need1/result.json con / y con \\; rechaza .../result.json sin need y .../need1/result-T1.json)\nok  \taquas-tools/tools/internal/closing"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -n 'need<id>' .aquas-governance/agents/orchestrator.md .aquas-governance/skills/orchestrate/SKILL.md .claude/agents/orchestrator.md .claude/skills/orchestrate/SKILL.md",
+      "output": "agente y skill, fuente y compilado, nombran product/work/turns/<turn-id>/need<id>/result.json con el texto de design-T1.md (aquas compile -check sale 0)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...; go test ./...; cd ..; go run ./tools/cmd/aquas compile -check",
+      "output": "vet=0; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs; compile -check exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "47 páginas revisadas, 38 hallazgos: todos «desactualizada: las fuentes cambiaron después de <commit> (sin commit: M <archivo>)»; ningún otro tipo (enlaces, cajas, menciones). Sale 1 hasta que se commitee y se actualice verified."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l cmd/aquas internal/closing internal/canon internal/adapter; go vet ./...; go test ./...; cd ..; go run ./tools/cmd/aquas compile -check",
+      "output": "gofmt sin salida (main.go reescrito con LF tras gofmt -w; F1); vet 0; ok en los 7 paquetes; compile -check exit 0. Corregido F2 (VerifySeal envuelve el error de json.Unmarshal con %w) y F3 (sello ausente solo con errors.Is(err, fs.ErrNotExist); otro error se envuelve). F4 a F6 no se tocaron."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./cmd/aquas -run TestBacklogDoneRequiresSeal (caso nuevo «fila inbox sin need ni sello», antes de la corrección, en rojo)",
+      "output": "--- FAIL: TestBacklogDoneRequiresSeal: inbox done: exit 1, stderr \"rechazado: leyendo el need 1: openat product/work/needs/1.json: El sistema no puede encontrar la ruta especificada.\n\"; want 0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./cmd/aquas ./internal/backlog -run 'TestBacklogDoneRequiresSeal|TestBacklogFlow' -v (tras exigir el sello solo si el tipo de la fila no es inbox, con backlog.OpenType)",
+      "output": "--- PASS: TestBacklogDoneRequiresSeal (sin sello 1, hash distinto 1, con sello 0, inbox sin sello 0)\n--- PASS: TestBacklogFlow\nok  \taquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l cmd/aquas internal/closing internal/canon internal/adapter internal/backlog/io.go; go vet ./...; go test ./...; cd ..; go run ./tools/cmd/aquas compile -check",
+      "output": "gofmt sin salida; vet 0; ok en los 7 paquetes; compile -check exit 0"
+    }
+  ],
+  "artifacts": [
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/io.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/io.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/internal/adapter/testdata/subagent-stop.json",
+    "tools/internal/adapter/testdata/agent-transcript.jsonl",
+    ".aquas-governance/agents/orchestrator.md",
+    ".aquas-governance/skills/orchestrate/SKILL.md",
+    ".claude/agents/orchestrator.md",
+    ".claude/skills/orchestrate/SKILL.md",
+    "docs/closing-check/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/request-cycle/orchestration.md",
+    "product/.tmp/capture-settings.json",
+    "product/.tmp/subagent-stop.json",
+    "tools/internal/backlog/io.go"
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Commiteas los cambios de T2 y luego actualizas verified (vigencia) de las páginas de docs/ al nuevo commit?",
+      "context": "aquas docs check solo reporta «desactualizada ... (sin commit)» en 38 páginas porque las fuentes cambiaron sin commit. verified guarda un hash de commit y no puede apuntar a un commit que aún no existe; yo no commiteo.",
+      "why": "AC5 exige que aquas docs check pase y eso solo ocurre tras el commit y el cambio de verified en las páginas cuyo contenido ya actualicé (closing-check, canon-compilation/build-agents, request-cycle/orchestration).",
+      "recommendation": "Sí: commit de T2 y después el commit de vigencia como en a697795/1c3d3d0; luego correr aquas docs check (debe salir 0)."
+    }
+  ]
+}

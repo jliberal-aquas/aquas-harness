@@ -1,0 +1,37 @@
+{
+  "turn_id": "20261129-203439",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "need",
+      "summary": "Prioridad absoluta a reducir el consumo de tokens: hoy uno o dos turnos gastan cerca del 1% de la cuenta semanal Ultra, lo que es inviable."
+    },
+    {
+      "kind": "error",
+      "summary": "El human-gate guardó el pedido de prioridad de tokens en su memoria en vez de crear el ítem del backlog; todo pedido del humano debe quedar como ítem planificado, no en memoria."
+    },
+    {
+      "kind": "need",
+      "summary": "Determinismo: cada pedido del humano se registra y se planifica en el backlog para que sobreviva a la compactación."
+    },
+    {
+      "kind": "error",
+      "summary": "El orquestador cierra antes de que su trabajador termine (needs 2 y 17): el human-gate lo retoma a mano y cada vuelta relee contexto; es consumo de tokens evitable."
+    },
+    {
+      "kind": "need",
+      "summary": "product/.tmp/ no está en .gitignore y guarda binarios de unos 7 MB y carpetas que los trabajadores no pudieron borrar (bin-t5, t5-inbox-a)."
+    },
+    {
+      "kind": "need",
+      "summary": "Sugerencia del architect (need 17): la skill human-gate, paso 8, pasa al orquestador el id del need para que arme su carpeta need<id>/; hoy el need de la fila 6 se nombró needs/2.json en vez de needs/6.json."
+    }
+  ],
+  "refinement": [],
+  "response": "Quedó en el inbox con prioridad 0, antes de la auditoría.",
+  "error_evidence": {
+    "expected": "El pedido de prioridad de tokens queda como fila del backlog.",
+    "observed": "El human-gate lo anotó en memory/efficiency-not-caps.md y dijo que quedó en la memoria de la conversación.",
+    "reproduce": "Turno 20261129-151958, respuesta al mensaje «Sí, commitea. Después necesito compactar...»."
+  }
+}

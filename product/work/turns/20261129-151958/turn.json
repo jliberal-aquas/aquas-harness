@@ -37,6 +37,14 @@
     {
       "kind": "answer",
       "summary": "Acepta todas las recomendaciones de la ronda de aprobación del diseño (Q11 a Q14)."
+    },
+    {
+      "kind": "error",
+      "summary": "La certification de closing-check falló: el hook no encuentra aquas porque toma la raíz de ${CLAUDE_PROJECT_DIR} y no del root de settings.json; el fixture del adaptador es inventado; resultRef no acepta results en subcarpetas."
+    },
+    {
+      "kind": "answer",
+      "summary": "Aprueba las cuatro correcciones del bug; la raíz del repositorio sale del root de .aquas-governance/config/settings.json, el archivo canónico de configuración."
     }
   ],
   "refinement": [
@@ -151,13 +159,21 @@
       "why": "Fija el orden del backlog.",
       "recommendation": "Sí, en el orden acordado en Q5.",
       "answer": "Sí."
+    },
+    {
+      "id": "Q15",
+      "question": "¿El bug de closing-check S1 corrige el hook en el código (la raíz sale de la configuración y un hook que no corre deja de fallar en silencio), reemplaza el fixture inventado por una entrada real, fija una sola convención de rutas de result, y el human-gate limpia el design de feature.json?",
+      "context": "Certification fila 16 failed: AC5 real falló con stat D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance\\tools\\cmd\\aquas: directory not found y salida 1 no bloqueante.",
+      "why": "Sin esto el chequeo de cierre nunca corre y nadie se entera.",
+      "recommendation": "Sí a las cuatro, corrección en el código.",
+      "answer": "Sí. La raíz debe salir del root de settings.json: si no se usa la configuración canónica, no lo estamos haciendo bien."
     }
   ],
   "response": "Reconocí el fallo de comunicación (códigos sin descripción), escribí feature.json, cargué los cuatro slices al backlog y entregué al orquestador el need del primer slice.",
   "error_evidence": {
-    "expected": "Cada código va con su descripción donde aparece, p. ej. «chequeos por código (D1 a D6)», según la sección 1 de human-communication/rules.md.",
-    "observed": "El mensaje de aprobación del diseño usó D1 a D6 para chequeos y D1 a D4 para decisiones, y P1 a P8 para preguntas, sin explicar qué eran; además reusó la letra D para dos cosas distintas.",
-    "reproduce": "Leer el mensaje del human-gate que presenta el result-T1 del architect en el turno 20261129-151958."
+    "expected": "Un orchestrator que termina sin nombrar su result queda bloqueado con «nombra la ruta de tu result en el mensaje final».",
+    "observed": "Terminó sin bloqueo; el transcript trae hook_non_blocking_error SubagentStop exitCode 1: stat D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance\\tools\\cmd\\aquas: directory not found.",
+    "reproduce": "Abrir la sesión en .aquas-governance y lanzar un orchestrator que termine con «prueba sin result»."
   },
   "outputs": [
     "product/work/initiatives/closing-check/initiative.json",

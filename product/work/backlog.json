@@ -1,57 +1,168 @@
 [
   {
-    "id": 2,
+    "id": 7,
     "type": "slice",
-    "initiative": "closing-check",
-    "feature": "closing-check",
-    "slice": "S2",
-    "created_at": "2026-11-29T15:36:48Z",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S1",
+    "created_at": "2026-11-29T18:26:54Z",
     "priority": 2,
     "status": "pending",
     "paths": [
-      "product/work/initiatives/closing-check/features/closing-check/feature.json",
-      "product/work/turns/20261129-151958/turn.json"
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
     ]
   },
   {
-    "id": 3,
+    "id": 8,
     "type": "slice",
-    "initiative": "closing-check",
-    "feature": "closing-check",
-    "slice": "S3",
-    "created_at": "2026-11-29T15:36:49Z",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S2",
+    "created_at": "2026-11-29T18:26:54Z",
     "priority": 3,
     "status": "pending",
     "paths": [
-      "product/work/initiatives/closing-check/features/closing-check/feature.json",
-      "product/work/turns/20261129-151958/turn.json"
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
     ]
   },
   {
-    "id": 4,
+    "id": 9,
     "type": "slice",
-    "initiative": "closing-check",
-    "feature": "closing-check",
-    "slice": "S4",
-    "created_at": "2026-11-29T15:36:49Z",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S3",
+    "created_at": "2026-11-29T18:26:54Z",
     "priority": 4,
     "status": "pending",
+    "paths": [
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 10,
+    "type": "slice",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S4",
+    "created_at": "2026-11-29T18:26:54Z",
+    "priority": 5,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 11,
+    "type": "slice",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S5",
+    "created_at": "2026-11-29T18:26:54Z",
+    "priority": 6,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 12,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check-roles",
+    "slice": "S1",
+    "created_at": "2026-11-29T18:26:54Z",
+    "priority": 7,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check-roles/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 13,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check-roles",
+    "slice": "S2",
+    "created_at": "2026-11-29T18:26:54Z",
+    "priority": 8,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check-roles/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 14,
+    "type": "slice",
+    "initiative": "closing-check",
+    "feature": "closing-check-roles",
+    "slice": "S3",
+    "created_at": "2026-11-29T18:26:55Z",
+    "priority": 9,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check-roles/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 16,
+    "type": "certification",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "",
+    "created_at": "2026-11-29T18:56:46Z",
+    "priority": 4,
+    "status": "paused",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json"
+    ],
+    "pause_reason": "bug 17"
+  },
+  {
+    "id": 17,
+    "type": "bug",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S1",
+    "created_at": "2026-11-29T20:10:50Z",
+    "priority": 1,
+    "status": "in_progress",
     "paths": [
       "product/work/initiatives/closing-check/features/closing-check/feature.json",
       "product/work/turns/20261129-151958/turn.json"
     ]
   },
   {
-    "id": 5,
+    "id": 19,
     "type": "inbox",
     "initiative": "",
     "feature": "",
     "slice": "",
-    "created_at": "2026-11-29T17:16:31Z",
+    "created_at": "2026-11-29T20:34:53Z",
     "priority": 1,
     "status": "pending",
     "paths": [
-      "product/work/turns/20261129-171630/turn.json"
+      "product/work/turns/20261129-203439/turn.json"
+    ]
+  },
+  {
+    "id": 20,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T20:34:53Z",
+    "priority": 2,
+    "status": "pending",
+    "paths": [
+      "product/work/turns/20261129-201031/turn.json"
     ]
   }
 ]

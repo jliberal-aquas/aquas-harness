@@ -1,0 +1,58 @@
+{
+  "role": "auditor",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "AC1 a AC4 del need 16 con evidencia que se sostiene en result-T1.json y result-T2.json, los dos result en done y sin hallazgos hard, sin cambios de código.",
+    "observed": "AC1 a AC4 tienen evidencia real en result-T2.json (done) y los cuatro comandos, vueltos a ejecutar, salen con 0. No hubo cambios de código: git status --short sobre tools, .aquas-governance y .claude da 0 líneas. Pero result-T1.json (architect) es failed con un hallazgo hard (F1) que se confirma: el fixture tools/internal/adapter/testdata/subagent-stop.json es sintético, y el design de feature.json pide uno capturado de un SubagentStop real. La certification no cierra limpia. Dueño: feature closing-check, slice S1. Además, result-T1.json solo trae evidencia para AC2 y AC4 (la de AC4 es lectura de código, no la corrida de TestHookCommand); AC1 y AC3 se sostienen solo con result-T2.json."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/... && go test -count=1 ./tools/...",
+      "output": "ok en los 7 paquetes (cmd/aquas, adapter, backlog, canon, closing, contract, docs); exit=0. Coincide con result-T2.json."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todas las líneas «sin cambios»; exit=0. Coincide con result-T1.json y result-T2.json."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "47 páginas revisadas, 0 hallazgos; exit=0. Coincide con result-T2.json."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestHookCommand ./tools/cmd/aquas/ -v",
+      "output": "--- PASS: TestHookCommand con 8 subcasos (pass, block_without_path, unknown_harness, unknown_role, unknown_check, unreadable_input, missing_flag, bad_flag); exit=0. Coincide con result-T2.json. La segunda evidencia de AC4 de result-T2.json (binario real con casos adversariales en una carpeta temporal) no se volvió a ejecutar."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-151958/need16/result-T1.json; go run ./tools/cmd/aquas validate result product/work/turns/20261129-151958/need16/result-T2.json; git status --short -- tools .aquas-governance .claude",
+      "output": "válido result-T1.json (result), exit=0; válido result-T2.json (result), exit=0; git status: 0 líneas."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/adapter/testdata/subagent-stop.json",
+      "line": 1,
+      "rule": "scope_in: feature.json, design y tests de S1: «TestClaudeCodeReadsSubagentStop y TestClaudeCodeWritesBlock (tools/internal/adapter/claudecode_test.go), con fixture capturado de un SubagentStop real»",
+      "observed": "Confirmado el F1 de result-T1.json: el archivo trae session_id «abc123», agent_id «def456», cwd «/repo», transcript_path «~/.claude/projects/proj/abc123.jsonl» y agent_transcript_path «TRANSCRIPT»; agent-transcript.jsonl tiene 4 líneas. No es una captura real. AC1 a AC4 pasan igual porque ninguno comprueba el origen del fixture.",
+      "fix": "Capturar el stdin de un SubagentStop real del orchestrator y un tramo de su transcript, quitarles datos personales y reemplazar los dos archivos de tools/internal/adapter/testdata/. Puede salir de la prueba real AC5 del need 16."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261129-151958/need16/result-T1.json",
+      "line": 1,
+      "rule": "AC1, AC3",
+      "observed": "result-T1.json no trae evidencia con criterion_id AC1 ni AC3, aunque la tarea T1 los lista; quedan cubiertos solo por result-T2.json. Los hallazgos judgement F2 (resultRef no casa rutas con subcarpeta needN/) y F3 (design con restos de antes de la partición) de result-T1.json siguen abiertos y no se auditaron aquí.",
+      "fix": "El orchestrator decide si reabre S1 por F1 y pasa F2 y F3 de result-T1.json al human-gate."
+    }
+  ]
+}

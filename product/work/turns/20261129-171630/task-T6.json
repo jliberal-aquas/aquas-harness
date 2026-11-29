@@ -1,0 +1,21 @@
+{
+  "id": "T6",
+  "role": "auditor",
+  "goal": "Auditar que AC1, AC2 y AC3 del slice S1 de cancel-certification tengan evidencia real y que el diff no salga de scope_in ni toque scope_out. Escribe tu result en product/work/turns/20261129-171630/result-T6.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "depends_on": [
+    "T3",
+    "T4",
+    "T5"
+  ],
+  "inputs": [
+    "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json",
+    "product/work/turns/20261129-171630/result-T3.json",
+    "product/work/turns/20261129-171630/result-T4.json",
+    "product/work/turns/20261129-171630/result-T5.json"
+  ]
+}

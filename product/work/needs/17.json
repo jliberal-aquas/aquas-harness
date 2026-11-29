@@ -1,0 +1,43 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "goal": "Corregir el slice S1 de closing-check: el hook debe correr y bloquear sin importar en qué carpeta se abrió la sesión, sus fallos no pueden pasar en silencio, el adaptador se prueba con una entrada real de Claude Code y el chequeo reconoce las rutas de result que usa el orquestador.",
+  "scope_in": [
+    "tools/internal/canon (plantilla del comando del hook en la fila claude-code y su compilación)",
+    "tools/cmd/aquas/main.go (subcomando aquas hook: raíz y manejo de errores)",
+    "tools/internal/closing/closing.go (resultRef y la convención de rutas de result)",
+    "tools/internal/adapter/testdata/subagent-stop.json y sus pruebas",
+    ".aquas-governance/agents/orchestrator.md y .aquas-governance/skills/orchestrate/SKILL.md (ruta del result, si cambia la convención)",
+    "docs/closing-check/README.md y las páginas que cambien de vigencia",
+    "aquas compile para regenerar .claude/"
+  ],
+  "scope_out": [
+    "Chequeos de implementer, qa y human-gate (feature closing-check-roles)",
+    "Telemetría (feature efficiency)",
+    "Editar a mano archivos de .claude/",
+    "Commits: los hace el human-gate"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "La raíz del repositorio que usa el hook sale del campo root de .aquas-governance/config/settings.json, la configuración canónica, y no de ${CLAUDE_PROJECT_DIR} ni de la carpeta donde se abrió la sesión. Una prueba con la sesión simulada en una subcarpeta (p. ej. .aquas-governance) encuentra el binario y emite el veredicto."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Si el hook no puede ejecutarse, el fallo no pasa en silencio: queda registrado donde un chequeo por código lo detecta (el architect fija dónde y cómo), con un caso que debe fallar y uno que debe pasar, sin atrapar al agente en un bloqueo sin salida."
+    },
+    {
+      "id": "AC3",
+      "criterion": "tools/internal/adapter/testdata/subagent-stop.json es una entrada real de SubagentStop capturada en este equipo, sin datos de relleno; las pruebas del adaptador pasan con ella."
+    },
+    {
+      "id": "AC4",
+      "criterion": "Existe una sola convención de rutas de result del orquestador (la fija el architect), resultRef la reconoce, y el agente y la skill orchestrate la nombran igual; una prueba cubre una ruta en subcarpeta como la de need16/result.json."
+    },
+    {
+      "id": "AC5",
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."
+    }
+  ],
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S1"
+}
