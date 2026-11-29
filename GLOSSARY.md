@@ -66,6 +66,14 @@ _Avoid_: refinación, aclaración
 Un JSON tipado que un agente entrega a otro y que se valida con código contra su schema: `raw`, `turn`, `need`, `plan`, `task`, `result` o `answer`.
 _Avoid_: mensaje, payload
 
+**Orquestador**:
+El rol que recibe solo el contrato `need`, lo convierte en un plan de tareas, despacha cada tarea a un trabajador y devuelve un `result`.
+_Avoid_: coordinador, manager
+
+**Trabajador**:
+Un rol que recibe una tarea del orquestador y devuelve un `result`: `architect`, `implementer`, `qa`, `reviewer`, `auditor` o `reader`.
+_Avoid_: worker, subagente
+
 **Tarea**:
 La unidad de trabajo que el orquestador entrega a un trabajador como contrato `task`.
 _Avoid_: slice (reservado para la metodología), tramo, paso

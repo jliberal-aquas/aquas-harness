@@ -6,6 +6,7 @@ Aquí se explica, de lo abstracto a lo detallado, cada [capacidad](../GLOSSARY.m
 
 | Capacidad | Qué hace |
 |---|---|
+| [Ciclo del pedido](request-cycle/README.md) | Recibe tu mensaje en el [human gate](../GLOSSARY.md), lo refina hasta un [contrato](../GLOSSARY.md) `need` y lo pasa al [orquestador](../GLOSSARY.md), que lo reparte en [tareas](../GLOSSARY.md) a los [trabajadores](../GLOSSARY.md) y exige evidencia de cada criterio. |
 | [Compilación del canon](canon-compilation/README.md) | Une las reglas, la configuración, las skills y los agentes de cada [capa](../GLOSSARY.md) y las escribe donde las lee cada [arnés](../GLOSSARY.md). |
 | [Validación de contratos](contract-validation/README.md) | Revisa con código que cada JSON que un agente le entrega a otro cumpla su schema. |
 | [Revisión de la documentación](docs-review/README.md) | Revisa con código los enlaces, diagramas, términos y [vigencia](../GLOSSARY.md) de `docs/`, y que todo el código tenga página. |
