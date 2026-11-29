@@ -3,13 +3,16 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/contract/validate.go
   - .aquas-governance/config/contracts/answer.schema.json
+  - .aquas-governance/config/contracts/backlog.schema.json
+  - .aquas-governance/config/contracts/feature.schema.json
+  - .aquas-governance/config/contracts/initiative.schema.json
   - .aquas-governance/config/contracts/need.schema.json
   - .aquas-governance/config/contracts/plan.schema.json
   - .aquas-governance/config/contracts/raw.schema.json
   - .aquas-governance/config/contracts/result.schema.json
   - .aquas-governance/config/contracts/task.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
-verified: e1e2713
+verified: f92dda8
 ---
 
 # Validación de contratos
@@ -36,7 +39,7 @@ Los agentes del gobierno se pasan el trabajo en archivos JSON: el [human gate](.
 
 ## Entrada
 
-Lo que recibe en el [caso conductor](driving-case.md): un tipo, un archivo y los siete schemas de la [capa](../../GLOSSARY.md) de gobierno.
+Lo que recibe en el [caso conductor](driving-case.md): un tipo, un archivo y los diez schemas de la [capa](../../GLOSSARY.md) de gobierno. Tres de ellos describen el trabajo planificado: [initiative](../../GLOSSARY.md), [feature](../../GLOSSARY.md) y [backlog](../../GLOSSARY.md).
 
 ```mermaid
 flowchart LR
@@ -46,7 +49,7 @@ flowchart LR
   end
   subgraph S["Schemas · .aquas-governance/config/contracts"]
     direction TB
-    s1[/"raw.schema.json"/] ~~~ s2[/"turn.schema.json"/] ~~~ s3[/"need, plan, task, result, answer"/]
+    s1[/"raw.schema.json"/] ~~~ s2[/"turn.schema.json"/] ~~~ s3[/"need, plan, task, result, answer,<br/>initiative, feature, backlog"/]
   end
   T ~~~ S
 ```
@@ -75,7 +78,7 @@ flowchart TD
   style c3 fill:#ffd54f,color:#000
 ```
 
-El formato de `turn_id` no está en `raw.schema.json`: ese schema lo cita desde `turn.schema.json`. Por eso el segundo caso falla aunque el archivo sea de tipo `raw`. Ejecución real del 2026-11-28, con el código del commit `422171f`:
+El formato de `turn_id` no está en `raw.schema.json`: ese schema lo cita desde `turn.schema.json`. Por eso el segundo caso falla aunque el archivo sea de tipo `raw`. Ejecución real del 2026-11-29, con el código del commit `f92dda8`:
 
 ```text
 > aquas validate raw product/.tmp/contract-validation/raw.json
@@ -130,7 +133,7 @@ Ejecución real del caso conductor con un tipo que no existe:
 
 ```text
 > aquas validate order product/.tmp/contract-validation/raw.json
-inválido product/.tmp/contract-validation/raw.json: tipo de contrato desconocido "order" (conocidos: answer, need, plan, raw, result, task, turn)
+inválido product/.tmp/contract-validation/raw.json: tipo de contrato desconocido "order" (conocidos: answer, backlog, feature, initiative, need, plan, raw, result, task, turn)
 código de salida: 2
 ```
 
@@ -150,6 +153,8 @@ Un contrato es válido solo si su schema lo dice, y el schema es el que resulta 
 
 - **Schemas de contrato y validador** (`917cee3`, 2026-11-28): los siete schemas y el paquete `contract`, con la librería `github.com/santhosh-tekuri/jsonschema/v6`.
 - **Un solo binario `aquas`** (`e898626`, 2026-11-28): el validador pasó a ser el subcomando `aquas validate` y empezó a leer los schemas ya unidos de las capas.
+
+- **Contratos de AQUAS Driven Development** (`f92dda8`, 2026-11-29): tres schemas más, `initiative`, `feature` y `backlog`, para las definiciones y el backlog. Decisión: [ADR 0014](../adr/0014-definitions-and-backlog-in-validated-json.md).
 
 No hay ADR propio de esta capacidad todavía.
 

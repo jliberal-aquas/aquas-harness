@@ -4,7 +4,7 @@ sources:
   - tools/internal/contract/validate.go
   - .aquas-governance/config/contracts/raw.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
-verified: 1c20b85
+verified: f92dda8
 ---
 
 # Caso conductor: el registro de un turno pasa por el validador
@@ -29,7 +29,7 @@ flowchart LR
 
 La [página principal](README.md) explica que `aquas validate` compara un [contrato](../../GLOSSARY.md) con su JSON Schema. Aquí se ve con el archivo `raw.json` que el [human gate](../../GLOSSARY.md) guarda al abrir un [turno](../../GLOSSARY.md): las palabras exactas del humano.
 
-Ejecución real: 2026-11-28, en `product/.tmp/contract-validation/`, desde la raíz del repositorio y con el binario compilado del commit `422171f`. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
+Ejecución real: 2026-11-29, en `product/.tmp/contract-validation/`, desde la raíz del repositorio y con el binario compilado del commit `f92dda8`. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
 
 ## Entrada
 
@@ -74,11 +74,11 @@ inválido product/.tmp/contract-validation/raw-empty.json: no cumple raw.schema.
 código de salida: 1
 ```
 
-**Paso 4 · un tipo que no existe.** No hay schema `order`; la respuesta lista los siete tipos conocidos:
+**Paso 4 · un tipo que no existe.** No hay schema `order`; la respuesta lista los diez tipos conocidos:
 
 ```text
 > aquas validate order product/.tmp/contract-validation/raw.json
-inválido product/.tmp/contract-validation/raw.json: tipo de contrato desconocido "order" (conocidos: answer, need, plan, raw, result, task, turn)
+inválido product/.tmp/contract-validation/raw.json: tipo de contrato desconocido "order" (conocidos: answer, backlog, feature, initiative, need, plan, raw, result, task, turn)
 código de salida: 2
 ```
 

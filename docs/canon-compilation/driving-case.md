@@ -4,7 +4,7 @@ sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/agents.go
   - tools/internal/canon/io.go
-verified: f0cd644
+verified: f92dda8
 ---
 
 # Caso conductor: una regla de producto llega a Claude Code
