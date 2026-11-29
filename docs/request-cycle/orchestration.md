@@ -129,7 +129,7 @@ El orquestador trabaja solo con lo que está escrito en el `need`. Una consecuen
 
 **Estados del `result`:** `done` exige evidencia (criterio, comando y salida); `blocked` exige preguntas; `failed` exige lo esperado y lo observado. El `result` del `orchestrator` en `done` o `failed` exige además `self_check`, y su mensaje final nombra la ruta del `result` (paso 7 de la skill, «Cerrar»; lo comprueba el [chequeo de cierre](../closing-check/README.md)).
 
-**Límite conocido (2026-11-29):** la skill `orchestrate` no fija dónde se guardan `plan`, `task` y `result`. En el [caso conductor](driving-case.md), la carpeta `product/work/turns/20261129-015155/` se indicó al despachar al orquestador, junto con los nombres `plan.json`, `task-T<n>.json`, `result-T<n>.json` y `result.json`.
+**Dónde se guardan:** cada need tiene su carpeta `product/work/turns/<turn-id>/need<id>/` (`<turn-id>` sale del `turn_path` del need e `<id>` del nombre de su archivo en `product/work/needs/`), con `plan.json`, `task-T<n>.json`, `result-T<n>.json` y `result.json`. La fijan el agente y la skill `orchestrate`. El [caso conductor](driving-case.md), del 2026-11-29, es anterior y guardó todo suelto en `product/work/turns/20261129-015155/`.
 
 </details>
 

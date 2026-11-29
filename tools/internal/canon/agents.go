@@ -102,6 +102,10 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		return nil, fmt.Errorf("%s: %w", atlasKey, err)
 	}
 
+	hookRoot, err := settingsRoot(a, name, built)
+	if err != nil {
+		return nil, err
+	}
 	atlasFrom := "atlas: " + outs[atlasKey].layerNames()
 	files := map[string]file{}
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
@@ -111,7 +115,7 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		}
 		body := outs[mdKey(id)]
 		files[path.Join(h.agents, id+".md")] = file{
-			data: renderAgent(id, name, h, r, built[mdKey(id)], built),
+			data: renderAgent(id, name, hookRoot, h, r, built[mdKey(id)], built),
 			from: atlasFrom + " · directrices: " + body.layerNames(),
 		}
 	}
@@ -124,6 +128,24 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 	}
 	files[h.settings] = file{data: settings, from: atlasFrom}
 	return files, nil
+}
+
+// settingsRoot devuelve el campo root de la configuración unida, que usan los comandos de
+// hook; solo es obligatorio si algún rol del arnés declara eventos.
+func settingsRoot(a atlas, harnessName string, built map[string][]byte) (string, error) {
+	root, err := decodeRoot(built[settingsKey])
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", settingsKey, err)
+	}
+	if root != "" {
+		return root, nil
+	}
+	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
+		if r := a.Roles[id]; slices.Contains(r.Harness, harnessName) && len(r.Events) > 0 {
+			return "", fmt.Errorf("falta «root» en %s: el hook del rol %q lo necesita para ubicar el repositorio", settingsKey, id)
+		}
+	}
+	return "", nil
 }
 
 // mdKey es la clave de las directrices de un rol: «agents/<rol>.md».
@@ -219,7 +241,7 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 // renderAgent escribe el agente en el formato de Claude Code: cabecera YAML
 // desde el atlas, las directrices del rol y el schema de cada contrato que
 // produce, para que el agente siempre vea la forma exacta que debe entregar.
-func renderAgent(id, harnessName string, h harness, r role, body []byte, built map[string][]byte) []byte {
+func renderAgent(id, harnessName, hookRoot string, h harness, r role, body []byte, built map[string][]byte) []byte {
 	var b bytes.Buffer
 	b.WriteString("---\n")
 	fmt.Fprintf(&b, "name: %s\n", id)
@@ -236,7 +258,7 @@ func renderAgent(id, harnessName string, h harness, r role, body []byte, built m
 		}
 	}
 	for _, ev := range slices.Sorted(maps.Keys(r.Events)) {
-		cmd := strings.NewReplacer("{harness}", harnessName, "{role}", id, "{check}", r.Events[ev]).Replace(h.hookCommand)
+		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", harnessName, "{role}", id, "{check}", r.Events[ev]).Replace(h.hookCommand)
 		fmt.Fprintf(&b, "hooks:\n  %s:\n    - hooks:\n        - type: command\n          command: %s\n", h.events[ev], yamlString(cmd))
 	}
 	b.WriteString("---\n\n")

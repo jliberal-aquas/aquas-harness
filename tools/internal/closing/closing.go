@@ -36,6 +36,9 @@ type Problem struct {
 // Verdict es el resultado del chequeo; sin problemas el agente puede terminar.
 type Verdict struct {
 	Problems []Problem
+	// Dir es la carpeta del need revisado, solo si no hubo ningún problema, ni siquiera de
+	// los que Retry deja pasar; con ella aquas hook sella el chequeo. Vacío en cualquier otro caso.
+	Dir string
 }
 
 // Question es una pregunta del checklist de un rol.
@@ -77,7 +80,7 @@ type turn struct {
 	files   map[string][]byte // contratos del turno ya leídos, por ruta relativa a la raíz
 	cfg     Config
 	in      Input
-	dir     string // carpeta del turno, relativa a la raíz; vacía si el mensaje no nombra el result
+	dir     string // carpeta del need, relativa a la raíz; vacía si el mensaje no nombra el result
 	rootDir string // raíz tal como llegó, para resolver rutas absolutas del transcript
 }
 
@@ -86,8 +89,9 @@ var roleChecks = map[string]func(t *turn) []Problem{
 	"orchestrator": orchestratorChecks,
 }
 
-// resultRef encuentra las rutas de result que puede nombrar el mensaje final.
-var resultRef = regexp.MustCompile(`product/work/turns/[0-9]{8}-[0-9]{6}/result(?:-T[0-9]+)?\.json`)
+// resultRef encuentra las rutas del result del orchestrator que puede nombrar el mensaje final:
+// cada need tiene su carpeta dentro del turno, así un turno con varios needs no mezcla results.
+var resultRef = regexp.MustCompile(`product/work/turns/[0-9]{8}-[0-9]{6}/need[0-9]+/result\.json`)
 
 // Check corre el chequeo de cierre del rol de in; root es la raíz del repositorio.
 // Devuelve error solo si no puede ejecutarse: rol sin chequeo, sin checklist o raíz ilegible.
@@ -119,6 +123,9 @@ func Check(ctx context.Context, root string, in Input, cfg Config) (Verdict, err
 	}
 
 	var v Verdict
+	if len(problems) == 0 {
+		v.Dir = t.dir
+	}
 	for _, p := range problems {
 		// Con stop_hook_active el agente ya fue bloqueado: solo se insiste en lo que puede corregir.
 		if p.Fixable || !in.Retry {

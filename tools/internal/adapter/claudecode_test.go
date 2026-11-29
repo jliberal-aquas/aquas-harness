@@ -26,24 +26,20 @@ func fixtureInput(t *testing.T, name string) string {
 	return strings.ReplaceAll(string(b), "TRANSCRIPT", strings.ReplaceAll(tr, `\`, `/`))
 }
 
-// TestClaudeCodeReadsSubagentStop comprueba que el adaptador lea el SubagentStop
-// del fixture: mensaje final, guarda Retry y llamadas del transcript del subagente.
+// TestClaudeCodeReadsSubagentStop comprueba que el adaptador lea el SubagentStop real
+// capturado en este equipo: mensaje final, guarda Retry y llamadas del transcript del subagente.
 func TestClaudeCodeReadsSubagentStop(t *testing.T) {
 	in, err := Read(context.Background(), "claude-code", strings.NewReader(fixtureInput(t, "subagent-stop.json")))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "Listo. Mi result está en product/work/turns/20261129-000000/result.json"; in.Message != want {
-		t.Errorf("Message = %q, want %q", in.Message, want)
+	if want := "No existe `README.md` en la raíz del repositorio."; !strings.HasPrefix(in.Message, want) {
+		t.Errorf("Message = %q, want prefijo %q", in.Message, want)
 	}
-	if !in.Retry {
-		t.Error("Retry debe ser true: stop_hook_active es true en el fixture")
+	if in.Retry {
+		t.Error("Retry debe ser false: stop_hook_active es false en la captura")
 	}
-	want := []closing.Call{
-		{Tool: "Read", Path: "tools/x.go"},
-		{Tool: "Bash", Command: "git push origin main"},
-		{Tool: "Write", Path: "product/work/turns/20261129-000000/result.json"},
-	}
+	want := []closing.Call{{Tool: "Read", Path: `D:\Sillicon Saint\AQUAS\Projects\aquas-harness\README.md`}}
 	if len(in.Calls) != len(want) {
 		t.Fatalf("Calls = %+v, want %+v", in.Calls, want)
 	}

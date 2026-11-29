@@ -159,6 +159,7 @@ func eventsRoster(changes map[string]string) map[string]string {
 	files := roster(map[string]string{
 		".aquas-governance/agents/atlas.json":         eventsAtlas,
 		".aquas-governance/config/closing-check.json": checklistFile,
+		govSettings: `{"harness": ["claude-code"], "root": "/repo con espacio"}`,
 	})
 	for k, v := range changes {
 		if v == "" {
@@ -177,12 +178,27 @@ func TestAtlasEventsCompileToStopHook(t *testing.T) {
 	run(t, dir)
 	reader := read(t, dir, ".claude/agents/reader.md")
 	want := "hooks:\n  Stop:\n    - hooks:\n        - type: command\n          command: " +
-		`"go run -C \"${CLAUDE_PROJECT_DIR}\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check"` + "\n---\n"
+		`"go run -C \"/repo con espacio\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check"` + "\n---\n"
 	if !strings.Contains(reader, want) {
 		t.Errorf("reader.md: falta la cabecera de hooks:\nwant %q\n%s", want, reader)
 	}
 	if gate := read(t, dir, ".claude/agents/gate.md"); strings.Contains(gate, "hooks:") {
 		t.Errorf("un rol sin events no recibe hooks:\n%s", gate)
+	}
+}
+
+// TestHookRootComesFromSettings comprueba que la raíz del comando del hook sale del campo
+// root de la configuración y que un hook sin root en la configuración no compila.
+func TestHookRootComesFromSettings(t *testing.T) {
+	dir := tree(t, eventsRoster(nil))
+	run(t, dir)
+	if reader := read(t, dir, ".claude/agents/reader.md"); strings.Contains(reader, "CLAUDE_PROJECT_DIR") {
+		t.Errorf("reader.md no debe depender de CLAUDE_PROJECT_DIR:\n%s", reader)
+	}
+	noRoot := tree(t, eventsRoster(map[string]string{govSettings: `{"harness": ["claude-code"]}`}))
+	_, err := Run(noRoot, false, &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), `falta «root»`) {
+		t.Fatalf("got %v, want error containing %q", err, "falta «root»")
 	}
 }
 

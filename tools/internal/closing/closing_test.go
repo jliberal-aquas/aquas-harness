@@ -10,8 +10,8 @@ import (
 	"testing"
 )
 
-// turnDir es la carpeta del turno del fixture, relativa a la raíz de prueba.
-const turnDir = "product/work/turns/20261129-000000"
+// turnDir es la carpeta del need del fixture, relativa a la raíz de prueba.
+const turnDir = "product/work/turns/20261129-000000/need1"
 
 // resultMsg es un mensaje final que nombra el result del orchestrator.
 const resultMsg = "Listo. Mi result está en " + turnDir + "/result.json"
@@ -215,6 +215,31 @@ func TestResultPathMissingBlocks(t *testing.T) {
 	}
 }
 
+// TestResultRefNeedFolder comprueba que solo se reconozca el result del orchestrator dentro
+// de la carpeta del need: con «/» o «\» pasa; sin carpeta de need o de un trabajador, no.
+func TestResultRefNeedFolder(t *testing.T) {
+	root := turnRoot(t, nil)
+	pass := []string{
+		"Listo " + turnDir + "/result.json",
+		"Listo " + strings.ReplaceAll(turnDir+"/result.json", "/", `\`),
+	}
+	for _, msg := range pass {
+		if v := check(t, root, Input{Message: msg}); len(v.Problems) != 0 {
+			t.Errorf("Message %q debe pasar, got:\n%s", msg, texts(v))
+		}
+	}
+	fail := []string{
+		"Listo product/work/turns/20261129-000000/result.json",
+		"Listo " + turnDir + "/result-T1.json",
+	}
+	for _, msg := range fail {
+		v := check(t, root, Input{Message: msg})
+		if !strings.Contains(texts(v), "nombra la ruta de tu result en el mensaje final") {
+			t.Errorf("Message %q debe pedir la ruta, got:\n%s", msg, texts(v))
+		}
+	}
+}
+
 // TestSelfCheckMustMatchChecklist comprueba que self_check traiga exactamente
 // el checklist del rol y que el reason liste las preguntas que faltan.
 func TestSelfCheckMustMatchChecklist(t *testing.T) {
@@ -293,5 +318,60 @@ func TestCanceledContextFails(t *testing.T) {
 	_, err := Check(ctx, root, Input{Role: "orchestrator", Message: resultMsg}, realConfig(t))
 	if !errors.Is(err, context.Canceled) {
 		t.Errorf("Check con ctx cancelado = %v, want context.Canceled", err)
+	}
+}
+
+// TestVerdictDirOnlyWhenClean comprueba que Dir traiga la carpeta del need solo si no hubo
+// ningún problema, ni siquiera el D6 que Retry deja pasar.
+func TestVerdictDirOnlyWhenClean(t *testing.T) {
+	root := turnRoot(t, nil)
+	push := []Call{{Tool: "Bash", Command: "git push"}}
+	cases := []struct {
+		name string
+		in   Input
+		want string
+	}{
+		{"clean", Input{Message: resultMsg}, turnDir},
+		{"fixable problem", Input{Message: "listo"}, ""},
+		{"D6 tolerated by retry", Input{Message: resultMsg, Calls: push, Retry: true}, ""},
+	}
+	for _, c := range cases {
+		v := check(t, root, c.in)
+		if v.Dir != c.want {
+			t.Errorf("%s: Dir = %q, want %q (problemas: %s)", c.name, v.Dir, c.want, texts(v))
+		}
+	}
+	if v := check(t, root, cases[2].in); len(v.Problems) != 0 {
+		t.Errorf("con Retry el D6 no debe bloquear:\n%s", texts(v))
+	}
+}
+
+// TestSealRoundTrip comprueba que VerifySeal falle sin sello y con result.json cambiado,
+// y pase con el sello que escribió WriteSeal.
+func TestSealRoundTrip(t *testing.T) {
+	root := turnRoot(t, nil)
+	need := filepath.Join(root, "product", "work", "needs")
+	if err := os.MkdirAll(need, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(need, "1.json"), []byte(`{"turn_path":"product/work/turns/20261129-000000/turn.json"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := VerifySeal(root, 1)
+	if err == nil || !strings.Contains(err.Error(), turnDir+"/closing-check.json") {
+		t.Fatalf("sin sello: VerifySeal = %v, want error con la ruta del sello", err)
+	}
+	if err := WriteSeal(root, turnDir); err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifySeal(root, 1); err != nil {
+		t.Fatalf("con sello: VerifySeal = %v, want nil", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(turnDir), "result.json"), []byte(`{"cambio":1}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err = VerifySeal(root, 1)
+	if err == nil || !strings.Contains(err.Error(), "cambió después del chequeo de cierre") {
+		t.Fatalf("hash distinto: VerifySeal = %v, want error de cambio", err)
 	}
 }

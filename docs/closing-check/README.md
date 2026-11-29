@@ -94,7 +94,7 @@ En el atlas, un rol gana el campo `events`. Hoy solo existe el evento neutral `f
 
 ### Compilar hook
 
-`aquas compile` traduce `finish` a `Stop` en la fila `claude-code` de la tabla de arneses. En `.claude/agents/orchestrator.md` escribe `hooks > Stop` con el comando `aquas hook -harness claude-code -role orchestrator closing-check`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
+`aquas compile` traduce `finish` a `Stop` en la fila `claude-code` de la tabla de arneses. En `.claude/agents/orchestrator.md` escribe `hooks > Stop` con el comando `go run -C "<root>" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check`, donde `<root>` es el campo `root` de `.aquas-governance/config/settings.json`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. No usa `${CLAUDE_PROJECT_DIR}` porque es la carpeta donde se abrió la sesión, que puede ser una subcarpeta como `.aquas-governance`, donde `go run` no encuentra el binario. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si falta `root` y algún rol declara eventos, si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
 
 ### Adaptar arnés
 
@@ -111,7 +111,7 @@ Cada problema lleva el error exacto. Los chequeos del `orchestrator`:
 - **D5:** el último result de `reviewer` y de `auditor` está en `done`.
 - **D6:** el transcript no muestra `raw.json`, secretos, `git push`, `git tag` ni escrituras fuera de `product/work/` y `product/.tmp/`.
 
-El mensaje final debe nombrar la ruta del `result`. Con `stop_hook_active` en `true`, D6 no vuelve a bloquear; lo que el agente puede corregir sigue bloqueando.
+Cada [need](../../GLOSSARY.md) trabaja en su carpeta `product/work/turns/<turn-id>/need<id>/` con `plan.json`, `task-T<n>.json`, `result-T<n>.json` y `result.json`, porque un turno puede llevar varios needs. El mensaje final debe nombrar la ruta del `result` del orchestrator: `product/work/turns/<turn-id>/need<id>/result.json` (con `/` o `\`); el de un [trabajador](../../GLOSSARY.md) o una ruta sin carpeta de need no vale. Con `stop_hook_active` en `true`, D6 no vuelve a bloquear; lo que el agente puede corregir sigue bloqueando.
 
 ### Comparar self_check
 
@@ -120,6 +120,8 @@ El `self_check` del `result` debe traer exactamente P1 a P8, cada `answer` no va
 ## Cuándo se detiene
 
 El hook no escribe nada y sale con 0 cuando no hay problemas. Sale con 1 y un error en stderr cuando no puede ejecutarse: arnés, rol o chequeo desconocidos, o un rol sin checklist.
+
+Si el hook ni siquiera arranca (por ejemplo, `go run` falla antes de correr `aquas`), Claude Code lo trata como un error que no bloquea y el agente termina; en `Stop` y `SubagentStop` el arnés no permite bloquear por eso. Por eso, cuando el chequeo pasa sin ningún problema, `aquas hook` escribe el sello `product/work/turns/<turn-id>/need<id>/closing-check.json` con el sha256 de `result.json`. `aquas backlog done <id>` exige ese sello: sin él, o con un `result.json` cambiado después del chequeo, rechaza la fila con salida 1 y el [backlog](../../GLOSSARY.md) queda igual. El humano tiene dos salidas: arreglar el hook y relanzar al orchestrator, o `aquas backlog pause` / `aquas backlog cancel`, que no piden sello.
 
 ## Síntesis
 
@@ -135,10 +137,10 @@ El agente no termina mientras el código encuentre un problema o el `self_check`
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
 - `tools/internal/closing/closing.go`: `Check` abre la raíz con `os.Root`, ubica la carpeta del turno con la ruta del `result` del mensaje, corre la capa del rol y compara el `self_check`.
-- `tools/internal/closing/io.go`: `readTurn` lee a memoria los archivos de la carpeta del turno con `os.Root`.
+- `tools/internal/closing/io.go`: `readTurn` lee a memoria los archivos de la carpeta del need con `os.Root`; `WriteSeal` y `VerifySeal` escriben y comprueban el sello.
 - `tools/internal/closing/orchestrator.go`: D1 a D5. `tools/internal/closing/transcript.go`: D6.
 - `tools/internal/adapter/`: tabla de adaptadores y lectura del transcript JSONL.
-- `tools/cmd/aquas/main.go`: subcomando `aquas hook`.
+- `tools/cmd/aquas/main.go`: subcomando `aquas hook` (escribe el sello) y la acción `done` de `aquas backlog` (lo exige).
 - Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.
 
 </details>

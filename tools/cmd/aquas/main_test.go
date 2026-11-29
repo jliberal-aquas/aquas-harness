@@ -2,14 +2,40 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"aquas-tools/tools/internal/closing"
 )
 
 // repoRoot es la raíz del repositorio vista desde tools/cmd/aquas.
 var repoRoot = filepath.Join("..", "..", "..")
+
+// sealNeed deja en root el need id con su result.json y el sello del chequeo de cierre,
+// para que backlog done lo acepte.
+func sealNeed(t *testing.T, root string, id int) {
+	t.Helper()
+	dir := fmt.Sprintf("product/work/turns/20261128-153000/need%d", id)
+	for name, content := range map[string]string{
+		fmt.Sprintf("product/work/needs/%d.json", id): `{"turn_path":"product/work/turns/20261128-153000/turn.json"}`,
+		dir + "/result.json":                          `{}`,
+	} {
+		p := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := closing.WriteSeal(root, dir); err != nil {
+		t.Fatal(err)
+	}
+}
 
 // TestBacklogFlow recorre add, next, start, pause, done y cancel en una raíz temporal
 // y comprueba los códigos de salida: 0 bien, 1 rechazado.
@@ -41,6 +67,7 @@ func TestBacklogFlow(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	sealNeed(t, root, 1)
 	steps := []struct {
 		name string
 		args []string
@@ -86,6 +113,7 @@ func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	sealNeed(t, root, 1)
 	steps := []struct {
 		args []string
 		out  string
@@ -185,7 +213,7 @@ func copyTree(t *testing.T, src, dst string) {
 func TestHookCommand(t *testing.T) {
 	root := t.TempDir()
 	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config"), filepath.Join(root, ".aquas-governance", "config"))
-	const turn = "product/work/turns/20261129-000000"
+	const turn = "product/work/turns/20261129-000000/need1"
 	copyTree(t, filepath.Join(repoRoot, "tools", "internal", "closing", "testdata", "turn"), filepath.Join(root, filepath.FromSlash(turn)))
 
 	stdin := func(msg string) string {
@@ -225,5 +253,144 @@ func TestHookCommand(t *testing.T) {
 				t.Error("stderr debe traer el error")
 			}
 		})
+	}
+}
+
+// sealedRoot arma una raíz con la config real, el turno del fixture en su carpeta del need 1,
+// el need 1.json y una fila de slice en curso con id 1; devuelve la raíz.
+func sealedRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config"), filepath.Join(root, ".aquas-governance", "config"))
+	copyTree(t, filepath.Join(repoRoot, "tools", "internal", "closing", "testdata", "turn"), filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1"))
+	fdir := filepath.Join(root, "product", "work", "initiatives", "u", "features", "f")
+	if err := os.MkdirAll(fdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-000000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "product", "work", "needs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	need := `{"turn_path":"product/work/turns/20261129-000000/turn.json"}`
+	if err := os.WriteFile(filepath.Join(root, "product", "work", "needs", "1.json"), []byte(need), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"backlog", "add", "-root", root, "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1", "-priority", "1", "-path", "p"},
+		{"backlog", "start", "-root", root, "1"},
+	} {
+		var out, errOut bytes.Buffer
+		if got := run(args, strings.NewReader(""), &out, &errOut); got != 0 {
+			t.Fatalf("%v: got %d\n%s", args, got, errOut.String())
+		}
+	}
+	return root
+}
+
+// runHookFor corre aquas hook del orchestrator con un mensaje final y devuelve código y stdout.
+func runHookFor(root, msg string) (int, string) {
+	var out, errOut bytes.Buffer
+	in := `{"hook_event_name":"SubagentStop","stop_hook_active":false,"last_assistant_message":"` + msg + `"}`
+	args := []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "closing-check"}
+	return run(args, strings.NewReader(in), &out, &errOut), out.String()
+}
+
+// TestHookWritesSeal comprueba que el hook deje el sello con el sha256 de result.json cuando
+// el chequeo pasa, y que no lo deje cuando bloquea.
+func TestHookWritesSeal(t *testing.T) {
+	root := sealedRoot(t)
+	dir := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1")
+	seal := filepath.Join(dir, "closing-check.json")
+
+	if code, out := runHookFor(root, "listo"); code != 0 || !strings.Contains(out, `"decision":"block"`) {
+		t.Fatalf("sin ruta debe bloquear: exit %d, stdout %q", code, out)
+	}
+	if _, err := os.Stat(seal); err == nil {
+		t.Fatal("un hook que bloquea no debe dejar sello")
+	}
+
+	if code, out := runHookFor(root, "result en product/work/turns/20261129-000000/need1/result.json"); code != 0 || out != "" {
+		t.Fatalf("debe pasar: exit %d, stdout %q", code, out)
+	}
+	got, err := os.ReadFile(seal)
+	if err != nil {
+		t.Fatalf("falta el sello: %v", err)
+	}
+	result, err := os.ReadFile(filepath.Join(dir, "result.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := fmt.Sprintf(`{"result_sha256":"%x"}`, sha256.Sum256(result)); string(got) != want {
+		t.Errorf("sello = %s, want %s", got, want)
+	}
+}
+
+// TestBacklogDoneRequiresSeal comprueba que done rechace (exit 1, backlog igual) sin sello y
+// con result.json cambiado, y que pase con el sello que escribió aquas hook.
+func TestBacklogDoneRequiresSeal(t *testing.T) {
+	root := sealedRoot(t)
+	backlogFile := filepath.Join(root, "product", "work", "backlog.json")
+	before, err := os.ReadFile(backlogFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultFile := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1", "result.json")
+	done := func() (int, string) {
+		var out, errOut bytes.Buffer
+		return run([]string{"backlog", "done", "-root", root, "1"}, strings.NewReader(""), &out, &errOut), errOut.String()
+	}
+	sameBacklog := func(step string) {
+		t.Helper()
+		if after, _ := os.ReadFile(backlogFile); !bytes.Equal(before, after) {
+			t.Errorf("%s: el backlog no debe cambiar:\n%s", step, after)
+		}
+	}
+
+	code, stderr := done()
+	if code != 1 || !strings.Contains(stderr, "need1/closing-check.json") {
+		t.Fatalf("sin sello: exit %d, stderr %q; want 1 con la ruta del sello", code, stderr)
+	}
+	sameBacklog("sin sello")
+
+	if c, _ := runHookFor(root, "result en product/work/turns/20261129-000000/need1/result.json"); c != 0 {
+		t.Fatalf("hook: exit %d", c)
+	}
+	original, err := os.ReadFile(resultFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(resultFile, append(original, ' '), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, stderr := done(); code != 1 || !strings.Contains(stderr, "cambió después del chequeo") {
+		t.Fatalf("hash distinto: exit %d, stderr %q; want 1", code, stderr)
+	}
+	sameBacklog("hash distinto")
+
+	if err := os.WriteFile(resultFile, original, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, stderr := done(); code != 0 {
+		t.Fatalf("con sello: exit %d, stderr %q; want 0", code, stderr)
+	}
+	if after, _ := os.ReadFile(backlogFile); bytes.Equal(before, after) {
+		t.Error("con sello la fila debe archivarse")
+	}
+
+	// Una fila inbox no tiene need ni sello: done no lo exige.
+	inboxRoot := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config"), filepath.Join(inboxRoot, ".aquas-governance", "config"))
+	for _, args := range [][]string{
+		{"backlog", "add", "-root", inboxRoot, "-type", "inbox", "-priority", "1", "-path", "p"},
+		{"backlog", "start", "-root", inboxRoot, "1"},
+		{"backlog", "done", "-root", inboxRoot, "1"},
+	} {
+		var out, errOut bytes.Buffer
+		if got := run(args, strings.NewReader(""), &out, &errOut); got != 0 {
+			t.Fatalf("inbox %v: exit %d, stderr %q; want 0", args[1], got, errOut.String())
+		}
 	}
 }

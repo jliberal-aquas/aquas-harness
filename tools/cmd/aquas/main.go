@@ -197,6 +197,12 @@ func runHook(ctx context.Context, root, harnessName, role string, rest []string,
 	if err != nil {
 		return err
 	}
+	if len(v.Problems) == 0 && v.Dir != "" {
+		// El sello prueba que el chequeo corrió; aquas backlog done lo exige.
+		if err := closing.WriteSeal(root, v.Dir); err != nil {
+			return err
+		}
+	}
 	return adapter.Write(harnessName, stdout, v)
 }
 
@@ -331,6 +337,16 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 			fmt.Fprintf(stdout, "fila %d agregada (certification de %s)\n", made.ID, made.Feature)
 		}
 	case "done":
+		typ, err := backlog.OpenType(ctx, root, schemas, id)
+		if err != nil {
+			return err
+		}
+		// Solo slice, bug y certification pasan por el orchestrator; un inbox no tiene need ni sello.
+		if typ != "inbox" {
+			if err := closing.VerifySeal(root, id); err != nil {
+				return fmt.Errorf("%w: %w", backlog.ErrRejected, err)
+			}
+		}
 		made, err := backlog.Done(ctx, root, schemas, id, now)
 		if err != nil {
 			return err

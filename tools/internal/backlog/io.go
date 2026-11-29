@@ -200,6 +200,27 @@ func Next(ctx context.Context, rootPath string, schemas map[string][]byte) (Item
 	return s.next()
 }
 
+// OpenType devuelve el tipo de la fila abierta con ese id; no escribe.
+func OpenType(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	root, err := os.OpenRoot(rootPath)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
+	s, err := load(root, schemas)
+	if err != nil {
+		return "", err
+	}
+	i, ok := s.find(id)
+	if !ok {
+		return "", errNotFound
+	}
+	return s.open[i].Type, nil
+}
+
 // Start pone la fila en curso.
 func Start(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.start(id) })

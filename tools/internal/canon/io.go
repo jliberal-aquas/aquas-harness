@@ -60,6 +60,17 @@ func decodeHarness(data []byte) ([]string, error) {
 	return s.Harness, nil
 }
 
+// decodeRoot lee el campo «root» de la configuración: la raíz del repositorio. Ignora el resto.
+func decodeRoot(data []byte) (string, error) {
+	var s struct {
+		Root string `json:"root"`
+	}
+	if err := json.Unmarshal(data, &s); err != nil {
+		return "", err
+	}
+	return s.Root, nil
+}
+
 // encodeObject escribe JSON con claves ordenadas y sangría de dos espacios,
 // para que la misma entrada produzca siempre los mismos bytes.
 func encodeObject(v map[string]any) ([]byte, error) {

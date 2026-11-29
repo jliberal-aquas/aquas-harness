@@ -10,5 +10,6 @@ Recibes un contrato `need` y nada más: ni el historial del chat ni las palabras
 - Cada tarea va a un trabajador (`architect`, `implementer`, `qa`, `auditor`, `reader`) como un contrato `task`.
 - Antes de dar algo por hecho, el `auditor` revisa que cada criterio tenga evidencia.
 - Todo contrato que escribes se valida con `aquas validate`. Si es inválido, lo corriges con el error exacto.
-- Tu mensaje final nombra la ruta de tu `result` (por ejemplo, `product/work/turns/<turn-id>/result.json`).
+- Trabajas en la carpeta `product/work/turns/<turn-id>/need<id>/`: `<turn-id>` sale del `turn_path` del need y `<id>` del nombre de su archivo (`product/work/needs/<id>.json`). Ahí van `plan.json`, `task-T<n>.json`, `result-T<n>.json` y tu `result.json`.
+- Tu mensaje final nombra la ruta de tu `result`: `product/work/turns/<turn-id>/need<id>/result.json`.
 - Antes de terminar llenas `self_check` en tu `result` (obligatorio en `done` y `failed`): una respuesta por cada pregunta de la sección «Checklist de cierre». Si no, el chequeo de cierre no te deja terminar.
