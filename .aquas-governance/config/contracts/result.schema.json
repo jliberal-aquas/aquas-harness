@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "required": ["role", "status"],
   "properties": {
-    "role": { "enum": ["orchestrator", "architect", "auditor", "implementer", "qa", "reader"] },
+    "role": { "enum": ["orchestrator", "architect", "auditor", "implementer", "qa", "reader", "reviewer"] },
     "task_id": { "$ref": "task.schema.json#/$defs/task_id" },
     "status": { "enum": ["done", "blocked", "failed"] },
     "evidence": {
@@ -41,6 +41,25 @@
       }
     },
     "artifacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "findings": {
+      "description": "Hallazgos de una revisión. Un hallazgo hard rompe una regla escrita o un criterio; uno judgement es un olor de código y no hace fallar la tarea.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "axis", "severity", "file", "rule", "observed", "fix"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^F[0-9]+$" },
+          "axis": { "enum": ["standards", "spec"] },
+          "severity": { "enum": ["hard", "judgement"] },
+          "file": { "type": "string", "minLength": 1 },
+          "line": { "type": "integer", "minimum": 1 },
+          "rule": { "type": "string", "minLength": 1 },
+          "observed": { "type": "string", "minLength": 1 },
+          "fix": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "failure": {
       "type": "object",
       "additionalProperties": false,
@@ -54,7 +73,13 @@
   "allOf": [
     {
       "if": { "properties": { "status": { "const": "done" } }, "required": ["status"] },
-      "then": { "required": ["evidence"], "properties": { "evidence": { "minItems": 1 } } }
+      "then": {
+        "required": ["evidence"],
+        "properties": {
+          "evidence": { "minItems": 1 },
+          "findings": { "items": { "properties": { "severity": { "const": "judgement" } } } }
+        }
+      }
     },
     {
       "if": { "properties": { "status": { "const": "blocked" } }, "required": ["status"] },

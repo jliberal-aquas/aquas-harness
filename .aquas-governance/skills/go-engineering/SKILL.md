@@ -4,7 +4,7 @@ description: Reglas y flujo para escribir, modificar, revisar o probar código G
 when_to_use: Crear un comando en cmd/, un paquete en internal/, un hook de Claude Code en Go, corregir un fallo en Go, agregar pruebas Go, refactorizar o revisar un diff de Go, subir la versión de Go del go.mod.
 ---
 
-# Ingeniería en Go · v0.2
+# Ingeniería en Go · v0.3
 Misión: código Go simple, explícito y probado, que otro agente o humano entienda sin contexto.
 No aplica a: scripts de un solo uso que no se guardan en el repositorio.
 Fuentes: go.dev/doc/modules/layout · go.dev/wiki/CodeReviewComments · google.github.io/styleguide/go.
@@ -38,6 +38,9 @@ Fuentes: go.dev/doc/modules/layout · go.dev/wiki/CodeReviewComments · google.g
 - Mayúscula = público. Exportar solo lo que otro paquete usa hoy.
 - Sin getters ni setters vacíos: el campo se usa directo, o la función se llama `X()`, no `GetX()`.
 - Identificadores en inglés, sin excepción: también funciones de prueba (`TestUnknownHarnessFails`) y ayudantes.
+- Siglas con mayúsculas uniformes: `ServeHTTP`, `appID`, `URL`; nunca `ServeHttp` ni `appId`.
+- Nombre de receptor: abreviatura corta del tipo (`c` para `Client`), la misma en todos sus métodos. Nunca `this`, `self` ni `me`.
+- Variables locales de alcance corto con nombre corto (`c`, no `lineCount`); cuanto más lejos se usa un nombre, más descriptivo.
 
 ## Arquitectura
 - El núcleo decide con datos en memoria; el disco, la red y la terminal quedan en el borde (archivo `io.go` o paquete propio). Así el núcleo se prueba sin archivos.
@@ -48,12 +51,18 @@ Fuentes: go.dev/doc/modules/layout · go.dev/wiki/CodeReviewComments · google.g
 - `init()` solo para registro trivial; nunca para leer archivos, red ni entorno.
 - Genéricos solo cuando ya existen dos o más tipos reales que comparten el mismo código.
 - Acceso a disco confinado a una carpeta: usar `os.Root` en vez de unir rutas a mano.
+- Receptor: puntero si hay duda; valor solo para tipos pequeños que no cambian. No mezclar ambos en los métodos de un mismo tipo.
+- No copiar un valor `T` cuyos métodos usan `*T` (por ejemplo, un struct con `sync.Mutex` o `bytes.Buffer`).
+- Resultados con nombre solo si dos resultados comparten tipo o un `defer` debe modificarlos. `return` sin valores solo en funciones cortas.
+- Slice vacío: `var s []string` (nil). `[]string{}` solo cuando importa, por ejemplo al codificar JSON.
+- Importación en blanco (`_`) solo en `main` o en pruebas. Importación con punto, nunca.
 
 ## Errores
 - Toda función que puede fallar devuelve `error`. No descartar errores con `_`, salvo que ignorarlo sea intencional; en ese caso, un comentario en la misma línea dice por qué.
 - Manejar el error primero y salir temprano. El camino normal va sin sangría extra, sin `else` tras `return`.
 - Agregar contexto al envolver: `fmt.Errorf("leyendo %s: %w", ruta, err)`. Sin «failed to» ni «error al» redundantes.
 - `%w` cuando quien llama necesite `errors.Is` o `errors.As`; `%v` en fronteras donde el error original no debe filtrarse.
+- Señalar el fallo con un valor extra (`error` o `bool`), nunca con un valor especial como `-1` o `""`.
 - Nunca distinguir errores comparando su texto. Usar errores centinela (`var ErrX = errors.New(...)`) o tipos de error.
 - Un paquete devuelve el error; no lo registra en el log además de devolverlo. Solo `main` decide terminar el programa.
 - `panic` solo para errores de programación imposibles de manejar. Todo borde con otro proceso (por ejemplo, un hook) recupera el pánico y responde de forma controlada. Motivo: un pánico sin recuperar sale con código 2, que Claude Code interpreta como bloqueo.
@@ -66,7 +75,7 @@ Fuentes: go.dev/doc/modules/layout · go.dev/wiki/CodeReviewComments · google.g
 ## Pruebas
 - Toda función con lógica tiene prueba en `_test.go` del mismo paquete.
 - Preferir pruebas en tabla: lista de casos con nombre, entrada y resultado esperado.
-- Comparar dentro de la función `Test` con `t.Errorf("got %v, want %v", got, want)`. Sin librerías de aserciones.
+- Comparar dentro de la función `Test` con un mensaje que diga entrada, resultado y esperado: `t.Errorf("Parse(%q) = %v, want %v", in, got, want)`. Sin librerías de aserciones.
 - `t.Helper()` en toda función ayudante; `t.TempDir()` para archivos temporales.
 - Probar con implementaciones reales (carpetas temporales, servidor de prueba). Simular solo lo que no se puede ejecutar en la prueba.
 - Cada corrección de fallo agrega un caso que fallaba antes del arreglo y pasa después.

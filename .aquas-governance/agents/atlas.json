@@ -49,6 +49,14 @@
       "skills": ["verify"],
       "contracts": ["result"]
     },
+    "reviewer": {
+      "description": "Revisa si el código que escribió otro agente cumple los estándares del arnés y devuelve un result con los hallazgos. Nunca habla con el humano.",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "harness": ["claude-code"],
+      "skills": ["review", "go-engineering"],
+      "contracts": ["result"]
+    },
     "reader": {
       "description": "Lee el repositorio y responde preguntas concretas sobre su contenido. Solo lee; no escribe nada.",
       "model": "claude-haiku-5-5",

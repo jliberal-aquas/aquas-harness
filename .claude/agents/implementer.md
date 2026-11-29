@@ -49,6 +49,15 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         "properties": {
           "evidence": {
             "minItems": 1
+          },
+          "findings": {
+            "items": {
+              "properties": {
+                "severity": {
+                  "const": "judgement"
+                }
+              }
+            }
           }
         },
         "required": [
@@ -149,6 +158,61 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       ],
       "type": "object"
     },
+    "findings": {
+      "description": "Hallazgos de una revisión. Un hallazgo hard rompe una regla escrita o un criterio; uno judgement es un olor de código y no hace fallar la tarea.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "axis": {
+            "enum": [
+              "standards",
+              "spec"
+            ]
+          },
+          "file": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fix": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^F[0-9]+$",
+            "type": "string"
+          },
+          "line": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "observed": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "hard",
+              "judgement"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "axis",
+          "severity",
+          "file",
+          "rule",
+          "observed",
+          "fix"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "questions": {
       "items": {
         "additionalProperties": false,
@@ -199,7 +263,8 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         "auditor",
         "implementer",
         "qa",
-        "reader"
+        "reader",
+        "reviewer"
       ]
     },
     "status": {

@@ -8,7 +8,7 @@
   "required": ["id", "role", "goal", "acceptance_criteria"],
   "properties": {
     "id": { "$ref": "#/$defs/task_id" },
-    "role": { "enum": ["architect", "auditor", "implementer", "qa", "reader"] },
+    "role": { "enum": ["architect", "auditor", "implementer", "qa", "reader", "reviewer"] },
     "goal": { "type": "string", "minLength": 1 },
     "inputs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "acceptance_criteria": {

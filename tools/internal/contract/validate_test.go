@@ -53,6 +53,11 @@ func TestValidate(t *testing.T) {
 		{"result blocked without questions", "result", `{"role":"orchestrator","status":"blocked"}`, "questions"},
 		{"result blocked with question", "result", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, ""},
 		{"result question without why", "result", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","recommendation":"r"}]}`, "why"},
+		{"task reviewer role", "task", `{"id":"T2","role":"reviewer","goal":"g","acceptance_criteria":["AC1"]}`, ""},
+		{"result done with judgement finding", "result", `{"role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"judgement","file":"tools/x.go","rule":"posible Feature Envy","observed":"o","fix":"f"}]}`, ""},
+		{"result done with hard finding", "result", `{"role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","rule":"go-engineering · Errores","observed":"o","fix":"f"}]}`, "severity"},
+		{"result failed with hard finding", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"spec","severity":"hard","file":"tools/x.go","line":12,"rule":"AC1","observed":"o","fix":"f"}]}`, ""},
+		{"result finding without rule", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","observed":"o","fix":"f"}]}`, "rule"},
 		{"answer valid", "answer", `{"turn_path":"product/work/turns/20261128-153000/turn.json","answers":[{"question_id":"Q1","decision":"sí"}]}`, ""},
 		{"not json", "answer", `{`, "JSON"},
 	}
