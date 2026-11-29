@@ -89,6 +89,7 @@ type line struct {
 	blockID int // índice del bloque de código al que pertenece, si es de código
 }
 
+// lineKind clasifica cada línea de la página: prosa, título, cerca de bloque de código, código o mermaid.
 type lineKind int
 
 const (

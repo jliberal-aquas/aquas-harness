@@ -1,0 +1,8 @@
+{
+  "id": "T2",
+  "role": "reviewer",
+  "goal": "Revisar el cambio de T1 en tools/internal/docs/check.go (git diff) contra go-engineering: el comentario de documentación sobre type lineKind empieza con el nombre, está en castellano y no hay cambios de código ejecutable.",
+  "acceptance_criteria": ["AC1", "AC3"],
+  "inputs": ["product/work/turns/20261129-015155/result-T1.json", "tools/internal/docs/check.go"],
+  "depends_on": ["T1"]
+}

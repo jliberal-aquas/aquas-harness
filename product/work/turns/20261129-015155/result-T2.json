@@ -1,0 +1,39 @@
+{
+  "task_id": "T2",
+  "role": "reviewer",
+  "status": "done",
+  "artifacts": ["tools/internal/docs/check.go"],
+  "findings": [],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/internal/docs/check.go",
+      "output": "@@ -89,6 +89,7 @@ type line struct {\n+// lineKind clasifica cada línea de la página: prosa, título, cerca de bloque de código, código o mermaid.\n type lineKind int\n(una sola línea añadida: comentario en castellano que empieza con el nombre del tipo; sin cambios de código ejecutable)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "git diff HEAD --name-only ; git diff HEAD --numstat -- tools/",
+      "output": "GLOSSARY.md\ntools/internal/docs/check.go\n1\t0\ttools/internal/docs/check.go"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools ; gofmt -l .",
+      "output": "internal\\docs\\check.go\ninternal\\docs\\check_test.go\ninternal\\docs\\io.go\n(causa: core.autocrlf=true deja CRLF en el árbol de trabajo; también aparecen archivos no tocados. Copia normalizada a LF: `tr -d '\\r' < tools/internal/docs/check.go > product/.tmp/check_lf.go ; gofmt -l product/.tmp/check_lf.go` -> sin salida, exit=0; HEAD:tools/internal/docs/check.go -> sin salida. No atribuible al cambio.)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools ; go vet ./...",
+      "output": "vet exit=0 (sin salida)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools ; go test ./...",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t0.287s\nok  \taquas-tools/tools/internal/canon\t(cached)\nok  \taquas-tools/tools/internal/contract\t(cached)\nok  \taquas-tools/tools/internal/docs\t(cached)\ntest exit=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools ; go build -o ../product/.tmp/bin/ ./cmd/...",
+      "output": "build exit=0 (sin errores)"
+    }
+  ]
+}
