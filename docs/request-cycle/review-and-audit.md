@@ -7,7 +7,7 @@ sources:
   - .aquas-governance/skills/review/SKILL.md
   - .aquas-governance/skills/audit/SKILL.md
   - .aquas-governance/config/contracts/result.schema.json
-verified: f92dda8
+verified: 8f8e287
 ---
 
 # Revisar y auditar
