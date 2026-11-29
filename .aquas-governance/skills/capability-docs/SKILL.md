@@ -108,6 +108,8 @@ Cada tipo responde una sola pregunta y la oración anterior dice qué muestra:
 - Formas con significado fijo: `([...])` inicio o fin; `[...]` proceso; `{...}` decisión; `[/.../]` dato. Solo las cajas `[...]` exigen enlace en la lista de debajo, con la **misma etiqueta** como texto del enlace.
 - Unos 10 nodos por diagrama; en Resultado, como máximo 5 bloques. Más = partir en otra página o mandar al detalle.
 - Etiquetas cortas. En datos, el valor real (`central_repo: true`), no una descripción.
+- Notación de terminal en palabras: en una etiqueta, `README.md:3: enlace roto` se escribe «README.md, línea 3: enlace roto», y la línea `0` («todo el archivo») se omite. La salida real pegada en un bloque `text` queda intacta.
+- Un bloque de Resultado muestra un solo hallazgo o caso; nunca dos juntos en la misma caja.
 - Si un diagrama cruza flechas al punto de no leerse, separar por casos: un bloque por caso.
 - Nunca escribir `\n` ni `\r\n` dentro de una etiqueta: Mermaid lo convierte en salto de línea. Usar palabras (`LF`, `CRLF`) y `<br/>` para cortar línea.
 - Subgrafos sin flechas entre ellos salen en orden imprevisible y, con muchos datos en fila, tan anchos que la letra no se lee: encadenarlos con `~~~` y apilar sus datos en vertical.
