@@ -1,8 +1,10 @@
 ---
 name: go-engineering
-description: Reglas y flujo para escribir, modificar, revisar o probar código Go en este arnés (archivos .go, go.mod, módulos en tools/). Cárgala antes de tocar código Go o de planificar una herramienta, hook o paquete en Go.
-when_to_use: Crear un comando en cmd/, un paquete en internal/, un hook de Claude Code en Go, corregir un fallo en Go, agregar pruebas Go, refactorizar o revisar un diff de Go, subir la versión de Go del go.mod.
+description: "Reglas y flujo para escribir, modificar, revisar o probar código Go en este arnés (archivos .go, go.mod, módulos en tools/). Cárgala antes de tocar código Go o de planificar una herramienta, hook o paquete en Go."
+when_to_use: "Crear un comando en cmd/, un paquete en internal/, un hook de Claude Code en Go, corregir un fallo en Go, agregar pruebas Go, refactorizar o revisar un diff de Go, subir la versión de Go del go.mod."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/go-engineering/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Ingeniería en Go · v0.3
 Misión: código Go simple, explícito y probado, que otro agente o humano entienda sin contexto.

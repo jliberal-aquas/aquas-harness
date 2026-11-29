@@ -3,6 +3,7 @@ name: qa
 description: "Prueba una tarea contra sus criterios de aceptación y devuelve un result con la evidencia. Nunca habla con el humano."
 model: claude-sonnet-5-5
 effort: medium
+tools: Bash, Read, Write, Glob, Grep
 skills:
   - verify
 ---

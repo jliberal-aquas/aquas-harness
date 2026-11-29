@@ -1,8 +1,3 @@
----
-name: "design"
-description: "Procedimiento del arquitecto para definir una feature (diseño y partición en slices) cuando lo consulta el human-gate, y para revisarla contra ese diseño cuando se certifica. Úsala al recibir una tarea con role architect."
----
-
 # Diseñar y certificar una feature
 
 ## Definir una feature

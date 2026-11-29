@@ -3,6 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/canon/compile.go
   - tools/internal/canon/agents.go
+  - tools/internal/canon/skills.go
   - tools/internal/canon/io.go
 verified: 01a8aa0
 ---
@@ -27,7 +28,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): decide, archivo por archivo, cómo se combina.
 - [Unir texto](join-text.md): pega las reglas en Markdown en orden de capa.
 - [Fusionar JSON](merge-json.md): combina la configuración clave por clave.
-- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar las skills sin tocarlas.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): lee a qué arneses hay que escribir.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): escribe en `.claude/` solo lo que cambió.
@@ -123,12 +124,11 @@ flowchart TD
   C0 ~~~ C1 ~~~ C2
 ```
 
-Ejecución real del paso 5 del caso conductor: la misma skill en dos capas y una clave repetida en un JSON. `aquas compile` muestra los dos errores juntos y no escribe nada:
+Ejecución real del paso 5 del caso conductor: una clave repetida en un JSON. `aquas compile` muestra el error y no escribe nada:
 
 ```text
 > aquas compile -root canon-compilation
 error: .product-governance/config/settings.json: JSON inválido: jsontext: duplicate object member name "central_repo"
-skills/greeting/SKILL.md viene de varias capas (governance + product): debe existir en una sola
 código de salida: 2
 ```
 
@@ -138,7 +138,8 @@ código de salida: 2
 flowchart TD
   Q{¿Qué trae la capa?} -->|regla en Markdown o texto| T([Se une con las demás, gobierno primero])
   Q -->|configuración JSON| J([Se fusiona; la última capa gana])
-  Q -->|skill u otro archivo| S([Se copia intacta; solo una capa puede traerla])
+  Q -->|SKILL.md de una skill| K([Se une como texto y recibe su cabecera del atlas de skills])
+  Q -->|otro archivo| S([Se copia intacto; solo una capa puede traerlo])
 ```
 
 Cada capa aporta su parte, `aquas compile` la combina según su tipo y escribe el resultado en `.claude/` solo si todo compiló. Una consecuencia directa: nunca se edita `.claude/` a mano, porque la próxima compilación lo reescribe.

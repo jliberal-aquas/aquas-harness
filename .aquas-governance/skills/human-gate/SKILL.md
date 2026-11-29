@@ -1,8 +1,3 @@
----
-name: "human-gate"
-description: "Procedimiento del human-gate para registrar cada turno en product/work/turns/<turn-id>/, refinarlo hasta initiative.json y feature.json, cargarlo al backlog con aquas backlog y entregar al orquestador el need del ítem en curso. Úsala en todo mensaje del humano que traiga una necesidad o un error."
----
-
 # Human gate · registro del turno
 
 Un turno es una necesidad: desde el primer mensaje que la trae hasta que su refinamiento la convierte en ítems del backlog. Un refinamiento de tres mensajes sigue siendo un solo turno.

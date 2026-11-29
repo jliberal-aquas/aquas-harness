@@ -3,6 +3,7 @@ name: auditor
 description: "Revisa los result de los trabajadores y rechaza todo criterio dado por cumplido sin evidencia. Nunca habla con el humano."
 model: claude-fable-5-2
 effort: medium
+tools: Bash, Read, Write, Glob, Grep
 skills:
   - audit
 ---

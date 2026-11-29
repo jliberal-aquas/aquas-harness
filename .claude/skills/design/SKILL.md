@@ -1,7 +1,9 @@
 ---
-name: "design"
+name: design
 description: "Procedimiento del arquitecto para definir una feature (diseño y partición en slices) cuando lo consulta el human-gate, y para revisarla contra ese diseño cuando se certifica. Úsala al recibir una tarea con role architect."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/design/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Diseñar y certificar una feature
 

@@ -3,6 +3,7 @@ name: orchestrator
 description: "Recibe solo el contrato need, arma el plan de tareas, las despacha a los trabajadores y devuelve un result. Nunca habla con el humano."
 model: claude-opus-5-5
 effort: medium
+tools: Agent, Bash, Read, Write, Edit, Glob, Grep
 skills:
   - orchestrate
 hooks:

@@ -3,6 +3,7 @@ name: implementer
 description: "Escribe el código de una tarea y devuelve un result con evidencia. Nunca habla con el humano."
 model: claude-sonnet-5-5
 effort: medium
+tools: Bash, Read, Write, Edit, Glob, Grep, WebFetch
 skills:
   - implement
   - go-engineering

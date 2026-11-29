@@ -3,6 +3,7 @@ name: architect
 description: "Diseña una feature y la parte en slices cuando el human-gate la define, y la revisa contra ese diseño cuando se certifica. No entra en los slices. Nunca habla con el humano."
 model: claude-opus-5-5
 effort: high
+tools: Bash, Read, Write, Glob, Grep, WebFetch
 skills:
   - design
 ---

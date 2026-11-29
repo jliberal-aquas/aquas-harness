@@ -1,7 +1,3 @@
----
-name: "grill-with-docs"
-description: "A relentless interview to sharpen a plan or design, which also creates docs (ADRs and glossary) as we go. Use when the user says grill with docs or wants a plan stress-tested and documented."
----
  
 # Grill with docs
  

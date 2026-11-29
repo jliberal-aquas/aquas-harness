@@ -1,8 +1,3 @@
----
-name: "verify"
-description: "Procedimiento de QA para probar una tarea contra sus criterios de aceptación y devolver la evidencia en un result y, en una certification, en modo adversarial con las pruebas integrales y la regresión de las features dependientes. Úsala al recibir una tarea con role qa."
----
-
 # Verificar una tarea
 
 1. Lee la `task` y sus criterios.

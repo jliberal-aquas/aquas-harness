@@ -40,7 +40,7 @@ Ejecución real: 2026-11-28, en `product/.tmp/canon-compilation/`, con el binari
 
 ## Entrada
 
-Seis archivos escritos a mano. El de producto trae a propósito la marca BOM y saltos de línea de Windows (`\r\n`), y hay un archivo oculto que debe ignorarse:
+Siete archivos escritos a mano. El de producto trae a propósito la marca BOM y saltos de línea de Windows (`\r\n`), y hay un archivo oculto que debe ignorarse:
 
 ```text
 .aquas-governance/canon/human-communication/rules.md
@@ -61,11 +61,10 @@ Seis archivos escritos a mano. El de producto trae a propósito la marca BOM y s
 .product-governance/config/settings.json
   { "central_repo": false, "paths": { "product": "app" }, "tags": ["producto"] }
 
-.aquas-governance/skills/greeting/SKILL.md
-  ---
-  name: greeting
-  description: Saluda.
-  ---
+.aquas-governance/skills/atlas.json
+  { "skills": { "greeting": { "description": "Saluda." } } }
+
+.aquas-governance/skills/greeting/SKILL.md   (solo instrucciones, sin cabecera)
   Di hola.
 ```
 
@@ -177,22 +176,21 @@ código de salida: 0
 
 Solo se reescribió el archivo que cambió. `old.md` es el huérfano: se avisa y se deja donde está.
 
-### Paso 5: la misma skill en dos capas y una clave repetida
+### Paso 5: una clave repetida
 
-Se copia `greeting/SKILL.md` también a la capa de producto y se escribe `central_repo` dos veces en el JSON del producto:
+Se escribe `central_repo` dos veces en el JSON del producto:
 
 ```text
 > aquas compile -root canon-compilation
 error: .product-governance/config/settings.json: JSON inválido: jsontext: duplicate object member name "central_repo"
-skills/greeting/SKILL.md viene de varias capas (governance + product): debe existir en una sola
 código de salida: 2
 ```
 
-Los dos errores salen juntos y no se escribe ningún archivo, tampoco los que sí compilaban.
+No se escribe ningún archivo, tampoco los que sí compilaban.
 
 ### Paso 6: solo la clave repetida
 
-Se quita la skill duplicada:
+Una skill de producto con el mismo nombre ya no es error: sus instrucciones se unen a las del gobierno. El error de la clave repetida sigue igual:
 
 ```text
 > aquas compile -root canon-compilation

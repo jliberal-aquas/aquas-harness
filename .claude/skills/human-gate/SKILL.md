@@ -1,7 +1,9 @@
 ---
-name: "human-gate"
+name: human-gate
 description: "Procedimiento del human-gate para registrar cada turno en product/work/turns/<turn-id>/, refinarlo hasta initiative.json y feature.json, cargarlo al backlog con aquas backlog y entregar al orquestador el need del ítem en curso. Úsala en todo mensaje del humano que traiga una necesidad o un error."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/human-gate/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Human gate · registro del turno
 

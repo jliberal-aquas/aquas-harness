@@ -135,5 +135,32 @@
       "product/work/initiatives/efficiency/features/efficiency/feature.json",
       "product/work/turns/20261129-171630/turn.json"
     ]
+  },
+  {
+    "id": 9,
+    "type": "slice",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S3",
+    "created_at": "2026-11-29T18:26:54Z",
+    "priority": 4,
+    "status": "done",
+    "paths": [
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-171630/turn.json"
+    ]
+  },
+  {
+    "id": 24,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T22:22:13Z",
+    "priority": 1,
+    "status": "cancelled",
+    "paths": [
+      "product/work/turns/20261129-222159/turn.json"
+    ]
   }
 ]

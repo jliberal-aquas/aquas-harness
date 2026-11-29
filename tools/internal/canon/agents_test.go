@@ -31,6 +31,7 @@ func roster(changes map[string]string) map[string]string {
 		".aquas-governance/agents/gate.md":                    "# Gate\ndirectriz G",
 		".aquas-governance/agents/reader.md":                  "# Reader\ndirectriz R",
 		".aquas-governance/skills/grill/SKILL.md":             "S",
+		".aquas-governance/skills/atlas.json":                 `{"skills": {"grill": {"description": "d"}}}`,
 		".aquas-governance/config/contracts/need.schema.json": `{"title": "need"}`,
 	}
 	for k, v := range changes {

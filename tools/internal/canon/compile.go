@@ -38,9 +38,9 @@ const (
 )
 
 // sections asocia cada subcarpeta de una capa con el tipo que aporta.
-// merge = true une los aportes de todas las capas; merge = false copia el
-// archivo tal cual y exige que una sola capa lo traiga (una skill no se
-// puede pegar con otra sin romper su cabecera).
+// merge = true une los aportes de todas las capas (en skills solo SKILL.md y el
+// atlas, ver joinsLayers); merge = false copia el
+// archivo tal cual y exige que una sola capa lo traiga (el resto de archivos de una skill).
 var sections = []struct {
 	src   string
 	kind  kind
@@ -184,8 +184,8 @@ func (h harness) owned() []string {
 func targets(name string, h harness, outs map[string]*output, built map[string][]byte) (map[string]file, error) {
 	files := map[string]file{}
 	for k, o := range outs {
-		if o.kind == kindAgents {
-			continue
+		if o.kind == kindAgents || k == skillsAtlasKey {
+			continue // salen del atlas de agentes; el atlas de skills ya está en cada cabecera
 		}
 		files[path.Join(h.dirs[o.kind], o.rel)] = file{data: built[k], from: o.layerNames()}
 	}
@@ -250,7 +250,8 @@ func collect(root *os.Root) (map[string]*output, error) {
 				if err != nil {
 					return err
 				}
-				o := &output{kind: s.kind, rel: strings.TrimPrefix(p, base+"/"), merge: s.merge}
+				rel := strings.TrimPrefix(p, base+"/")
+				o := &output{kind: s.kind, rel: rel, merge: s.merge || joinsLayers(s.kind, rel)}
 				if prev, ok := outs[o.key()]; ok {
 					o = prev
 				} else {
@@ -279,6 +280,7 @@ func buildAll(outs map[string]*output) (map[string][]byte, error) {
 		}
 		built[k] = data
 	}
+	errs = append(errs, addSkillHeaders(outs, built))
 	return built, errors.Join(errs...)
 }
 

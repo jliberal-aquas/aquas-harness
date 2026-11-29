@@ -1,7 +1,10 @@
 ---
-name: "grill-with-docs"
+name: grill-with-docs
 description: "A relentless interview to sharpen a plan or design, which also creates docs (ADRs and glossary) as we go. Use when the user says grill with docs or wants a plan stress-tested and documented."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/grill-with-docs/SKILL.md. No editar aquí: edita las fuentes. -->
+
  
 # Grill with docs
  

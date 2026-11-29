@@ -1,7 +1,9 @@
 ---
-name: "orchestrate"
+name: orchestrate
 description: "Procedimiento del orquestador: convertir un contrato need en un plan de tareas, despachar cada tarea a su trabajador, auditar los resultados y devolver un result. Úsala al recibir un contrato need o un answer."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/orchestrate/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Orquestar un contrato need
 

@@ -1,4 +1,9 @@
-<!-- Generado por aquas compile desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
+---
+name: human-communication
+description: "Reglas de comunicación agente → humano: tipo de mensaje, certeza y evidencia, cómo pedir input y cierre de diez campos. Cárgala antes de escribir cualquier mensaje al humano."
+---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/human-communication/SKILL.md + .product-governance/skills/human-communication/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Comunicación agente → humano · v0.3
 Misión: que el humano entienda rápido el estado real y aporte solo el input necesario.

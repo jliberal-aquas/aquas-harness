@@ -1,0 +1,10 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "Ni A ni B: no se borra nada. Las skills se compilan como el resto del canon: un atlas de skills (.aquas-governance/skills/atlas.json, análogo a agents/atlas.json) guarda la cabecera de cada skill, y cada capa (.aquas-governance y .product-governance) aporta solo instrucciones; aquas compile une gobierno + producto en un solo SKILL.md por arnés, igual que une las reglas. human-communication pasa a skill con esta mecánica: .aquas-governance/skills/human-communication/ trae las instrucciones de gobierno y .product-governance/skills/human-communication/ trae las de producto (hoy solo el título), y la carpeta canon/human-communication de ambas capas deja de existir porque su contenido se mueve, no se borra.",
+      "note": "El humano: el archivo de producto siempre existe aunque esté vacío, porque producto se compila contra gobierno en un solo archivo. Compilar skills sin unir capas es un error de diseño, no una restricción. La lógica de unión va una sola vez en aquas (agnóstica del arnés); el adaptador claude-code solo escribe .claude/skills/<skill>/SKILL.md y la lista skills del human-gate. Verificar en https://code.claude.com/docs/en/sub-agents que skills del frontmatter se cargan también cuando el agente corre como sesión principal (campo agent de settings.json); si no, reportarlo con la cita."
+    }
+  ]
+}

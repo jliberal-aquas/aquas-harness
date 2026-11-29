@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "efficiency S3 con la decisión del humano en answer.json (opción C, nada se borra). (1) aquas compile une skills entre capas igual que une las reglas: nuevo .aquas-governance/skills/atlas.json (análogo a agents/atlas.json) guarda la cabecera de cada skill (name, description y lo que hoy trae cada SKILL.md); cada capa (.aquas-governance/skills/<s>/ y .product-governance/skills/<s>/) aporta solo instrucciones; compile une gobierno + producto en un SKILL.md por arnés. La lógica de unión va una sola vez en aquas, agnóstica del arnés; el adaptador claude-code solo escribe .claude/skills/<s>/SKILL.md. Prueba Go en rojo comprobado antes del código y luego en verde. Migra las cabeceras de las skills existentes al atlas sin cambiar el SKILL.md compilado salvo lo que exija la unión. (2) Mover (no borrar) .aquas-governance/canon/human-communication/rules.md a .aquas-governance/skills/human-communication/ y .product-governance/canon/human-communication/rules.md a .product-governance/skills/human-communication/; ambas carpetas canon/human-communication dejan de existir. (3) En .aquas-governance/agents/atlas.json: tools orchestrator [Agent, Bash, Read, Write, Edit, Glob, Grep]; architect [Bash, Read, Write, Glob, Grep, WebFetch]; implementer [Bash, Read, Write, Edit, Glob, Grep, WebFetch]; qa, reviewer y auditor [Bash, Read, Write, Glob, Grep]; reader sin cambio; human-gate sin tools y con human-communication en skills. (4) Actualizar referencias a human-communication y a la mecánica de skills en .aquas-governance/ y docs/ (docs/canon-compilation con la skill capability-docs si su comportamiento descrito cambia). (5) Verificar en https://code.claude.com/docs/en/sub-agents, con cita y URL, si el campo skills del frontmatter se carga también cuando el agente corre como sesión principal (campo agent de settings.json); si no, reportarlo con la cita en el result sin inventar arreglo. (6) go run ./tools/cmd/aquas compile; luego go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. No toques renderAgent salvo lo que exija la lista skills, ni edites .claude/ a mano. Evidencia: rojo y verde de la prueba, cabecera de cada .claude/agents/<rol>.md, ls de .claude/rules y .claude/skills/human-communication, comparación del contenido de .claude/skills/human-communication/SKILL.md contra la regla compilada previa (git show HEAD:.claude/rules/human-communication/rules.md), y salida de los cuatro comandos. Result en product/work/turns/20261129-171630/need9/result-T1.json. Retorno corto.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC5"
+  ],
+  "inputs": [
+    "product/work/needs/9.json",
+    "product/work/turns/20261129-171630/need9/answer.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json"
+  ]
+}

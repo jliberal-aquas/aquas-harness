@@ -1,7 +1,9 @@
 ---
-name: "implement"
+name: implement
 description: "Procedimiento del implementador para escribir el código de una tarea y devolver un result con evidencia. Úsala al recibir una tarea con role implementer."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/implement/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Implementar una tarea
 

@@ -1,9 +1,3 @@
----
-name: capability-docs
-description: Escribe o actualiza en docs/ el manual de referencia de una capacidad del gobierno (qué hace, cómo funciona y cómo se construyó), con un mapa «Estás aquí», diagramas de entrada y resultado sobre un caso conductor ejecutado de verdad, síntesis y detalle desplegable. Cárgala antes de crear, cambiar o revisar cualquier archivo en docs/ que no sea un ADR.
-when_to_use: Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `aquas docs check` reporta enlaces rotos, cajas sin enlace, menciones sin definir, páginas sin vigencia o código sin página.
----
-
 # Documentación de capacidades · v0.2
 Misión: que un lector que nunca vio el chat entienda qué sabe hacer el gobierno, cómo funciona y por qué se construyó así, viendo lo que pasa antes de leer el nombre de lo que pasa.
 Es un **manual de referencia**, no un manual de entrenamiento: afirma y muestra; no pregunta, no pide predecir ni propone ejercicios.

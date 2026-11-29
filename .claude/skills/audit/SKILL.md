@@ -1,7 +1,9 @@
 ---
-name: "audit"
+name: audit
 description: "Procedimiento del auditor para comprobar que cada criterio dado por cumplido tenga evidencia real, que el código haga lo que pidió el need y nada más, y devolver el veredicto en un result. Úsala al recibir una tarea con role auditor."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/audit/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Auditar resultados
 

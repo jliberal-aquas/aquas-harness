@@ -1,0 +1,39 @@
+{
+  "skills": {
+    "audit": {
+      "description": "Procedimiento del auditor para comprobar que cada criterio dado por cumplido tenga evidencia real, que el código haga lo que pidió el need y nada más, y devolver el veredicto en un result. Úsala al recibir una tarea con role auditor."
+    },
+    "capability-docs": {
+      "description": "Escribe o actualiza en docs/ el manual de referencia de una capacidad del gobierno (qué hace, cómo funciona y cómo se construyó), con un mapa «Estás aquí», diagramas de entrada y resultado sobre un caso conductor ejecutado de verdad, síntesis y detalle desplegable. Cárgala antes de crear, cambiar o revisar cualquier archivo en docs/ que no sea un ADR.",
+      "when_to_use": "Documentar una capacidad nueva del gobierno (p. ej. la Compilación del canon), actualizar una página tras cambiar su código, o cuando `aquas docs check` reporta enlaces rotos, cajas sin enlace, menciones sin definir, páginas sin vigencia o código sin página."
+    },
+    "design": {
+      "description": "Procedimiento del arquitecto para definir una feature (diseño y partición en slices) cuando lo consulta el human-gate, y para revisarla contra ese diseño cuando se certifica. Úsala al recibir una tarea con role architect."
+    },
+    "go-engineering": {
+      "description": "Reglas y flujo para escribir, modificar, revisar o probar código Go en este arnés (archivos .go, go.mod, módulos en tools/). Cárgala antes de tocar código Go o de planificar una herramienta, hook o paquete en Go.",
+      "when_to_use": "Crear un comando en cmd/, un paquete en internal/, un hook de Claude Code en Go, corregir un fallo en Go, agregar pruebas Go, refactorizar o revisar un diff de Go, subir la versión de Go del go.mod."
+    },
+    "grill-with-docs": {
+      "description": "A relentless interview to sharpen a plan or design, which also creates docs (ADRs and glossary) as we go. Use when the user says grill with docs or wants a plan stress-tested and documented."
+    },
+    "human-communication": {
+      "description": "Reglas de comunicación agente → humano: tipo de mensaje, certeza y evidencia, cómo pedir input y cierre de diez campos. Cárgala antes de escribir cualquier mensaje al humano."
+    },
+    "human-gate": {
+      "description": "Procedimiento del human-gate para registrar cada turno en product/work/turns/<turn-id>/, refinarlo hasta initiative.json y feature.json, cargarlo al backlog con aquas backlog y entregar al orquestador el need del ítem en curso. Úsala en todo mensaje del humano que traiga una necesidad o un error."
+    },
+    "implement": {
+      "description": "Procedimiento del implementador para escribir el código de una tarea y devolver un result con evidencia. Úsala al recibir una tarea con role implementer."
+    },
+    "orchestrate": {
+      "description": "Procedimiento del orquestador: convertir un contrato need en un plan de tareas, despachar cada tarea a su trabajador, auditar los resultados y devolver un result. Úsala al recibir un contrato need o un answer."
+    },
+    "review": {
+      "description": "Procedimiento del revisor para revisar si el código Go que escribió otro agente cumple los estándares del arnés (go-engineering, olores de código y SOLID), y devolver los hallazgos en un result. Úsala al recibir una tarea con role reviewer."
+    },
+    "verify": {
+      "description": "Procedimiento de QA para probar una tarea contra sus criterios de aceptación y devolver la evidencia en un result y, en una certification, en modo adversarial con las pruebas integrales y la regresión de las features dependientes. Úsala al recibir una tarea con role qa."
+    }
+  }
+}

@@ -98,38 +98,6 @@ func TestBOMAndCRLFAreNormalized(t *testing.T) {
 	}
 }
 
-// TestSkillIsCopiedVerbatim comprueba que las skills se copian byte a byte, con sus archivos internos.
-func TestSkillIsCopiedVerbatim(t *testing.T) {
-	skill := "---\nname: go\n---\n\n# Go\r\n"
-	dir := tree(t, map[string]string{
-		".aquas-governance/skills/go/SKILL.md":       skill,
-		".aquas-governance/skills/go/ref/extra.md":   "extra",
-		".product-governance/skills/propia/SKILL.md": "---\nname: propia\n---\n",
-	})
-	run(t, dir)
-	if got := read(t, dir, ".claude/skills/go/SKILL.md"); got != skill {
-		t.Errorf("la skill debe copiarse byte a byte, sin cabecera ni normalizar:\n got  %q\n want %q", got, skill)
-	}
-	if got := read(t, dir, ".claude/skills/go/ref/extra.md"); got != "extra" {
-		t.Errorf("faltó un archivo interno de la skill: %q", got)
-	}
-	if got := read(t, dir, ".claude/skills/propia/SKILL.md"); !strings.HasPrefix(got, "---") {
-		t.Errorf("faltó la skill de producto: %q", got)
-	}
-}
-
-// TestDuplicateSkillAcrossLayersFails comprueba que una skill con el mismo nombre en dos capas da error.
-func TestDuplicateSkillAcrossLayersFails(t *testing.T) {
-	dir := tree(t, map[string]string{
-		".aquas-governance/skills/go/SKILL.md":   "gob",
-		".product-governance/skills/go/SKILL.md": "prod",
-	})
-	_, err := Run(dir, false, &bytes.Buffer{})
-	if err == nil || !strings.Contains(err.Error(), "skills/go/SKILL.md") {
-		t.Fatalf("se esperaba error por skill repetida, llegó: %v", err)
-	}
-}
-
 // TestConfigGoesToHarnessAquasDir comprueba que la configuración unida se escribe en .claude/aquas.
 func TestConfigGoesToHarnessAquasDir(t *testing.T) {
 	dir := tree(t, map[string]string{
@@ -217,6 +185,7 @@ func TestSecondRunChangesNothingAndCheckPasses(t *testing.T) {
 	dir := tree(t, map[string]string{
 		".aquas-governance/canon/x/rules.md":   "G",
 		".aquas-governance/skills/go/SKILL.md": "S",
+		".aquas-governance/skills/atlas.json":  goAtlas,
 	})
 	run(t, dir)
 	var out bytes.Buffer

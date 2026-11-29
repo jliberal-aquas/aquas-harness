@@ -1,0 +1,92 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "role": "auditor",
+  "task_id": "T4",
+  "status": "failed",
+  "failure": {
+    "expected": "AC1-AC5 con evidencia que se sostiene. En AC3, los nombres de cada lista tools verificados en https://code.claude.com/docs/en/sub-agents: las listas usan 8 nombres (Agent, Bash, Read, Write, Edit, Glob, Grep, WebFetch).",
+    "observed": "AC1, AC2, AC4 y AC5 se sostienen al reejecutar. AC3 quedó a medias: la evidencia de result-T1.json cita de la página oficial 7 nombres (Read, Grep, Glob, Bash, Edit, Write, Agent) y no WebFetch, que está en las listas de architect e implementer. El sondeo sí prueba que el arnés entrega WebFetch a esos dos roles, pero el criterio pide la verificación en la página oficial. El auditor no pudo abrir la página (permiso de red denegado), así que no la suple. Alcance: nada salió del scope ampliado por answer.json y nada se borró (ver la evidencia de alcance)."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "awk de la cabecera de .claude/agents/<rol>.md | grep -E '^(tools|skills|name|model)'; git diff HEAD -- .aquas-governance/agents/atlas.json",
+      "output": "orchestrator tools: Agent, Bash, Read, Write, Edit, Glob, Grep | architect tools: Bash, Read, Write, Glob, Grep, WebFetch | implementer tools: Bash, Read, Write, Edit, Glob, Grep, WebFetch | qa, reviewer, auditor tools: Bash, Read, Write, Glob, Grep | reader tools: Read, Grep, Glob | human-gate: sin línea tools. El diff del atlas agrega solo esas 6 listas tools y human-communication en skills de human-gate; reader sin cambio."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git show HEAD:tools/internal/canon/compile.go | grep -n 'debe existir en una sola'; lectura de skills_test.go y del diff de compile.go (rojo de T1; no se reejecutó: el permiso para copiar el árbol a una carpeta temporal fue denegado)",
+      "output": "289: return nil, fmt.Errorf(\"%s viene de varias capas (%s): debe existir en una sola\", o.key(), o.layerNames()). El mensaje del rojo de T1 es el error literal del código de HEAD; los otros fallos (atlas copiado al arnés, got <nil> en los tres casos de error) son lo que hace HEAD, que copiaba las skills tal cual y no conocía el atlas. El rojo es coherente con el código previo, comprobado por lectura y no por ejecución. Verde reejecutado: ok aquas-tools/tools/internal/canon 1.153s."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "ls .claude/rules; ls .claude/skills/human-communication; diff (sin CR) entre git show HEAD:.claude/rules/human-communication/rules.md y .claude/skills/human-communication/SKILL.md; git diff HEAD -- .claude/agents/human-gate.md",
+      "output": "rules: architecture-directives config-directives governance-directives insights (sin human-communication). skills/human-communication: SKILL.md. diff: 1c1,6, solo cambia la línea del comentario «Generado por aquas compile» (rutas nuevas) y se antepone la cabecera name/description; el cuerpo es idéntico. human-gate.md: + human-communication en skills."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "por cada agent_id de probe-after.json: grep toolNames de agent-<id>.prefix.json; agentType y finished de agent-<id>.meta.json; conteo de is_error y texto del error en agent-<id>.jsonl; grep del comentario «Generado por aquas compile desde .aquas-governance/skills/» en el transcript",
+      "output": "toolNames = lista compilada + SubagentHandback en los 7: orchestrator [Agent,Bash,Read,Write,Edit,Glob,Grep], architect [Bash,Read,Write,Glob,Grep,WebFetch], implementer [Bash,Read,Write,Edit,Glob,Grep,WebFetch], qa/reviewer/auditor [Bash,Read,Write,Glob,Grep], reader [Read,Grep,Glob]. finished:true en los 7. Un solo is_error por transcript: «No such file or directory» o «File does not exist» (README.md no existe en la raíz); ningún error de herramienta faltante. Skills cargadas con tools declarado: orchestrate, design, implement + go-engineering, verify, review + go-engineering y audit aparecen en el contexto de su rol. Falta la mitad documental para WebFetch (ver F1)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "primer usage de agent-<id>.jsonl (input_tokens, cache_creation_input_tokens, cache_read_input_tokens) por cada agent_id de probe-after.json; lectura de docs/efficiency/README.md",
+      "output": "orchestrator 2+11809+11014=22825; architect 2+19677+0=19679; implementer 2+22765+0=22767; qa 2+18636+0=18638; reviewer 2+23701+0=23703; auditor 2+18826+0=18828; reader 2+16320+0=16322. Coinciden con probe-after.json y con la columna «Después» de docs/efficiency/README.md. La columna «Antes» trae la línea base del need (64-66K, 63-69K, 70-72K, 64-69K, 72-74K, 68-69K, 19K). La página dice «No se fija ningún umbral»."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...",
+      "output": "sin salida; exit=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 ./tools/...",
+      "output": "ok aquas-tools/tools/cmd/aquas 1.361s; ok internal/adapter 0.245s; ok internal/backlog 0.402s; ok internal/canon 1.153s; ok internal/closing 1.529s; ok internal/contract 0.347s; ok internal/docs 0.863s; exit=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "37 archivos, todos «sin cambios» (8 agentes, 4 reglas, 12 archivos de skills incluido human-communication/SKILL.md, contratos y settings); exit=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "48 páginas revisadas, 40 hallazgos; exit status 1. Los 40 son «desactualizada: las fuentes cambiaron después de <hash> (sin commit: ...)»: canon-compilation 10, closing-check 3, docs-review 1, efficiency 4, request-cycle 22. Ningún otro tipo de hallazgo. Se resuelven con el commit y el re-sellado del humano."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "VEREDICTO DE ALCANCE: git status --short; git diff HEAD -M --name-status | grep -v '^M'; git diff HEAD --stat; git diff HEAD -- .aquas-governance/skills/ filtrando las líneas quitadas que no sean name, description o when_to_use; go run ./tools/cmd/aquas validate result sobre result-T1.json, result-T2.json y result-T3.json",
+      "output": "Dentro del alcance. Nada borrado, solo movido: R100 .aquas-governance/canon/human-communication/rules.md -> .aquas-governance/skills/human-communication/SKILL.md y R100 .product-governance/canon/human-communication/rules.md -> .product-governance/skills/human-communication/SKILL.md; el único D es .claude/rules/human-communication/rules.md, generado, que AC2 exige quitar. De cada SKILL.md fuente solo salieron name, description y when_to_use, que ahora están en .aquas-governance/skills/atlas.json. Los 3 result son válidos. scope_out respetado: renderAgent sin tocar, human-gate sin tools, insights y demás reglas de canon en su sitio, sin telemetry, .claude/ igual a lo que genera compile. Ampliación de answer.json presente: skills.go, skills_test.go, skills/atlas.json y unión de capas; por ella se quitaron dos pruebas del comportamiento anterior (TestSkillIsCopiedVerbatim y TestDuplicateSkillAcrossLayersFails). Ajenos a este need, no atribuibles a T1-T3: product/work/backlog.json (estados y fila 23), product/work/turns/20261129-213532/ y .gitignore sin seguimiento (creado 18:18 -03, antes de que existiera need9 a las 18:57; contiene product/.tmp/)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "product/work/turns/20261129-171630/need9/result-T1.json",
+      "rule": "AC3",
+      "observed": "La evidencia de AC3 cita de https://code.claude.com/docs/en/sub-agents los nombres Read, Grep, Glob, Bash, Edit, Write y Agent. WebFetch, presente en las listas tools de architect e implementer, no aparece verificado en la página.",
+      "fix": "Abrir https://code.claude.com/docs/en/sub-agents (o la página de herramientas que enlace) y agregar a la evidencia la cita literal donde figura WebFetch como nombre de herramienta, con su URL. Si la página no lo nombra, reportarlo al humano con la cita."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261129-171630/need9/result-T1.json",
+      "rule": "answer.json Q1 (nota)",
+      "observed": "T1 reporta que la página oficial no dice si el campo skills se carga cuando el agente corre como sesión principal. Ningún sondeo cubre al human-gate, así que no hay prueba de que human-communication le llegue; antes le llegaba siempre por ser regla.",
+      "fix": "Llevar el punto al humano tal como pidió en answer.json y comprobarlo en una sesión principal del human-gate antes de dar por conservada la regla."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/canon-compilation/driving-case.md",
+      "line": 40,
+      "rule": "scope_in: referencias a human-communication en docs/ actualizadas",
+      "observed": "El caso conductor de canon-compilation sigue usando canon/human-communication/rules.md como regla de ejemplo en un árbol de muestra (driving-case, collect-layers, join-text, build-agents, README). No apunta al archivo real, así que no es una referencia rota. Pero la página dice «Ejecución real: 2026-11-28, commit f0cd644» y el paso 5 ya describe el comportamiento nuevo de skills.",
+      "fix": "Al re-sellar, volver a ejecutar el caso conductor con el binario nuevo y actualizar fecha, commit y salidas."
+    }
+  ]
+}

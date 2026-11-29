@@ -1,8 +1,3 @@
----
-name: "review"
-description: "Procedimiento del revisor para revisar si el código Go que escribió otro agente cumple los estándares del arnés (go-engineering, olores de código y SOLID), y devolver los hallazgos en un result. Úsala al recibir una tarea con role reviewer."
----
-
 # Revisar estándares de código Go
 
 Revisas un solo eje: **si el código cumple los estándares**. Si hace lo que pidió el need lo revisa el auditor, en otra tarea. No mezcles ambos ejes: un código impecable puede implementar lo equivocado, y uno correcto puede romper las normas.

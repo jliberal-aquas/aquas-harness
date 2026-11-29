@@ -1,7 +1,9 @@
 ---
-name: "review"
+name: review
 description: "Procedimiento del revisor para revisar si el código Go que escribió otro agente cumple los estándares del arnés (go-engineering, olores de código y SOLID), y devolver los hallazgos en un result. Úsala al recibir una tarea con role reviewer."
 ---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/review/SKILL.md. No editar aquí: edita las fuentes. -->
 
 # Revisar estándares de código Go
 

@@ -1,8 +1,3 @@
----
-name: "audit"
-description: "Procedimiento del auditor para comprobar que cada criterio dado por cumplido tenga evidencia real, que el código haga lo que pidió el need y nada más, y devolver el veredicto en un result. Úsala al recibir una tarea con role auditor."
----
-
 # Auditar resultados
 
 Revisas un solo eje: **si el trabajo hace lo que pidió el need**. Si el código cumple los estándares lo revisa el revisor, en otra tarea; no mezcles sus hallazgos con los tuyos.

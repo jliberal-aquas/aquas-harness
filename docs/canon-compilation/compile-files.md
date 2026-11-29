@@ -30,7 +30,7 @@ flowchart LR
 
 ## Lo que ya sabes
 
-[Recolectar capas](collect-layers.md) dejó tres grupos en orden de capa: las reglas del [canon](../../GLOSSARY.md), la configuración y una skill. No se pueden tratar igual: pegar un JSON debajo de otro da un JSON roto, y partir una skill en dos rompe su cabecera.
+[Recolectar capas](collect-layers.md) dejó tres grupos en orden de capa: las reglas del [canon](../../GLOSSARY.md), la configuración y una skill. No se pueden tratar igual: pegar un JSON debajo de otro da un JSON roto, y una skill necesita una sola cabecera aunque sus instrucciones vengan de dos capas.
 
 ## Entrada
 
@@ -83,10 +83,10 @@ Todo ocurre en memoria: esta caja todavía no escribe en disco. El paso 1 del ca
 ```mermaid
 flowchart TD
   I([Un grupo]) --> M{¿Su sección se fusiona?}
-  M -->|no: skills| U{¿Una sola capa?}
+  M -->|no: archivos de skills salvo SKILL.md| U{¿Una sola capa?}
   U -->|sí| C[Copiar intacto]
   U -->|no| E([Error])
-  M -->|sí: canon, config| X{¿Extensión?}
+  M -->|sí: canon, config, SKILL.md y atlas de skills| X{¿Extensión?}
   X -->|.md .txt| T[Unir texto]
   X -->|.json| J[Fusionar JSON]
   X -->|otra| O{¿Una sola capa?}
@@ -102,16 +102,17 @@ Se diseñó así porque la sección dice qué se puede combinar y la extensión 
 
 ### Copiar intacto
 
-Las skills siempre se copian intactas, y también cualquier archivo de `canon` o `config` cuya extensión no sea `.md`, `.txt` ni `.json`. En los dos casos se exige que una sola capa traiga el archivo, porque no hay forma segura de combinarlo. Es una **[hoja](../../GLOSSARY.md)**: una sola regla, sin más pasos. En el caso conductor, `greeting/SKILL.md` llega a `.claude/skills/` byte por byte.
+Se copian intactos los archivos de una skill que no son `SKILL.md` (por ejemplo `references/`) y cualquier archivo de `canon` o `config` cuya extensión no sea `.md`, `.txt` ni `.json`. Se exige que una sola capa traiga el archivo, porque no hay forma segura de combinarlo. Es una **[hoja](../../GLOSSARY.md)**: una sola regla, sin más pasos.
+
+`SKILL.md` no se copia: cada capa aporta solo las instrucciones, se unen como texto (gobierno primero) y `aquas compile` les antepone la cabecera (`name`, `description`, `when_to_use`) que guarda `skills/atlas.json`, igual que el atlas de agentes. Una skill sin cabecera en el atlas, o una cabecera sin skill, es error. El atlas no se escribe en el arnés.
 
 ## Cuándo se detiene
 
-Si un grupo no se puede compilar, `aquas compile` sigue con los demás y al final muestra **todos** los errores juntos, con código 2. Paso 5 del caso conductor, con dos errores a la vez:
+Si un grupo no se puede compilar, `aquas compile` sigue con los demás y al final muestra **todos** los errores juntos, con código 2. Paso 5 del caso conductor:
 
 ```text
 > aquas compile -root canon-compilation
 error: .product-governance/config/settings.json: JSON inválido: jsontext: duplicate object member name "central_repo"
-skills/greeting/SKILL.md viene de varias capas (governance + product): debe existir en una sola
 código de salida: 2
 ```
 
@@ -123,11 +124,12 @@ Queríamos que quien corrige lo haga en una sola ronda; si `aquas compile` parar
 flowchart TD
   Q{¿Qué es el grupo?} -->|.md o .txt de canon o config| T([Se une como texto])
   Q -->|.json de canon o config| J([Se fusiona como JSON])
-  Q -->|skill u otra extensión, una capa| C([Se copia intacto])
-  Q -->|skill u otra extensión, dos capas| E([Error, junto con los demás])
+  Q -->|SKILL.md de skills| S([Se une como texto y recibe la cabecera del atlas])
+  Q -->|otra extensión o archivo de skill, una capa| C([Se copia intacto])
+  Q -->|otra extensión o archivo de skill, dos capas| E([Error, junto con los demás])
 ```
 
-La sección decide si se combina y la extensión decide cómo. Una consecuencia directa: una skill no se puede extender desde el producto; para cambiarla hay que editarla en la capa donde vive.
+La sección decide si se combina y la extensión decide cómo. Una consecuencia directa: el producto puede extender las instrucciones de una skill, pero su cabecera vive solo en el atlas de skills.
 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
@@ -135,7 +137,7 @@ La sección decide si se combina y la extensión decide cómo. Una consecuencia 
 **Funciones:** `buildAll` y `build` en `tools/internal/canon/compile.go`.
 
 - `buildAll` recorre los grupos en orden alfabético de clave y acumula los errores con `errors.Join`.
-- `build` mira `merge` (de la tabla `sections`): `false` solo en `skills`.
+- `build` mira `merge` (de la tabla `sections`): `false` solo en `skills`, salvo `SKILL.md` y `atlas.json` (`joinsLayers` en `skills.go`); `addSkillHeaders` antepone la cabecera del atlas.
 - El mensaje de «viene de varias capas» nombra las capas en orden con `layerNames`.
 - Para una extensión desconocida en dos capas, el mensaje es «no sé combinar archivos ".x" de varias capas».
 

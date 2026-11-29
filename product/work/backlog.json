@@ -7,25 +7,12 @@
     "slice": "S2",
     "created_at": "2026-11-29T18:26:54Z",
     "priority": 3,
-    "status": "pending",
+    "status": "paused",
     "paths": [
       "product/work/initiatives/efficiency/features/efficiency/feature.json",
       "product/work/turns/20261129-171630/turn.json"
-    ]
-  },
-  {
-    "id": 9,
-    "type": "slice",
-    "initiative": "efficiency",
-    "feature": "efficiency",
-    "slice": "S3",
-    "created_at": "2026-11-29T18:26:54Z",
-    "priority": 4,
-    "status": "pending",
-    "paths": [
-      "product/work/initiatives/efficiency/features/efficiency/feature.json",
-      "product/work/turns/20261129-171630/turn.json"
-    ]
+    ],
+    "pause_reason": "prioridad del humano 2026-11-29: S3 antes que telemetría"
   },
   {
     "id": 10,
@@ -162,9 +149,23 @@
     "slice": "",
     "created_at": "2026-11-29T20:48:03Z",
     "priority": 1,
-    "status": "pending",
+    "status": "paused",
     "paths": [
       "product/work/turns/20261129-204757/turn.json"
+    ],
+    "pause_reason": "prioridad del humano 2026-11-29: tools por rol primero"
+  },
+  {
+    "id": 23,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T22:16:48Z",
+    "priority": 1,
+    "status": "in_progress",
+    "paths": [
+      "product/work/turns/20261129-213532/turn.json"
     ]
   }
 ]

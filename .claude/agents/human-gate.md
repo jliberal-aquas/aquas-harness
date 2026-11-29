@@ -6,6 +6,7 @@ effort: medium
 skills:
   - grill-with-docs
   - human-gate
+  - human-communication
 ---
 
 <!-- Generado por aquas compile desde .aquas-governance/agents/human-gate.md. No editar aquí: edita las fuentes. -->

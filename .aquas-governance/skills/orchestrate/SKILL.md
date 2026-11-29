@@ -1,8 +1,3 @@
----
-name: "orchestrate"
-description: "Procedimiento del orquestador: convertir un contrato need en un plan de tareas, despachar cada tarea a su trabajador, auditar los resultados y devolver un result. Úsala al recibir un contrato need o un answer."
----
-
 # Orquestar un contrato need
 
 1. **Leer el contrato.** Solo el `need` recibido. Si falta algo para planificar, devuelve `status: blocked` con preguntas tipadas; no lo supongas. Con `feature_path` y `slice_id`, el need es de un slice o de un bug; con `feature_path` sin `slice_id`, de una certification.

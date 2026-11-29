@@ -10,6 +10,7 @@ sources:
   - .aquas-governance/agents/qa.md
   - .aquas-governance/agents/reader.md
   - .aquas-governance/skills/human-gate/SKILL.md
+  - .aquas-governance/skills/human-communication/SKILL.md
   - .aquas-governance/skills/grill-with-docs/SKILL.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/skills/review/SKILL.md
