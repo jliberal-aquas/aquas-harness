@@ -181,7 +181,7 @@ Una necesidad pasa a ejecución solo cuando no queda ninguna pregunta abierta, y
 | `qa` | skill `verify` | `claude-sonnet-5-5`, medium | `result` |
 | `reader` | sin skill; solo las herramientas `Read`, `Grep` y `Glob` | `claude-haiku-5-5`, low | `result` |
 
-El `architect` define una [feature](../../GLOSSARY.md) y la parte en [slices](../../GLOSSARY.md) cuando lo consulta el human gate, y la revisa contra ese diseño cuando se certifica; `qa` prueba una tarea contra sus criterios de aceptación; `reader` lee el repositorio y responde preguntas concretas, también las que el human gate necesita para contestarte. El caso conductor no usó estos tres roles: su comportamiento está descrito en sus instrucciones, pero ningún turno real lo ha ejecutado todavía.
+El `architect` define una [feature](../../GLOSSARY.md) y la parte en [slices](../../GLOSSARY.md) cuando lo consulta el human gate, y la revisa contra ese diseño cuando se certifica (su propuesta viaja en el campo `proposal` del `result`, que se valida con el schema de `feature.json`); `qa` prueba una tarea contra sus criterios de aceptación; `reader` lee el repositorio y responde preguntas concretas, también las que el human gate necesita para contestarte. El caso conductor no usó estos tres roles: su comportamiento está descrito en sus instrucciones, pero ningún turno real lo ha ejecutado todavía.
 
 **Límites conocidos (2026-11-29)**
 - La prohibición de leer `raw.json` vive solo en la instrucción del orquestador; ningún gancho la hace cumplir.

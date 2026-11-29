@@ -40,6 +40,10 @@
         }
       }
     },
+    "proposal": {
+      "description": "Propuesta del architect al definir una feature, con la forma de feature.json. El human-gate la escribe como feature.json cuando el humano aprueba.",
+      "$ref": "feature.schema.json"
+    },
     "artifacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "findings": {
       "description": "Hallazgos de una revisión. Un hallazgo hard rompe una regla escrita o un criterio; uno judgement es un olor de código y no hace fallar la tarea.",

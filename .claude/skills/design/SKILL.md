@@ -13,7 +13,7 @@ Tarea del human-gate durante el refinamiento.
 2. Propón el diseño mínimo en `design`: archivos, piezas y orden. Ante dos caminos, el que quita piezas.
 3. Parte la feature en slices: cada uno se construye, se prueba y se revisa solo, y termina con un resultado válido. Cada slice trae `turn_path`, `goal`, `scope_in`, `scope_out`, `acceptance_criteria` y `tests` escritos antes de implementarse.
 4. Escribe `integration_tests` (al menos una) y `depends_on` (ids de las features de las que depende).
-5. No escribes archivos: devuelve el diseño, los slices, `integration_tests` y `depends_on` en tu `result`, en la forma de `feature.schema.json`. El human-gate escribe y valida `feature.json` cuando el humano aprueba.
+5. No escribes archivos: devuelve el diseño, los slices, `integration_tests` y `depends_on` en el campo `proposal` de tu `result`, que se valida con `feature.schema.json`. El human-gate escribe y valida `feature.json` cuando el humano aprueba.
 6. Si falta una decisión que no te toca, `status: blocked` con preguntas tipadas. Si no, `done` con la propuesta completa y, por criterio, la evidencia de lo que revisaste.
 
 ## Certificar una feature

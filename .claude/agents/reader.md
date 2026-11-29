@@ -210,6 +210,10 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       },
       "type": "array"
     },
+    "proposal": {
+      "$ref": "feature.schema.json",
+      "description": "Propuesta del architect al definir una feature, con la forma de feature.json. El human-gate la escribe como feature.json cuando el humano aprueba."
+    },
     "questions": {
       "items": {
         "additionalProperties": false,
