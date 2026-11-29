@@ -3,7 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/docs/check.go
   - tools/internal/docs/io.go
-verified: f92dda8
+verified: 094f150
 ---
 
 # Caso conductor: una página con errores hasta quedar en verde

@@ -18,7 +18,7 @@ sources:
   - .aquas-governance/skills/go-engineering/SKILL.md
   - .aquas-governance/skills/design/SKILL.md
   - .aquas-governance/skills/verify/SKILL.md
-verified: 8f8e287
+verified: 094f150
 ---
 
 # Ciclo del pedido
@@ -201,7 +201,7 @@ flowchart TD
 
 - [Recibir mensaje](receive-message.md): pasos 1 a 3 de la skill `human-gate`.
 - [Refinar necesidad](refinement.md): pasos 4 a 7 y 10 a 11 de la skill `human-gate` y la skill `grill-with-docs`.
-- [Orquestar tareas](orchestration.md): pasos 1 a 4 y 6 a 7 de la skill `orchestrate`.
+- [Orquestar tareas](orchestration.md): pasos 1 a 4 y 6 a 8 de la skill `orchestrate`.
 - [Revisar y auditar](review-and-audit.md): paso 5 de la skill `orchestrate` y las skills `review` y `audit`.
 
 </details>

@@ -13,7 +13,7 @@ sources:
   - .aquas-governance/agents/orchestrator.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/config/closing-check.json
-verified: 32fd0f1
+verified: 094f150
 ---
 
 # Chequeo de cierre
@@ -104,8 +104,8 @@ El adaptador de `claude-code` lee el JSON de `Stop` o `SubagentStop` y entrega a
 
 Cada problema lleva el error exacto. Los chequeos del `orchestrator`:
 
-- **D1:** cada [contrato](../../GLOSSARY.md) de la carpeta del [turno](../../GLOSSARY.md) valida con su schema.
-- **D2:** cada criterio de cada [tarea](../../GLOSSARY.md) tiene `evidence`.
+- **D1:** cada [contrato](../../GLOSSARY.md) de la carpeta del [turno](../../GLOSSARY.md) valida con su schema y el `result.json` trae `role` `orchestrator`.
+- **D2:** solo con `result` en `done`: cada criterio del plan (la unión de los `acceptance_criteria` de las [tareas](../../GLOSSARY.md) de `plan.json`) tiene al menos una `evidence` en `result.json`.
 - **D3:** el plan trae una tarea `auditor`.
 - **D4:** si un `implementer` cambió Go, el plan trae un `reviewer`.
 - **D5:** el último result de `reviewer` y de `auditor` está en `done`.

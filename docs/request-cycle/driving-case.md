@@ -3,7 +3,7 @@ sources:
   - .aquas-governance/skills/human-gate/SKILL.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/agents/atlas.json
-verified: 8f8e287
+verified: 094f150
 ---
 
 # Caso conductor: un comentario en type lineKind

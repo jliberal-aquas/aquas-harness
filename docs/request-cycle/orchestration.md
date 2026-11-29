@@ -7,7 +7,7 @@ sources:
   - .aquas-governance/config/contracts/task.schema.json
   - .aquas-governance/config/contracts/result.schema.json
   - .aquas-governance/config/contracts/answer.schema.json
-verified: 8f8e287
+verified: 094f150
 ---
 
 # Orquestar tareas
@@ -127,7 +127,7 @@ El orquestador trabaja solo con lo que está escrito en el `need`. Una consecuen
 
 **Campos de una tarea:** `id` (`T<n>`), `role` (`architect`, `auditor`, `implementer`, `qa`, `reader` o `reviewer`), `goal`, `acceptance_criteria` (IDs `AC<n>` del `need`), y opcionales `inputs` y `depends_on`.
 
-**Estados del `result`:** `done` exige evidencia (criterio, comando y salida); `blocked` exige preguntas; `failed` exige lo esperado y lo observado.
+**Estados del `result`:** `done` exige evidencia (criterio, comando y salida); `blocked` exige preguntas; `failed` exige lo esperado y lo observado. El `result` del `orchestrator` en `done` o `failed` exige además `self_check`, y su mensaje final nombra la ruta del `result` (paso 7 de la skill, «Cerrar»; lo comprueba el [chequeo de cierre](../closing-check/README.md)).
 
 **Límite conocido (2026-11-29):** la skill `orchestrate` no fija dónde se guardan `plan`, `task` y `result`. En el [caso conductor](driving-case.md), la carpeta `product/work/turns/20261129-015155/` se indicó al despachar al orquestador, junto con los nombres `plan.json`, `task-T<n>.json`, `result-T<n>.json` y `result.json`.
 

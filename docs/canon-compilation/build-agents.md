@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/compile.go
-verified: f0cd644
+verified: 094f150
 ---
 
 # Armar agentes
@@ -108,6 +108,8 @@ flowchart TD
 
 El modelo se exige como ID exacto (`claude-opus-5-5`) y nunca como alias (`opus`), para que quede fijo y ningún agente tenga que adivinarlo. Cada agente lleva copiado el schema de cada contrato que produce, para que siempre vea la forma exacta que debe entregar.
 
+Si un rol declara `events` en el atlas (hoy solo `finish` con el chequeo `closing-check`), el agente recibe además un hook en su cabecera que corre `aquas hook` al terminar, y el [checklist de cierre](../../GLOSSARY.md), una sección «Checklist de cierre» con las preguntas de ese rol. Esas preguntas salen de `config/closing-check.json`, ya fusionado. Se diseñó así para que el agente vea antes de cerrar lo mismo que el chequeo le va a exigir. Con eventos, el atlas se rechaza si el arnés no traduce el evento, si el chequeo no existe o si el rol no tiene checklist.
+
 ## Cuándo se detiene
 
 Paso 11 del caso conductor: un alias de modelo y una directriz que ningún rol declara. Los dos errores salen juntos:
@@ -141,6 +143,7 @@ El atlas decide qué agentes existen y con qué modelo; las directrices, qué ha
 - `modelID` exige `claude-<familia>-<versión>`; `roleID` exige inglés en minúsculas con guiones.
 - Esfuerzos válidos: `low`, `medium`, `high`, `xhigh`, `max`.
 - Solo se arma un agente si su rol declara el arnés en `harness`; el agente por defecto debe declararlo también.
+- `renderAgent` escribe `hooks:` en la cabecera, con el comando de la plantilla `hookCommand` de la fila del arnés (`{harness}`, `{role}` y `{check}` reemplazados), y `renderChecklist` agrega «Checklist de cierre» al final de las directrices. Cada pregunta tiene `id` con forma `P<n>` y texto no vacío.
 - La descripción va entre comillas dobles con escape de JSON, que YAML acepta, para que dos puntos o comillas no rompan la cabecera.
 - Los schemas se leen de `config/contracts/<tipo>.schema.json`, ya fusionados; si el schema cita otro con `$ref`, el agente no ve el citado.
 - `.claude/settings.json` se escribe completo: solo trae `agent`. Lo que cada persona quiera aparte va en `.claude/settings.local.json`, que el compilador no mira.
