@@ -7,7 +7,7 @@
     "slice": "S1",
     "created_at": "2026-11-29T18:26:54Z",
     "priority": 2,
-    "status": "pending",
+    "status": "in_progress",
     "paths": [
       "product/work/initiatives/efficiency/features/efficiency/feature.json",
       "product/work/turns/20261129-171630/turn.json"
@@ -133,11 +133,12 @@
     "slice": "S1",
     "created_at": "2026-11-29T20:10:50Z",
     "priority": 1,
-    "status": "in_progress",
+    "status": "paused",
     "paths": [
       "product/work/initiatives/closing-check/features/closing-check/feature.json",
       "product/work/turns/20261129-151958/turn.json"
-    ]
+    ],
+    "pause_reason": "prioridad: efficiency primero"
   },
   {
     "id": 19,
@@ -147,10 +148,11 @@
     "slice": "",
     "created_at": "2026-11-29T20:34:53Z",
     "priority": 1,
-    "status": "pending",
+    "status": "paused",
     "paths": [
       "product/work/turns/20261129-203439/turn.json"
-    ]
+    ],
+    "pause_reason": "prioridad: efficiency primero"
   },
   {
     "id": 20,
@@ -160,9 +162,23 @@
     "slice": "",
     "created_at": "2026-11-29T20:34:53Z",
     "priority": 2,
-    "status": "pending",
+    "status": "paused",
     "paths": [
       "product/work/turns/20261129-201031/turn.json"
+    ],
+    "pause_reason": "prioridad: efficiency primero"
+  },
+  {
+    "id": 21,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T20:48:03Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/turns/20261129-204757/turn.json"
     ]
   }
 ]

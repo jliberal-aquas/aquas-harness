@@ -46,9 +46,14 @@
         "reader",
         "reviewer"
       ]
+    },
+    "turn_path": {
+      "$ref": "need.schema.json#/properties/turn_path",
+      "description": "Se copia del contrato recibido."
     }
   },
   "required": [
+    "turn_path",
     "id",
     "role",
     "goal",

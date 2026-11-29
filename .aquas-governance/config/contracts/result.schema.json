@@ -5,8 +5,9 @@
   "description": "Lo que devuelve un agente: estado, evidencia y preguntas tipadas. Nunca prosa para el humano.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["role", "status"],
+  "required": ["turn_path", "role", "status"],
   "properties": {
+    "turn_path": { "$ref": "need.schema.json#/properties/turn_path", "description": "Se copia del contrato recibido." },
     "role": { "enum": ["orchestrator", "architect", "auditor", "implementer", "qa", "reader", "reviewer"] },
     "task_id": { "$ref": "task.schema.json#/$defs/task_id" },
     "status": { "enum": ["done", "blocked", "failed"] },

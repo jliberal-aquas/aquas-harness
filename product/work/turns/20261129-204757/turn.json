@@ -1,0 +1,29 @@
+{
+  "turn_id": "20261129-204757",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "Las sesiones se abren en .aquas-governance/ y no en la raíz del repo; Claude Code lee .claude/settings.json solo de la carpeta de arranque, así que nunca carga el agente por defecto human-gate ni sus hooks."
+    },
+    {
+      "kind": "error",
+      "summary": "El cierre de diez campos repite lo que ya dijo el cuerpo del mensaje, contra la regla 7 de human-communication."
+    },
+    {
+      "kind": "error",
+      "summary": "La feature efficiency dependía entera de closing-check aunque solo S5 usa su chequeo de cierre; frenó trabajo sin efecto real."
+    },
+    {
+      "kind": "need",
+      "summary": "Control determinista que impida trabajar con el gobierno sin cargar: detectar una sesión abierta fuera de la raíz del repo."
+    }
+  ],
+  "refinement": [],
+  "response": "Quedó en el inbox; la causa raíz es la carpeta de arranque de la sesión.",
+  "error_evidence": {
+    "expected": "La sesión arranca como human-gate, con su línea de clasificación y sus hooks.",
+    "observed": "La sesión corre como Claude Code genérico, sin el agente human-gate; las 10 sesiones del proyecto llevan el sufijo --aquas-governance.",
+    "reproduce": "Abrir Claude Code en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance y ver que el primer mensaje no trae la línea de clasificación del human-gate."
+  }
+}

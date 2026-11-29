@@ -151,10 +151,10 @@ func TestRunExitCodes(t *testing.T) {
 	dir := t.TempDir()
 	good := filepath.Join(dir, "good.json")
 	bad := filepath.Join(dir, "bad.json")
-	if err := os.WriteFile(good, []byte(`{"role":"qa","status":"done","evidence":[{"criterion_id":"AC1","command":"go test","output":"ok"}]}`), 0o644); err != nil {
+	if err := os.WriteFile(good, []byte(`{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done","evidence":[{"criterion_id":"AC1","command":"go test","output":"ok"}]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(bad, []byte(`{"role":"qa","status":"done"}`), 0o644); err != nil {
+	if err := os.WriteFile(bad, []byte(`{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	cases := []struct {

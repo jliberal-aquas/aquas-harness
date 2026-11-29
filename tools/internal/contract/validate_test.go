@@ -2,6 +2,7 @@ package contract
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,22 +52,22 @@ func TestValidate(t *testing.T) {
 		{"turn ready with need", "turn", `{"turn_id":"20261128-153000","status":"ready","classification":[{"kind":"need","summary":"s"}],"refinement":[],"response":"r","need":` + need + `}`, ""},
 		{"turn error without evidence", "turn", `{"turn_id":"20261128-153000","status":"refining","classification":[{"kind":"error","summary":"s"}],"refinement":[],"response":"r"}`, "error_evidence"},
 		{"raw valid", "raw", `{"turn_id":"20261128-153000","messages":[{"at":"2026-11-28T15:30:00Z","text":"hola"}]}`, ""},
-		{"task valid", "task", `{"id":"T1","role":"implementer","goal":"g","acceptance_criteria":["AC1"]}`, ""},
-		{"task human-gate role", "task", `{"id":"T1","role":"human-gate","goal":"g","acceptance_criteria":["AC1"]}`, "role"},
-		{"plan valid", "plan", `{"turn_path":"product/work/turns/20261128-153000/turn.json","tasks":[{"id":"T1","role":"qa","goal":"g","acceptance_criteria":["AC1"]}]}`, ""},
-		{"result done without evidence", "result", `{"role":"qa","status":"done"}`, "evidence"},
-		{"result done with empty evidence", "result", `{"role":"qa","status":"done","evidence":[]}`, "evidence"},
-		{"result done with evidence", "result", `{"role":"qa","status":"done","evidence":[{"criterion_id":"AC1","command":"go test ./...","output":"ok"}]}`, ""},
-		{"result blocked without questions", "result", `{"role":"orchestrator","status":"blocked"}`, "questions"},
-		{"result blocked with question", "result", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, ""},
-		{"result question without why", "result", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","recommendation":"r"}]}`, "why"},
-		{"task reviewer role", "task", `{"id":"T2","role":"reviewer","goal":"g","acceptance_criteria":["AC1"]}`, ""},
-		{"result done with judgement finding", "result", `{"role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"judgement","file":"tools/x.go","rule":"posible Feature Envy","observed":"o","fix":"f"}]}`, ""},
-		{"result done with hard finding", "result", `{"role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","rule":"go-engineering · Errores","observed":"o","fix":"f"}]}`, "severity"},
-		{"result failed with hard finding", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"spec","severity":"hard","file":"tools/x.go","line":12,"rule":"AC1","observed":"o","fix":"f"}]}`, ""},
-		{"result finding without rule", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","observed":"o","fix":"f"}]}`, "rule"},
-		{"result architect with proposal", "result", `{"role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, ""},
-		{"result proposal without integration test", "result", `{"role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":[],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, "integration_tests"},
+		{"task valid", "task", `{"turn_path":"product/work/turns/20261129-000000/turn.json","id":"T1","role":"implementer","goal":"g","acceptance_criteria":["AC1"]}`, ""},
+		{"task human-gate role", "task", `{"turn_path":"product/work/turns/20261129-000000/turn.json","id":"T1","role":"human-gate","goal":"g","acceptance_criteria":["AC1"]}`, "role"},
+		{"plan valid", "plan", `{"turn_path":"product/work/turns/20261128-153000/turn.json","tasks":[{"turn_path":"product/work/turns/20261129-000000/turn.json","id":"T1","role":"qa","goal":"g","acceptance_criteria":["AC1"]}]}`, ""},
+		{"result done without evidence", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done"}`, "evidence"},
+		{"result done with empty evidence", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done","evidence":[]}`, "evidence"},
+		{"result done with evidence", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done","evidence":[{"criterion_id":"AC1","command":"go test ./...","output":"ok"}]}`, ""},
+		{"result blocked without questions", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"blocked"}`, "questions"},
+		{"result blocked with question", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, ""},
+		{"result question without why", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","recommendation":"r"}]}`, "why"},
+		{"task reviewer role", "task", `{"turn_path":"product/work/turns/20261129-000000/turn.json","id":"T2","role":"reviewer","goal":"g","acceptance_criteria":["AC1"]}`, ""},
+		{"result done with judgement finding", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"judgement","file":"tools/x.go","rule":"posible Feature Envy","observed":"o","fix":"f"}]}`, ""},
+		{"result done with hard finding", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","rule":"go-engineering · Errores","observed":"o","fix":"f"}]}`, "severity"},
+		{"result failed with hard finding", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"spec","severity":"hard","file":"tools/x.go","line":12,"rule":"AC1","observed":"o","fix":"f"}]}`, ""},
+		{"result finding without rule", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","observed":"o","fix":"f"}]}`, "rule"},
+		{"result architect with proposal", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, ""},
+		{"result proposal without integration test", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":[],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, "integration_tests"},
 		{"answer valid", "answer", `{"turn_path":"product/work/turns/20261128-153000/turn.json","answers":[{"question_id":"Q1","decision":"sí"}]}`, ""},
 		{"initiative valid", "initiative", initiativeDoc, ""},
 		{"initiative bad capability", "initiative", `{"goal":"g","capability":"docs/x.md"}`, "capability"},
@@ -132,16 +133,16 @@ func TestResultSelfCheckRequiredForOrchestrator(t *testing.T) {
 	cases := []struct {
 		name, doc, wantErr string
 	}{
-		{"done without self_check", `{"role":"orchestrator","status":"done",` + ev + `}`, "self_check"},
-		{"failed without self_check", `{"role":"orchestrator","status":"failed",` + fail + `}`, "self_check"},
-		{"done with self_check", `{"role":"orchestrator","status":"done",` + ev + `,` + sc + `}`, ""},
-		{"failed with self_check", `{"role":"orchestrator","status":"failed",` + fail + `,` + sc + `}`, ""},
-		{"blocked without self_check", `{"role":"orchestrator","status":"blocked",` + q + `}`, ""},
-		{"qa done without self_check", `{"role":"qa","status":"done",` + ev + `}`, ""},
-		{"empty self_check", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[]}`, "self_check"},
-		{"self_check bad id", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"x","holds":true,"answer":"a"}]}`, "id"},
-		{"self_check empty answer", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":""}]}`, "answer"},
-		{"self_check extra field", `{"role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":"a","x":1}]}`, "x"},
+		{"done without self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `}`, "self_check"},
+		{"failed without self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"failed",` + fail + `}`, "self_check"},
+		{"done with self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `,` + sc + `}`, ""},
+		{"failed with self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"failed",` + fail + `,` + sc + `}`, ""},
+		{"blocked without self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"blocked",` + q + `}`, ""},
+		{"qa done without self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"qa","status":"done",` + ev + `}`, ""},
+		{"empty self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `,"self_check":[]}`, "self_check"},
+		{"self_check bad id", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"x","holds":true,"answer":"a"}]}`, "id"},
+		{"self_check empty answer", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":""}]}`, "answer"},
+		{"self_check extra field", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"done",` + ev + `,"self_check":[{"id":"P1","holds":true,"answer":"a","x":1}]}`, "x"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -151,6 +152,38 @@ func TestResultSelfCheckRequiredForOrchestrator(t *testing.T) {
 				t.Fatalf("debe pasar, got %v", err)
 			case c.wantErr != "" && (err == nil || !strings.Contains(err.Error(), c.wantErr)):
 				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
+			}
+		})
+	}
+}
+
+// TestTaskRequiresTurnPath comprueba que task exija turn_path con el formato de need.
+func TestTaskRequiresTurnPath(t *testing.T) {
+	requireTurnPath(t, "task", `{"id":"T1","role":"qa","goal":"g","acceptance_criteria":["AC1"]%s}`)
+}
+
+// TestResultRequiresTurnPath comprueba que result exija turn_path con el formato de need.
+func TestResultRequiresTurnPath(t *testing.T) {
+	requireTurnPath(t, "result", `{"role":"qa","status":"done","evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]%s}`)
+}
+
+// requireTurnPath prueba un tipo sin turn_path, con uno mal formado y con uno válido.
+func requireTurnPath(t *testing.T, typ, tmpl string) {
+	t.Helper()
+	schemas := canonSchemas(t)
+	cases := []struct{ name, extra, wantErr string }{
+		{"missing", ``, "turn_path"},
+		{"malformed", `,"turn_path":"work/pedidos/turn.json"`, "turn_path"},
+		{"valid", `,"turn_path":"product/work/turns/20261129-171630/turn.json"`, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := Validate(schemas, typ, []byte(fmt.Sprintf(tmpl, c.extra)))
+			switch {
+			case c.wantErr == "" && err != nil:
+				t.Errorf("got %v, want nil", err)
+			case c.wantErr != "" && (err == nil || !strings.Contains(err.Error(), c.wantErr)):
+				t.Errorf("got %v, want error containing %q", err, c.wantErr)
 			}
 		})
 	}

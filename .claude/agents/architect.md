@@ -339,9 +339,14 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
     },
     "task_id": {
       "$ref": "task.schema.json#/$defs/task_id"
+    },
+    "turn_path": {
+      "$ref": "need.schema.json#/properties/turn_path",
+      "description": "Se copia del contrato recibido."
     }
   },
   "required": [
+    "turn_path",
     "role",
     "status"
   ],

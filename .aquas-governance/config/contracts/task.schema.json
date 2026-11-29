@@ -5,8 +5,9 @@
   "description": "Una tarea que el orquestador entrega a un trabajador.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "role", "goal", "acceptance_criteria"],
+  "required": ["turn_path", "id", "role", "goal", "acceptance_criteria"],
   "properties": {
+    "turn_path": { "$ref": "need.schema.json#/properties/turn_path", "description": "Se copia del contrato recibido." },
     "id": { "$ref": "#/$defs/task_id" },
     "role": { "enum": ["architect", "auditor", "implementer", "qa", "reader", "reviewer"] },
     "goal": { "type": "string", "minLength": 1 },

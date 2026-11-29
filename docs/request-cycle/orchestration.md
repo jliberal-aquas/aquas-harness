@@ -125,7 +125,7 @@ El orquestador trabaja solo con lo que está escrito en el `need`. Una consecuen
 
 **Archivos:** directrices en `.aquas-governance/agents/orchestrator.md`; pasos en `.aquas-governance/skills/orchestrate/SKILL.md`; formatos en `plan.schema.json`, `task.schema.json`, `result.schema.json` y `answer.schema.json`.
 
-**Campos de una tarea:** `id` (`T<n>`), `role` (`architect`, `auditor`, `implementer`, `qa`, `reader` o `reviewer`), `goal`, `acceptance_criteria` (IDs `AC<n>` del `need`), y opcionales `inputs` y `depends_on`.
+**Campos de una tarea:** `turn_path` (ruta `product/work/turns/<turn-id>/turn.json`, copiada del contrato recibido), `id` (`T<n>`), `role` (`architect`, `auditor`, `implementer`, `qa`, `reader` o `reviewer`), `goal`, `acceptance_criteria` (IDs `AC<n>` del `need`), y opcionales `inputs` y `depends_on`.
 
 **Estados del `result`:** `done` exige evidencia (criterio, comando y salida); `blocked` exige preguntas; `failed` exige lo esperado y lo observado. El `result` del `orchestrator` en `done` o `failed` exige además `self_check`, y su mensaje final nombra la ruta del `result` (paso 7 de la skill, «Cerrar»; lo comprueba el [chequeo de cierre](../closing-check/README.md)).
 

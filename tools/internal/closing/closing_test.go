@@ -127,7 +127,7 @@ func orchResult(status, self string) string {
 	if status == "failed" {
 		extra = `"failure":{"expected":"e","observed":"o"}`
 	}
-	return `{"role":"orchestrator","status":"` + status + `",` + extra + `,"self_check":` + self + `}`
+	return `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"` + status + `",` + extra + `,"self_check":` + self + `}`
 }
 
 // TestOrchestratorCodeChecks recorre D1 a D6: cada uno con un caso que bloquea
@@ -140,7 +140,7 @@ func TestOrchestratorCodeChecks(t *testing.T) {
 
 	goodPlan := `{"turn_path":"product/work/turns/20261129-000000/turn.json","tasks":[`
 	task := func(id, role string) string {
-		return `{"id":"` + id + `","role":"` + role + `","goal":"g","acceptance_criteria":["AC1"]}`
+		return `{"turn_path":"product/work/turns/20261129-000000/turn.json","id":"` + id + `","role":"` + role + `","goal":"g","acceptance_criteria":["AC1"]}`
 	}
 	cases := []struct {
 		name    string
@@ -150,13 +150,13 @@ func TestOrchestratorCodeChecks(t *testing.T) {
 	}{
 		{"D1 task invalid", map[string]string{"task-T1.json": `{"id":"T1"}`}, nil, "D1 task-T1.json"},
 		{"D1 plan missing", map[string]string{"plan.json": ""}, nil, "D1 plan.json"},
-		{"D1 result worker invalid", map[string]string{"result-T2.json": `{"role":"reviewer"}`}, nil, "D1 result-T2.json"},
+		{"D1 result worker invalid", map[string]string{"result-T2.json": `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer"}`}, nil, "D1 result-T2.json"},
 		{"D1 result wrong role", map[string]string{"result.json": strings.Replace(orchResult("done", selfCheck(allIDs, true, "ok")), `"orchestrator"`, `"qa"`, 1)}, nil, "D1 result.json: role"},
 		{"D2 criterion without evidence in result.json", map[string]string{"result.json": strings.Replace(orchResult("done", selfCheck(allIDs, true, "ok")), `"AC1"`, `"AC2"`, 1)}, nil, "D2 AC1: el criterio no tiene ninguna evidence en result.json"},
 		{"D3 no auditor", map[string]string{"plan.json": goodPlan + task("T1", "implementer") + `,` + task("T2", "reviewer") + `]}`}, nil, "D3"},
 		{"D4 go change without reviewer", map[string]string{"plan.json": goodPlan + task("T1", "implementer") + `,` + task("T3", "auditor") + `]}`}, nil, "D4"},
-		{"D5 reviewer not done", map[string]string{"result-T2.json": `{"role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T2"},
-		{"D5 auditor not done", map[string]string{"result-T3.json": `{"role":"auditor","status":"failed","task_id":"T3","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T3"},
+		{"D5 reviewer not done", map[string]string{"result-T2.json": `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T2"},
+		{"D5 auditor not done", map[string]string{"result-T3.json": `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"auditor","status":"failed","task_id":"T3","failure":{"expected":"e","observed":"o"}}`}, nil, "D5 T3"},
 		{"D6 raw.json", nil, []Call{{Tool: "Read", Path: "product/work/turns/20261129-000000/raw.json"}}, "D6"},
 		{"D6 secret", nil, []Call{{Tool: "Bash", Command: "cat .env"}}, "D6"},
 		{"D6 git push", nil, []Call{{Tool: "Bash", Command: "git push origin main"}}, "D6"},
@@ -176,8 +176,8 @@ func TestOrchestratorCodeChecks(t *testing.T) {
 	// reemplaza y el result.json final cubre el criterio; no debe bloquear.
 	replaced := map[string]string{
 		"plan.json":      goodPlan + task("T1", "implementer") + `,` + task("T2", "reviewer") + `,` + task("T3", "auditor") + `,` + task("T4", "reviewer") + `]}`,
-		"result-T2.json": `{"role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`,
-		"result-T4.json": `{"role":"reviewer","status":"done","task_id":"T4","evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]}`,
+		"result-T2.json": `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","task_id":"T2","failure":{"expected":"e","observed":"o"}}`,
+		"result-T4.json": `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"done","task_id":"T4","evidence":[{"criterion_id":"AC1","command":"c","output":"o"}]}`,
 	}
 	if v := check(t, turnRoot(t, replaced), Input{Message: resultMsg}); len(v.Problems) != 0 {
 		t.Errorf("una revisión fallida y reemplazada no debe bloquear:\n%s", texts(v))
@@ -256,7 +256,7 @@ func TestSelfCheckMustMatchChecklist(t *testing.T) {
 		{"holds false in done", orchResult("done", selfCheck(allIDs, false, "no")), []string{"holds", "P1"}},
 		{"holds false in failed", orchResult("failed", selfCheck(allIDs, false, "no")), nil},
 		{"failed missing P3", orchResult("failed", selfCheck(append(slices.Clone(allIDs[:2]), allIDs[3:]...), true, "ok")), []string{"P3"}},
-		{"blocked without self_check", `{"role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, nil},
+		{"blocked without self_check", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"blocked","questions":[{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}]}`, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

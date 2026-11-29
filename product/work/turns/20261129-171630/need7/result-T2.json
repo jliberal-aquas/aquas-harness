@@ -1,0 +1,46 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "(schemas revertidos a HEAD con git show, copia de respaldo en product/.tmp/qa7) cd tools && go test ./internal/contract -run RequiresTurnPath -count=1",
+      "output": "ROJO real por el criterio: --- FAIL: TestTaskRequiresTurnPath/missing: got <nil>, want error containing \"turn_path\"; /valid: additional properties 'turn_path' not allowed. Igual para TestResultRequiresTurnPath. FAIL aquas-tools/tools/internal/contract. (No es error de compilacion.)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "(schemas restaurados desde la copia) cd tools && go test ./internal/contract -run RequiresTurnPath -count=1 -v",
+      "output": "VERDE: PASS TestTaskRequiresTurnPath {missing,malformed,valid}; PASS TestResultRequiresTurnPath {missing,malformed,valid}; ok aquas-tools/tools/internal/contract. git diff --stat de los schemas vuelve a mostrar los 2 archivos con 3 +- cada uno (restauracion exacta)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate task|result sobre temporales en product/.tmp/qa7 (sin turn_path, mal formado, valido)",
+      "output": "task sin turn_path: inválido, missing property 'turn_path', exit 1. task con 2026-1129: inválido, does not match pattern 'el patron de turn_path', exit 1. task válido: válido (task), exit 0. result sin turn_path: inválido missing property 'turn_path', exit 1. result con x/turn.json: inválido, pattern, exit 1. result válido: válido (result), exit 0."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; cd tools && go test ./...",
+      "output": "VET_OK; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs (todos ok)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile ; go run ./tools/cmd/aquas compile -check | grep -vc 'sin cambios'",
+      "output": "0 (compile -check limpio tras recompilar al final; los schemas quedaron restaurados)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -B1 '\"turn_path\",' .claude/agents/*.md y grep '\"$id\".*contracts/(task|result)' .claude/agents/*.md",
+      "output": "El result.schema embebido trae turn_path como primer elemento de required en architect, auditor, implementer, qa, reader, reviewer y orchestrator; el task.schema embebido (solo orchestrator, linea 89) trae turn_path en required (linea 137). human-gate no embebe task ni result (sus 2 coincidencias son need/answer)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check | tail -3",
+      "output": "47 páginas revisadas, 5 hallazgos; exit status 1. Los 5 son 'desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M .aquas-governance/config/contracts/{task,result}.schema.json)' en docs/contract-validation, request-cycle/orchestration y review-and-audit. Solo vigencia por fuentes sin commit; sin enlaces rotos ni menciones sin definir."
+    }
+  ],
+  "artifacts": [
+    "product/.tmp/qa7/"
+  ]
+}

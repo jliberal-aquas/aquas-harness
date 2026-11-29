@@ -1,0 +1,108 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    ".aquas-governance/config/contracts/task.schema.json",
+    ".aquas-governance/config/contracts/result.schema.json",
+    "tools/internal/contract/validate_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/internal/closing/testdata/turn/",
+    "docs/request-cycle/orchestration.md",
+    ".claude/ (regenerado con aquas compile)",
+    "product/work/turns/20261129-171630/need7/plan.json",
+    "product/work/turns/20261129-171630/need7/result-T1.json",
+    "product/work/turns/20261129-171630/need7/result-T2.json",
+    "product/work/turns/20261129-171630/need7/result-T3.json",
+    "product/work/turns/20261129-171630/need7/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate task|result product/.tmp/audit7/{task,result}-{none,bad,ok}.json (auditor T4)",
+      "output": "sin turn_path: missing property 'turn_path' exit 1; mal formado: does not match pattern '^product/work/turns/\\d{8}-\\d{6}/turn\\.json$' exit 1; válido: exit 0 (task y result)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools && go test -count=1 ./internal/contract -run RequiresTurnPath -v (rojo comprobado por QA T2 revirtiendo los schemas a HEAD)",
+      "output": "rojo: missing property esperado, got nil / additional properties 'turn_path' not allowed; verde: PASS TestTaskRequiresTurnPath y TestResultRequiresTurnPath {missing, malformed, valid}"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; cd tools && go test -count=1 ./... ; go run ./tools/cmd/aquas compile -check",
+      "output": "vet sin salida; 7 paquetes ok; compile -check 0 líneas distintas de «sin cambios»; turn_path en required del result embebido en 7 agentes y del task en orchestrator"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "47 páginas revisadas, 5 hallazgos, exit status 1: todos «desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M .aquas-governance/config/contracts/{task,result}.schema.json)» en docs/contract-validation/README.md, docs/request-cycle/orchestration.md y docs/request-cycle/review-and-audit.md"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Cómo se cierra la parte de AC2 que exige que aquas docs check pase?",
+      "context": "Todo el slice S1 está hecho y verificado (AC1 completo; de AC2 pasan go vet, go test, compile -check y turn_path en cada agente). aquas docs check sale con código 1 solo por vigencia: marca desactualizada toda página cuya fuente tiene cambios sin commit, y los schemas task y result cambiaron sin commit. Ningún agente puede hacer commit.",
+      "why": "El commit lo decide y lo corre solo el humano; sin él, docs check no puede pasar y AC2 queda incumplido al pie de la letra.",
+      "options": [
+        "Hacer el commit del slice y después el commit de vigencia de docs (verified al commit nuevo); luego reejecutar docs check",
+        "Aceptar AC2 con docs check pendiente de ese commit"
+      ],
+      "recommendation": "Hacer el commit del slice y luego el de vigencia, como en commits anteriores («docs: vigencia de las páginas al commit X»); después se reejecuta docs check y se cierra el slice en done."
+    },
+    {
+      "id": "Q2",
+      "question": "¿Aceptas el cambio de una línea en docs/request-cycle/orchestration.md:128, que scope_in no nombra literalmente?",
+      "context": "Esa línea listaba los campos de una tarea sin turn_path, ahora obligatorio; el auditor lo marcó hard y el implementer agregó turn_path. scope_in solo nombra docs/contract-validation/README.md, que no lista esos campos.",
+      "why": "Ampliar el alcance escrito del slice es decisión del humano.",
+      "options": [
+        "Aceptar el cambio",
+        "Revertirlo y dejar la doc desactualizada"
+      ],
+      "recommendation": "Aceptarlo: sin él la doc describe mal el contrato task."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada evidencia es salida de comandos reejecutados por QA y auditor; docs check se reporta con su exit 1 real."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "QA revirtió los schemas a HEAD y las pruebas nuevas fallaron por el criterio; restauró y pasaron."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "El hard F1 del auditor volvió al implementer y quedó corregido en contenido; el reviewer no dio hard (solo F1 judgement de duplicación); no se mezclaron."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "No se dio AC2 por cumplido; lo que solo el humano puede cerrar va como Q1 y Q2."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "No hubo afirmaciones externas."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Auditor T4: nada fuera de scope_in ni dentro de scope_out; tensión solo por orchestration.md (Q2)."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No es failed; no es certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "Q1 trata del commit y Q2 de ampliar alcance; ambas son del humano."
+    }
+  ]
+}
