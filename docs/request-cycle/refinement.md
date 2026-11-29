@@ -85,12 +85,14 @@ código: 0
 
 Recién aquí el nombre: el **[refinamiento](../../GLOSSARY.md)** son las preguntas con que el human gate afina la necesidad, siguiendo la skill `grill-with-docs`. Se diseñó así para que cada decisión tuya quede escrita junto a su porqué y para que el orquestador reciba criterios que se pueden comprobar con un comando.
 
+Si hay un ítem en curso del [backlog](../../GLOSSARY.md), la necesidad espera como una fila de [inbox](../../GLOSSARY.md). Si no, el refinamiento termina con la definición de una [initiative](../../GLOSSARY.md) y de una [feature](../../GLOSSARY.md) y con sus filas en el backlog.
+
 ```mermaid
 flowchart TD
   Q{¿Queda alguna pregunta abierta?} -->|sí| P([Se te pregunta en una ronda numerada])
-  Q -->|no| E{¿Hay otro pedido en curso?}
-  E -->|sí| H([status: on_hold])
-  E -->|no| N([need completo y status: ready])
+  Q -->|no| E{¿Hay un ítem en curso?}
+  E -->|sí| H([fila inbox en el backlog])
+  E -->|no| N([initiative.json, feature.json y filas del backlog; status: ready])
 ```
 
 Las reglas de cada ronda:
@@ -124,7 +126,7 @@ El refinamiento termina cuando el `need` dice qué hacer, qué no hacer y cómo 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
-**Archivos:** pasos 4 a 7 en `.aquas-governance/skills/human-gate/SKILL.md`; método de preguntas, glosario y ADR en `.aquas-governance/skills/grill-with-docs/SKILL.md`; formatos en `turn.schema.json` y `need.schema.json`.
+**Archivos:** pasos 4 a 7 y 10 a 11 en `.aquas-governance/skills/human-gate/SKILL.md`; método de preguntas, glosario y ADR en `.aquas-governance/skills/grill-with-docs/SKILL.md`; formatos en `turn.schema.json` y `need.schema.json`.
 
 **Campos del `need`:** `turn_path` (ruta de `turn.json`, con el patrón `product/work/turns/<turn-id>/turn.json`), `goal`, `scope_in` (al menos uno), `scope_out`, `constraints` y `acceptance_criteria` (al menos uno, con ID `AC<n>`).
 

@@ -88,7 +88,7 @@ Primera línea = TIPO + resultado en una oración. Ej.: «TERMINADO: el informe 
 - Campo vacío: usar el valor indicado. No rellenar ni inventar.
 - **Resultado del turno:** hecho principal, estado verificable y efecto. Si aplica: «antes no podíamos X; ahora sí/no, porque Y».
 - **Archivos relevantes:** enlace o ruta comprobada, solo lo útil en este turno. Vacío: «—».
-- 📄 **Plan:** iniciativa → funcionalidad → tramo verificable, con IDs reales del sistema de planificación. Vacío: «Sin Plan».
+- 📄 **Plan:** Initiative → Feature → Slice, con IDs reales del backlog. Vacío: «Sin Plan».
 - 🤓 **Objetivos:** ✅ cumplidos / ❌ pendientes, con nombre comprensible.
 - 🚀 **Datos clave:** 1–3 hechos por impacto, con etiqueta de certeza.
 - ⁉️ **Decisión pendiente:** pregunta ya planteada en el cuerpo + porqué + recomendación. Vacío: «—».

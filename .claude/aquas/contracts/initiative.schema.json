@@ -1,0 +1,29 @@
+{
+  "$defs": {
+    "id": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.aquas.local/contracts/initiative.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Definición de una initiative de AQUAS Driven Development. Vive en product/work/initiatives/<initiative-id>/initiative.json; su id es el nombre de la carpeta.",
+  "properties": {
+    "capability": {
+      "description": "Página de la capacidad de esta initiative en docs/.",
+      "pattern": "^docs/[a-z0-9]+(-[a-z0-9]+)*/README\\.md$",
+      "type": "string"
+    },
+    "goal": {
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "goal",
+    "capability"
+  ],
+  "title": "initiative",
+  "type": "object"
+}

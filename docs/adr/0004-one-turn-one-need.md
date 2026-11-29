@@ -4,7 +4,7 @@ Un turno abarca una sola necesidad del humano, desde el mensaje que la trae hast
 
 ## Status
 
-accepted (registrado de forma retroactiva el 2026-11-28; implementado en el commit `27a6037`)
+superseded by [ADR 0013](0013-slice-travels-as-need.md) (2026-11-29). Antes: accepted (registrado de forma retroactiva el 2026-11-28; implementado en el commit `27a6037`).
 
 ## Consequences
 

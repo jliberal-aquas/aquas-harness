@@ -1,5 +1,5 @@
 // Package contract valida con código los contratos JSON que se pasan los
-// agentes (turn, need, plan, task, result, answer, raw) contra sus JSON Schema.
+// agentes (turn, need, plan, task, result, answer, raw, initiative, feature, backlog) contra sus JSON Schema.
 // El modelo no decide si una salida es válida: lo decide este paquete.
 package contract
 

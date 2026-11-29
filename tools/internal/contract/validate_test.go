@@ -28,6 +28,13 @@ func canonSchemas(t *testing.T) map[string][]byte {
 	return out
 }
 
+const (
+	initiativeDoc = `{"goal":"g","capability":"docs/users/README.md"}`
+	featureDoc    = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
+	rowSlice      = `{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","created_at":"2026-11-29T03:10:00Z","priority":1,"status":"pending","paths":["p.json"]}`
+	rowInbox      = `{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","created_at":"2026-11-29T03:20:00Z","priority":2,"status":"pending","paths":["t.json"]}`
+)
+
 const need = `{"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"Sum","scope_in":["func Sum"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"go test pasa"}]}`
 
 // TestValidate recorre, por tipo, un caso que debe pasar y casos que deben fallar.
@@ -59,6 +66,25 @@ func TestValidate(t *testing.T) {
 		{"result failed with hard finding", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"spec","severity":"hard","file":"tools/x.go","line":12,"rule":"AC1","observed":"o","fix":"f"}]}`, ""},
 		{"result finding without rule", "result", `{"role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","observed":"o","fix":"f"}]}`, "rule"},
 		{"answer valid", "answer", `{"turn_path":"product/work/turns/20261128-153000/turn.json","answers":[{"question_id":"Q1","decision":"sí"}]}`, ""},
+		{"initiative valid", "initiative", initiativeDoc, ""},
+		{"initiative bad capability", "initiative", `{"goal":"g","capability":"docs/x.md"}`, "capability"},
+		{"feature valid", "feature", featureDoc, ""},
+		{"feature empty integration tests", "feature", strings.Replace(featureDoc, `"integration_tests":["go test ./..."]`, `"integration_tests":[]`, 1), "integration_tests"},
+		{"feature slice without criteria", "feature", strings.Replace(featureDoc, `"acceptance_criteria":[{"id":"AC1","criterion":"c"}],`, ``, 1), "acceptance_criteria"},
+		{"feature slice empty tests", "feature", strings.Replace(featureDoc, `"tests":["TestX"]`, `"tests":[]`, 1), "tests"},
+		{"backlog valid", "backlog", `[` + rowSlice + `,` + rowInbox + `]`, ""},
+		{"backlog empty", "backlog", `[]`, ""},
+		{"backlog inbox with initiative", "backlog", `[` + strings.Replace(rowInbox, `"initiative":""`, `"initiative":"x"`, 1) + `]`, "initiative"},
+		{"backlog paused without reason", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"paused"`, 1) + `]`, "pause_reason"},
+		{"backlog paused with reason", "backlog", `[` + strings.Replace(strings.Replace(rowSlice, `"pending"`, `"paused"`, 1), `"paths":["p.json"]`, `"paths":["p.json"],"pause_reason":"bug 5"`, 1) + `]`, ""},
+		{"backlog bug without slice", "backlog", `[` + strings.Replace(strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1), `"slice":"S1"`, `"slice":""`, 1) + `]`, "slice"},
+		{"backlog two in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `,` + strings.Replace(strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1), `"id":1`, `"id":2`, 1) + `]`, "contains"},
+		{"backlog one in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `]`, ""},
+		{"turn on_hold", "turn", `{"turn_id":"20261128-153000","status":"on_hold","classification":[{"kind":"need","summary":"s"}],"refinement":[],"response":"r"}`, "status"},
+		{"turn ready with outputs", "turn", `{"turn_id":"20261128-153000","status":"ready","classification":[{"kind":"need","summary":"s"}],"refinement":[],"response":"r","outputs":["product/work/initiatives/users/initiative.json","product/work/initiatives/users/features/users-read/feature.json"]}`, ""},
+		{"turn bad outputs path", "turn", `{"turn_id":"20261128-153000","status":"ready","classification":[{"kind":"need","summary":"s"}],"refinement":[],"response":"r","outputs":["x.json"]}`, "outputs"},
+		{"need with feature path", "need", strings.Replace(need, `"scope_out"`, `"feature_path":"product/work/initiatives/users/features/users-read/feature.json","slice_id":"S1","scope_out"`, 1), ""},
+		{"need slice without feature path", "need", strings.Replace(need, `"scope_out"`, `"slice_id":"S1","scope_out"`, 1), "feature_path"},
 		{"not json", "answer", `{`, "JSON"},
 	}
 	for _, c := range cases {
@@ -84,10 +110,10 @@ func TestUnknownTypeFails(t *testing.T) {
 	}
 }
 
-// TestTypes comprueba que se listan los siete tipos del canon.
+// TestTypes comprueba que se listan los diez tipos del canon.
 func TestTypes(t *testing.T) {
 	got := strings.Join(Types(canonSchemas(t)), ",")
-	want := "answer,need,plan,raw,result,task,turn"
+	want := "answer,backlog,feature,initiative,need,plan,raw,result,task,turn"
 	if got != want {
 		t.Errorf("got %s, want %s", got, want)
 	}

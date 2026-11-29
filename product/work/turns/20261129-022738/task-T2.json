@@ -1,0 +1,24 @@
+{
+  "id": "T2",
+  "role": "implementer",
+  "goal": "Implementar con TDD, según el diseño de T1 y la skill go-engineering: schemas initiative, feature y backlog en .aquas-governance/config/contracts/ registrados en aquas validate; turn.schema.json sin on_hold y con ready que exige need o outputs; need.schema.json con feature_path y slice_id opcionales; paquete tools/internal/backlog y subcomando aquas backlog (add, next, start, pause, cancel, done) en tools/cmd/aquas/main.go; con pruebas Go que demuestren AC2 a AC8. Datos de prueba solo en t.TempDir() o product/.tmp/. go vet y go test ./tools/... en verde. No tocar roles, skills, canon ni docs/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6",
+    "AC7",
+    "AC8"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-022738/result-T1.json",
+    "docs/adr/0011 a 0017",
+    "GLOSSARY.md",
+    "skill go-engineering"
+  ]
+}

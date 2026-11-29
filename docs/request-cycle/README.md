@@ -181,7 +181,7 @@ Una necesidad pasa a ejecución solo cuando no queda ninguna pregunta abierta, y
 | `qa` | skill `verify` | `claude-sonnet-5-5`, medium | `result` |
 | `reader` | sin skill; solo las herramientas `Read`, `Grep` y `Glob` | `claude-haiku-5-5`, low | `result` |
 
-El `architect` diseña el enfoque técnico de una tarea que lo necesita; `qa` prueba una tarea contra sus criterios de aceptación; `reader` lee el repositorio y responde preguntas concretas, también las que el human gate necesita para contestarte. El caso conductor no usó estos tres roles: su comportamiento está descrito en sus instrucciones, pero ningún turno real lo ha ejecutado todavía.
+El `architect` define una [feature](../../GLOSSARY.md) y la parte en [slices](../../GLOSSARY.md) cuando lo consulta el human gate, y la revisa contra ese diseño cuando se certifica; `qa` prueba una tarea contra sus criterios de aceptación; `reader` lee el repositorio y responde preguntas concretas, también las que el human gate necesita para contestarte. El caso conductor no usó estos tres roles: su comportamiento está descrito en sus instrucciones, pero ningún turno real lo ha ejecutado todavía.
 
 **Límites conocidos (2026-11-29)**
 - La prohibición de leer `raw.json` vive solo en la instrucción del orquestador; ningún gancho la hace cumplir.
@@ -200,7 +200,7 @@ flowchart TD
 ```
 
 - [Recibir mensaje](receive-message.md): pasos 1 a 3 de la skill `human-gate`.
-- [Refinar necesidad](refinement.md): pasos 4 a 7 de la skill `human-gate` y la skill `grill-with-docs`.
+- [Refinar necesidad](refinement.md): pasos 4 a 7 y 10 a 11 de la skill `human-gate` y la skill `grill-with-docs`.
 - [Orquestar tareas](orchestration.md): pasos 1 a 4 y 6 a 7 de la skill `orchestrate`.
 - [Revisar y auditar](review-and-audit.md): paso 5 de la skill `orchestrate` y las skills `review` y `audit`.
 

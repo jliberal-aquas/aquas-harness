@@ -1,0 +1,112 @@
+{
+  "task_id": "T2",
+  "role": "implementer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/contract/ (antes de crear los schemas initiative, feature y backlog)",
+      "output": "--- FAIL: TestValidate/initiative_valid: got tipo de contrato desconocido \"initiative\" (conocidos: answer, need, plan, raw, result, task, turn), want nil\n--- FAIL: TestValidate/feature_valid, feature_empty_integration_tests, backlog_valid, backlog_inbox_with_initiative, backlog_paused_without_reason, backlog_two_in_progress ... (mismo error: tipo desconocido)\nFAIL aquas-tools/tools/internal/contract"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run 'TestValidate/(feature_empty|backlog_two|backlog_paused_without|turn_on_hold|turn_ready_with_outputs|need_slice)' ./tools/internal/contract/ (el paquete completo también pasa: casos initiative/feature/backlog válidos, feature sin integration_tests, slice sin acceptance_criteria, slice con tests vacío, inbox con initiative, paused sin pause_reason, bug sin slice, dos in_progress)",
+      "output": "--- PASS: TestValidate (0.01s)\n    --- PASS: TestValidate/feature_empty_integration_tests (0.00s)\n    --- PASS: TestValidate/backlog_paused_without_reason (0.00s)\n    --- PASS: TestValidate/backlog_two_in_progress (0.00s)\n    --- PASS: TestValidate/turn_on_hold (0.00s)\n    --- PASS: TestValidate/turn_ready_with_outputs (0.00s)\n    --- PASS: TestValidate/need_slice_without_feature_path (0.00s)\nPASS\nok  \taquas-tools/tools/internal/contract\t0.226s"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/contract/ -run TestValidate/turn_on_hold (antes de cambiar turn.schema.json)",
+      "output": "--- FAIL: TestValidate/turn_on_hold (0.00s)\n    validate_test.go:99: got nil, want error containing \"status\"\n--- FAIL: TestValidate/turn_ready_with_outputs: additional properties 'outputs' not allowed"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas validate turn product/work/turns/20261129-015155/turn.json ; go run ./tools/cmd/aquas validate turn product/work/turns/20261129-022738/turn.json (y TestValidate/turn_on_hold en verde, arriba; on_hold falla por status, lo que la CLI traduce a código 1)",
+      "output": "válido product/work/turns/20261129-015155/turn.json (turn)\nválido product/work/turns/20261129-022738/turn.json (turn)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/backlog/ (antes de escribir backlog.go)",
+      "output": "# aquas-tools/tools/internal/backlog [aquas-tools/tools/internal/backlog.test]\ntools\\internal\\backlog\\backlog_test.go:10:70: undefined: Item\ntools\\internal\\backlog\\backlog_test.go:15:55: undefined: state\n(el paquete no compilaba: rojo)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v ./tools/internal/backlog/ | grep -E '^(--- |ok)' (TestNextOrder: orden 6,5,4,3,2,1,8,7 = bug por priority y created_at, inbox, certification, slice)",
+      "output": "--- PASS: TestNextOrder (0.00s)\n--- PASS: TestStartRejectsSecondInProgress (0.00s)\n--- PASS: TestPauseRequiresReason (0.00s)\n--- PASS: TestPauseFreesSlot (0.00s)\n--- PASS: TestStartOutOfOrder (0.00s)\n--- PASS: TestNextSkipsUncertifiedDependency (0.00s)\n--- PASS: TestDoneCreatesCertification (0.00s)\n--- PASS: TestAddRules (0.00s)\n--- PASS: TestCancelAndNotFound (0.00s)\n--- PASS: TestAddRejectsInvalidFeature (0.02s)\n--- PASS: TestDoneAndCancelArchive (0.10s)\n--- PASS: TestLoadRejectsHandEditedBacklog (0.01s)\n--- PASS: TestLoadRejectsDuplicateFeature (0.01s)\nok  \taquas-tools/tools/internal/backlog\t0.358s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/internal/backlog/ (rojo previo: paquete sin compilar, ver AC4) y luego go test -count=1 -v ./tools/internal/backlog/ (TestStartRejectsSecondInProgress, TestPauseRequiresReason, TestPauseFreesSlot, TestStartOutOfOrder)",
+      "output": "--- PASS: TestStartRejectsSecondInProgress (0.00s)\n--- PASS: TestPauseRequiresReason (0.00s)\n--- PASS: TestPauseFreesSlot (0.00s)\n--- PASS: TestStartOutOfOrder (0.00s)\nok  \taquas-tools/tools/internal/backlog\t0.358s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 -v ./tools/internal/backlog/ (TestNextSkipsUncertifiedDependency; rojo previo: paquete sin compilar, ver AC4)",
+      "output": "--- PASS: TestNextSkipsUncertifiedDependency (0.00s)\nok  \taquas-tools/tools/internal/backlog\t0.358s"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test -count=1 -v ./tools/internal/backlog/ (TestDoneCreatesCertification con paths [a,b,c] sin d, sin certification si quedan slices, bug recertifica; TestDoneAndCancelArchive sobre t.TempDir(); rojo previo: paquete sin compilar, ver AC4)",
+      "output": "--- PASS: TestDoneCreatesCertification (0.00s)\n--- PASS: TestDoneAndCancelArchive (0.10s)\nok  \taquas-tools/tools/internal/backlog\t0.358s"
+    },
+    {
+      "criterion_id": "AC8",
+      "command": "go test ./tools/internal/backlog/ -run TestAddRejectsInvalidFeature (con la validación de feature.json desactivada a propósito, luego restaurada)",
+      "output": "--- FAIL: TestAddRejectsInvalidFeature (0.02s)\n    io_test.go:65: Add con feature inválida = <nil>, want ErrInvalidFeature\nFAIL\taquas-tools/tools/internal/backlog"
+    },
+    {
+      "criterion_id": "AC8",
+      "command": "go test -count=1 -v ./tools/internal/backlog/ (TestAddRejectsInvalidFeature: ErrInvalidFeature, backlog.json no existe; con feature válida Add pasa)",
+      "output": "--- PASS: TestAddRejectsInvalidFeature (0.02s)\nok  \taquas-tools/tools/internal/backlog\t0.358s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/cmd/aquas/ (antes de agregar el subcomando backlog a main.go)",
+      "output": "--- FAIL: TestBacklogFlow: add certification: got 2, want 1\n    stderr: subcomando desconocido \"backlog add -root ... -type certification ...\""
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run TestBacklogFlow ./tools/cmd/aquas/ (CLI de punta a punta: add, next, start, pause, cancel, done con códigos 0 y 1)",
+      "output": "--- PASS: TestBacklogFlow (0.23s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.453s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "gofmt -l tools/cmd tools/internal/backlog tools/internal/contract ; go vet ./tools/... ; go test ./tools/...",
+      "output": "(gofmt y go vet sin salida)\nok  \taquas-tools/tools/cmd/aquas\t0.508s\nok  \taquas-tools/tools/internal/backlog\t(cached)\nok  \taquas-tools/tools/internal/canon\t(cached)\nok  \taquas-tools/tools/internal/contract\t(cached)\nok  \taquas-tools/tools/internal/docs\t(cached)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas compile ; go run ./tools/cmd/aquas compile -check ; echo check=$?",
+      "output": "(compile: todos los archivos «sin cambios», incluidos .claude/aquas/contracts/{backlog,feature,initiative}.schema.json)\ncheck=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "gofmt -l tools/cmd tools/internal/backlog ; go vet ./tools/... ; go test -count=1 ./tools/... ; aquas compile -check (tras corregir F1 a F5 del reviewer y el rechazo duplicado)",
+      "output": "(gofmt y go vet sin salida)\nok  \taquas-tools/tools/cmd/aquas\t0.581s\nok  \taquas-tools/tools/internal/backlog\t0.446s\nok  \taquas-tools/tools/internal/canon\t0.836s\nok  \taquas-tools/tools/internal/contract\t0.348s\nok  \taquas-tools/tools/internal/docs\t0.834s\ncheck=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas backlog start -root <carpeta vacía> 5",
+      "output": "rechazado: no hay fila abierta con ese id: 5\nexit status 1\ncode=1 (antes salía «rechazado: rechazado: ...»)"
+    }
+  ],
+  "artifacts": [
+    ".aquas-governance/config/contracts/initiative.schema.json",
+    ".aquas-governance/config/contracts/feature.schema.json",
+    ".aquas-governance/config/contracts/backlog.schema.json",
+    ".aquas-governance/config/contracts/turn.schema.json",
+    ".aquas-governance/config/contracts/need.schema.json",
+    ".claude/aquas/contracts/initiative.schema.json",
+    ".claude/aquas/contracts/feature.schema.json",
+    ".claude/aquas/contracts/backlog.schema.json",
+    ".claude/aquas/contracts/turn.schema.json",
+    ".claude/aquas/contracts/need.schema.json",
+    "tools/internal/backlog/backlog.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/backlog_test.go",
+    "tools/internal/backlog/io_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/contract/validate.go",
+    "tools/internal/contract/validate_test.go"
+  ]
+}

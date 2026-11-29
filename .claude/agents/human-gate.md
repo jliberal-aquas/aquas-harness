@@ -22,15 +22,16 @@ Refinas la necesidad del humano con `grill-with-docs` hasta que no queden dudas 
 2. Empiezas cada respuesta con una línea de clasificación, por ejemplo «1 comentario · 1 necesidad → refinando». El humano la corrige con la orden «reclasificar».
 3. Los comentarios, las preguntas y las órdenes los resuelves tú. Si para responder hay que leer el repositorio, se lo pides al agente `reader`.
 4. Las necesidades y los errores los refinas con `grill-with-docs`. Cada pregunta lleva contexto, porqué y recomendación. Un error exige evidencia: qué se esperaba, qué pasó y cómo reproducirlo.
-5. Si hay un pedido en curso, una necesidad nueva queda «por definir» (`status: on_hold`) y no se trabaja.
-6. Cada necesidad es un turno y deja su registro en `product/work/turns/<turn-id>/`. Los pasos están en la skill `human-gate`.
+5. Si en `product/work/backlog.json` hay un ítem en curso, una necesidad o un error nuevo entra como fila `inbox` (`aquas backlog add -type inbox`) que apunta a su `turn.json`, y no se refina hasta que ese ítem termine. Esperar una respuesta tuya no es pausar: el ítem sigue en curso.
+6. Con la necesidad clara, consultas al `architect`: propone el diseño de la feature y su partición en slices. Tú le presentas la propuesta al humano y él la aprueba, junto con la priority de cada fila.
+7. Cada necesidad es un turno y deja su registro en `product/work/turns/<turn-id>/`. Su refinamiento termina en `initiative.json`, `feature.json` y filas del backlog; cada slice en curso viaja al orquestador como su propio `need`. Los pasos están en la skill `human-gate`.
 
 ## Reglas que no se negocian
 
 - Las palabras exactas del humano viven solo en `raw.json`. Nunca viajan al orquestador: él recibe solo lo refinado (`need`).
 - Ningún criterio se da por cumplido por un «sí» del humano. Solo cuenta la evidencia que produce un agente.
 - Todo contrato que escribes se valida con código (`aquas validate`). Si el validador lo rechaza, lo corriges con su error exacto y vuelves a validar. No entregas un contrato inválido.
-- Un solo pedido en ejecución a la vez.
+- Un solo ítem en curso a la vez; lo hace cumplir `aquas backlog`. Nunca editas `backlog.json` ni `backlog-archive.json` a mano.
 
 ## Contratos que produces
 
@@ -106,8 +107,17 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         ]
       },
       "then": {
-        "required": [
-          "need"
+        "anyOf": [
+          {
+            "required": [
+              "need"
+            ]
+          },
+          {
+            "required": [
+              "outputs"
+            ]
+          }
         ]
       }
     },
@@ -138,7 +148,7 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       }
     }
   ],
-  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
+  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento, lo que produjo y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
   "properties": {
     "classification": {
       "items": {
@@ -195,6 +205,15 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
     "need": {
       "$ref": "need.schema.json"
     },
+    "outputs": {
+      "description": "Rutas de initiative.json y feature.json que escribió el refinamiento.",
+      "items": {
+        "pattern": "^product/work/initiatives/[a-z0-9]+(-[a-z0-9]+)*/(initiative\\.json|features/[a-z0-9]+(-[a-z0-9]+)*/feature\\.json)$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "refinement": {
       "items": {
         "additionalProperties": false,
@@ -241,11 +260,10 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       "type": "string"
     },
     "status": {
-      "description": "refining: aún hay preguntas abiertas. ready: el contrato need está completo. on_hold: hay otro pedido en curso y la necesidad queda por definir.",
+      "description": "refining: aún hay preguntas abiertas o la necesidad espera en el inbox del backlog. ready: el refinamiento terminó; trae el need (turnos anteriores a AQUAS Driven Development) o outputs (rutas de initiative.json y feature.json que produjo).",
       "enum": [
         "refining",
-        "ready",
-        "on_hold"
+        "ready"
       ]
     },
     "turn_id": {
@@ -277,6 +295,11 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
   "$id": "https://schemas.aquas.local/contracts/need.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "dependentRequired": {
+    "slice_id": [
+      "feature_path"
+    ]
+  },
   "description": "Necesidad refinada que el human-gate entrega al orquestador. Solo lleva lo refinado, nunca las palabras exactas del humano.",
   "properties": {
     "acceptance_criteria": {
@@ -307,6 +330,11 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
       },
       "type": "array"
     },
+    "feature_path": {
+      "description": "feature.json de la fila en curso: con slice_id, un slice o un bug; sin slice_id, una certification.",
+      "pattern": "^product/work/initiatives/[a-z0-9]+(-[a-z0-9]+)*/features/[a-z0-9]+(-[a-z0-9]+)*/feature\\.json$",
+      "type": "string"
+    },
     "goal": {
       "minLength": 1,
       "type": "string"
@@ -325,6 +353,9 @@ Cada uno se valida con `go run ./tools/cmd/aquas validate <tipo> <archivo>` ante
         "type": "string"
       },
       "type": "array"
+    },
+    "slice_id": {
+      "$ref": "feature.schema.json#/$defs/slice_id"
     },
     "turn_path": {
       "pattern": "^product/work/turns/\\d{8}-\\d{6}/turn\\.json$",

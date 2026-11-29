@@ -67,14 +67,16 @@ código: 0
 
 ## La clasificación decide quién responde
 
+Si la parte es `need` o `error` y ya hay un ítem en curso en el [backlog](../../GLOSSARY.md), la necesidad entra como una fila de [inbox](../../GLOSSARY.md) y se refina después.
+
 Recién aquí el nombre: la **clasificación** separa cada parte del mensaje en uno de seis tipos (`comment`, `question`, `answer`, `need`, `error`, `order`). Se diseñó así para que un mensaje que mezcla un comentario y un pedido no termine con el comentario ejecutado como si fuera trabajo.
 
 ```mermaid
 flowchart TD
   Q{¿De qué tipo es la parte?} -->|comment, question, order| R([La resuelve el human gate])
   Q -->|answer| T([Se agrega al turno abierto])
-  Q -->|need, error| P{¿Hay otro pedido en curso?}
-  P -->|sí| H([status: on_hold])
+  Q -->|need, error| P{¿Hay un ítem en curso?}
+  P -->|sí| H([fila inbox en el backlog])
   P -->|no| F[Refinar necesidad]
 ```
 

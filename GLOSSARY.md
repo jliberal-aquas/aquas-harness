@@ -55,7 +55,7 @@ El rol que conversa con el humano; es el agente por defecto y el único que se d
 _Avoid_: asistente, interfaz
 
 **Turno**:
-Una necesidad del humano, desde el mensaje que la trae hasta que su contrato queda completo, aunque tome varios mensajes.
+Una necesidad del humano, desde el mensaje que la trae hasta que su refinamiento la convierte en ítems del backlog, aunque tome varios mensajes.
 _Avoid_: pedido, mensaje, sesión
 
 **Refinamiento**:
@@ -75,14 +75,50 @@ Un rol que recibe una tarea del orquestador y devuelve un `result`: `architect`,
 _Avoid_: worker, subagente
 
 **Tarea**:
-La unidad de trabajo que el orquestador entrega a un trabajador como contrato `task`.
-_Avoid_: slice (reservado para la metodología), tramo, paso
+La unidad de trabajo que el orquestador entrega a un trabajador como contrato `task`; el orquestador parte cada slice en tareas.
+_Avoid_: slice (es la unidad de la metodología, no la del orquestador), tramo, paso
+
+## AQUAS Driven Development
+
+La metodología con que se planifica y se certifica el trabajo: toda necesidad se parte en Initiative, Feature y Slice, y se ejecuta desde un backlog con un solo ítem en curso.
+
+**Initiative**:
+Un objetivo de producto planificado que agrupa features y tiene exactamente una capacidad: su página en la documentación.
+_Avoid_: iniciativa, épica, proyecto
+
+**Feature**:
+Un conjunto de slices de una initiative que se certifica junto, con sus pruebas integrales definidas desde el inicio. Ejemplo: CRUD del maestro de usuarios.
+_Avoid_: funcionalidad, característica
+
+**Slice**:
+La unidad de trabajo de una feature que se construye, se prueba y se revisa sola, y termina con un resultado válido. Ejemplo: el POST del maestro de usuarios.
+_Avoid_: tramo, tarea, historia
+
+**Bug**:
+Un ítem del backlog que corrige un criterio incumplido de un slice y apunta a ese slice. Nace de un error que reporta el humano o de una prueba del agente.
+_Avoid_: defecto, incidencia; «error» es lo que reporta el humano en un turno
+
+**Cambio de alcance**:
+Un comportamiento que ningún slice prometía; vuelve a su feature, que actualiza su definición y sus pruebas y recibe un slice nuevo.
+_Avoid_: bug (un bug solo existe si falla un criterio ya escrito)
+
+**Backlog**:
+La lista ordenada de ítems por hacer; cada fila guarda las rutas de sus documentos, nunca su contenido.
+_Avoid_: cola, tablero, lista de pendientes
+
+**Inbox**:
+Una fila del backlog con una necesidad que llegó mientras otro ítem estaba en curso y que aún no se refina.
+_Avoid_: on hold, pendiente, bandeja
+
+**Certification**:
+La fila del backlog que cierra una feature cuando terminan todos sus slices: pruebas integrales, QA adversarial y revisión del arquitecto.
+_Avoid_: cierre, aprobación, QA final
 
 ## Documentación de capacidades
 
 **Capacidad**:
-Algo que el gobierno sabe hacer hoy, documentado en tres partes: para qué sirve, cómo funciona y cómo se construyó. Ejemplo: la Compilación del canon.
-_Avoid_: feature, funcionalidad (esa palabra nombra una unidad de trabajo del plan, no lo que se documenta)
+Algo que el gobierno sabe hacer hoy, documentado en tres partes: para qué sirve, cómo funciona y cómo se construyó. Ejemplo: la Compilación del canon. Es la página de una initiative.
+_Avoid_: feature, initiative (esas palabras nombran trabajo planificado, no lo que se documenta)
 
 **Proceso**:
 Una caja del diagrama de flujo de una capacidad; tiene su propia página con un diagrama más detallado.

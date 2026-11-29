@@ -21,8 +21,17 @@
         ]
       },
       "then": {
-        "required": [
-          "need"
+        "anyOf": [
+          {
+            "required": [
+              "need"
+            ]
+          },
+          {
+            "required": [
+              "outputs"
+            ]
+          }
         ]
       }
     },
@@ -53,7 +62,7 @@
       }
     }
   ],
-  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
+  "description": "Registro de un turno del human-gate: una necesidad, su refinamiento, lo que produjo y la respuesta final. No contiene las palabras exactas del humano; esas van en raw.json.",
   "properties": {
     "classification": {
       "items": {
@@ -110,6 +119,15 @@
     "need": {
       "$ref": "need.schema.json"
     },
+    "outputs": {
+      "description": "Rutas de initiative.json y feature.json que escribió el refinamiento.",
+      "items": {
+        "pattern": "^product/work/initiatives/[a-z0-9]+(-[a-z0-9]+)*/(initiative\\.json|features/[a-z0-9]+(-[a-z0-9]+)*/feature\\.json)$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "refinement": {
       "items": {
         "additionalProperties": false,
@@ -156,11 +174,10 @@
       "type": "string"
     },
     "status": {
-      "description": "refining: aún hay preguntas abiertas. ready: el contrato need está completo. on_hold: hay otro pedido en curso y la necesidad queda por definir.",
+      "description": "refining: aún hay preguntas abiertas o la necesidad espera en el inbox del backlog. ready: el refinamiento terminó; trae el need (turnos anteriores a AQUAS Driven Development) o outputs (rutas de initiative.json y feature.json que produjo).",
       "enum": [
         "refining",
-        "ready",
-        "on_hold"
+        "ready"
       ]
     },
     "turn_id": {

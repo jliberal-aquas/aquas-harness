@@ -1,0 +1,27 @@
+{
+  "id": "T5",
+  "role": "qa",
+  "goal": "Probar AC1 a AC11 ejecutando los comandos reales desde la raíz y devolver por criterio el comando y su salida: go vet y go test ./tools/...; pruebas de schemas y de aquas backlog; aquas validate turn sobre un turn con status on_hold (archivo temporal en product/.tmp/) y sobre product/work/turns/20261129-015155/turn.json y product/work/turns/20261129-022738/turn.json; aquas compile -check y la línea «Initiative → Feature → Slice» en .claude/rules/human-communication/rules.md; grep -rn on_hold sobre .aquas-governance/, .claude/ y docs/request-cycle/; aquas docs check.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6",
+    "AC7",
+    "AC8",
+    "AC9",
+    "AC10",
+    "AC11"
+  ],
+  "depends_on": [
+    "T4"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-022738/turn.json (campo need)",
+    "product/work/turns/20261129-022738/result-T2.json",
+    "product/work/turns/20261129-022738/result-T3.json",
+    "product/work/turns/20261129-022738/result-T4.json"
+  ]
+}

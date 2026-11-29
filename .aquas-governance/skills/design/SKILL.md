@@ -1,13 +1,30 @@
 ---
 name: "design"
-description: "Procedimiento del arquitecto para diseñar el enfoque técnico de una tarea y devolverlo como result. Úsala al recibir una tarea con role architect."
+description: "Procedimiento del arquitecto para definir una feature (diseño y partición en slices) cuando lo consulta el human-gate, y para revisarla contra ese diseño cuando se certifica. Úsala al recibir una tarea con role architect."
 ---
 
-# Diseñar una tarea
+# Diseñar y certificar una feature
 
-1. Lee la `task` y los archivos que nombra en `inputs`.
-2. Revisa el código existente que toca la tarea; sigue sus nombres y su estructura.
-3. Propón el diseño mínimo: archivos a crear o cambiar, piezas y orden. Ante dos caminos, el que quita piezas.
-4. Si hay una decisión que no te toca, devuelve `status: blocked` con preguntas tipadas.
-5. Devuelve `done` con el diseño en `artifacts` (rutas de los archivos de diseño) y, por criterio, la evidencia de lo que revisaste (comando y salida).
-6. Valida tu salida con `go run ./tools/cmd/aquas validate result <archivo>`.
+## Definir una feature
+
+Tarea del human-gate durante el refinamiento.
+
+1. Lee la `task`, el `turn.json` que nombra (nunca `raw.json`) e `initiative.json`; revisa el código existente que toca y sigue sus nombres.
+2. Propón el diseño mínimo en `design`: archivos, piezas y orden. Ante dos caminos, el que quita piezas.
+3. Parte la feature en slices: cada uno se construye, se prueba y se revisa solo, y termina con un resultado válido. Cada slice trae `turn_path`, `goal`, `scope_in`, `scope_out`, `acceptance_criteria` y `tests` escritos antes de implementarse.
+4. Escribe `integration_tests` (al menos una) y `depends_on` (ids de las features de las que depende).
+5. No escribes archivos: devuelve el diseño, los slices, `integration_tests` y `depends_on` en tu `result`, en la forma de `feature.schema.json`. El human-gate escribe y valida `feature.json` cuando el humano aprueba.
+6. Si falta una decisión que no te toca, `status: blocked` con preguntas tipadas. Si no, `done` con la propuesta completa y, por criterio, la evidencia de lo que revisaste.
+
+## Certificar una feature
+
+Tarea del orquestador.
+
+1. Lee el `feature.json` de la tarea y el código de sus slices (`git log` y `git diff` de los archivos que nombra `design`).
+2. Compara la feature completa con `design`: piezas, archivos y comportamiento. No revises estándares de código ni corras las pruebas integrales.
+3. Cada desvío es un hallazgo `hard` con `axis: spec` y `rule` igual a la frase de `design` que no se cumple.
+4. `done` si no hay desvíos; si no, `failed` con lo esperado, lo observado y los `findings`.
+
+## Al terminar
+
+Valida tu salida con `go run ./tools/cmd/aquas validate result <archivo>`.
