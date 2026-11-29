@@ -142,7 +142,7 @@ Determinista (`go run ./tools/cmd/aquas docs check` → código 0):
 - Cada caja `[...]` de cada diagrama tiene su enlace en la lista de debajo; datos `[/.../]` y títulos de `subgraph` no lo necesitan.
 - Primera mención de cada término del glosario enlazada o en negrita, incluidas las etiquetas de diagramas.
 - Cada página de capacidad trae `sources` y `verified`, y ningún archivo de `sources` cambió después de `verified`.
-- Todo archivo `.go` de `tools/` (sin contar `_test.go`) y todo schema de `.aquas-governance/config/contracts/` aparece en `sources` de alguna página de capacidad.
+- Todo archivo `.go` de `tools/` (sin contar `_test.go`), todo schema de `.aquas-governance/config/contracts/`, todo rol y el atlas de `.aquas-governance/agents/` y el `SKILL.md` de cada skill aparecen en `sources` de alguna página de capacidad.
 
 Revisión humana (`aquas docs check` no lo ve):
 - «En una frase» se entiende sin leer el resto.

@@ -19,10 +19,14 @@ const (
 )
 
 // codeDirs son las carpetas cuyo contenido alguna página debe documentar,
-// con la extensión que cuenta en cada una. Las pruebas («_test.go») no cuentan.
-var codeDirs = []struct{ dir, ext string }{
+// con el final de nombre que cuenta en cada una. Las pruebas («_test.go») no cuentan.
+// De una skill solo cuenta su SKILL.md: sus referencias son parte de ella.
+var codeDirs = []struct{ dir, suffix string }{
 	{"tools", ".go"},
 	{".aquas-governance/config/contracts", ".json"},
+	{".aquas-governance/agents", ".md"},
+	{".aquas-governance/agents", ".json"},
+	{".aquas-governance/skills", "/SKILL.md"},
 }
 
 // Run lee docs/ y el glosario bajo root, revisa todo y escribe un hallazgo por línea.
@@ -97,7 +101,7 @@ func listCode(root *os.Root) ([]string, error) {
 			if err != nil || d.IsDir() {
 				return err
 			}
-			if strings.HasSuffix(p, c.ext) && !strings.HasSuffix(p, "_test.go") {
+			if strings.HasSuffix(p, c.suffix) && !strings.HasSuffix(p, "_test.go") {
 				out = append(out, p)
 			}
 			return nil

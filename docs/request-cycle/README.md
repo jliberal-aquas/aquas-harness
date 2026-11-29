@@ -6,11 +6,18 @@ sources:
   - .aquas-governance/agents/implementer.md
   - .aquas-governance/agents/reviewer.md
   - .aquas-governance/agents/auditor.md
+  - .aquas-governance/agents/architect.md
+  - .aquas-governance/agents/qa.md
+  - .aquas-governance/agents/reader.md
   - .aquas-governance/skills/human-gate/SKILL.md
   - .aquas-governance/skills/grill-with-docs/SKILL.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/skills/review/SKILL.md
   - .aquas-governance/skills/audit/SKILL.md
+  - .aquas-governance/skills/implement/SKILL.md
+  - .aquas-governance/skills/go-engineering/SKILL.md
+  - .aquas-governance/skills/design/SKILL.md
+  - .aquas-governance/skills/verify/SKILL.md
 verified: ac2aef8
 ---
 
@@ -170,8 +177,11 @@ Una necesidad pasa a ejecución solo cuando no queda ninguna pregunta abierta, y
 | `implementer` | skills `implement` y `go-engineering` | `claude-sonnet-5-5`, medium | `result` |
 | `reviewer` | skills `review` y `go-engineering` | `claude-opus-5-5`, medium | `result` |
 | `auditor` | skill `audit` | `claude-fable-5-2`, medium | `result` |
+| `architect` | skill `design` | `claude-opus-5-5`, high | `result` |
+| `qa` | skill `verify` | `claude-sonnet-5-5`, medium | `result` |
+| `reader` | sin skill; solo las herramientas `Read`, `Grep` y `Glob` | `claude-haiku-5-5`, low | `result` |
 
-Los roles `architect`, `qa` y `reader` existen en el atlas, pero el caso conductor no los usó.
+El `architect` diseña el enfoque técnico de una tarea que lo necesita; `qa` prueba una tarea contra sus criterios de aceptación; `reader` lee el repositorio y responde preguntas concretas, también las que el human gate necesita para contestarte. El caso conductor no usó estos tres roles: su comportamiento está descrito en sus instrucciones, pero ningún turno real lo ha ejecutado todavía.
 
 **Límites conocidos (2026-11-29)**
 - La prohibición de leer `raw.json` vive solo en la instrucción del orquestador; ningún gancho la hace cumplir.

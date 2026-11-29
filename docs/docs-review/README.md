@@ -3,6 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/docs/check.go
   - tools/internal/docs/io.go
+  - .aquas-governance/skills/capability-docs/SKILL.md
 verified: ac2aef8
 ---
 
@@ -107,7 +108,7 @@ Cada hallazgo usa el formato `ruta:línea: mensaje`: `README.md:3: enlace roto` 
 
 ### Leer docs
 
-Lee todas las páginas `.md` de `docs/`, el glosario `GLOSSARY.md` y la lista de archivos que deben tener página: los `.go` de `tools/` (sin contar los `_test.go`) y los `.json` de `.aquas-governance/config/contracts/`. Una carpeta de código que no existe no es un error, porque ese repositorio no tiene ese código. Todo acceso pasa por `os.Root`, así que ninguna ruta puede salir de la raíz.
+Lee todas las páginas `.md` de `docs/`, el glosario `GLOSSARY.md` y la lista de archivos que deben tener página: los `.go` de `tools/` (sin contar los `_test.go`), los `.json` de `.aquas-governance/config/contracts/`, los `.md` y `.json` de `.aquas-governance/agents/` (cada [rol](../../GLOSSARY.md) y el [atlas](../../GLOSSARY.md)) y el `SKILL.md` de cada skill en `.aquas-governance/skills/`. Las referencias de una skill no cuentan aparte, porque son parte de ella. Una carpeta de código que no existe no es un error, porque ese repositorio no tiene ese código. Todo acceso pasa por `os.Root`, así que ninguna ruta puede salir de la raíz.
 
 ### Revisar enlaces
 
@@ -128,6 +129,19 @@ Cada página de una capacidad (`docs/<capacidad>/...`) debe traer en su cabecera
 ### Revisar cobertura
 
 Cada archivo de la lista de código debe aparecer en `sources` de alguna página de capacidad. Si ninguna lo declara, falta documentar la capacidad a la que pertenece. Las fuentes de un ADR no cuentan. Esta revisión existe porque las otras solo miran páginas que ya existen: sin ella, una capacidad entera sin documentar pasaba en silencio.
+
+Ejecución real del 2026-11-29 sobre este repositorio, recién ampliada la lista a agentes y skills y antes de documentarlos:
+
+```text
+.aquas-governance/agents/architect.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/agents/qa.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/agents/reader.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/skills/capability-docs/SKILL.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/skills/design/SKILL.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/skills/go-engineering/SKILL.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/skills/implement/SKILL.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+.aquas-governance/skills/verify/SKILL.md:0: ninguna página de docs/ lo declara en «sources»: falta documentar la capacidad a la que pertenece
+```
 
 ## Cuándo se detiene
 
@@ -172,7 +186,8 @@ Una página está bien solo si las seis revisiones no encuentran nada en ella, y
 - **Primera versión, `docscheck`** (`018d405`, 2026-11-26): nació junto con la skill `capability-docs` para revisar enlaces y términos de la documentación de la [Compilación del canon](../canon-compilation/README.md).
 - **Diagramas y vigencia** (`852a1c0`, 2026-11-27): con la versión 0.2 de la skill se agregaron la revisión de cajas de diagramas y la cabecera `sources` y `verified`.
 - **Un solo binario `aquas`** (`e898626`, 2026-11-28): `docscheck` pasó a ser el subcomando `aquas docs check`.
-- **Cobertura** (sin commit todavía, 2026-11-28): la documentación no hablaba del [turno](../../GLOSSARY.md) ni de la validación de [contratos](../../GLOSSARY.md) y ninguna revisión lo detectó, porque todas miraban solo páginas existentes. Se agregó la revisión de cobertura.
+- **Cobertura** (`1c20b85`, 2026-11-28): la documentación no hablaba del [turno](../../GLOSSARY.md) ni de la validación de [contratos](../../GLOSSARY.md) y ninguna revisión lo detectó, porque todas miraban solo páginas existentes. Se agregó la revisión de cobertura.
+- **Cobertura de agentes y skills** (2026-11-29): el [human gate](../../GLOSSARY.md) y la orquestación pasaron sin página porque la lista solo pedía código y schemas. Se agregaron los roles, el atlas y el `SKILL.md` de cada skill; ver [Ciclo del pedido](../request-cycle/README.md).
 
 No hay ADR propio de esta capacidad todavía.
 

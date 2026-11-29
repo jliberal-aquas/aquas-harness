@@ -12,4 +12,4 @@ Aquí se explica, de lo abstracto a lo detallado, cada [capacidad](../GLOSSARY.m
 | [Revisión de la documentación](docs-review/README.md) | Revisa con código los enlaces, diagramas, términos y [vigencia](../GLOSSARY.md) de `docs/`, y que todo el código tenga página. |
 
 ## Cómo se mantiene
-Estas páginas las escribe la skill `capability-docs` y las revisa `go run ./tools/cmd/aquas docs check` desde la raíz: enlaces, cajas de diagramas sin enlace, términos usados antes de explicarse, páginas desactualizadas respecto de su código y archivos de `tools/` o de `.aquas-governance/config/contracts/` que ninguna página documenta.
+Estas páginas las escribe la skill `capability-docs` y las revisa `go run ./tools/cmd/aquas docs check` desde la raíz: enlaces, cajas de diagramas sin enlace, términos usados antes de explicarse, páginas desactualizadas respecto de su código y archivos de `tools/`, de `.aquas-governance/config/contracts/`, de `.aquas-governance/agents/` o el `SKILL.md` de una skill que ninguna página documenta.
