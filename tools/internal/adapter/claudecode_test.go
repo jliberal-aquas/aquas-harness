@@ -50,6 +50,46 @@ func TestClaudeCodeReadsSubagentStop(t *testing.T) {
 	}
 }
 
+// handbackStop arma en una carpeta temporal el SubagentStop y el transcript recortados de un
+// subagente real; resultPath reemplaza la ruta del result que el transcript nombra.
+func handbackStop(t *testing.T, transcript, resultPath string) string {
+	t.Helper()
+	dir := t.TempDir()
+	tb, err := os.ReadFile(filepath.Join("testdata", transcript))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr := filepath.Join(dir, "transcript.jsonl")
+	if err := os.WriteFile(tr, []byte(strings.ReplaceAll(string(tb), "RESULT_PATH", resultPath)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sb, err := os.ReadFile(filepath.Join("testdata", "subagent-stop-handback.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.ReplaceAll(string(sb), "TRANSCRIPT", strings.ReplaceAll(tr, `\`, `/`))
+}
+
+// TestClaudeCodeUsesHandbackMessage comprueba que, sin ruta de result en last_assistant_message,
+// el texto final sea el message del último SubagentHandback, y que sin él no cambie nada.
+func TestClaudeCodeUsesHandbackMessage(t *testing.T) {
+	const path = "product/work/turns/20261129-000000/need1/result.json"
+	in, err := Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-handback-transcript.jsonl", path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(in.Message, path) {
+		t.Errorf("Message = %q, want que nombre %q", in.Message, path)
+	}
+	in, err = Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-nohandback-transcript.jsonl", path)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if in.Message != "" {
+		t.Errorf("sin SubagentHandback Message = %q, want vacío", in.Message)
+	}
+}
+
 // TestClaudeCodeReadsStopWithoutTranscript comprueba que un Stop sin transcript dé cero llamadas.
 func TestClaudeCodeReadsStopWithoutTranscript(t *testing.T) {
 	in, err := Read(context.Background(), "claude-code", strings.NewReader(`{"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"x"}`))

@@ -1,0 +1,55 @@
+{
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "turn_path": "product/work/turns/20261129-205714/turn.json",
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "gofmt -l . (en tools/)",
+      "output": "Lista 9 archivos (cmd\\aquas\\main_test.go, internal\\adapter\\claudecode.go, internal\\adapter\\claudecode_test.go, internal\\backlog\\backlog_test.go, internal\\closing\\closing_test.go, internal\\contract\\validate_test.go, internal\\docs\\check.go, internal\\docs\\check_test.go, internal\\docs\\io.go). Causa: copia de trabajo con CRLF por core.autocrlf=true; git ls-files --eol muestra i/lf w/crlf también en archivos que este cambio no tocó (backlog_test.go, docs/io.go)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "tr -d '\\r' < <archivo> | gofmt -l, para claudecode.go, claudecode_test.go y cmd/aquas/main_test.go",
+      "output": "sin salida en los tres: el contenido que entra al índice (LF) está formateado"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./... (en tools/)",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./... (en tools/)",
+      "output": "ok aquas-tools/tools/cmd/aquas 1.189s; ok internal/adapter; ok internal/backlog; ok internal/canon; ok internal/closing; ok internal/contract; ok internal/docs"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go build -o <tmp>/ ./cmd/... (en tools/)",
+      "output": "sin errores, exit 0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 68,
+      "rule": "Olor: Duplicated Code (conocimiento duplicado entre adapter y closing)",
+      "observed": "if handback != \"\" && !strings.Contains(in.Message, \"result.json\") — el adaptador decide con un literal propio si el mensaje nombra un result, mientras closing usa resultRef (need<id>/result.json). Un last_assistant_message con product/work/turns/<turno>/result.json (fuera de la carpeta need) contiene \"result.json\", descarta el handback que sí nombra la ruta válida, y closing bloquea igual.",
+      "fix": "Que el adaptador no juzgue la regla: pasar ambos textos a closing (por ejemplo, concatenar last_assistant_message y el message del handback en in.Message) o exponer desde closing una función que reconozca la ruta y usarla aquí."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 405,
+      "rule": "Olor: Duplicated Code",
+      "observed": "run1 repite el armado del fixture de handbackStop (tools/internal/adapter/claudecode_test.go:55): leer transcript, reemplazar RESULT_PATH, escribir en TempDir, leer subagent-stop-handback.json y reemplazar TRANSCRIPT.",
+      "fix": "Aceptable entre paquetes de prueba; si crece, dejar en testdata un único fixture ya armado por el adaptador o un helper compartido de pruebas."
+    }
+  ]
+}

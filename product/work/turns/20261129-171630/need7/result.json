@@ -1,7 +1,7 @@
 {
   "turn_path": "product/work/turns/20261129-171630/turn.json",
   "role": "orchestrator",
-  "status": "blocked",
+  "status": "done",
   "artifacts": [
     ".aquas-governance/config/contracts/task.schema.json",
     ".aquas-governance/config/contracts/result.schema.json",
@@ -15,7 +15,8 @@
     "product/work/turns/20261129-171630/need7/result-T1.json",
     "product/work/turns/20261129-171630/need7/result-T2.json",
     "product/work/turns/20261129-171630/need7/result-T3.json",
-    "product/work/turns/20261129-171630/need7/result-T4.json"
+    "product/work/turns/20261129-171630/need7/result-T4.json",
+    "product/work/turns/20261129-171630/need7/answer-1.json"
   ],
   "evidence": [
     {
@@ -35,39 +36,15 @@
     },
     {
       "criterion_id": "AC2",
-      "command": "go run ./tools/cmd/aquas docs check",
-      "output": "47 páginas revisadas, 5 hallazgos, exit status 1: todos «desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M .aquas-governance/config/contracts/{task,result}.schema.json)» en docs/contract-validation/README.md, docs/request-cycle/orchestration.md y docs/request-cycle/review-and-audit.md"
-    }
-  ],
-  "questions": [
-    {
-      "id": "Q1",
-      "question": "¿Cómo se cierra la parte de AC2 que exige que aquas docs check pase?",
-      "context": "Todo el slice S1 está hecho y verificado (AC1 completo; de AC2 pasan go vet, go test, compile -check y turn_path en cada agente). aquas docs check sale con código 1 solo por vigencia: marca desactualizada toda página cuya fuente tiene cambios sin commit, y los schemas task y result cambiaron sin commit. Ningún agente puede hacer commit.",
-      "why": "El commit lo decide y lo corre solo el humano; sin él, docs check no puede pasar y AC2 queda incumplido al pie de la letra.",
-      "options": [
-        "Hacer el commit del slice y después el commit de vigencia de docs (verified al commit nuevo); luego reejecutar docs check",
-        "Aceptar AC2 con docs check pendiente de ese commit"
-      ],
-      "recommendation": "Hacer el commit del slice y luego el de vigencia, como en commits anteriores («docs: vigencia de las páginas al commit X»); después se reejecuta docs check y se cierra el slice en done."
-    },
-    {
-      "id": "Q2",
-      "question": "¿Aceptas el cambio de una línea en docs/request-cycle/orchestration.md:128, que scope_in no nombra literalmente?",
-      "context": "Esa línea listaba los campos de una tarea sin turn_path, ahora obligatorio; el auditor lo marcó hard y el implementer agregó turn_path. scope_in solo nombra docs/contract-validation/README.md, que no lista esos campos.",
-      "why": "Ampliar el alcance escrito del slice es decisión del humano.",
-      "options": [
-        "Aceptar el cambio",
-        "Revertirlo y dejar la doc desactualizada"
-      ],
-      "recommendation": "Aceptarlo: sin él la doc describe mal el contrato task."
+      "command": "go run ./tools/cmd/aquas docs check (tras commits 7fd0ef4 y f7d87ad, answer-1.json)",
+      "output": "47 páginas revisadas, 0 hallazgos; exit 0"
     }
   ],
   "self_check": [
     {
       "id": "P1",
       "holds": true,
-      "answer": "Cada evidencia es salida de comandos reejecutados por QA y auditor; docs check se reporta con su exit 1 real."
+      "answer": "Cada evidencia es salida real: AC1 y la parte de AC2 sin docs reejecutadas por QA y auditor; docs check reejecutado por mí tras el commit: 0 hallazgos, exit 0."
     },
     {
       "id": "P2",
@@ -82,7 +59,7 @@
     {
       "id": "P4",
       "holds": true,
-      "answer": "No se dio AC2 por cumplido; lo que solo el humano puede cerrar va como Q1 y Q2."
+      "answer": "AC2 no se dio por cumplido hasta tener la salida de docs check en 0; el commit y el alcance los decidió el humano vía answer-1.json (Q1 y Q2 aprobados)."
     },
     {
       "id": "P5",
@@ -92,7 +69,7 @@
     {
       "id": "P6",
       "holds": true,
-      "answer": "Auditor T4: nada fuera de scope_in ni dentro de scope_out; tensión solo por orchestration.md (Q2)."
+      "answer": "Auditor T4: nada fuera de scope_in ni dentro de scope_out; el cambio a orchestration.md quedó aprobado por el humano (Q2)."
     },
     {
       "id": "P7",
@@ -102,7 +79,7 @@
     {
       "id": "P8",
       "holds": true,
-      "answer": "Q1 trata del commit y Q2 de ampliar alcance; ambas son del humano."
+      "answer": "Q1 (commit) y Q2 (ampliar alcance) fueron del humano y ya están respondidas en answer-1.json."
     }
   ]
 }

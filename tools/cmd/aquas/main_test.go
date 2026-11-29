@@ -394,3 +394,48 @@ func TestBacklogDoneRequiresSeal(t *testing.T) {
 		}
 	}
 }
+
+// TestHookUsesHandbackMessage comprueba, con el transcript recortado de un subagente real,
+// que el hook pase y deje sello cuando la ruta del result viene solo en SubagentHandback,
+// y que siga bloqueando si el transcript no trae SubagentHandback ni ruta.
+func TestHookUsesHandbackMessage(t *testing.T) {
+	root := sealedRoot(t)
+	seal := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1", "closing-check.json")
+	testdata := filepath.Join(repoRoot, "tools", "internal", "adapter", "testdata")
+	run1 := func(transcript string) string {
+		t.Helper()
+		tb, err := os.ReadFile(filepath.Join(testdata, transcript))
+		if err != nil {
+			t.Fatal(err)
+		}
+		tr := filepath.Join(t.TempDir(), "transcript.jsonl")
+		body := strings.ReplaceAll(string(tb), "RESULT_PATH", "product/work/turns/20261129-000000/need1/result.json")
+		if err := os.WriteFile(tr, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		sb, err := os.ReadFile(filepath.Join(testdata, "subagent-stop-handback.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		in := strings.ReplaceAll(string(sb), "TRANSCRIPT", strings.ReplaceAll(tr, `\`, `/`))
+		var out, errOut bytes.Buffer
+		args := []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "closing-check"}
+		if code := run(args, strings.NewReader(in), &out, &errOut); code != 0 {
+			t.Fatalf("exit = %d, stderr %q", code, errOut.String())
+		}
+		return out.String()
+	}
+
+	if out := run1("subagent-nohandback-transcript.jsonl"); !strings.Contains(out, `"decision":"block"`) {
+		t.Fatalf("sin SubagentHandback debe bloquear, stdout %q", out)
+	}
+	if _, err := os.Stat(seal); err == nil {
+		t.Fatal("un hook que bloquea no debe dejar sello")
+	}
+	if out := run1("subagent-handback-transcript.jsonl"); out != "" {
+		t.Fatalf("con SubagentHandback debe pasar, stdout %q", out)
+	}
+	if _, err := os.Stat(seal); err != nil {
+		t.Fatalf("falta el sello: %v", err)
+	}
+}

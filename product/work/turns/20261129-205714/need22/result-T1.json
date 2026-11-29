@@ -1,0 +1,37 @@
+{
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./internal/adapter ./cmd/aquas (en tools/, antes del cambio)",
+      "output": "--- FAIL: TestClaudeCodeUsesHandbackMessage (0.01s)\n    claudecode_test.go:82: Message = \"\", want que nombre \"product/work/turns/20261129-000000/need1/result.json\"\nFAIL\nFAIL\taquas-tools/tools/internal/adapter\t0.235s\n--- FAIL: TestHookUsesHandbackMessage (0.11s)\n    main_test.go:436: con SubagentHandback debe pasar, stdout \"{\\\"decision\\\":\\\"block\\\",\\\"reason\\\":\\\"Chequeo de cierre: aún no puedes terminar.\\\\n- nombra la ruta de tu result en el mensaje final\\\"}\\n\"\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t1.422s\nFAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./internal/adapter ./cmd/aquas (en tools/, tras el cambio)",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t1.409s\nok  \taquas-tools/tools/internal/adapter\t0.237s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; go test ./tools/... ; aquas compile -check",
+      "output": "go vet sin salida; go test: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs); compile -check: todo 'sin cambios', exit 0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "docs/closing-check/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M tools/internal/adapter/claudecode.go)\n47 páginas revisadas, 1 hallazgos"
+    }
+  ],
+  "artifacts": [
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/adapter/testdata/subagent-handback-transcript.jsonl",
+    "tools/internal/adapter/testdata/subagent-nohandback-transcript.jsonl",
+    "tools/internal/adapter/testdata/subagent-stop-handback.json",
+    "docs/closing-check/README.md"
+  ],
+  "turn_path": "product/work/turns/20261129-205714/turn.json"
+}

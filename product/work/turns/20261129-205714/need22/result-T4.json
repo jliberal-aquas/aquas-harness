@@ -1,0 +1,48 @@
+{
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "turn_path": "product/work/turns/20261129-205714/turn.json",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-205714/need22/result-T{1,2,3}.json",
+      "output": "válido result-T1.json (result); válido result-T2.json (result); válido result-T3.json (result); exit 0 en los tres"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v -run 'TestHookUsesHandbackMessage|TestClaudeCodeUsesHandbackMessage' ./tools/cmd/aquas ./tools/internal/adapter",
+      "output": "--- PASS: TestHookUsesHandbackMessage (0.13s)\nok aquas-tools/tools/cmd/aquas 0.357s\n--- PASS: TestClaudeCodeUsesHandbackMessage (0.01s)\nok aquas-tools/tools/internal/adapter 0.256s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/ docs/ ; lectura de los tres fixtures nuevos en tools/internal/adapter/testdata/",
+      "output": "claudecode.go: readTranscript devuelve además el input.message del último tool_use SubagentHandback; readClaudeCode lo usa como in.Message solo si last_assistant_message no contiene result.json. TestHookUsesHandbackMessage corre el hook orchestrator closing-check con ambos transcripts: sin SubagentHandback da decision block y no deja sello; con SubagentHandback no escribe salida y existe need1/closing-check.json. El rojo previo al cambio está en result-T1 y fue reproducido por QA en result-T2 (revirtiendo solo claudecode.go)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "sed -n '156,169p' <transcript real agent-a12ad1e059331b630.jsonl> | grep -c '\"name\":\"SubagentHandback\"' ; ... | grep -c hook_blocking_error",
+      "output": "1 y 2: el tramo real del que sale el fixture contiene el bloqueo del hook y el tool_use SubagentHandback final. El fixture conserva esa forma (attachment hook_blocking_error, tool_use, tool_result, agentId) con placeholders RESULT_PATH, ROOT y TRANSCRIPT, sin rutas de usuario, nombres ni correos."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/...",
+      "output": "go vet sin salida, exit 0. go test: ok cmd/aquas 1.414s; ok internal/adapter 0.249s; ok internal/backlog 0.448s; ok internal/canon 1.114s; ok internal/closing 1.630s; ok internal/contract 0.364s; ok internal/docs 0.803s; exit 0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "37 líneas, todas «sin cambios»; exit 0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "docs/closing-check/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M tools/internal/adapter/claudecode.go)\n47 páginas revisadas, 1 hallazgos\nexit 1. Es el único hallazgo y es del tipo «sin commit», que AC2 permite."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "git diff HEAD --stat -- tools/internal/closing .claude .aquas-governance",
+      "output": "sin salida: no se tocó closing.go, ni el sello, ni .claude/, ni el canon. El cambio se limita a claudecode.go, sus pruebas, testdata/ y docs/closing-check/README.md, todo dentro de scope_in."
+    }
+  ]
+}

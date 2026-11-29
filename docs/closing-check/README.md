@@ -98,7 +98,7 @@ En el atlas, un rol gana el campo `events`. Hoy solo existe el evento neutral `f
 
 ### Adaptar arnés
 
-El adaptador de `claude-code` lee el JSON de `Stop` o `SubagentStop` y entrega a la lógica central el mensaje final, las llamadas a herramientas del transcript y `stop_hook_active`. Responde `{decision: block, reason}` con un problema por línea, o no escribe nada si todo pasa. Arnés, rol o chequeo desconocidos dan error en stderr y salida 1, nunca 2, porque Claude Code interpreta 2 como bloqueo.
+El adaptador de `claude-code` lee el JSON de `Stop` o `SubagentStop` y entrega a la lógica central el mensaje final, las llamadas a herramientas del transcript y `stop_hook_active`. El mensaje final sale de `last_assistant_message`; si ese texto no nombra un `result.json`, el subagente entregó su informe con la herramienta `SubagentHandback` y el mensaje final es el `message` de la última de esas llamadas en el transcript. Responde `{decision: block, reason}` con un problema por línea, o no escribe nada si todo pasa. Arnés, rol o chequeo desconocidos dan error en stderr y salida 1, nunca 2, porque Claude Code interpreta 2 como bloqueo.
 
 ### Chequear código
 
