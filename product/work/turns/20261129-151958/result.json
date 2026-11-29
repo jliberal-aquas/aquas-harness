@@ -1,6 +1,6 @@
 {
   "role": "orchestrator",
-  "status": "blocked",
+  "status": "done",
   "artifacts": [
     "product/work/turns/20261129-151958/plan.json",
     "product/work/turns/20261129-151958/task-T2.json",
@@ -63,21 +63,51 @@
     },
     {
       "criterion_id": "AC7",
-      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
-      "output": "vet=0; go test ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs; compile=0; docs check: «46 páginas revisadas, 45 hallazgos», exit status 1; los 45 son «desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)». AC7 NO cumplido."
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (tras los commits 094f150 y 3cdf4bc)",
+      "output": "vet=0; go test ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs; compile=0; docs check: «46 páginas revisadas, 0 hallazgos». orchestrator.md y la skill orchestrate dicen que el mensaje final nombra la ruta del result y que self_check se llena antes de terminar; docs/closing-check/README.md existe y su D2 describe la regla nueva."
     }
   ],
-  "questions": [
+  "findings": [],
+  "self_check": [
     {
-      "id": "Q3",
-      "question": "¿Listo para commit?",
-      "context": "La ronda de corrección del chequeo de evidencia (D2) quedó implementada y auditada (result-T14.json, done, sin hallazgos hard): D2 mira solo el result.json final del orquestador y exige evidence por cada criterio, que toma de la unión de acceptance_criteria de plan.json porque la carpeta del turno no enlaza el need. AC1 a AC6 siguen con evidencia; go vet, go test ./tools/... y aquas compile -check pasan. Falta solo AC7: aquas docs check sale con 1 por 45 hallazgos de vigencia que dependen del commit. Dos avisos para ese paso: docs/closing-check/README.md, línea 108, todavía describe el D2 anterior («cada criterio de cada tarea tiene evidence»), y conviene corregirla al actualizar la vigencia; el rojo de T11 no se reejecutó en QA por un permiso denegado.",
-      "why": "Según answer-1.json, el human-gate hace el commit, actualiza la vigencia de las páginas y devuelve la salida de aquas docs check para cerrar AC7 en done.",
-      "recommendation": "Sí: commit del slice S1, corregir la línea 108 de docs/closing-check/README.md junto con la vigencia, y pasarme la salida de aquas docs check para cerrar en done.",
-      "options": [
-        "listo para commit"
-      ]
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada criterio AC1 a AC7 tiene evidencia de comandos reejecutados por qa (T4, T12) o auditor (T10, T14), y AC7 por el orquestador con docs check en 0 hallazgos."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "El rojo de T2 lo confirmó QA en T4 (stubs que compilan y fallan por aserción). El rojo de T11 no lo reejecutó QA por un permiso denegado; se acepta por la salida registrada en T11, que falla en el caso del criterio, y el auditor T14 lo aceptó con esa salvedad."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "Hard del reviewer T5 (F1 a F3) corregidos en T7 y confirmados en T8; hard del auditor T6 (F1 sources) corregido en T9 y confirmado en T10; F2 de vigencia resuelto con los commits del humano. Los hallazgos de reviewer y auditor se trataron en tareas separadas."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Lo que dependía del humano (commit y regla de D2) se bloqueó con Q1, Q2 y Q3. Lo no confirmado (fixture de SubagentStop sintético, expansión de ${CLAUDE_PROJECT_DIR} en Windows) quedó declarado en los result de T2, T4 y T6, no afirmado."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "Las afirmaciones externas de T2 citan https://code.claude.com/docs/en/hooks, https://code.claude.com/docs/en/sub-agents y https://pkg.go.dev/cmd/go."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí el veredicto de alcance de T6, T10 y T14: nada de scope_out, sin hallazgos hard abiertos tras las correcciones."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: el result es done, no failed, y no es certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "Q1 (commit), Q2 (regla de D2) y Q3 (listo para commit) eran decisiones solo del humano y las respondió en answer-1.json y answer-2.json."
     }
-  ],
-  "findings": []
+  ]
 }
