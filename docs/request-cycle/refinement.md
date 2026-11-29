@@ -5,7 +5,7 @@ sources:
   - .aquas-governance/skills/grill-with-docs/SKILL.md
   - .aquas-governance/config/contracts/turn.schema.json
   - .aquas-governance/config/contracts/need.schema.json
-verified: 8f8e287
+verified: 2c9c751
 ---
 
 # Refinar necesidad

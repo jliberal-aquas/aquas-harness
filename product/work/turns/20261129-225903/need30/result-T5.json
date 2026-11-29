@@ -1,0 +1,36 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T5",
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/... ; go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check",
+      "output": "go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract y docs (exit 0). compile -check: 0 lineas distintas de «sin cambios», exit 0. docs check: «48 páginas revisadas, 0 hallazgos», exit 0."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -rn \"rules/human-communication\" docs GLOSSARY.md ; grep -rnE \"skill doble|f0cd644\" docs",
+      "output": "Ambos sin coincidencias (grep exit 1). Ninguna página nombra .claude/rules/human-communication/ y no queda «skill doble» ni el commit viejo f0cd644. F2 resuelto."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -n \"Copiar intacto\" docs/canon-compilation/*.md ; sed -n 100,115p docs/canon-compilation/compile-files.md",
+      "output": "choose-harnesses:27, sync-harness:27, collect-layers:26, join-text:26, merge-json:27 y build-agents:29 dicen lo mismo que README:31: archivos que no se pueden combinar se copian; las skills unen sus instrucciones y reciben la cabecera del atlas de skills. driving-case:30: ningún paso del caso; solo los archivos de una skill que no son SKILL.md. compile-files.md:103-107 explica que SKILL.md no se copia, se une y recibe cabecera. F3 resuelto."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -n \"Ejecución real\" docs/canon-compilation/*.md ; head -25 product/.tmp/t4-run1.txt ; grep -n \"greeting\" docs/canon-compilation/driving-case.md",
+      "output": "Ejecución real fechada 2026-11-29 con commit 2c9c751 en README:83, README:127 y driving-case:39. product/.tmp/t4-run1.txt es salida real del binario y trae la skill greeting con cabecera, igual que el bloque de driving-case:106-118; el paso 6 (:206) describe la skill de producto como unión, no error. Lo escrito coincide con una re-ejecución real. F1 resuelto. Límite: QA no volvió a correr los once pasos; verificó contra las salidas guardadas por T4."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD --name-only (fuera de docs/) ; git rev-parse --short HEAD",
+      "output": "Solo product/work/backlog.json fuera de docs/ entre los modificados, más archivos sin seguimiento de need30. Nada en tools/, .aquas-governance/ ni .claude/. HEAD = 2c9c751, sin commits. QA no modificó docs/."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261129-225903/need30/result-T5.json"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas docs check (antes del cambio)",
+      "output": "docs/canon-compilation/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/build-agents.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/choose-harnesses.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/collect-layers.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/compile-files.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/driving-case.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/join-text.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/merge-json.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/canon-compilation/sync-harness.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/closing-check/README.md:1: desactualizada: las fuentes cambiaron después de b746f5d (commit 23bc4e3)\ndocs/docs-review/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/efficiency/README.md:1: desactualizada: las fuentes cambiaron después de 7af1332 (commit 23bc4e3)\ndocs/request-cycle/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/request-cycle/driving-case.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit 23bc4e3)\ndocs/request-cycle/orchestration.md:1: desactualizada: las fuentes cambiaron después de 7fd0ef4 (commit 23bc4e3)\ndocs/request-cycle/receive-message.md:1: desactualizada: las fuentes cambiaron después de 8f8e287 (commit 23bc4e3)\ndocs/request-cycle/refinement.md:1: desactualizada: las fuentes cambiaron después de 8f8e287 (commit 23bc4e3)\ndocs/request-cycle/review-and-audit.md:1: desactualizada: las fuentes cambiaron después de 7fd0ef4 (commit 23bc4e3)\n48 páginas revisadas, 18 hallazgos\nexit status 1"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "revisión por página contra git show 23bc4e3 (qué cambió)",
+      "output": "CONTENIDO CAMBIADO: canon-compilation/README.md (diagrama K3 y nota de historia: skills ya no se copian intactas, unen instrucciones y reciben cabecera del atlas de skills; ejemplo human-communication renombrado a communication); canon-compilation/compile-files.md (diagrama R3 igual; ejemplo renombrado); canon-compilation/build-agents.md, collect-layers.md, driving-case.md, join-text.md, sync-harness.md (ejemplo de regla del caso conductor human-communication renombrado a communication, rutas y encabezados incluidos); request-cycle/README.md (fila human-gate: agrega skill human-communication). SOLO VIGENCIA (verified: 2c9c751): canon-compilation/choose-harnesses.md, canon-compilation/merge-json.md, closing-check/README.md, docs-review/README.md, efficiency/README.md (ya describía el cambio y nombra human-communication solo como skill), request-cycle/driving-case.md, orchestration.md, receive-message.md, refinement.md, review-and-audit.md. Las 18 páginas llevan verified: 2c9c751. Nota: el renombre del ejemplo en el caso conductor es de nombre de archivo de prueba, no se re-ejecutó la salida."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -rn \"rules/human-communication\" docs",
+      "output": "(sin salida: ninguna página nombra la ruta de regla; las menciones restantes en docs/efficiency/README.md y docs/request-cycle/README.md son como skill)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/...",
+      "output": "ok aquas-tools/tools/cmd/aquas; adapter; backlog; canon; closing; contract; docs (todos ok)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todas las líneas «sin cambios»; exit 0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "48 páginas revisadas, 0 hallazgos"
+    }
+  ],
+  "artifacts": [
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/choose-harnesses.md",
+    "docs/canon-compilation/collect-layers.md",
+    "docs/canon-compilation/compile-files.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/canon-compilation/join-text.md",
+    "docs/canon-compilation/merge-json.md",
+    "docs/canon-compilation/sync-harness.md",
+    "docs/closing-check/README.md",
+    "docs/docs-review/README.md",
+    "docs/efficiency/README.md",
+    "docs/request-cycle/README.md",
+    "docs/request-cycle/driving-case.md",
+    "docs/request-cycle/orchestration.md",
+    "docs/request-cycle/receive-message.md",
+    "docs/request-cycle/refinement.md",
+    "docs/request-cycle/review-and-audit.md"
+  ]
+}

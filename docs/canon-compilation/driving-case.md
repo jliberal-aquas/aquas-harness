@@ -4,7 +4,7 @@ sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/agents.go
   - tools/internal/canon/io.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Caso conductor: una regla de producto llega a Claude Code
@@ -25,9 +25,9 @@ flowchart LR
 
 - [Recolectar capas](collect-layers.md): pasos 1 y 8.
 - [Compilar archivos](compile-files.md): pasos 1 y 5.
-- [Unir texto](join-text.md): pasos 1 y 4.
+- [Unir texto](join-text.md): pasos 1 y 4, también las instrucciones de la skill.
 - [Fusionar JSON](merge-json.md): pasos 1 y 6.
-- [Copiar intacto](compile-files.md#copiar-intacto): pasos 1 y 5.
+- [Copiar intacto](compile-files.md#copiar-intacto): ningún paso del caso; los archivos de una skill que no son `SKILL.md` pasan por aquí.
 - [Elegir arneses](choose-harnesses.md): paso 7.
 - [Armar agentes](build-agents.md): pasos 10 y 11.
 - [Sincronizar arnés](sync-harness.md): pasos 2, 3 y 4.
@@ -36,21 +36,21 @@ flowchart LR
 
 La [página principal](README.md) explica que `aquas compile` une lo que trae cada capa y lo deja en `.claude/`. Aquí se ve con archivos concretos, en el orden en que alguien los tocaría en un día normal de trabajo.
 
-Ejecución real: 2026-11-28, en `product/.tmp/canon-compilation/`, con el binario compilado del commit `f0cd644`. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
+Ejecución real: 2026-11-29, en `product/.tmp/canon-compilation/`, con el binario compilado del commit `2c9c751`. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
 
 ## Entrada
 
 Siete archivos escritos a mano. El de producto trae a propósito la marca BOM y saltos de línea de Windows (`\r\n`), y hay un archivo oculto que debe ignorarse:
 
 ```text
-.aquas-governance/canon/human-communication/rules.md
+.aquas-governance/canon/communication/rules.md
   # Comunicación
   - Responde primero con el resultado.
 
 .aquas-governance/canon/.draft.md            (oculto: empieza con punto)
   nota del editor, no es una regla
 
-.product-governance/canon/human-communication/rules.md   (con BOM y \r\n)
+.product-governance/canon/communication/rules.md   (con BOM y \r\n)
   # Comunicación del producto
   - Cita el número de ticket.
 
@@ -88,7 +88,7 @@ flowchart TD
   end
   subgraph ER["Código 2 · se detiene sin escribir"]
     direction LR
-    p5[/"5 · skill doble + clave repetida"/]
+    p5[/"5 · clave repetida"/]
     p6[/"6 · clave repetida"/]
     p7[/"7 · arnés desconocido"/]
     p8[/"8 · raíz equivocada"/]
@@ -102,15 +102,28 @@ flowchart TD
 ```text
 > aquas compile -root canon-compilation
 escrito         .claude/aquas/settings.json  (governance + product)
-escrito         .claude/rules/human-communication/rules.md  (governance + product)
+escrito         .claude/rules/communication/rules.md  (governance + product)
 escrito         .claude/skills/greeting/SKILL.md  (governance)
 código de salida: 0
 ```
 
-`.draft.md` no aparece: se ignoró. Las reglas quedaron así, sin BOM y solo con `\n`; una línea en blanco separa cada [aporte](../../GLOSSARY.md):
+`.draft.md` no aparece: se ignoró. La skill quedó con la cabecera que sale de `skills/atlas.json` y las instrucciones de la capa:
 
 ```markdown
-<!-- Generado por aquas compile desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
+---
+name: greeting
+description: "Saluda."
+---
+
+<!-- Generado por aquas compile desde .aquas-governance/skills/greeting/SKILL.md. No editar aquí: edita las fuentes. -->
+
+Di hola.
+```
+
+Las reglas quedaron así, sin BOM y solo con `\n`; una línea en blanco separa cada [aporte](../../GLOSSARY.md):
+
+```markdown
+<!-- Generado por aquas compile desde .aquas-governance/canon/communication/rules.md + .product-governance/canon/communication/rules.md. No editar aquí: edita las fuentes. -->
 
 # Comunicación
 - Responde primero con el resultado.
@@ -143,7 +156,7 @@ La configuración quedó con las claves en orden alfabético:
 ```text
 > aquas compile -root canon-compilation -check
 sin cambios     .claude/aquas/settings.json
-sin cambios     .claude/rules/human-communication/rules.md
+sin cambios     .claude/rules/communication/rules.md
 sin cambios     .claude/skills/greeting/SKILL.md
 código de salida: 0
 ```
@@ -155,7 +168,7 @@ Se agrega `- Usa fechas ISO 8601.` a la regla del producto, sin recompilar:
 ```text
 > aquas compile -root canon-compilation -check
 sin cambios     .claude/aquas/settings.json
-desactualizado  .claude/rules/human-communication/rules.md
+desactualizado  .claude/rules/communication/rules.md
 sin cambios     .claude/skills/greeting/SKILL.md
 el arnés está desactualizado: ejecuta aquas compile sin -check
 código de salida: 1
@@ -168,7 +181,7 @@ Se deja a mano `.claude/rules/old.md` y se compila:
 ```text
 > aquas compile -root canon-compilation
 sin cambios     .claude/aquas/settings.json
-escrito         .claude/rules/human-communication/rules.md  (governance + product)
+escrito         .claude/rules/communication/rules.md  (governance + product)
 sin cambios     .claude/skills/greeting/SKILL.md
 aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo
 código de salida: 0
@@ -190,7 +203,7 @@ No se escribe ningún archivo, tampoco los que sí compilaban.
 
 ### Paso 6: solo la clave repetida
 
-Una skill de producto con el mismo nombre ya no es error: sus instrucciones se unen a las del gobierno. El error de la clave repetida sigue igual:
+Se agrega además `.product-governance/skills/greeting/SKILL.md` con el mismo nombre que la skill del gobierno. Eso ya no es error: las instrucciones de las dos capas se unen. El error de la clave repetida sigue igual, y la skill del producto se quita antes del paso 7:
 
 ```text
 > aquas compile -root canon-compilation
@@ -223,7 +236,7 @@ Se restaura el JSON del producto:
 ```text
 > aquas compile -root canon-compilation -check
 sin cambios     .claude/aquas/settings.json
-sin cambios     .claude/rules/human-communication/rules.md
+sin cambios     .claude/rules/communication/rules.md
 sin cambios     .claude/skills/greeting/SKILL.md
 aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo
 código de salida: 0
@@ -257,7 +270,7 @@ escrito         .claude/agents/human-gate.md  (atlas: governance + product · di
 escrito         .claude/agents/reader.md  (atlas: governance + product · directrices: governance)
 escrito         .claude/aquas/contracts/need.schema.json  (governance)
 sin cambios     .claude/aquas/settings.json
-sin cambios     .claude/rules/human-communication/rules.md
+sin cambios     .claude/rules/communication/rules.md
 escrito         .claude/settings.json  (atlas: governance + product)
 sin cambios     .claude/skills/greeting/SKILL.md
 aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo

@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Unir texto
@@ -23,14 +23,14 @@ flowchart LR
 - [Compilar archivos](compile-files.md): manda aquí los grupos `.md` y `.txt`.
 - [Unir texto](join-text.md): esta página.
 - [Fusionar JSON](merge-json.md): el camino de los `.json`.
-- [Copiar intacto](compile-files.md#copiar-intacto): el camino de las skills.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): lee a qué arneses escribir.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.
 
 ## Lo que ya sabes
 
-[Compilar archivos](compile-files.md) mandó aquí el grupo `rules/human-communication/rules.md`, con dos aportes: el del gobierno y el del producto. El del producto se escribió en un editor de Windows, que agrega marcas invisibles.
+[Compilar archivos](compile-files.md) mandó aquí el grupo `rules/communication/rules.md`, con dos aportes: el del gobierno y el del producto. El del producto se escribió en un editor de Windows, que agrega marcas invisibles.
 
 ## Entrada
 
@@ -71,10 +71,10 @@ flowchart TD
   style c3 fill:#ffd54f,color:#000
 ```
 
-Archivo real del paso 1, `.claude/rules/human-communication/rules.md`:
+Archivo real del paso 1, `.claude/rules/communication/rules.md`:
 
 ```markdown
-<!-- Generado por aquas compile desde .aquas-governance/canon/human-communication/rules.md + .product-governance/canon/human-communication/rules.md. No editar aquí: edita las fuentes. -->
+<!-- Generado por aquas compile desde .aquas-governance/canon/communication/rules.md + .product-governance/canon/communication/rules.md. No editar aquí: edita las fuentes. -->
 
 # Comunicación
 - Responde primero con el resultado.

@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Elegir arneses
@@ -24,7 +24,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): produce el contenido de cada archivo.
 - [Unir texto](join-text.md): reglas en Markdown.
 - [Fusionar JSON](merge-json.md): produce el JSON que se lee aquí.
-- [Copiar intacto](compile-files.md#copiar-intacto): skills.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): esta página.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): usa las carpetas que salen de aquí.

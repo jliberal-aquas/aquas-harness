@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Fusionar JSON
@@ -24,7 +24,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): manda aquí los grupos `.json`.
 - [Unir texto](join-text.md): el camino de los `.md` y `.txt`.
 - [Fusionar JSON](merge-json.md): esta página.
-- [Copiar intacto](compile-files.md#copiar-intacto): el camino de las skills.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): lee el JSON que sale de aquí.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.

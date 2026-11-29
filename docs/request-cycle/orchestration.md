@@ -7,7 +7,7 @@ sources:
   - .aquas-governance/config/contracts/task.schema.json
   - .aquas-governance/config/contracts/result.schema.json
   - .aquas-governance/config/contracts/answer.schema.json
-verified: 7fd0ef4
+verified: 2c9c751
 ---
 
 # Orquestar tareas

@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Compilar archivos
@@ -39,7 +39,7 @@ Los tres grupos del [caso conductor](driving-case.md):
 ```mermaid
 flowchart TD
   subgraph K1["Sección canon"]
-    r[/"rules/human-communication/rules.md<br/>gobierno + producto"/]
+    r[/"rules/communication/rules.md<br/>gobierno + producto"/]
   end
   subgraph K2["Sección config"]
     s[/"config/settings.json<br/>gobierno + producto"/]
@@ -64,9 +64,9 @@ flowchart TD
     direction LR
     a2[/"settings.json<br/>2 aportes"/] --> c2[/"un settings.json<br/>claves combinadas"/]
   end
-  subgraph R3["skills · se copia intacta"]
+  subgraph R3["skills · se une y recibe cabecera"]
     direction LR
-    a3[/"SKILL.md<br/>1 aporte"/] --> c3[/"el mismo SKILL.md<br/>byte por byte"/]
+    a3[/"SKILL.md<br/>1 aporte"/] --> c3[/"SKILL.md con cabecera<br/>del atlas"/]
   end
   R1 ~~~ R2 ~~~ R3
   style c1 fill:#ffd54f,color:#000

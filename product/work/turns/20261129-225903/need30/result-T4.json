@@ -1,0 +1,48 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "grep -n \"Copiar intacto\\]\" docs/canon-compilation/{choose-harnesses,sync-harness,collect-layers,join-text,merge-json,build-agents}.md; grep -n \"f0cd644\\|skill doble\" docs/canon-compilation/*.md  (ANTES del cambio)",
+      "output": "F3 rojo: choose-harnesses.md:27 «skills.», sync-harness.md:27 «skills.», collect-layers.md:26 «copia skills.», join-text.md:26 y merge-json.md:27 «el camino de las skills.», build-agents.md:29 «skills que los agentes nombran.». F1 rojo: README.md:83, build-agents.md:79, driving-case.md:39 citan ejecución del 2026-11-28 con f0cd644. F2 rojo: driving-case.md:91 «5 · skill doble + clave repetida» y :30 «Copiar intacto … pasos 1 y 5»."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "F1: bin-t4/aquas.exe compile -root canon-compilation (11 pasos reales en product/.tmp/canon-compilation/, binario compilado del árbol en 2c9c751; salidas en product/.tmp/t4-run1.txt, t4-run2.txt, t4-run3.txt); luego comparación línea a línea de los bloques de las páginas contra esas salidas; grep -rn \"f0cd644\\|human-communication\" docs/canon-compilation",
+      "output": "Los once pasos se re-ejecutaron de verdad. Códigos: 1:0, 2:0, 3:1, 4:0, 5:2, 6:2, 7:2, 8:2, 9:0, 10:0, 11:2. Las salidas pegadas en las páginas coinciden con las reales; la única diferencia con lo anterior es la skill, que ahora sale con cabecera (name, description del atlas) y se agregó ese bloque al paso 1. Fecha y commit actualizados a 2026-11-29 y 2c9c751 en driving-case.md:39, README.md:83 y build-agents.md:79. El grep final no devuelve nada (0 coincidencias)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "F2: editar driving-case.md (etiqueta del diagrama, línea de Copiar intacto, paso 6); grep -n \"skill doble\" docs/canon-compilation/driving-case.md",
+      "output": "Sin coincidencias de «skill doble». Diagrama: «5 · clave repetida». «Copiar intacto»: ningún paso del caso; solo los archivos de una skill que no son SKILL.md. «Unir texto»: pasos 1 y 4, también las instrucciones de la skill. Paso 6: describe la skill de producto con el mismo nombre, que se une y no es error; esa skill se agregó de verdad antes de ejecutar el paso y se quitó antes del 7."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "F3: grep -c \"Copiar intacto.*atlas\" docs/canon-compilation/{choose-harnesses,sync-harness,collect-layers,join-text,merge-json,build-agents}.md",
+      "output": "choose-harnesses.md:1 sync-harness.md:1 collect-layers.md:1 join-text.md:1 merge-json.md:1 build-agents.md:1. Las seis líneas quedaron iguales a README.md:31 (archivos que no se combinan se copian; las skills unen instrucciones y reciben la cabecera del atlas de skills)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/... ; go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check ; grep -rn \"rules/human-communication\" docs | wc -l",
+      "output": "go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs (exit 0). compile -check: todas las líneas «sin cambios», exit 0. docs check: «48 páginas revisadas, 0 hallazgos», exit 0. Páginas que nombran .claude/rules/human-communication/: 0."
+    }
+  ],
+  "artifacts": [
+    "docs/canon-compilation/driving-case.md",
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/choose-harnesses.md",
+    "docs/canon-compilation/collect-layers.md",
+    "docs/canon-compilation/join-text.md",
+    "docs/canon-compilation/merge-json.md",
+    "docs/canon-compilation/sync-harness.md",
+    "product/.tmp/canon-compilation/",
+    "product/.tmp/t4-run1.txt",
+    "product/.tmp/t4-run2.txt",
+    "product/.tmp/t4-run3.txt",
+    "product/.tmp/bin-t4/aquas.exe"
+  ]
+}

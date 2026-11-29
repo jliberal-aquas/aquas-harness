@@ -4,7 +4,7 @@ sources:
   - .aquas-governance/skills/human-gate/SKILL.md
   - .aquas-governance/config/contracts/raw.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
-verified: 8f8e287
+verified: 2c9c751
 ---
 
 # Recibir mensaje

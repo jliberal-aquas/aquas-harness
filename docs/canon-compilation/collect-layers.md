@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Recolectar capas
@@ -23,7 +23,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): recibe los grupos que salen de aquí.
 - [Unir texto](join-text.md): une reglas en Markdown.
 - [Fusionar JSON](merge-json.md): fusiona configuración.
-- [Copiar intacto](compile-files.md#copiar-intacto): copia skills.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): lee a qué arneses escribir.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): escribe en `.claude/`.
@@ -40,11 +40,11 @@ Cada capa tiene hasta tres subcarpetas. A cada una la llamamos **[sección](../.
 flowchart LR
   subgraph G["Capa de gobierno · se lee primero"]
     direction TB
-    g1[/"canon/human-communication/rules.md"/] ~~~ g0[/"canon/.draft.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/greeting/SKILL.md"/]
+    g1[/"canon/communication/rules.md"/] ~~~ g0[/"canon/.draft.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/greeting/SKILL.md"/]
   end
   subgraph P["Capa de producto · se lee después"]
     direction TB
-    p1[/"canon/human-communication/rules.md"/] ~~~ p2[/"config/settings.json"/]
+    p1[/"canon/communication/rules.md"/] ~~~ p2[/"config/settings.json"/]
   end
   G ~~~ P
 ```
@@ -55,7 +55,7 @@ Tres grupos, uno por archivo de salida. Lo que cada capa trae para un mismo grup
 
 ```mermaid
 flowchart TD
-  subgraph K1["Grupo rules/human-communication/rules.md · dos aportes"]
+  subgraph K1["Grupo rules/communication/rules.md · dos aportes"]
     direction LR
     a1[/"1 · gobierno"/] --> c1[/"grupo"/]
     b1[/"2 · producto"/] --> c1
@@ -83,7 +83,7 @@ En el paso 1 del caso conductor, la salida `(governance + product)` nombra justo
 
 ## Agrupar por clave
 
-El mecanismo se llama **agrupar por clave**. Cada archivo recibe una clave: el tipo de su sección más su ruta dentro de ella. La sección `canon` da el tipo `rules`, así que `canon/human-communication/rules.md` de cualquier capa da la clave `rules/human-communication/rules.md`:
+El mecanismo se llama **agrupar por clave**. Cada archivo recibe una clave: el tipo de su sección más su ruta dentro de ella. La sección `canon` da el tipo `rules`, así que `canon/communication/rules.md` de cualquier capa da la clave `rules/communication/rules.md`:
 
 ```mermaid
 flowchart TD

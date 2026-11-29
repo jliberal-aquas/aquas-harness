@@ -1,0 +1,77 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "role": "auditor",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "AC1 y scope_in: las 18 páginas revisadas contra 23bc4e3 con el texto corregido donde ya no describe el código, siguiendo la skill capability-docs (salidas del caso conductor reales, nunca escritas a mano). AC2: go test, compile -check y docs check en verde. Alcance: solo docs/ y la carpeta need30, sin commits.",
+    "observed": "AC2 se sostiene (reejecutado: go test exit 0, compile -check exit 0, docs check «48 páginas revisadas, 0 hallazgos» exit 0). Veredicto de alcance: CUMPLE (solo cambiaron las 18 páginas de docs/, need30/, needs/30.json y el status de la fila en backlog.json; 0 archivos en tools/, .aquas-governance/ y .claude/; HEAD sigue en 2c9c751, sin commits). AC1 NO se sostiene del todo: (F1) las salidas marcadas «Ejecución real» del caso conductor se editaron a mano en varias páginas sin re-ejecutar, contra la skill capability-docs; (F2) driving-case.md quedó con el diagrama y la lista de enlaces describiendo el paso 5 anterior a 23bc4e3; (F3) seis páginas siguen diciendo que las skills van por «Copiar intacto», cuando desde 23bc4e3 SKILL.md se une y recibe cabecera; dos de ellas se declararon «solo vigencia». La parte literal de AC1 sí cumple: el desglose por página de T1 coincide con el diff (8 con contenido, 10 solo vigencia) y ninguna página nombra .claude/rules/human-communication/ ni la describe como regla vigente."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/... ; go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check",
+      "output": "go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs; test_exit=0. compile -check: 37 líneas, todas «sin cambios»; compile_exit=0. docs check: «48 páginas revisadas, 0 hallazgos»; docs_exit=0. Coincide con result-T1 y result-T2."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result result-T1.json ; idem result-T2.json",
+      "output": "válido product/work/turns/20261129-225903/need30/result-T1.json (result) exit=0; válido product/work/turns/20261129-225903/need30/result-T2.json (result) exit=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git status --short ; git diff HEAD --stat ; git diff HEAD --name-only -- tools .aquas-governance .claude | wc -l ; git rev-parse --short HEAD",
+      "output": "Modificados: las 18 páginas de docs/ (47 inserciones, 47 borrados) y product/work/backlog.json (1 línea: status pending -> in_progress de la fila del need 30). Sin seguimiento: product/work/needs/30.json y product/work/turns/20261129-225903/need30/. tools, .aquas-governance y .claude: 0 archivos. HEAD = 2c9c751 (sin commits nuevos). Alcance: CUMPLE."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- docs/ (lectura completa) contra el desglose por página de result-T1",
+      "output": "Contenido cambiado en 8: canon-compilation/README.md, build-agents.md, collect-layers.md, compile-files.md, driving-case.md, join-text.md, sync-harness.md y request-cycle/README.md. Solo la línea verified en 10: choose-harnesses.md, merge-json.md, closing-check/README.md, docs-review/README.md, efficiency/README.md, request-cycle/driving-case.md, orchestration.md, receive-message.md, refinement.md, review-and-audit.md. Las 18 con verified: 2c9c751. Coincide con lo declarado por T1."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -rnE \"human-communication\" docs GLOSSARY.md ; grep -n human-communication .aquas-governance/agents/atlas.json",
+      "output": "5 líneas, todas como skill: docs/efficiency/README.md:4, :93 («pasó de regla de .claude/rules/ a skill del human-gate»), :97; docs/request-cycle/README.md:13 y :176. atlas.json:9 confirma la skill en human-gate. Ninguna nombra .claude/rules/human-communication/."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "grep -nE \"skill doble|pasos 1 y 5|Ejecución real\" docs/canon-compilation/*.md ; grep -rn \"Copiar intacto](compile-files.md#copiar-intacto)\" docs/canon-compilation ; lectura de tools/internal/canon/skills.go",
+      "output": "driving-case.md:39 «Ejecución real: 2026-11-28 ... binario compilado del commit f0cd644» sobre salidas renombradas a mano; driving-case.md:91 «5 · skill doble + clave repetida» frente a :179 «Paso 5: una clave repetida»; driving-case.md:30 «Copiar intacto: pasos 1 y 5». Listas de enlaces: choose-harnesses.md:27 y sync-harness.md:27 «skills.», collect-layers.md:26 «copia skills.», join-text.md:26 y merge-json.md:27 «el camino de las skills.», build-agents.md:29 «skills que los agentes nombran.». skills.go (joinsLayers, addSkillHeaders): SKILL.md se une entre capas y recibe cabecera; solo los demás archivos de la skill se copian intactos. No pude re-ejecutar el caso conductor con la regla renombrada: el arnés denegó el comando que armaba los datos de prueba; queda sin reproducir."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/canon-compilation/driving-case.md",
+      "line": 39,
+      "rule": "scope_in: Seguir la skill capability-docs",
+      "observed": "La skill dice «Pegar comandos y salidas reales, sin editar. Nunca escribir una salida a mano». El ejemplo human-communication se renombró a communication dentro de bloques de salida marcados como ejecución real (rutas, líneas «escrito», «sin cambios», «desactualizado» y el comentario «Generado por aquas compile desde ...») en driving-case.md, README.md (línea 83 en adelante), build-agents.md, join-text.md y sync-harness.md, sin re-ejecutar; result-T1 lo admite («no se re-ejecutó la salida»). La página sigue afirmando ejecución real del 2026-11-28 con el binario de f0cd644, que no produjo esas salidas.",
+      "fix": "Rehacer los datos de prueba en product/.tmp/canon-compilation/ con canon/communication/rules.md, ejecutar los once pasos con el binario actual, pegar las salidas reales y actualizar fecha y commit de la ejecución en driving-case.md y README.md."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/canon-compilation/driving-case.md",
+      "line": 91,
+      "rule": "AC1",
+      "observed": "El diagrama de resultado dice «5 · skill doble + clave repetida», pero desde 23bc4e3 una skill en dos capas ya no es error y el propio texto del paso 5 es «una clave repetida» (línea 179). La línea 30 manda «Copiar intacto» a los pasos 1 y 5, que ya no copian ninguna skill intacta. La página se dio por revisada contra 23bc4e3.",
+      "fix": "Cambiar la etiqueta del paso 5 a «clave repetida» y corregir la línea 30 según lo que muestren los pasos tras re-ejecutar el caso."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/canon-compilation/choose-harnesses.md",
+      "line": 27,
+      "rule": "scope_in: corregir el texto donde ya no describa el código",
+      "observed": "La lista «Estás aquí» describe «Copiar intacto» como el camino de las skills en choose-harnesses.md:27, sync-harness.md:27, collect-layers.md:26, join-text.md:26, merge-json.md:27 y build-agents.md:29. Desde 23bc4e3 SKILL.md se une como texto y recibe la cabecera del atlas (skills.go: joinsLayers, addSkillHeaders); solo los demás archivos de la skill se copian intactos. README.md:31 ya lo dice bien. choose-harnesses.md y merge-json.md se declararon «solo vigencia».",
+      "fix": "Igualar esa línea en las seis páginas a la de README.md:31 (archivos que no se pueden combinar; las skills unen instrucciones y reciben la cabecera del atlas) y corregir en result-T1 el veredicto de las dos páginas."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261129-225903/need30/result-T3.json"
+  ]
+}

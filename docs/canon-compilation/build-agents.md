@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/compile.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Armar agentes
@@ -26,7 +26,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): deja el atlas fusionado y las directrices unidas.
 - [Unir texto](join-text.md): une las directrices de un rol si varias capas las traen.
 - [Fusionar JSON](merge-json.md): fusiona el atlas; el producto puede cambiar un solo campo.
-- [Copiar intacto](compile-files.md#copiar-intacto): skills que los agentes nombran.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): dice para qué arnés se arma.
 - [Armar agentes](build-agents.md): esta página.
 - [Sincronizar arnés](sync-harness.md): escribe lo que sale de aquí.
@@ -76,7 +76,7 @@ flowchart TD
   style o2 fill:#ffd54f,color:#000
 ```
 
-La cabecera sale del atlas y el cuerpo, de las directrices; por eso el producto cambió el esfuerzo sin tocar el `.md`. Salida real del paso 10 (2026-11-28, commit `f0cd644`):
+La cabecera sale del atlas y el cuerpo, de las directrices; por eso el producto cambió el esfuerzo sin tocar el `.md`. Salida real del paso 10 (2026-11-29, commit `2c9c751`):
 
 ```text
 > aquas compile -root canon-compilation
@@ -84,7 +84,7 @@ escrito         .claude/agents/human-gate.md  (atlas: governance + product · di
 escrito         .claude/agents/reader.md  (atlas: governance + product · directrices: governance)
 escrito         .claude/aquas/contracts/need.schema.json  (governance)
 sin cambios     .claude/aquas/settings.json
-sin cambios     .claude/rules/human-communication/rules.md
+sin cambios     .claude/rules/communication/rules.md
 escrito         .claude/settings.json  (atlas: governance + product)
 sin cambios     .claude/skills/greeting/SKILL.md
 aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo

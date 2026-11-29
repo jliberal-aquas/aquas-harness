@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Sincronizar arnés
@@ -24,7 +24,7 @@ flowchart LR
 - [Compilar archivos](compile-files.md): produce el contenido de cada archivo.
 - [Unir texto](join-text.md): reglas en Markdown.
 - [Fusionar JSON](merge-json.md): configuración.
-- [Copiar intacto](compile-files.md#copiar-intacto): skills.
+- [Copiar intacto](compile-files.md#copiar-intacto): deja pasar sin tocar los archivos que no se pueden combinar; las skills unen sus instrucciones y reciben la cabecera del [atlas](../../GLOSSARY.md) de skills.
 - [Elegir arneses](choose-harnesses.md): da las carpetas de destino.
 - [Armar agentes](build-agents.md): arma los agentes y `.claude/settings.json` desde el [atlas](../../GLOSSARY.md).
 - [Sincronizar arnés](sync-harness.md): esta página, la única que escribe en disco.
@@ -79,7 +79,7 @@ Salida real del paso 4:
 ```text
 > aquas compile -root canon-compilation
 sin cambios     .claude/aquas/settings.json
-escrito         .claude/rules/human-communication/rules.md  (governance + product)
+escrito         .claude/rules/communication/rules.md  (governance + product)
 sin cambios     .claude/skills/greeting/SKILL.md
 aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo
 código de salida: 0
@@ -120,7 +120,7 @@ Con `-check`, un archivo distinto hace que `aquas compile` salga con código 1, 
 ```text
 > aquas compile -root canon-compilation -check
 sin cambios     .claude/aquas/settings.json
-desactualizado  .claude/rules/human-communication/rules.md
+desactualizado  .claude/rules/communication/rules.md
 sin cambios     .claude/skills/greeting/SKILL.md
 el arnés está desactualizado: ejecuta aquas compile sin -check
 código de salida: 1

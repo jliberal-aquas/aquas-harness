@@ -19,7 +19,7 @@ sources:
   - .aquas-governance/skills/go-engineering/SKILL.md
   - .aquas-governance/skills/design/SKILL.md
   - .aquas-governance/skills/verify/SKILL.md
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Ciclo del pedido
@@ -173,7 +173,7 @@ Una necesidad pasa a ejecución solo cuando no queda ninguna pregunta abierta, y
 
 | Rol | Procedimiento | Modelo en el atlas | Contratos que produce |
 |---|---|---|---|
-| `human-gate` | skills `human-gate` y `grill-with-docs` | `claude-opus-5-5`, medium | `raw`, `turn`, `need`, `answer` |
+| `human-gate` | skills `human-gate`, `grill-with-docs` y `human-communication` | `claude-opus-5-5`, medium | `raw`, `turn`, `need`, `answer` |
 | `orchestrator` | skill `orchestrate` | `claude-opus-5-5`, medium | `plan`, `task`, `result` |
 | `implementer` | skills `implement` y `go-engineering` | `claude-sonnet-5-5`, medium | `result` |
 | `reviewer` | skills `review` y `go-engineering` | `claude-opus-5-5`, medium | `result` |

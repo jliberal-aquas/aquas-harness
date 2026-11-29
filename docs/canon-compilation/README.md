@@ -5,7 +5,7 @@ sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/skills.go
   - tools/internal/canon/io.go
-verified: 01a8aa0
+verified: 2c9c751
 ---
 
 # Compilación del canon
@@ -45,11 +45,11 @@ Los archivos que escribimos a mano en el [caso conductor](driving-case.md), por 
 flowchart LR
   subgraph G["Capa de gobierno · .aquas-governance"]
     direction TB
-    g1[/"canon/human-communication/rules.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/greeting/SKILL.md"/]
+    g1[/"canon/communication/rules.md"/] ~~~ g2[/"config/settings.json"/] ~~~ g3[/"skills/greeting/SKILL.md"/]
   end
   subgraph P["Capa de producto · .product-governance"]
     direction TB
-    p1[/"canon/human-communication/rules.md"/] ~~~ p2[/"config/settings.json"/]
+    p1[/"canon/communication/rules.md"/] ~~~ p2[/"config/settings.json"/]
   end
   G ~~~ P
 ```
@@ -70,9 +70,9 @@ flowchart TD
     a2[/"Gobierno<br/>central_repo: true"/] -. pierde .-> c2[/".claude/aquas/settings.json<br/>central_repo: false"/]
     b2[/"Producto<br/>central_repo: false"/] == gana ==> c2
   end
-  subgraph K3["Skill · se copia intacta, de una sola capa"]
+  subgraph K3["Skill · se unen las instrucciones y se antepone la cabecera del atlas"]
     direction LR
-    a3[/"Gobierno<br/>greeting/SKILL.md"/] --> c3[/".claude/skills/greeting/SKILL.md<br/>byte por byte"/]
+    a3[/"Gobierno<br/>greeting/SKILL.md"/] --> c3[/".claude/skills/greeting/SKILL.md<br/>cabecera + instrucciones"/]
   end
   K1 ~~~ K2 ~~~ K3
   style c1 fill:#ffd54f,color:#000
@@ -80,12 +80,12 @@ flowchart TD
   style c3 fill:#ffd54f,color:#000
 ```
 
-El producto escribe después que el gobierno; por eso, donde chocan, tiene la palabra final. Ejecución real del 2026-11-28, con el código del commit `f0cd644`:
+El producto escribe después que el gobierno; por eso, donde chocan, tiene la palabra final. Ejecución real del 2026-11-29, con el código del commit `2c9c751`:
 
 ```text
 > aquas compile -root canon-compilation
 escrito         .claude/aquas/settings.json  (governance + product)
-escrito         .claude/rules/human-communication/rules.md  (governance + product)
+escrito         .claude/rules/communication/rules.md  (governance + product)
 escrito         .claude/skills/greeting/SKILL.md  (governance)
 código de salida: 0
 ```
@@ -148,7 +148,7 @@ Cada capa aporta su parte, `aquas compile` la combina según su tipo y escribe e
 
 - **Dos capas en un orden fijo** (`ef40ebe`, 2026-11-25): el gobierno escribe primero y el producto después, para que el producto pueda agregar sin borrar lo común.
 - **Primer compilador** (`b61fb86`, 2026-11-26): escribía en una carpeta `dist/` que el `CLAUDE.md` importaba.
-- **Un destino por arnés** (`2eed916`, 2026-11-26): se eliminó `dist/` y ahora cada arnés tiene su tabla de carpetas (`harnesses` en `compile.go`). Claude Code lee `.claude/rules` por sí solo. Las skills pasaron a copiarse intactas y a ser únicas entre capas.
+- **Un destino por arnés** (`2eed916`, 2026-11-26): se eliminó `dist/` y ahora cada arnés tiene su tabla de carpetas (`harnesses` en `compile.go`). Claude Code lee `.claude/rules` por sí solo. Las skills pasaron a copiarse intactas y a ser únicas entre capas; después (`23bc4e3`, 2026-11-29) sus instrucciones se unen entre capas y la cabecera sale de `skills/atlas.json`.
 - **Nombres en inglés y comentarios en cada función** (`74eb64a`, 2026-11-26): lo exige la skill `go-engineering`. Las 15 pruebas de `compile_test.go` se renombraron.
 - **Roster de agentes** (`27a6037`, 2026-11-28): el compilador arma `.claude/agents/` y `.claude/settings.json` desde el atlas, que es la única fuente de modelo y esfuerzo. Se exige el ID exacto del modelo para que ningún agente lo adivine.
 - **Un solo binario `aquas`** (`e898626`, 2026-11-28): `canonc` pasó a ser `aquas compile`, junto con `aquas docs check` y `aquas validate`, para no repetir nombres de herramientas.

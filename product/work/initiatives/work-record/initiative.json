@@ -1,0 +1,4 @@
+{
+  "goal": "Separar el registro de trabajo de cada repositorio (backlog, archivo del backlog, turns, needs, initiatives y temporales) del producto: vive en .aquas-work/ en la raíz, con la misma ruta en el repositorio central y en las instancias, la instalación no lo copia, y product/ queda solo para la aplicación.",
+  "capability": "docs/work-record/README.md"
+}
