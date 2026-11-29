@@ -162,5 +162,32 @@
     "paths": [
       "product/work/turns/20261129-222159/turn.json"
     ]
+  },
+  {
+    "id": 23,
+    "type": "inbox",
+    "initiative": "",
+    "feature": "",
+    "slice": "",
+    "created_at": "2026-11-29T22:16:48Z",
+    "priority": 1,
+    "status": "done",
+    "paths": [
+      "product/work/turns/20261129-213532/turn.json"
+    ]
+  },
+  {
+    "id": 17,
+    "type": "bug",
+    "initiative": "closing-check",
+    "feature": "closing-check",
+    "slice": "S1",
+    "created_at": "2026-11-29T20:10:50Z",
+    "priority": 1,
+    "status": "done",
+    "paths": [
+      "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "product/work/turns/20261129-151958/turn.json"
+    ]
   }
 ]

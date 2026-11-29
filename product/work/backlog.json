@@ -99,21 +99,6 @@
     "pause_reason": "bug 17"
   },
   {
-    "id": 17,
-    "type": "bug",
-    "initiative": "closing-check",
-    "feature": "closing-check",
-    "slice": "S1",
-    "created_at": "2026-11-29T20:10:50Z",
-    "priority": 1,
-    "status": "paused",
-    "paths": [
-      "product/work/initiatives/closing-check/features/closing-check/feature.json",
-      "product/work/turns/20261129-151958/turn.json"
-    ],
-    "pause_reason": "prioridad: efficiency primero"
-  },
-  {
     "id": 19,
     "type": "inbox",
     "initiative": "",
@@ -156,16 +141,86 @@
     "pause_reason": "prioridad del humano 2026-11-29: tools por rol primero"
   },
   {
-    "id": 23,
+    "id": 25,
     "type": "inbox",
     "initiative": "",
     "feature": "",
     "slice": "",
-    "created_at": "2026-11-29T22:16:48Z",
+    "created_at": "2026-11-29T22:48:19Z",
     "priority": 1,
-    "status": "in_progress",
+    "status": "pending",
     "paths": [
+      "product/work/turns/20261129-224818/turn.json"
+    ]
+  },
+  {
+    "id": 26,
+    "type": "slice",
+    "initiative": "deterministic-gate",
+    "feature": "turn-gate",
+    "slice": "S1",
+    "created_at": "2026-11-29T22:50:35Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
       "product/work/turns/20261129-213532/turn.json"
+    ]
+  },
+  {
+    "id": 27,
+    "type": "slice",
+    "initiative": "deterministic-gate",
+    "feature": "turn-gate",
+    "slice": "S2",
+    "created_at": "2026-11-29T22:50:35Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+      "product/work/turns/20261129-213532/turn.json"
+    ]
+  },
+  {
+    "id": 28,
+    "type": "slice",
+    "initiative": "deterministic-gate",
+    "feature": "turn-gate",
+    "slice": "S3",
+    "created_at": "2026-11-29T22:50:36Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+      "product/work/turns/20261129-213532/turn.json"
+    ]
+  },
+  {
+    "id": 29,
+    "type": "slice",
+    "initiative": "deterministic-gate",
+    "feature": "turn-gate",
+    "slice": "S4",
+    "created_at": "2026-11-29T22:50:36Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+      "product/work/turns/20261129-213532/turn.json"
+    ]
+  },
+  {
+    "id": 30,
+    "type": "bug",
+    "initiative": "efficiency",
+    "feature": "efficiency",
+    "slice": "S3",
+    "created_at": "2026-11-29T22:59:04Z",
+    "priority": 1,
+    "status": "pending",
+    "paths": [
+      "product/work/initiatives/efficiency/features/efficiency/feature.json",
+      "product/work/turns/20261129-225903/turn.json"
     ]
   }
 ]

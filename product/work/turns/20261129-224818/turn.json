@@ -1,0 +1,10 @@
+{
+  "turn_id": "20261129-224818",
+  "status": "refining",
+  "classification": [
+    {"kind": "question", "summary": "Estado del diseño del architect de turn-gate y si se modificó la documentación."},
+    {"kind": "need", "summary": "El chequeo de cierre del orchestrator debe exigir la documentación (aquas docs check y la página de la capacidad al día); hoy no la exige y la sección Checklist de cierre no existe en .aquas-governance."}
+  ],
+  "refinement": [],
+  "response": "Diseño de turn-gate terminado y presentado para aprobación; docs/ sin cambios; la documentación no está en el chequeo de cierre del orchestrator y la necesidad queda en el inbox sin refinar."
+}
