@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "id": "T9",
+  "role": "implementer",
+  "goal": "Need 17 (bug del slice S1 de closing-check): corrige solo el hallazgo hard F1 de result-T6.json. backlog.OpenType (tools/internal/backlog/io.go) no tiene prueba propia en su paquete. Agrega en tools/internal/backlog/io_test.go una prueba en tabla: una fila slice y una inbox devuelven su tipo; un id inexistente devuelve un error con errors.Is(err, errNotFound). Comprueba el rojo de forma real (p. ej. romper temporalmente OpenType para que devuelva un tipo fijo, ver la prueba fallar por el criterio y restaurar) y luego el verde. Los hallazgos judgement F2 a F5 no se tocan. Corre go vet ./tools/... y go test -count=1 ./tools/.... No toques docs/ ni .claude/, no commitees. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T9.json.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC5"
+  ],
+  "depends_on": [
+    "T6"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-151958/need17/result-T6.json",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/io_test.go"
+  ]
+}

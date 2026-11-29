@@ -1,0 +1,99 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "reviewer",
+  "task_id": "T6",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (backlog.OpenType no tiene prueba propia en el paquete backlog). Además 4 judgement: F2, F3, F4, F5."
+  },
+  "artifacts": [
+    "tools/internal/backlog/io.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista 9 archivos (entre ellos cmd/aquas/main_test.go). Causa VERIFICADA: core.autocrlf=true deja CRLF en la copia de trabajo (file: 'with CRLF line terminators'). Lo commiteado está formateado: git show 01a8aa0:<f> | gofmt -l | wc -l = 0 para io.go, main.go y main_test.go. No es hallazgo del delta."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida, rc=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok cmd/aquas 1.522s; ok adapter 0.253s; ok backlog 0.427s; ok canon 1.242s; ok closing 1.738s; ok contract 0.405s; ok docs 0.861s; rc=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -count=1 -v ./cmd/aquas -run 'TestBacklogDoneRequiresSeal|TestBacklogFlow'",
+      "output": "--- PASS: TestBacklogFlow (0.26s); --- PASS: TestBacklogDoneRequiresSeal (0.28s); ok aquas-tools/tools/cmd/aquas 0.774s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o ../product/.tmp/t6bin/ ./cmd/...",
+      "output": "sin errores, rc=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -rn OpenType --include=*.go tools",
+      "output": "Solo cmd/aquas/main.go:340 (uso) e internal/backlog/io.go:203-204 (definición). Ninguna prueba en internal/backlog/*_test.go; Add, Start, Done, Cancel y Next sí tienen casos directos en io_test.go."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/io.go",
+      "line": 204,
+      "rule": "go-engineering · Pruebas: toda función con lógica tiene prueba en _test.go del mismo paquete",
+      "observed": "func OpenType(...) (string, error) con rama 'if !ok { return \"\", errNotFound }'; solo se prueba de forma indirecta desde cmd/aquas. io_test.go prueba directo Add, Start, Done, Cancel y Next, pero no OpenType.",
+      "fix": "Agregar en tools/internal/backlog/io_test.go una prueba en tabla de OpenType: fila abierta devuelve su Type (slice, inbox) y un id inexistente o archivado devuelve error con errors.Is(err, errNotFound)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 345,
+      "rule": "Olor: Primitive Obsession",
+      "observed": "if typ != \"inbox\" { ... } repite a mano el literal que backlog ya define como constante no exportada typeInbox (backlog.go:30). Si el tipo cambia de nombre, main.go no se entera.",
+      "fix": "Que el paquete backlog decida: por ejemplo exportar la constante (backlog.TypeInbox) o devolver un bool desde backlog (la fila pasa por el orchestrator) en vez de que main compare un string."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 219,
+      "rule": "Prioridad 3 de go-engineering: consistente con el código que ya existe",
+      "observed": "return \"\", errNotFound — las otras cuatro salidas del mismo error en backlog.go (líneas 149, 175, 199, 233) lo envuelven con el id: fmt.Errorf(\"%w: %d\", errNotFound, id). Aquí el mensaje al humano pierde el id.",
+      "fix": "return \"\", fmt.Errorf(\"%w: %d\", errNotFound, id)"
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 205,
+      "rule": "Olor: Duplicated Code",
+      "observed": "OpenType repite línea a línea el arranque de Next (ctx.Err, os.OpenRoot, defer root.Close, load) para solo leer.",
+      "fix": "Extraer un ayudante de lectura (p. ej. read(ctx, rootPath, schemas) (*state, error)) y llamarlo desde Next y OpenType."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 329,
+      "rule": "go-engineering · Documentación: el comentario dice qué hace la función",
+      "observed": "El comentario de TestBacklogDoneRequiresSeal describe sin sello, hash distinto y con sello, pero no el caso inbox agregado al final, que además arma otra raíz propia.",
+      "fix": "Mencionar el caso inbox en el comentario o moverlo a su propia prueba (TestBacklogDoneInboxSkipsSeal)."
+    }
+  ]
+}

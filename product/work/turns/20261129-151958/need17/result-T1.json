@@ -1,12 +1,31 @@
 {
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
   "role": "architect",
   "task_id": "T1",
   "status": "done",
-  "artifacts": ["product/work/turns/20261129-151958/need17/design-T1.md"],
+  "artifacts": [
+    "product/work/turns/20261129-151958/need17/design-T1.md"
+  ],
   "evidence": [
-    {"criterion_id": "AC2", "command": "WebFetch https://code.claude.com/docs/en/hooks (onFailure y códigos de salida de SubagentStop)", "output": "onFailure no tiene efecto en Stop ni SubagentStop («Claude can't repair a hook that won't run»); un exit distinto de 0 y 2 es error no bloqueante. Por eso el diseño registra la prueba positiva: sello product/work/turns/<turn-id>/need<id>/closing-check.json con el sha256 de result.json, escrito por aquas hook solo con veredicto limpio, y closing.VerifySeal en runBacklog (acción done) de tools/cmd/aquas/main.go, que sale con 1 sin sello o con hash distinto; casos TestVerdictDirOnlyWhenClean, TestHookWritesSeal y TestBacklogDoneRequiresSeal con fallo y paso."},
-    {"criterion_id": "AC2", "command": "sed -n 19,40p .aquas-governance/skills/human-gate/SKILL.md; grep -n 'func Done' tools/internal/backlog/io.go", "output": "Paso 9 del human-gate: con result done corre aquas backlog done <id>; el need vive en product/work/needs/<id>.json con turn_path, así que done es el punto donde un chequeo por código ve si el hook corrió. tools/internal/backlog no cambia."},
-    {"criterion_id": "AC4", "command": "ls -R product/work/turns/20261129-151958 product/work/turns/20261129-171630", "output": "Conviven tres formas: archivos sueltos (plan.json, result-T1..T14.json, result.json), subcarpetas need16/ y need17/, y sufijos plan-need2.json y result-need2.json. Se fija una: product/work/turns/<turn-id>/need<id>/ con plan.json, task-T<n>.json, result-T<n>.json y result.json."},
-    {"criterion_id": "AC4", "command": "grep -n resultRef tools/internal/closing/closing.go; grep -n result .aquas-governance/agents/orchestrator.md .aquas-governance/skills/orchestrate/SKILL.md", "output": "La regex actual de resultRef solo acepta product/work/turns/<turn-id>/result.json o result-T<n>.json y no reconoce need16/result.json. La nueva, literal en design-T1.md, exige el segmento need[0-9]+/ y solo result.json. Textos exactos para orchestrator.md (línea 13) y la skill orchestrate (pasos 2, 3 y 7) en design-T1.md; prueba TestResultRefNeedFolder."}
+    {
+      "criterion_id": "AC2",
+      "command": "WebFetch https://code.claude.com/docs/en/hooks (onFailure y códigos de salida de SubagentStop)",
+      "output": "onFailure no tiene efecto en Stop ni SubagentStop («Claude can't repair a hook that won't run»); un exit distinto de 0 y 2 es error no bloqueante. Por eso el diseño registra la prueba positiva: sello product/work/turns/<turn-id>/need<id>/closing-check.json con el sha256 de result.json, escrito por aquas hook solo con veredicto limpio, y closing.VerifySeal en runBacklog (acción done) de tools/cmd/aquas/main.go, que sale con 1 sin sello o con hash distinto; casos TestVerdictDirOnlyWhenClean, TestHookWritesSeal y TestBacklogDoneRequiresSeal con fallo y paso."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "sed -n 19,40p .aquas-governance/skills/human-gate/SKILL.md; grep -n 'func Done' tools/internal/backlog/io.go",
+      "output": "Paso 9 del human-gate: con result done corre aquas backlog done <id>; el need vive en product/work/needs/<id>.json con turn_path, así que done es el punto donde un chequeo por código ve si el hook corrió. tools/internal/backlog no cambia."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "ls -R product/work/turns/20261129-151958 product/work/turns/20261129-171630",
+      "output": "Conviven tres formas: archivos sueltos (plan.json, result-T1..T14.json, result.json), subcarpetas need16/ y need17/, y sufijos plan-need2.json y result-need2.json. Se fija una: product/work/turns/<turn-id>/need<id>/ con plan.json, task-T<n>.json, result-T<n>.json y result.json."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -n resultRef tools/internal/closing/closing.go; grep -n result .aquas-governance/agents/orchestrator.md .aquas-governance/skills/orchestrate/SKILL.md",
+      "output": "La regex actual de resultRef solo acepta product/work/turns/<turn-id>/result.json o result-T<n>.json y no reconoce need16/result.json. La nueva, literal en design-T1.md, exige el segmento need[0-9]+/ y solo result.json. Textos exactos para orchestrator.md (línea 13) y la skill orchestrate (pasos 2, 3 y 7) en design-T1.md; prueba TestResultRefNeedFolder."
+    }
   ]
 }

@@ -143,3 +143,44 @@ func TestLoadRejectsDuplicateFeature(t *testing.T) {
 		t.Errorf("Next = %v, want errDuplicateFeature", err)
 	}
 }
+
+// TestOpenType comprueba que OpenType devuelve el tipo de la fila abierta y errNotFound si no existe.
+func TestOpenType(t *testing.T) {
+	schemas := canonSchemas(t)
+	root := t.TempDir()
+	writeFeature(t, root, "users", "users-read", goodFeature)
+	ctx := context.Background()
+	rows := []Item{
+		{Type: typeSlice, Initiative: "users", Feature: "users-read", Slice: "S1", Priority: 1, Paths: []string{"t.json"}},
+		{Type: typeInbox, Priority: 2, Paths: []string{"i.md"}},
+	}
+	for _, it := range rows {
+		if _, err := Add(ctx, root, schemas, it, "2026-11-29T03:10:00Z"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tests := []struct {
+		name    string
+		id      int
+		want    string
+		wantErr error
+	}{
+		{"slice", 1, typeSlice, nil},
+		{"inbox", 2, typeInbox, nil},
+		{"id inexistente", 99, "", errNotFound},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := OpenType(ctx, root, schemas, tt.id)
+			if tt.wantErr != nil {
+				if !errors.Is(err, tt.wantErr) {
+					t.Errorf("OpenType(%d) error = %v, want %v", tt.id, err, tt.wantErr)
+				}
+				return
+			}
+			if err != nil || got != tt.want {
+				t.Errorf("OpenType(%d) = %q, %v, want %q", tt.id, got, err, tt.want)
+			}
+		})
+	}
+}
