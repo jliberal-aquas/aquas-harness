@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 2c9c751
+verified: 5622ce0
 ---
 
 # Elegir arneses

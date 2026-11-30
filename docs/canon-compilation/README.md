@@ -5,7 +5,7 @@ sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/skills.go
   - tools/internal/canon/io.go
-verified: d9690f4
+verified: 5622ce0
 ---
 
 # Compilación del canon
