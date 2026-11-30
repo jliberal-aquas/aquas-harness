@@ -1,0 +1,10 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "b",
+      "note": "El humano autorizó el commit del tramo; la vigencia de docs se actualizó a ese commit. Corre aquas docs check y cierra en done si sale con 0."
+    }
+  ]
+}

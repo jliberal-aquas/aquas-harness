@@ -77,6 +77,7 @@ var (
 	errOutOfOrder       = fmt.Errorf("%w: no es el siguiente ítem del backlog", ErrRejected)
 	errNotPausable      = fmt.Errorf("%w: un inbox o un bug no se pausa", ErrRejected)
 	errNotInProgress    = fmt.Errorf("%w: la fila no está en curso", ErrRejected)
+	errNotReorderable   = fmt.Errorf("%w: reorder exige dos filas distintas de la misma initiative y del mismo tipo, y ninguna inbox", ErrRejected)
 	errNotAddable       = fmt.Errorf("%w: add solo agrega slice, bug e inbox", ErrRejected)
 	errBugNeedsTurn     = fmt.Errorf("%w: un bug exige -turn con el turno donde se vio el error", ErrRejected)
 	errInboxNeedsTurn   = fmt.Errorf("%w: un inbox exige -turn con el turno donde llegó la necesidad", ErrRejected)
@@ -272,4 +273,26 @@ func (s *state) newID() int {
 		m = max(m, it.ID)
 	}
 	return m + 1
+}
+
+// reorder mueve la línea id justo antes de la línea before. Exige dos filas abiertas
+// distintas, de la misma initiative y del mismo tipo, y que ninguna sea inbox.
+func (s *state) reorder(id, before int) error {
+	i, ok := s.find(id)
+	if !ok {
+		return fmt.Errorf("%w: %d", errNotFound, id)
+	}
+	j, ok := s.find(before)
+	if !ok {
+		return fmt.Errorf("%w: %d", errNotFound, before)
+	}
+	a, b := s.open[i], s.open[j]
+	if i == j || a.Type == typeInbox || a.Type != b.Type || a.Initiative != b.Initiative {
+		return fmt.Errorf("%w: %d antes de %d", errNotReorderable, id, before)
+	}
+	s.open = slices.Delete(s.open, i, i+1)
+	j, _ = s.find(before)
+	a.UpdatedAt = s.stamp()
+	s.open = slices.Insert(s.open, j, a)
+	return nil
 }

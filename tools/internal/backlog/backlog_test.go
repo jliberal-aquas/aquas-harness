@@ -392,3 +392,72 @@ func TestCancelAndNotFound(t *testing.T) {
 		t.Errorf("done(1) archivada = %v, want errNotFound", err)
 	}
 }
+
+// TestReorderWithinInitiative comprueba que reorder deja id justo antes de before,
+// que next y priority reflejan el orden y que solo la fila movida cambia su updated_at.
+func TestReorderWithinInitiative(t *testing.T) {
+	old := stampOf(-time.Hour)
+	mk := func(id int) Item {
+		it := row(id, typeSlice, "a", statusPending)
+		it.CreatedAt, it.UpdatedAt = old, old
+		return it
+	}
+	s := newState([]Item{mk(1), mk(2), mk(3), mk(4)}, map[string][]string{"a": nil})
+	if err := s.reorder(3, 1); err != nil {
+		t.Fatal(err)
+	}
+	s.sortAndNumber()
+	if got, want := ids(s.open), []int{3, 1, 2, 4}; !slices.Equal(got, want) {
+		t.Errorf("reorder(3, 1): orden %v, want %v", got, want)
+	}
+	for i, it := range s.open {
+		wantUpdated := old
+		if it.ID == 3 {
+			wantUpdated = stampOf(0)
+		}
+		if it.Priority != i+1 || it.UpdatedAt != wantUpdated {
+			t.Errorf("fila %d priority=%d updated_at=%s, want %d y %s", it.ID, it.Priority, it.UpdatedAt, i+1, wantUpdated)
+		}
+	}
+	nx, ok, err := s.next()
+	if err != nil || !ok || nx.ID != 3 {
+		t.Errorf("next() = %d, %v, %v; want 3", nx.ID, ok, err)
+	}
+	if err := s.reorder(3, 4); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := ids(s.open), []int{1, 2, 3, 4}; !slices.Equal(got, want) {
+		t.Errorf("reorder(3, 4): orden %v, want %v", got, want)
+	}
+}
+
+// TestReorderRejectsAcrossInitiativesTypesAndInbox comprueba que reorder rechaza y no cambia nada.
+func TestReorderRejectsAcrossInitiativesTypesAndInbox(t *testing.T) {
+	other := row(2, typeSlice, "b", statusPending)
+	other.Initiative = "j"
+	tests := []struct {
+		name       string
+		open       []Item
+		id, before int
+	}{
+		{"initiatives distintas", []Item{row(1, typeSlice, "a", statusPending), other}, 1, 2},
+		{"tipos distintos", []Item{row(1, typeSlice, "a", statusPending), row(2, typeBug, "a", statusPending)}, 1, 2},
+		{"inbox", []Item{row(1, typeInbox, "", statusPending), row(2, typeInbox, "", statusPending)}, 2, 1},
+		{"id no abierto", []Item{row(1, typeSlice, "a", statusPending), row(2, typeSlice, "a", statusPending)}, 9, 1},
+		{"before no abierto", []Item{row(1, typeSlice, "a", statusPending), row(2, typeSlice, "a", statusPending)}, 1, 9},
+		{"mismo id", []Item{row(1, typeSlice, "a", statusPending), row(2, typeSlice, "a", statusPending)}, 1, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := newState(tt.open, map[string][]string{"a": nil, "b": nil})
+			before := slices.Clone(tt.open)
+			err := s.reorder(tt.id, tt.before)
+			if !errors.Is(err, ErrRejected) {
+				t.Errorf("reorder(%d, %d) = %v, want ErrRejected", tt.id, tt.before, err)
+			}
+			if !slices.Equal(s.open, before) {
+				t.Errorf("reorder(%d, %d) cambió las filas: %v", tt.id, tt.before, s.open)
+			}
+		})
+	}
+}

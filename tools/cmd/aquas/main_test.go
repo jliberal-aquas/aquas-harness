@@ -774,3 +774,75 @@ func TestHookPreToolUseD6SubagentTranscript(t *testing.T) {
 		t.Errorf("push solo de la sesión principal: exit %d, stdout %q; no debe negar por D6", code, out)
 	}
 }
+
+// TestBacklogReorderCommand comprueba aquas backlog reorder: mueve la línea, renumera priority,
+// y con otra initiative sale con 1 sin escribir.
+func TestBacklogReorderCommand(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	for _, ini := range []string{"u", "v"} {
+		fdir := filepath.Join(root, "product", "work", "initiatives", ini, "features", "f"+ini)
+		if err := os.MkdirAll(fdir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S2","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S3","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+		if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	steps := []struct {
+		args []string
+		code int
+	}{
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "fu", "-slice", "S1"}, 0},
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "fu", "-slice", "S2"}, 0},
+		{[]string{"add", "-type", "slice", "-initiative", "v", "-feature", "fv", "-slice", "S1"}, 0},
+	}
+	runCmd := func(args ...string) (int, string, string) {
+		var out, errOut bytes.Buffer
+		code := run(append([]string{"backlog", args[0], "-root", root}, args[1:]...), strings.NewReader(""), &out, &errOut)
+		return code, out.String(), errOut.String()
+	}
+	for _, c := range steps {
+		if code, out, errOut := runCmd(c.args...); code != c.code {
+			t.Fatalf("%v: got %d\nstdout: %s\nstderr: %s", c.args, code, out, errOut)
+		}
+	}
+	backlogPath := filepath.Join(root, "product", "work", "backlog.json")
+	// Entre initiatives: sale con 1 y el archivo queda igual.
+	beforeData, err := os.ReadFile(backlogPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errOut := runCmd("reorder", "-before", "1", "3"); code != 1 || !strings.Contains(errOut, "rechazado") {
+		t.Errorf("reorder entre initiatives: code=%d stderr=%q, want 1 y rechazado", code, errOut)
+	}
+	afterData, err := os.ReadFile(backlogPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(beforeData, afterData) {
+		t.Errorf("un reorder rechazado escribió backlog.json:\n%s\nantes:\n%s", afterData, beforeData)
+	}
+	// Dentro de la initiative: la fila 2 queda antes de la 1.
+	if code, out, errOut := runCmd("reorder", "-before", "1", "2"); code != 0 || !strings.Contains(out, "fila 2 antes de la fila 1") {
+		t.Fatalf("reorder: code=%d stdout=%q stderr=%q", code, out, errOut)
+	}
+	data, err := os.ReadFile(backlogPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []struct {
+		ID       int `json:"id"`
+		Priority int `json:"priority"`
+	}
+	if err := json.Unmarshal(data, &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 3 || rows[0].ID != 2 || rows[1].ID != 1 || rows[2].ID != 3 || rows[0].Priority != 1 || rows[1].Priority != 2 || rows[2].Priority != 3 {
+		t.Errorf("filas tras reorder = %+v, want ids 2,1,3 con priority 1,2,3", rows)
+	}
+	if code, out, _ := runCmd("next"); code != 0 || !strings.Contains(out, `"id": 2`) {
+		t.Errorf("next tras reorder: code=%d stdout=%q, want fila 2", code, out)
+	}
+}

@@ -1,0 +1,58 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S4 de turn-gate: aquas backlog reorder -before <id2> <id>. En tools/internal/backlog/backlog.go la función pura reorder(id, before) y en io.go Reorder, que mueve la línea id justo antes de id2 solo si ambas filas están abiertas, son de la misma initiative y del mismo tipo y ninguna es inbox; next refleja el nuevo orden, priority queda renumerada y solo la fila movida cambia su updated_at (AC1). Si no se cumple, sale con 1 y no escribe (AC2). Subcomando en tools/cmd/aquas/main.go. Pruebas TestReorderWithinInitiative y TestReorderRejectsAcrossInitiativesTypesAndInbox en tools/internal/backlog/backlog_test.go y TestBacklogReorderCommand en tools/cmd/aquas/main_test.go: escríbelas primero, muéstralas en rojo por aserción y luego en verde. Documenta el comando en .aquas-governance/skills/human-gate/SKILL.md y corre go run ./tools/cmd/aquas compile; amplía docs/deterministic-gate/ con reorder. AC3: muestra salidas de go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (los avisos 'desactualizada (sin commit)' se resuelven con el commit del humano; clasifícalos). Restricciones: un comando por archivo, nada de ciclos for sobre archivos; toda ruta que contenga 'D:/Sillicon Saint' va entre comillas dobles (una prueba anterior creó por error una carpeta Saint/ al partir una ruta sin comillas); temporales solo en product/.tmp/; no hacer commit; no tocar tools/bin/ ni product/work/backlog.json real (pruebas con raíces temporales). Fuera de alcance: reordenar entre initiatives, tipos o inbox, y cambiar el orden por tipo de next.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3"],
+      "inputs": [
+        "product/work/needs/101.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Verificar el slice S4 (aquas backlog reorder) contra AC1-AC3: corre las pruebas de S4 en feature.json y los comandos de AC3 (go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check; los avisos 'desactualizada (sin commit)' cuentan como cumplidos si no hay hallazgos de otro tipo). Confirma que el rojo es real anulando la lógica de reorder en una copia dentro de product/.tmp/ y viendo fallar las pruebas por aserción. Reproduce AC1 y AC2 de punta a punta con aquas backlog reorder sobre una raíz temporal en product/.tmp/ (nunca el product/work/backlog.json real), comprobando código de salida 1 y archivo intacto en los rechazos. Toda ruta que contenga 'D:/Sillicon Saint' va entre comillas dobles; un comando por archivo; borra tus temporales al terminar y confirma con git status que no queda ninguna carpeta Saint/ ni basura fuera de product/.tmp/. No modifiques código, no hagas commit, no toques tools/bin/.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3"],
+      "inputs": [
+        "product/work/needs/101.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need101/result-T1.json"
+      ],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar contra los estándares del arnés el código Go del slice S4 sin commit: reorder y Reorder en tools/internal/backlog/backlog.go e io.go, sus pruebas en backlog_test.go, y el subcomando backlog reorder con su prueba en tools/cmd/aquas/main.go y main_test.go. Hallazgos con eje standards o spec y severidad hard o judgement. No modifiques código.",
+      "acceptance_criteria": ["AC3"],
+      "inputs": [
+        "product/work/needs/101.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need101/result-T1.json"
+      ],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar los result de este need en product/work/turns/20261129-213532/need101/ (result-T1 implementer, result-T2 qa, result-T3 reviewer): cada criterio AC1-AC3 con evidencia real que lo prueba, y nada fuera del scope_in ni dentro del scope_out del need (git status y git diff). Cambios previos ajenos a este need en el árbol: product/work/backlog.json, product/work/turns/20261129-213532/raw.json (no lo leas), product/work/needs/101.json, tools/bin/ y la carpeta product/work/turns/20261129-213532/need101/. Comprueba que no existe una carpeta Saint/ en la raíz. Emite un veredicto de alcance explícito.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3"],
+      "inputs": [
+        "product/work/needs/101.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need101/result-T1.json",
+        "product/work/turns/20261129-213532/need101/result-T2.json",
+        "product/work/turns/20261129-213532/need101/result-T3.json"
+      ],
+      "depends_on": ["T2", "T3"]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // Uso:
 //
 //	aquas compile [-root carpeta] [-check]   compila el canon en cada arnés declarado
-//	aquas backlog <acción> [-root carpeta]   opera el backlog: add, next, start, pause, cancel, done
+//	aquas backlog <acción> [-root carpeta]   opera el backlog: add, next, start, pause, reorder, cancel, done
 //	aquas turn [-root carpeta] [-to-current] registra un turno (sobre por stdin) y devuelve el backlog y el siguiente ítem
 //	aquas docs check [-root carpeta]         revisa la documentación de capacidades en docs/
 //	aquas validate [-root carpeta] <tipo> <archivo>
@@ -44,6 +44,7 @@ const usage = `uso:
   aquas backlog next [-root carpeta]
   aquas backlog start [-root carpeta] <id>
   aquas backlog pause [-root carpeta] <id>
+  aquas backlog reorder [-root carpeta] -before <id2> <id>
   aquas backlog cancel [-root carpeta] <id>
   aquas backlog done [-root carpeta] <id>
   aquas turn [-root carpeta] [-to-current]   (el sobre {"message", "turn"} entra por stdin)
@@ -263,6 +264,7 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	root := fs.String("root", ".", "carpeta raíz del repositorio (de ahí salen los schemas y product/work/)")
 	var it backlog.Item
+	var before int
 	switch action {
 	case "add":
 		fs.StringVar(&it.Type, "type", "", "tipo de fila: slice, bug o inbox")
@@ -270,6 +272,8 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 		fs.StringVar(&it.Feature, "feature", "", "id de la feature")
 		fs.StringVar(&it.Slice, "slice", "", "id del slice (S1, S2...)")
 		fs.StringVar(&it.Turn, "turn", "", "turn_id del turno donde se vio el error (bug e inbox)")
+	case "reorder":
+		fs.IntVar(&before, "before", 0, "id de la fila antes de la cual queda la fila")
 	case "next", "start", "pause", "cancel", "done":
 	default:
 		fmt.Fprintf(stderr, "acción de backlog desconocida %q\n%s\n", action, usage)
@@ -300,7 +304,7 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
-	if err := runBacklog(context.Background(), action, *root, schemas, it, id, stdout); err != nil {
+	if err := runBacklog(context.Background(), action, *root, schemas, it, id, before, stdout); err != nil {
 		if errors.Is(err, backlog.ErrRejected) {
 			fmt.Fprintln(stderr, err) // el texto del error ya empieza con «rechazado:»
 			return 1
@@ -312,7 +316,7 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 }
 
 // runBacklog aplica la acción en el paquete backlog y escribe el resultado en stdout.
-func runBacklog(ctx context.Context, action, root string, schemas map[string][]byte, it backlog.Item, id int, stdout io.Writer) error {
+func runBacklog(ctx context.Context, action, root string, schemas map[string][]byte, it backlog.Item, id, before int, stdout io.Writer) error {
 	switch action {
 	case "add":
 		added, err := backlog.Add(ctx, root, schemas, it)
@@ -344,6 +348,11 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 			return err
 		}
 		fmt.Fprintf(stdout, "fila %d en pausa\n", id)
+	case "reorder":
+		if err := backlog.Reorder(ctx, root, schemas, id, before); err != nil {
+			return err
+		}
+		fmt.Fprintf(stdout, "fila %d antes de la fila %d\n", id, before)
 	case "cancel":
 		if err := backlog.Cancel(ctx, root, schemas, id); err != nil {
 			return err

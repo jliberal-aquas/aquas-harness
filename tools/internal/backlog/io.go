@@ -259,6 +259,11 @@ func Done(ctx context.Context, rootPath string, schemas map[string][]byte, id in
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.done(id) })
 }
 
+// Reorder deja la fila id justo antes de la fila before; no escribe si alguna regla falla.
+func Reorder(ctx context.Context, rootPath string, schemas map[string][]byte, id, before int) error {
+	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.reorder(id, before) })
+}
+
 // marshalRows escribe el arreglo JSON con una fila por línea, para que el orden
 // de las líneas sea la prioridad y el diff de git muestre una fila por cambio.
 func marshalRows(rows []Item) ([]byte, error) {

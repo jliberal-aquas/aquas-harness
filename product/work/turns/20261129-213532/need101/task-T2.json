@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar el slice S4 (aquas backlog reorder) contra AC1-AC3: corre las pruebas de S4 en feature.json y los comandos de AC3 (go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check; los avisos 'desactualizada (sin commit)' cuentan como cumplidos si no hay hallazgos de otro tipo). Confirma que el rojo es real anulando la lógica de reorder en una copia dentro de product/.tmp/ y viendo fallar las pruebas por aserción. Reproduce AC1 y AC2 de punta a punta con aquas backlog reorder sobre una raíz temporal en product/.tmp/ (nunca el product/work/backlog.json real), comprobando código de salida 1 y archivo intacto en los rechazos. Toda ruta que contenga 'D:/Sillicon Saint' va entre comillas dobles; un comando por archivo; borra tus temporales al terminar y confirma con git status que no queda ninguna carpeta Saint/ ni basura fuera de product/.tmp/. No modifiques código, no hagas commit, no toques tools/bin/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/101.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need101/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

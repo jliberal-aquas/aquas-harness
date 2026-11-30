@@ -1,0 +1,60 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    "tools/internal/backlog/backlog.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/backlog_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".claude/skills/human-gate/SKILL.md",
+    "docs/deterministic-gate/README.md",
+    "product/work/turns/20261129-213532/need101/plan.json",
+    "product/work/turns/20261129-213532/need101/result-T1.json",
+    "product/work/turns/20261129-213532/need101/result-T2.json",
+    "product/work/turns/20261129-213532/need101/result-T3.json",
+    "product/work/turns/20261129-213532/need101/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas -run Reorder -v (auditor T4) y e2e de qa T2 sobre raíz temporal",
+      "output": "TestReorderWithinInitiative PASS, TestBacklogReorderCommand PASS; e2e: reorder -before 1 2 sale 0, fila 2 queda antes de la 1, priority renumerada 1..5, solo la fila 2 cambia updated_at, next devuelve 2. Rojo real: con reorder anulado, 'reorder(3, 1): orden [1 2 3 4], want [3 1 2 4]'."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "TestReorderRejectsAcrossInitiativesTypesAndInbox y e2e de qa T2 con sha256 del backlog.json",
+      "output": "6 subpruebas PASS; e2e sale 1 y backlog.json idéntico (sha256) con otra initiative, tipos distintos, inbox como id y como before, id inexistente, mismo id y fila cancelada. Rojo real: con reorder anulado, '<nil>, want ErrRejected'."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet sin salida; test 8 paquetes ok; compile -check exit 0; docs check exit 1: '50 páginas revisadas, 27 hallazgos', los 27 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit: M ...)' sobre main.go, backlog.go, human-gate SKILL.md e io.go; ningún hallazgo de otra clase. El auditor lo marca hard F1 (spec, AC3)."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Das por cumplida la parte 'aquas docs check pasa' de AC3 aunque hoy sale con 1 solo por páginas 'desactualizada (sin commit)', o prefieres hacer tú el commit y que yo vuelva a correr docs check para cerrar en done?",
+      "context": "AC1, AC2 y el resto de AC3 (go vet, go test, compile -check) pasan con evidencia de qa y auditor; el reviewer no tiene hallazgos hard y el auditor da alcance LIMPIO. aquas docs check sale con exit 1 con 27 hallazgos, todos 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit)', causados por los archivos de este slice que aún no están commiteados. El need prohíbe commitear, así que ningún trabajador puede resolverlo.",
+      "why": "El criterio dice que docs check pasa y no pasa; aceptar la excepción o commitear es una decisión de aceptación que solo toma el humano. Los turnos anteriores trataron este mismo caso de forma mixta.",
+      "options": [
+        "Aceptar: AC3 cumplido con los avisos 'sin commit' y cerrar en done",
+        "Commitear tú los cambios del slice; luego reanudo, corro docs check y cierro en done si sale limpio"
+      ],
+      "recommendation": "Commitear y reanudar: deja docs check en verde de verdad y no crea una excepción al criterio. Si prefieres no commitear aún, aceptar es seguro porque los 27 hallazgos son solo de vigencia y no de contenido."
+    }
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "AC1 y AC2 con pruebas y e2e que verifican orden, priority, updated_at, exit 1 y sha256 intacto; AC3 queda abierto en docs check y por eso blocked."},
+    {"id": "P2", "holds": true, "answer": "qa T2 anuló reorder en product/.tmp/ y vio fallar por aserción; T1 también mostró rojo con stub."},
+    {"id": "P3", "holds": true, "answer": "Reviewer T3 sin hard (2 judgement). El hard F1 del auditor T4 no lo puede corregir el implementer por la prohibición de commit; va a Q1. Hallazgos de reviewer y auditor no se mezclaron."},
+    {"id": "P4", "holds": true, "answer": "No di AC3 por cumplido; lo faltante se bloquea con Q1."},
+    {"id": "P5", "holds": true, "answer": "Sin afirmaciones externas."},
+    {"id": "P6", "holds": true, "answer": "Auditor T4: veredicto de alcance LIMPIO, sin carpeta Saint/ y tools/bin/ sin tocar."},
+    {"id": "P7", "holds": true, "answer": "No es failed ni certification."},
+    {"id": "P8", "holds": true, "answer": "Q1 es aceptación de criterio o commit, ambas solo del humano."}
+  ]
+}

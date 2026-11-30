@@ -1,0 +1,38 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "qa",
+  "task_id": "T2",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "copia en product/.tmp con reorder anulado (return nil); go test -count=1 ./tools/internal/backlog -run Reorder",
+      "output": "--- FAIL: TestReorderWithinInitiative: reorder(3, 1): orden [1 2 3 4], want [3 1 2 4]; next() = 1, want 3. Rojo por aserción, no por compilación. Con el código real: --- PASS: TestReorderWithinInitiative, --- PASS: TestBacklogReorderCommand"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "binario aquas en raíz temporal: backlog reorder -root root -before 1 2 (filas 5 bug,4 inbox,1 S1,2 S2,3 otra initiative)",
+      "output": "fila 2 antes de la fila 1; exit=0. Orden ids 5,4,2,1,3; priority 1..5 renumerada; solo la fila 2 cambió updated_at (18:54:57 vs 18:54:48 del resto); tras cancelar 5 y 4, next devuelve id 2 priority 1"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "copia con reorder anulado: go test -run Reorder",
+      "output": "--- FAIL: TestReorderRejectsAcrossInitiativesTypesAndInbox/{initiatives_distintas,tipos_distintos,inbox,id_no_abierto,before_no_abierto,mismo_id}: reorder(...) = <nil>, want ErrRejected"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "binario aquas: backlog reorder -before X Y con sha256sum -c antes/después, para (1,3) otra initiative; (1,5) y (5,1) tipos distintos; (1,4) y (4,1) inbox; (1,99) y (99,1) id inexistente; (1,1) mismo id; (1,5) con 5 cancelada",
+      "output": "Todos: 'rechazado: ...' exit=1 y 'backlog.json: OK' (archivo intacto)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet sin salida (0); ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check: todo 'sin cambios', exit 0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check | grep -v 'sin commit'",
+      "output": "50 páginas revisadas, 27 hallazgos, exit status 1; filtrados los 'desactualizada (sin commit)', no queda ningún otro hallazgo"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "reviewer",
+  "task_id": "T3",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/backlog/backlog.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/backlog_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista 15 archivos, también archivos sin cambios (internal/docs/io.go, internal/closing/transcript.go...). Causa: core.autocrlf=true deja CRLF en la copia de trabajo (file: 'with CRLF line terminators'). Con CRLF quitado, 'tr -d \\r < f | gofmt -l' no imprime nada para backlog.go, io.go, backlog_test.go, main.go y main_test.go: el formato del cambio es correcto."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok cmd/aquas 4.225s; ok internal/adapter; ok internal/backlog 1.853s; ok internal/canon; ok internal/closing; ok internal/contract; ok internal/docs; ok internal/session"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go build -o product/.tmp/revbin/ ./cmd/...",
+      "output": "sin errores (build-ok). go.mod y go.sum sin cambios: govulncheck no aplica."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/backlog.go",
+      "line": 294,
+      "rule": "go-engineering · Documentación: comentar el porqué de lo no obvio",
+      "observed": "j, _ = s.find(before) descarta el bool sin decir por qué es seguro (before ya se encontró y es distinto de id).",
+      "fix": "Agregar en la misma línea un comentario breve: before sigue abierta tras quitar id."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 319,
+      "rule": "Olor Data Clumps",
+      "observed": "runBacklog(ctx, action, root, schemas, it, id, before, stdout): cada acción nueva suma un parámetro que solo usa una rama del switch.",
+      "fix": "Si otra acción agrega su propio argumento, agrupar it, id y before en un struct de opciones de backlog."
+    }
+  ]
+}

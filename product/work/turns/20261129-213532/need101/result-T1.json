@@ -1,0 +1,53 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "task_id": "T1",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/backlog/backlog.go",
+    "tools/internal/backlog/io.go",
+    "tools/cmd/aquas/main.go",
+    "tools/internal/backlog/backlog_test.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".claude/skills/human-gate/SKILL.md",
+    "docs/deterministic-gate/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test -count=1 ./internal/backlog -run Reorder (con reorder como stub que no hace nada, antes del cambio)",
+      "output": "--- FAIL: TestReorderWithinInitiative\n backlog_test.go:411: reorder(3, 1): orden [1 2 3 4], want [3 1 2 4]\n backlog_test.go:419: fila 3 priority=3 updated_at=2026-11-30T11:40:00Z, want 3 y 2026-11-30T12:40:00Z\n backlog_test.go:424: next() = 1, true, <nil>; want 3\nFAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test -count=1 ./internal/backlog ./cmd/aquas -run Reorder -v",
+      "output": "--- PASS: TestReorderWithinInitiative (0.00s)\n--- PASS: TestBacklogReorderCommand (0.23s)\nok aquas-tools/tools/internal/backlog; ok aquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -count=1 ./internal/backlog -run Reorder (stub, antes del cambio)",
+      "output": "--- FAIL: TestReorderRejectsAcrossInitiativesTypesAndInbox/{initiatives_distintas,tipos_distintos,inbox,id_no_abierto,before_no_abierto,mismo_id}: reorder(...) = <nil>, want ErrRejected\nFAIL\n(main_test: TestBacklogReorderCommand fallaba con code=2 'acción de backlog desconocida \"reorder\"', want 1 y rechazado)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -count=1 ./internal/backlog ./cmd/aquas -run Reorder -v",
+      "output": "--- PASS: TestReorderRejectsAcrossInitiativesTypesAndInbox\n--- PASS: TestBacklogReorderCommand (reorder entre initiatives sale 1 y backlog.json queda byte a byte igual)\nok"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...",
+      "output": "vet: sin salida\nok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas compile; go run ./tools/cmd/aquas compile -check",
+      "output": "compile regeneró .claude/skills/human-gate/SKILL.md; compile -check: todo 'sin cambios', exit 0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 27 hallazgos, exit 1. Los 27 son 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit: M ...)': se resuelven con el commit del humano. Un hallazgo real mío (Initiative sin enlace en README.md:147) ya corregido; no queda ninguno que no sea 'sin commit'."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S4 de turn-gate: aquas backlog reorder -before <id2> <id>. En tools/internal/backlog/backlog.go la función pura reorder(id, before) y en io.go Reorder, que mueve la línea id justo antes de id2 solo si ambas filas están abiertas, son de la misma initiative y del mismo tipo y ninguna es inbox; next refleja el nuevo orden, priority queda renumerada y solo la fila movida cambia su updated_at (AC1). Si no se cumple, sale con 1 y no escribe (AC2). Subcomando en tools/cmd/aquas/main.go. Pruebas TestReorderWithinInitiative y TestReorderRejectsAcrossInitiativesTypesAndInbox en tools/internal/backlog/backlog_test.go y TestBacklogReorderCommand en tools/cmd/aquas/main_test.go: escríbelas primero, muéstralas en rojo por aserción y luego en verde. Documenta el comando en .aquas-governance/skills/human-gate/SKILL.md y corre go run ./tools/cmd/aquas compile; amplía docs/deterministic-gate/ con reorder. AC3: muestra salidas de go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (los avisos 'desactualizada (sin commit)' se resuelven con el commit del humano; clasifícalos). Restricciones: un comando por archivo, nada de ciclos for sobre archivos; toda ruta que contenga 'D:/Sillicon Saint' va entre comillas dobles (una prueba anterior creó por error una carpeta Saint/ al partir una ruta sin comillas); temporales solo en product/.tmp/; no hacer commit; no tocar tools/bin/ ni product/work/backlog.json real (pruebas con raíces temporales). Fuera de alcance: reordenar entre initiatives, tipos o inbox, y cambiar el orden por tipo de next.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/101.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
+  "depends_on": []
+}

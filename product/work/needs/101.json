@@ -1,0 +1,36 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "goal": "aquas backlog reorder mueve una fila antes de otra solo dentro de una misma initiative y un mismo tipo.",
+  "scope_in": [
+    "tools/internal/backlog/backlog.go e io.go: reorder(id, before) y Reorder",
+    "tools/cmd/aquas/main.go: aquas backlog reorder -before <id2> <id>",
+    "tools/internal/backlog/backlog_test.go y tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md con el comando; aquas compile",
+    "docs/deterministic-gate/ ampliada con reorder"
+  ],
+  "scope_out": [
+    "Reordenar entre initiatives, entre tipos o filas inbox",
+    "Cambiar el orden por tipo de next"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "reorder -before <id2> <id> deja la línea id justo antes de id2 cuando ambas filas abiertas son de la misma initiative y del mismo tipo; next refleja el nuevo orden, priority queda renumerada y solo la fila movida cambia su updated_at.",
+      "id": "AC1"
+    },
+    {
+      "criterion": "Sale con 1 y no escribe si las filas son de initiatives o tipos distintos, si alguna es inbox o si algún id no está abierto.",
+      "id": "AC2"
+    },
+    {
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+      "id": "AC3"
+    }
+  ],
+  "constraints": [
+    "Un comando por archivo: nada de ciclos for sobre archivos.",
+    "Toda ruta con root va entre comillas dobles; los temporales van en product/.tmp/.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+  "slice_id": "S4"
+}

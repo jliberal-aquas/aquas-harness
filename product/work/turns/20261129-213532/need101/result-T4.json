@@ -1,0 +1,53 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "auditor",
+  "task_id": "T4",
+  "status": "failed",
+  "failure": {
+    "expected": "AC3 completo: go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan (los cuatro con código 0), con evidencia que lo pruebe. AC1 y AC2 con evidencia real y nada fuera de scope_in ni dentro de scope_out.",
+    "observed": "AC1 y AC2 se sostienen (pruebas vueltas a ejecutar: PASS) y el alcance está limpio. De AC3 pasan tres de cuatro: go vet (exit 0), go test (8 paquetes ok, exit 0) y aquas compile -check (todo 'sin cambios', exit 0). aquas docs check NO pasa: vuelto a ejecutar, '50 páginas revisadas, 27 hallazgos', exit status 1. Los 27 son 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit: M ...)' y nombran solo 4 archivos de este need (main.go 11, backlog.go 7, SKILL.md de human-gate 5, io.go 4); filtrados esos, no queda ningún otro hallazgo. result-T1 y result-T2 reportan ese mismo exit 1 y dan AC3 por cumplido: la salida que citan contradice el criterio. El need prohíbe commitear, así que el criterio, tal como está escrito, no se puede cumplir antes del commit del humano. Veredicto de alcance: LIMPIO."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas -run Reorder -v",
+      "output": "--- PASS: TestReorderWithinInitiative (0.00s)\n--- PASS: TestBacklogReorderCommand (0.18s)\nok aquas-tools/tools/internal/backlog 0.251s\nok aquas-tools/tools/cmd/aquas 0.420s\nLeído el código: TestReorderWithinInitiative comprueba orden [3 1 2 4], priority = posición, updated_at nuevo solo en la fila 3 y next() = 3; TestBacklogReorderCommand comprueba por CLI ids 2,1,3 con priority 1,2,3 y next con \"id\": 2. state.reorder (backlog.go) quita la fila, la inserta justo antes de before y sella solo la fila movida."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas -run Reorder -v",
+      "output": "--- PASS: TestReorderRejectsAcrossInitiativesTypesAndInbox (0.00s) con sus 6 subpruebas en PASS: initiatives_distintas, tipos_distintos, inbox, id_no_abierto, before_no_abierto, mismo_id (cada una exige ErrRejected y filas sin cambio).\n--- PASS: TestBacklogReorderCommand: reorder -before 1 3 entre initiatives sale con code 1, stderr con 'rechazado' y backlog.json byte a byte igual.\nLeído el código: main.go devuelve 1 ante backlog.ErrRejected; Reorder pasa por mutate, que no guarda si la función devuelve error."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet: sin salida, exit=0\nok aquas-tools/tools/cmd/aquas 3.369s\nok aquas-tools/tools/internal/adapter 0.309s\nok aquas-tools/tools/internal/backlog 1.519s\nok aquas-tools/tools/internal/canon 1.935s\nok aquas-tools/tools/internal/closing 2.201s\nok aquas-tools/tools/internal/contract 0.410s\nok aquas-tools/tools/internal/docs 0.973s\nok aquas-tools/tools/internal/session 0.271s\ntest exit=0\ncompile -check: 40 líneas 'sin cambios', incluida .claude/skills/human-gate/SKILL.md; exit=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "NO PASA. 27 líneas 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit: M <archivo>)' + '50 páginas revisadas, 27 hallazgos' + 'exit status 1'; exit=1. Conteo por archivo: 11 tools/cmd/aquas/main.go, 7 tools/internal/backlog/backlog.go, 5 .aquas-governance/skills/human-gate/SKILL.md, 4 tools/internal/backlog/io.go. Con grep -v 'sin commit' solo quedan las dos líneas de resumen: ningún hallazgo de otra clase."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need101/result-T1.json (igual con T2 y T3)",
+      "output": "válido .../result-T1.json (result) exit=0\nválido .../result-T2.json (result) exit=0\nválido .../result-T3.json (result) exit=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git status --short; git diff HEAD -- <artifacts>; ls -d Saint; ls -la --time-style=full-iso tools/bin/",
+      "output": "Veredicto de alcance: LIMPIO.\nModificados: .aquas-governance/skills/human-gate/SKILL.md, .claude/skills/human-gate/SKILL.md (compilado), docs/deterministic-gate/README.md, tools/cmd/aquas/main.go, main_test.go, tools/internal/backlog/backlog.go, backlog_test.go, io.go: los 8 están en scope_in y coinciden con los artifacts de result-T1. El resto son los cambios previos ajenos que nombra la tarea: product/work/backlog.json (solo la fila 101 pasa a in_progress), raw.json (no leído), product/work/needs/101.json, need101/ y tools/bin/.\nscope_out: reorder rechaza initiatives distintas, tipos distintos e inbox; el diff no toca next ni el orden por tipo.\nls -d Saint: 'No such file or directory' (no existe carpeta Saint/ en la raíz).\ntools/bin/aquas.exe: modificado 2026-11-30 15:16:33 -0300 (18:16:33Z), antes de que la fila 101 pasara a in_progress (18:48:30Z): no lo tocó este need."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/deterministic-gate/README.md",
+      "rule": "AC3",
+      "observed": "AC3 exige que aquas docs check pase; sale con exit 1 y 27 hallazgos 'desactualizada (sin commit)', todos causados por 4 archivos fuente de este need sin commit. result-T1 y result-T2 citan ese exit 1 como evidencia de AC3 cumplido. No hay ningún hallazgo de otra clase (enlaces, glosario, sources).",
+      "fix": "No lo arregla el implementer: el need prohíbe commitear. Se cierra cuando el humano hace el commit del cambio y se actualiza la vigencia (verified) de las páginas afectadas, y aquas docs check sale con 0; o el humano acepta de forma explícita que esta parte de AC3 se comprueba después del commit."
+    }
+  ]
+}

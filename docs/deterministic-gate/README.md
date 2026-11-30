@@ -3,6 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/backlog/turn.go
   - tools/internal/backlog/io.go
+  - tools/internal/backlog/backlog.go
   - .aquas-governance/config/contracts/raw.schema.json
   - .aquas-governance/config/contracts/turn.schema.json
   - .aquas-governance/agents/human-gate.md
@@ -134,6 +135,17 @@ aquas turn [-root carpeta] [-to-current]
 - Sin ítem en curso, si el siguiente es el inbox del turno, se pone en curso en la misma llamada.
 - Un cambio en `refinement` respecto del `turn.json` guardado solo se acepta si la fila en curso es el inbox de este turno.
 - Con `-to-current` no se crea inbox y se rechaza si lo en curso no es un slice ni un bug.
+
+**Reorder**
+
+```text
+aquas backlog reorder [-root carpeta] -before <id2> <id>
+  salida: 0 bien, 1 rechazado (no escribe), 2 no se pudo ejecutar
+```
+
+- `backlog.reorder(id, before)` (lógica pura) mueve la línea `id` justo antes de `before`; `Reorder` en `io.go` la guarda con `save`, que renumera `priority`.
+- Solo se acepta entre dos filas abiertas, distintas, de la misma [initiative](../../GLOSSARY.md) y del mismo tipo, y ninguna inbox. Solo la fila movida cambia su `updated_at`.
+- No reordena entre initiatives ni entre tipos, y no cambia el orden por tipo de `next`.
 
 </details>
 
