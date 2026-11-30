@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 7be4346
+verified: 6a20987
 ---
 
 # Fusionar JSON

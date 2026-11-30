@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 7be4346
+verified: 6a20987
 ---
 
 # Compilar archivos
