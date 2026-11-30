@@ -6,7 +6,7 @@ verified: a697795
 
 # Arrancar o pausar
 
-> **En una frase.** `aquas backlog start` pone una fila en curso solo si no hay otra y si es la que toca, y `aquas backlog pause` la deja en pausa con un motivo y libera el lugar.
+> **En una frase.** `aquas backlog start` pone en curso solo la fila que devuelve `next` y solo si no hay otra en curso, y `aquas backlog pause` deja en pausa un [slice](../../GLOSSARY.md) o una [certification](../../GLOSSARY.md) y libera el lugar. Un [inbox](../../GLOSSARY.md) o un [bug](../../GLOSSARY.md) no se pausa.
 
 ## Estás aquí
 
@@ -19,19 +19,19 @@ flowchart LR
 ```
 
 - [Agregar fila](add.md): escribe la fila nueva si su [feature](../../GLOSSARY.md) existe y es válida.
-- [Elegir siguiente](next.md): ordena las filas pendientes y salta las que esperan a otra feature.
+- [Elegir siguiente](next.md): toma la primera fila pendiente o pausada y salta las que esperan a otra feature.
 - [Arrancar o pausar](#arrancar-o-pausar): esta página.
 - [Cerrar fila](close.md): archiva la fila y crea la fila de [certification](../../GLOSSARY.md).
 
 ## Lo que ya sabes
 
-En [Elegir siguiente](next.md), `next` devolvió la fila 1, el [slice](../../GLOSSARY.md) de `users-read`, porque la fila 2 esperaba a una [feature](../../GLOSSARY.md) sin certificar. Esta página sigue el [caso conductor](driving-case.md): la fila 1 se pone en curso, la fila 2 intenta arrancar sin permiso y la fila 1 se pausa y se reanuda.
+En [Elegir siguiente](next.md), `next` devolvió la fila 2, el [slice](../../GLOSSARY.md) de `users-read`, porque la fila 1 esperaba a una [feature](../../GLOSSARY.md) sin certificar. Esta página sigue el [caso conductor](driving-case.md): la fila 1 intenta arrancar fuera de orden, la fila 2 se pone en curso, la fila 1 intenta arrancar con otra en curso y la fila 2 se pausa y se reanuda. Más adelante, un bug en curso intenta pausarse.
 
 ## Entrada
 
 ```mermaid
 flowchart TD
-  c1[/"start 1"/] ~~~ c2[/"start 2, con la fila 1 en curso"/] ~~~ c3[/"pause 1, sin motivo"/] ~~~ c4[/"pause 1, motivo: esperando datos de prueba"/] ~~~ c5[/"start 1, con la fila en pausa"/]
+  c0[/"start 1, que no es la siguiente"/] ~~~ c1[/"start 2"/] ~~~ c2[/"start 1, con la fila 2 en curso"/] ~~~ c4[/"pause 2"/] ~~~ c5[/"start 2, con la fila en pausa"/] ~~~ c3[/"pause de un bug en curso"/]
 ```
 
 ## Resultado
@@ -40,27 +40,32 @@ Un bloque por comando. Cada uno parte del estado que dejó el anterior:
 
 ```mermaid
 flowchart TD
+  subgraph K0["No es la siguiente"]
+    direction LR
+    a0[/"start 1"/] --> b0[/"rechazado, código 1"/]
+  end
   subgraph K1["Lugar libre y fila que toca"]
     direction LR
-    a1[/"start 1"/] --> b1[/"fila 1 en curso"/]
+    a1[/"start 2"/] --> b1[/"fila 2 en curso"/]
   end
   subgraph K2["Ya hay un ítem en curso"]
     direction LR
-    a2[/"start 2"/] --> b2[/"rechazado, código 1"/]
+    a2[/"start 1"/] --> b2[/"rechazado, código 1"/]
   end
-  subgraph K3["Pausa sin motivo"]
+  subgraph K4["Pausa de un slice"]
     direction LR
-    a3[/"pause 1"/] --> b3[/"rechazado, código 1"/]
-  end
-  subgraph K4["Pausa con motivo"]
-    direction LR
-    a4[/"pause -reason 1"/] --> b4[/"fila 1 en pausa, lugar libre"/]
+    a4[/"pause 2"/] --> b4[/"fila 2 en pausa, lugar libre"/]
   end
   subgraph K5["Reanudar"]
     direction LR
-    a5[/"start 1"/] --> b5[/"fila 1 en curso otra vez"/]
+    a5[/"start 2"/] --> b5[/"fila 2 en curso otra vez"/]
   end
-  K1 ~~~ K2 ~~~ K3 ~~~ K4 ~~~ K5
+  subgraph K3["Pausa de un bug"]
+    direction LR
+    a3[/"pause 5"/] --> b3[/"rechazado, código 1"/]
+  end
+  K0 ~~~ K1 ~~~ K2 ~~~ K4 ~~~ K5 ~~~ K3
+  style b0 fill:#ffd54f,color:#000
   style b1 fill:#ffd54f,color:#000
   style b2 fill:#ffd54f,color:#000
   style b3 fill:#ffd54f,color:#000
@@ -68,75 +73,73 @@ flowchart TD
   style b5 fill:#ffd54f,color:#000
 ```
 
-Con la fila 1 en curso, `start 2` no puede arrancar. Pausar libera el lugar y guarda el motivo en `pause_reason`. Ejecución real del 2026-11-29, commit base `c3a7062` más los cambios sin commit de esta sesión (el motivo se pasó entre comillas; la línea repetida lo muestra sin ellas):
+Solo arranca la fila que devuelve `next`, sea `pending` o `paused`; con otra fila en curso, ninguna arranca. Pausar libera el lugar, pero la fila pausada sigue en su posición del orden y `next` la vuelve a devolver cuando le toca. El motivo de una pausa ya no se guarda en el backlog: vive en el [turno](../../GLOSSARY.md). Ejecución real del 2026-11-29, commit base `3fe3038` más los cambios sin commit de esta sesión (los ids son los del caso conductor, tal como salen en su tanda 1 y su tanda 2):
 
 ```text
 > aquas backlog start 1
-fila 1 en curso
-código de salida: 0
+rechazado: no es el siguiente ítem del backlog: el siguiente es 2, no 1
+código de salida: 1
 
 > aquas backlog start 2
-rechazado: ya hay un ítem en curso: fila 2 (en curso: 1)
-código de salida: 1
-
-> aquas backlog pause 1
-rechazado: pausar exige un motivo
-código de salida: 1
-
-> aquas backlog pause -reason esperando datos de prueba 1
-fila 1 en pausa: esperando datos de prueba
-código de salida: 0
-
-> aquas backlog next
-ninguna fila disponible
+fila 2 en curso
 código de salida: 0
 
 > aquas backlog start 1
-fila 1 en curso
+rechazado: ya hay un ítem en curso: fila 1 (en curso: 2)
+código de salida: 1
+
+> aquas backlog pause 2
+fila 2 en pausa
 código de salida: 0
+
+> aquas backlog start 2
+fila 2 en curso
+código de salida: 0
+
+> aquas backlog pause 5
+rechazado: un inbox o un bug no se pausa: 5
+código de salida: 1
 ```
 
-El `next` intermedio muestra que una fila en pausa no compite con las demás: la fila 2 sigue bloqueada y la fila 1 no está `pending`.
+Entre el `pause 2` y el segundo `start 2`, [Elegir siguiente](next.md) devolvió la fila 2 con `"status": "paused"`: una fila en pausa sigue compitiendo. El `pause 5` se ejecutó más tarde, con el bug de la fila 5 en curso.
 
 ## Un solo ítem en curso
 
-Recién aquí el nombre: el **ítem en curso** es la única fila con `status: in_progress`. Se diseñó así para que nada se ejecute a medias: una pausa con motivo es la única forma de dejar un ítem sin terminar y de empezar otro.
+Recién aquí el nombre: el **ítem en curso** es la única fila con `status: in_progress`. Se diseñó así para que nada se ejecute a medias: una pausa es la única forma de dejar un slice o una certification sin terminar y de empezar otro; un inbox o un bug solo se cierran.
 
 ```mermaid
 flowchart TD
   S{¿Hay una fila en curso?} -->|sí| R1([Rechazada: ya hay un ítem en curso])
-  S -->|no| P{¿La fila está en pausa?}
-  P -->|sí| OK([En curso, sin mirar el orden])
-  P -->|no| N{¿Es la que devuelve next?}
-  N -->|sí| OK2([En curso])
+  S -->|no| N{¿Es la que devuelve next?}
+  N -->|sí| OK([En curso])
   N -->|no| R2([Rechazada: no es el siguiente])
 ```
 
-Reanudar una fila en pausa no mira el orden porque esa fila ya había sido la siguiente una vez. Una fila `pending` sí debe ser exactamente la que devuelve [Elegir siguiente](next.md).
+Reanudar una fila en pausa sigue la misma regla que arrancar una pendiente: debe ser exactamente la que devuelve [Elegir siguiente](next.md).
 
 ## Cuándo se detiene
 
-`start` rechaza con código 1 cuando hay otra fila en curso, cuando la fila `pending` no es la siguiente y cuando el id no está entre las filas abiertas. `pause` rechaza con código 1 cuando no hay motivo (vacío o solo espacios), cuando la fila no está en curso y cuando el id no existe. Los dos rechazos de arriba (`start 2` y `pause` sin motivo) son ejecuciones reales; los demás rechazos salen de las reglas de `backlog.go`.
+`start` rechaza con código 1 cuando hay otra fila en curso, cuando la fila no es la siguiente y cuando el id no está entre las filas abiertas. `pause` rechaza con código 1 cuando la fila es un inbox o un bug, cuando no está en curso y cuando el id no existe. Los rechazos de arriba son ejecuciones reales; el de una fila que no está en curso sale de las reglas de `backlog.go`.
 
 ## Síntesis
 
 ```mermaid
 flowchart TD
-  Q{¿Se puede arrancar la fila?} -->|lugar libre y es la que toca, o está en pausa| E([En curso])
+  Q{¿Se puede arrancar la fila?} -->|lugar libre y es la que devuelve next| E([En curso])
   Q -->|no| R([Código 1, sin cambios])
 ```
 
-El lugar en curso es único y solo se libera con `pause`, `done` o `cancel`. Una consecuencia directa: una fila que lleva días en pausa muestra su motivo en `backlog.json`.
+El lugar en curso es único y solo se libera con `pause`, `done` o `cancel`. Una consecuencia directa: una fila en pausa no se olvida, porque `next` la vuelve a devolver en su lugar del orden.
 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
 **Funciones en `tools/internal/backlog/backlog.go`**
-- `start`: `ErrNotFound` si el id no está en `open`; `ErrBusy` si hay una fila en curso; si la fila es `pending`, `ErrOutOfOrder` cuando `next` no la devuelve. Efecto: `status = in_progress` y `PauseReason` vacío.
-- `pause`: `ErrNoReason` si el motivo recortado queda vacío; `ErrNotFound`; `ErrNotInProgress`. Efecto: `status = paused` y `PauseReason = motivo`.
+- `start`: `errNotFound` si el id no está en `open`; `errBusy` si hay una fila en curso; `errOutOfOrder` cuando `next` no devuelve ese id. Efecto: `status = in_progress`.
+- `pause`: `errNotFound`; `errNotPausable` si la fila es inbox o bug; `errNotInProgress`. Efecto: `status = paused`.
 - `inProgress` y `find`: ayudantes que buscan la fila en curso y la posición de un id.
 
-El schema `backlog` repite dos reglas por si alguien edita el archivo a mano: una fila `paused` exige `pause_reason`, y no puede haber dos filas `in_progress`.
+El schema `backlog` repite dos reglas por si alguien edita el archivo a mano: una fila `inbox` o `bug` no puede estar `paused`, y no puede haber dos filas `in_progress`.
 
 **Recorrido completo**
 

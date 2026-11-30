@@ -1,6 +1,7 @@
 package backlog
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -99,14 +100,10 @@ func load(root *os.Root, schemas map[string][]byte) (*state, error) {
 
 // encode serializa y valida las filas; la lista vacía se escribe «[]».
 func encode(schemas map[string][]byte, name string, rows []Item) ([]byte, error) {
-	if rows == nil {
-		rows = []Item{}
-	}
-	data, err := json.MarshalIndent(rows, "", "  ")
+	data, err := marshalRows(rows)
 	if err != nil {
 		return nil, err
 	}
-	data = append(data, '\n')
 	if err := contract.Validate(schemas, "backlog", data); err != nil {
 		return nil, fmt.Errorf("%w: %s: %v", errInvalidBacklog, name, err)
 	}
@@ -168,7 +165,7 @@ func checkFeature(root *os.Root, schemas map[string][]byte, p string) error {
 }
 
 // Add valida la feature (slice y bug), agrega la fila y guarda; no escribe nada si algo falla.
-func Add(ctx context.Context, rootPath string, schemas map[string][]byte, it Item, now string) (Item, error) {
+func Add(ctx context.Context, rootPath string, schemas map[string][]byte, it Item) (Item, error) {
 	var added Item
 	err := mutate(ctx, rootPath, schemas, func(root *os.Root, s *state) error {
 		if it.Type == typeSlice || it.Type == typeBug {
@@ -177,27 +174,31 @@ func Add(ctx context.Context, rootPath string, schemas map[string][]byte, it Ite
 			}
 		}
 		var err error
-		added, err = s.add(it, now)
+		added, err = s.add(it)
 		return err
 	})
 	return added, err
 }
 
 // Next devuelve la siguiente fila a ejecutar; no escribe.
-func Next(ctx context.Context, rootPath string, schemas map[string][]byte) (Item, bool, error) {
+func Next(ctx context.Context, rootPath string, schemas map[string][]byte) (Ready, bool, error) {
 	if err := ctx.Err(); err != nil {
-		return Item{}, false, err
+		return Ready{}, false, err
 	}
 	root, err := os.OpenRoot(rootPath)
 	if err != nil {
-		return Item{}, false, err
+		return Ready{}, false, err
 	}
 	defer root.Close()
 	s, err := load(root, schemas)
 	if err != nil {
-		return Item{}, false, err
+		return Ready{}, false, err
 	}
-	return s.next()
+	it, ok, err := s.next()
+	if err != nil || !ok {
+		return Ready{}, false, err
+	}
+	return Ready{Item: it, Paths: s.paths(it)}, true, nil
 }
 
 // OpenType devuelve el tipo de la fila abierta con ese id; no escribe.
@@ -226,29 +227,53 @@ func Start(ctx context.Context, rootPath string, schemas map[string][]byte, id i
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.start(id) })
 }
 
-// Pause pone la fila en pausa con su motivo.
-func Pause(ctx context.Context, rootPath string, schemas map[string][]byte, id int, reason string) error {
-	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.pause(id, reason) })
+// Pause pone en pausa un slice o una certification en curso.
+func Pause(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
+	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.pause(id) })
 }
 
 // Cancel archiva la fila como cancelada y devuelve la certification que creó, si la hubo.
-func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int, now string) (*Item, error) {
+func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (*Item, error) {
 	var made *Item
 	err := mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error {
 		var err error
-		made, err = s.cancel(id, now)
+		made, err = s.cancel(id)
 		return err
 	})
 	return made, err
 }
 
 // Done archiva la fila como terminada y devuelve la certification que creó, si la hubo.
-func Done(ctx context.Context, rootPath string, schemas map[string][]byte, id int, now string) (*Item, error) {
+func Done(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (*Item, error) {
 	var made *Item
 	err := mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error {
 		var err error
-		made, err = s.done(id, now)
+		made, err = s.done(id)
 		return err
 	})
 	return made, err
+}
+
+// marshalRows escribe el arreglo JSON con una fila por línea, para que el orden
+// de las líneas sea la prioridad y el diff de git muestre una fila por cambio.
+func marshalRows(rows []Item) ([]byte, error) {
+	if len(rows) == 0 {
+		return []byte("[]\n"), nil
+	}
+	var b bytes.Buffer
+	b.WriteString("[\n")
+	for i, it := range rows {
+		line, err := json.Marshal(it)
+		if err != nil {
+			return nil, err
+		}
+		b.WriteString("  ")
+		b.Write(line)
+		if i < len(rows)-1 {
+			b.WriteByte(',')
+		}
+		b.WriteByte('\n')
+	}
+	b.WriteString("]\n")
+	return b.Bytes(), nil
 }

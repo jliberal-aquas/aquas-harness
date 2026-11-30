@@ -1,0 +1,93 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    "product/work/turns/20261129-213532/need27/plan.json",
+    "product/work/turns/20261129-213532/need27/result-T1.json",
+    "product/work/turns/20261129-213532/need27/result-T2.json",
+    "product/work/turns/20261129-213532/need27/result-T3.json",
+    "product/work/turns/20261129-213532/need27/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "auditor T4: recálculo independiente de la migración desde git show HEAD:product/work/backlog.json",
+      "output": "Orden real 19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14; coincide exacto con la regla del design punto 8. Ambos archivos validan, una fila por línea, cero created_at/priority/paths/pause_reason; 19, 20, 21, 25 pending; 16 y 8 paused. No coincide con la lista literal de AC1 (hallazgo F1 hard de T4)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "qa T2 y auditor T4: aquas backlog next/start con el binario sobre raíz desechable",
+      "output": "next: bug → inbox → certification (paused) → slice, salta depends_on, imprime paths; start de id distinto sale con 1."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "qa T2 y auditor T4: aquas backlog pause y aquas validate backlog",
+      "output": "pause sin -reason rc=0 en slice y certification; rc=1 en inbox y bug; el schema rechaza inbox y bug en paused."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "qa T2 y auditor T4: aquas backlog add y cancel; go test TestDoneCreatesCertification",
+      "output": "add slice y bug al final; bug sin -turn rc=1; add inbox/certification rc=1; cancel crea certification al final sin priority; done cubierto por prueba en verde."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; aquas compile -check; aquas docs check",
+      "output": "vet rc=0; test ok en 7 paquetes; compile -check rc=0; docs check rc=1 con 28 hallazgos, todos «desactualizada ... (sin commit)» sobre archivos de este need."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "product/work/needs/27.json",
+      "rule": "AC1",
+      "observed": "La lista literal de AC1 (17, 19, 21, 23, 20, 16, 8, 10-14 y luego turn-gate) es imposible con los datos de HEAD: 17 y 23 ya están archivadas, hay filas nuevas 25, 32, 33 y turn-gate (priority 1) cae antes de efficiency, como dice el propio design. La migración cumple exacto la regla del design punto 8.",
+      "fix": "Que el humano acepte el orden real y se ajuste el texto de AC1 en el need y en S2 de feature.json; no tocar código ni datos."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/aquas-driven-development/README.md",
+      "rule": "AC5",
+      "observed": "aquas docs check sale con 1 solo por 28 hallazgos «sin commit»; se resuelve al commitear, que decide el humano.",
+      "fix": "Commitear los cambios y reejecutar aquas docs check."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/backlog.go",
+      "line": 109,
+      "rule": "duplicación (reviewer T3 F1)",
+      "observed": "La condición «slice o bug» se repite en varios sitios.",
+      "fix": "Extraer hasFeature(t string) bool."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Aceptas el orden real del backlog migrado (19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14) y que AC1 se reescriba con ese orden?",
+      "context": "El criterio AC1 pedía 17, 19, 21, 23, 20, 16, 8, 10-14 y luego turn-gate. Con los datos de hoy 17 y 23 ya están cerradas, existen filas nuevas (25 inbox, 32 y 33 de work-record) y turn-gate tiene priority 1, por lo que la regla del diseño (orden actual por tipo, priority, created_at, id) la pone antes de efficiency. Todo lo demás (AC2-AC4, pruebas, vet, compile) pasa.",
+      "why": "El orden de las líneas es ahora la prioridad del backlog; decidir prioridad y aceptación es del humano. El auditor no puede dar AC1 por cumplido mientras el texto diga otra cosa.",
+      "options": [
+        "Aceptar el orden real y reescribir AC1 con él",
+        "Reordenar a mano: turn-gate y work-record después de 14 (indicar orden exacto)"
+      ],
+      "recommendation": "Aceptar el orden real: sale de las prioridades que tú ya fijaste (priority 1 para turn-gate y work-record) y el diseño dice explícitamente que turn-gate va delante de efficiency."
+    },
+    {
+      "id": "Q2",
+      "question": "¿Das AC5 por cumplido con aquas docs check pendiente solo por hallazgos «sin commit», que se resuelven cuando tú commitees?",
+      "context": "go vet, go test y aquas compile -check pasan. aquas docs check sale con 1 por 28 avisos «desactualizada ... (sin commit)» en las páginas que este slice actualizó; no hay hallazgos de enlaces, términos ni diagramas.",
+      "why": "Commitear lo decide el humano; sin commit el comando no puede salir en 0.",
+      "options": [
+        "Aceptar AC5 así y commitear después",
+        "Autorizar el commit ahora y reejecutar docs check"
+      ],
+      "recommendation": "Autorizar el commit tras resolver Q1 y reejecutar docs check para cerrar AC5 con salida en 0."
+    }
+  ]
+}

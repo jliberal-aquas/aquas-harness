@@ -7,8 +7,8 @@ import (
 )
 
 // row arma una fila abierta mínima para las pruebas del núcleo.
-func row(id int, typ, feat string, prio int, created, status string) Item {
-	return Item{ID: id, Type: typ, Initiative: "i", Feature: feat, Priority: prio, CreatedAt: created, Status: status, Paths: []string{"p"}}
+func row(id int, typ, feat, status string) Item {
+	return Item{ID: id, Type: typ, Initiative: "i", Feature: feat, Status: status}
 }
 
 // newState arma un estado con las features dadas y sus dependencias.
@@ -22,22 +22,30 @@ func newState(open []Item, deps map[string][]string) *state {
 
 // certify agrega al archivo una certification terminada de la feature.
 func certify(s *state, id int, feat string) {
-	s.archive = append(s.archive, row(id, typeCertification, feat, 1, "2026-01-01T00:00:00Z", statusDone))
+	s.archive = append(s.archive, row(id, typeCertification, feat, statusDone))
 }
 
-// TestNextOrder comprueba el orden: tipo, priority y created_at.
-func TestNextOrder(t *testing.T) {
+// ids devuelve los ids de las filas en el mismo orden.
+func ids(rows []Item) []int {
+	var out []int
+	for _, it := range rows {
+		out = append(out, it.ID)
+	}
+	return out
+}
+
+// TestNextOrdersByTypeThenLineIncludingPaused comprueba el orden: tipo y luego posición de la línea, con pending y paused.
+func TestNextOrdersByTypeThenLineIncludingPaused(t *testing.T) {
 	s := newState([]Item{
-		row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusPending),
-		row(2, typeCertification, "a", 1, "2026-01-01T00:00:00Z", statusPending),
-		row(3, typeInbox, "", 1, "2026-01-01T00:00:00Z", statusPending),
-		row(4, typeBug, "a", 5, "2026-01-01T00:00:00Z", statusPending),
-		row(5, typeBug, "a", 2, "2026-01-03T00:00:00Z", statusPending),
-		row(6, typeBug, "a", 2, "2026-01-02T00:00:00Z", statusPending),
-		row(7, typeSlice, "a", 3, "2026-01-01T00:00:00Z", statusPending),
-		row(8, typeSlice, "a", 1, "2026-01-02T00:00:00Z", statusPending),
+		row(1, typeSlice, "a", statusPending),
+		row(2, typeCertification, "a", statusPending),
+		row(3, typeInbox, "", statusPaused),
+		row(4, typeBug, "a", statusPending),
+		row(5, typeBug, "a", statusPaused),
+		row(6, typeSlice, "a", statusPaused),
+		row(7, typeInbox, "", statusPending),
 	}, map[string][]string{"a": nil})
-	want := []int{6, 5, 4, 3, 2, 1, 8, 7}
+	want := []int{4, 5, 3, 7, 2, 1, 6}
 	var got []int
 	for len(s.open) > 0 {
 		nx, ok, err := s.next()
@@ -55,8 +63,8 @@ func TestNextOrder(t *testing.T) {
 // TestStartRejectsSecondInProgress comprueba que no hay dos ítems en curso.
 func TestStartRejectsSecondInProgress(t *testing.T) {
 	s := newState([]Item{
-		row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusInProgress),
-		row(2, typeSlice, "a", 1, "2026-01-02T00:00:00Z", statusPending),
+		row(1, typeSlice, "a", statusInProgress),
+		row(2, typeSlice, "a", statusPending),
 	}, map[string][]string{"a": nil})
 	if err := s.start(2); !errors.Is(err, errBusy) {
 		t.Errorf("start(2) = %v, want errBusy", err)
@@ -66,53 +74,70 @@ func TestStartRejectsSecondInProgress(t *testing.T) {
 	}
 }
 
-// TestPauseRequiresReason comprueba que pausar sin motivo se rechaza.
-func TestPauseRequiresReason(t *testing.T) {
-	for _, reason := range []string{"", "  "} {
-		s := newState([]Item{row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusInProgress)}, map[string][]string{"a": nil})
-		if err := s.pause(1, reason); !errors.Is(err, errNoReason) {
-			t.Errorf("pause(1, %q) = %v, want errNoReason", reason, err)
+// TestPauseRejectsInboxAndBug comprueba que un inbox o un bug en curso no se pausan y que un slice o una certification sí.
+func TestPauseRejectsInboxAndBug(t *testing.T) {
+	for _, typ := range []string{typeInbox, typeBug} {
+		s := newState([]Item{row(1, typ, "a", statusInProgress)}, map[string][]string{"a": nil})
+		if err := s.pause(1); !errors.Is(err, errNotPausable) {
+			t.Errorf("pause(%s) = %v, want errNotPausable", typ, err)
 		}
 		if s.open[0].Status != statusInProgress {
-			t.Errorf("pause(1, %q) cambió el estado a %s", reason, s.open[0].Status)
+			t.Errorf("pause(%s) cambió el estado a %s", typ, s.open[0].Status)
 		}
+	}
+	for _, typ := range []string{typeSlice, typeCertification} {
+		s := newState([]Item{row(1, typ, "a", statusInProgress)}, map[string][]string{"a": nil})
+		if err := s.pause(1); err != nil || s.open[0].Status != statusPaused {
+			t.Errorf("pause(%s) = %v, estado %s, want paused", typ, err, s.open[0].Status)
+		}
+	}
+	s := newState([]Item{row(1, typeSlice, "a", statusPending)}, map[string][]string{"a": nil})
+	if err := s.pause(1); !errors.Is(err, errNotInProgress) {
+		t.Errorf("pause de pending = %v, want errNotInProgress", err)
+	}
+	if err := s.pause(9); !errors.Is(err, errNotFound) {
+		t.Errorf("pause(9) = %v, want errNotFound", err)
 	}
 }
 
-// TestPauseFreesSlot comprueba que pausar libera el lugar y que la fila se reanuda.
-func TestPauseFreesSlot(t *testing.T) {
+// TestPauseKeepsPlaceInLine comprueba que pausar libera el lugar, que la fila pausada sigue en el orden y que se reanuda cuando es la siguiente.
+func TestPauseKeepsPlaceInLine(t *testing.T) {
 	s := newState([]Item{
-		row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusInProgress),
-		row(2, typeBug, "a", 1, "2026-01-02T00:00:00Z", statusPending),
+		row(1, typeSlice, "a", statusInProgress),
+		row(2, typeBug, "a", statusPending),
 	}, map[string][]string{"a": nil})
-	if err := s.pause(1, "bug 2"); err != nil {
+	if err := s.pause(1); err != nil {
 		t.Fatal(err)
-	}
-	if s.open[0].Status != statusPaused || s.open[0].PauseReason != "bug 2" {
-		t.Errorf("fila 1 = %+v, want paused con motivo", s.open[0])
 	}
 	if err := s.start(2); err != nil {
 		t.Fatalf("start(2) tras pausar = %v", err)
 	}
-	if _, err := s.done(2, "x"); err != nil {
+	if _, err := s.done(2); err != nil {
 		t.Fatal(err)
+	}
+	if nx, ok, err := s.next(); err != nil || !ok || nx.ID != 1 {
+		t.Fatalf("next() = %v %v %v, want la fila pausada 1", nx, ok, err)
 	}
 	if err := s.start(1); err != nil {
 		t.Fatalf("reanudar fila pausada = %v", err)
 	}
-	if s.open[0].Status != statusInProgress || s.open[0].PauseReason != "" {
-		t.Errorf("fila 1 = %+v, want in_progress sin motivo", s.open[0])
+	if s.open[0].Status != statusInProgress {
+		t.Errorf("fila 1 = %+v, want in_progress", s.open[0])
 	}
 }
 
-// TestStartOutOfOrder comprueba que solo arranca el siguiente en el orden.
-func TestStartOutOfOrder(t *testing.T) {
+// TestStartOnlyNext comprueba que start acepta solo el id que devuelve next, sea pending o paused.
+func TestStartOnlyNext(t *testing.T) {
 	s := newState([]Item{
-		row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusPending),
-		row(2, typeBug, "a", 1, "2026-01-02T00:00:00Z", statusPending),
+		row(1, typeSlice, "a", statusPending),
+		row(2, typeBug, "a", statusPending),
+		row(3, typeSlice, "a", statusPaused),
 	}, map[string][]string{"a": nil})
 	if err := s.start(1); !errors.Is(err, errOutOfOrder) {
 		t.Errorf("start(1) = %v, want errOutOfOrder", err)
+	}
+	if err := s.start(3); !errors.Is(err, errOutOfOrder) {
+		t.Errorf("start(3) pausada fuera de orden = %v, want errOutOfOrder", err)
 	}
 	if err := s.start(9); !errors.Is(err, errNotFound) {
 		t.Errorf("start(9) = %v, want errNotFound", err)
@@ -120,11 +145,15 @@ func TestStartOutOfOrder(t *testing.T) {
 	if err := s.start(2); err != nil {
 		t.Errorf("start(2) = %v", err)
 	}
+	p := newState([]Item{row(1, typeSlice, "a", statusPaused)}, map[string][]string{"a": nil})
+	if err := p.start(1); err != nil {
+		t.Errorf("start(1) pausada y siguiente = %v", err)
+	}
 }
 
 // TestNextSkipsUncertifiedDependency comprueba el salto por dependencias sin certificar.
 func TestNextSkipsUncertifiedDependency(t *testing.T) {
-	s := newState([]Item{row(1, typeSlice, "b", 1, "2026-01-01T00:00:00Z", statusPending)},
+	s := newState([]Item{row(1, typeSlice, "b", statusPending)},
 		map[string][]string{"a": nil, "b": {"a"}})
 	if _, ok, err := s.next(); ok || err != nil {
 		t.Fatalf("sin certificar: next() ok=%v err=%v, want ninguna", ok, err)
@@ -133,7 +162,7 @@ func TestNextSkipsUncertifiedDependency(t *testing.T) {
 	if nx, ok, err := s.next(); !ok || err != nil || nx.ID != 1 {
 		t.Fatalf("certificada: next() = %v %v %v, want fila 1", nx, ok, err)
 	}
-	s.open = append(s.open, row(2, typeBug, "a", 1, "2026-01-02T00:00:00Z", statusPending))
+	s.open = append(s.open, row(2, typeBug, "a", statusPending))
 	if s.certified("a") {
 		t.Errorf("a con fila abierta sigue certificada")
 	}
@@ -141,40 +170,40 @@ func TestNextSkipsUncertifiedDependency(t *testing.T) {
 	if nx, ok, err := s.next(); !ok || err != nil || nx.ID != 2 {
 		t.Fatalf("con bug abierto: next() = %v %v %v, want fila 2", nx, ok, err)
 	}
-	s.open = []Item{row(3, typeSlice, "zz", 1, "2026-01-01T00:00:00Z", statusPending)}
+	s.open = []Item{row(3, typeSlice, "zz", statusPending)}
 	if _, _, err := s.next(); !errors.Is(err, errUnknownFeature) {
 		t.Errorf("feature sin feature.json: err = %v, want errUnknownFeature", err)
 	}
 }
 
-// TestDoneCreatesCertification comprueba la certification automática y sus paths.
+// TestDoneCreatesCertification comprueba la certification automática al final del backlog y sus paths.
 func TestDoneCreatesCertification(t *testing.T) {
 	deps := map[string][]string{"a": nil, "b": {"a"}, "c": {"b"}, "d": {"a"}}
 	t.Run("ultimo slice", func(t *testing.T) {
-		s := newState([]Item{row(1, typeSlice, "a", 3, "2026-01-01T00:00:00Z", statusInProgress)}, deps)
+		s := newState([]Item{row(1, typeSlice, "a", statusInProgress), row(2, typeSlice, "d", statusPending)}, deps)
 		certify(s, 10, "b")
 		certify(s, 11, "c")
-		made, err := s.done(1, "2026-02-01T00:00:00Z")
+		made, err := s.done(1)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if made == nil || len(s.open) != 1 || s.open[0].ID != made.ID {
-			t.Fatalf("made=%v open=%+v, want una certification", made, s.open)
+		if made == nil || len(s.open) != 2 || s.open[1].ID != made.ID {
+			t.Fatalf("made=%v open=%+v, want una certification al final", made, s.open)
 		}
 		wantPaths := []string{featurePath("i", "a"), featurePath("i", "b"), featurePath("i", "c")}
-		if made.Type != typeCertification || made.Feature != "a" || made.Slice != "" || made.Priority != 3 || made.Status != statusPending || made.CreatedAt != "2026-02-01T00:00:00Z" || made.ID != 12 {
+		if made.Type != typeCertification || made.Feature != "a" || made.Slice != "" || made.Turn != "" || made.Status != statusPending || made.ID != 12 {
 			t.Errorf("certification = %+v", made)
 		}
-		if !slices.Equal(made.Paths, wantPaths) {
-			t.Errorf("paths = %v, want %v", made.Paths, wantPaths)
+		if got := s.paths(*made); !slices.Equal(got, wantPaths) {
+			t.Errorf("paths = %v, want %v", got, wantPaths)
 		}
 	})
 	t.Run("quedan slices", func(t *testing.T) {
 		s := newState([]Item{
-			row(1, typeSlice, "a", 1, "2026-01-01T00:00:00Z", statusInProgress),
-			row(2, typeSlice, "a", 1, "2026-01-02T00:00:00Z", statusPending),
+			row(1, typeSlice, "a", statusInProgress),
+			row(2, typeSlice, "a", statusPending),
 		}, deps)
-		made, err := s.done(1, "x")
+		made, err := s.done(1)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -183,9 +212,9 @@ func TestDoneCreatesCertification(t *testing.T) {
 		}
 	})
 	t.Run("bug recertifica", func(t *testing.T) {
-		s := newState([]Item{row(5, typeBug, "a", 1, "2026-01-01T00:00:00Z", statusInProgress)}, deps)
+		s := newState([]Item{row(5, typeBug, "a", statusInProgress)}, deps)
 		certify(s, 10, "a")
-		made, err := s.done(5, "2026-02-01T00:00:00Z")
+		made, err := s.done(5)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -194,8 +223,8 @@ func TestDoneCreatesCertification(t *testing.T) {
 		}
 	})
 	t.Run("certification no crea otra", func(t *testing.T) {
-		s := newState([]Item{row(1, typeCertification, "a", 1, "2026-01-01T00:00:00Z", statusInProgress)}, deps)
-		made, err := s.done(1, "x")
+		s := newState([]Item{row(1, typeCertification, "a", statusInProgress)}, deps)
+		made, err := s.done(1)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -205,55 +234,91 @@ func TestDoneCreatesCertification(t *testing.T) {
 	})
 }
 
-// TestAddRules comprueba id nuevo, ruta de feature primero y certification manual.
-func TestAddRules(t *testing.T) {
-	s := newState(nil, map[string][]string{"a": nil})
-	s.archive = []Item{row(7, typeSlice, "a", 1, "x", statusDone)}
-	if _, err := s.add(Item{Type: typeCertification}, "now"); !errors.Is(err, errManualCertification) {
-		t.Errorf("add certification = %v, want errManualCertification", err)
+// TestAddAppendsSliceAndBugOnly comprueba que add agrega al final solo slice y bug, y que el bug exige turn.
+func TestAddAppendsSliceAndBugOnly(t *testing.T) {
+	s := newState([]Item{row(3, typeInbox, "", statusPending)}, map[string][]string{"a": nil})
+	s.archive = []Item{row(7, typeSlice, "a", statusDone)}
+	for _, typ := range []string{typeCertification, typeInbox, "otro"} {
+		if _, err := s.add(Item{Type: typ}); !errors.Is(err, errNotAddable) {
+			t.Errorf("add %s = %v, want errNotAddable", typ, err)
+		}
 	}
-	got, err := s.add(Item{Type: typeSlice, Initiative: "i", Feature: "a", Slice: "S1", Priority: 1, Paths: []string{"t.json"}}, "now")
+	if _, err := s.add(Item{Type: typeBug, Initiative: "i", Feature: "a", Slice: "S1"}); !errors.Is(err, errBugNeedsTurn) {
+		t.Errorf("add bug sin turn = %v, want errBugNeedsTurn", err)
+	}
+	got, err := s.add(Item{Type: typeSlice, Initiative: "i", Feature: "a", Slice: "S1"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.ID != 8 || got.Status != statusPending || got.CreatedAt != "now" || got.Paths[0] != featurePath("i", "a") || len(got.Paths) != 2 {
-		t.Errorf("add = %+v", got)
+	bug, err := s.add(Item{Type: typeBug, Initiative: "i", Feature: "a", Slice: "S1", Turn: "20261129-000000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != 8 || got.Status != statusPending || bug.ID != 9 || bug.Turn != "20261129-000000" {
+		t.Errorf("add = %+v y %+v", got, bug)
+	}
+	if !slices.Equal(ids(s.open), []int{3, 8, 9}) {
+		t.Errorf("orden = %v, want [3 8 9]", ids(s.open))
+	}
+}
+
+// TestDerivedPaths comprueba las rutas que se deducen de cada tipo de fila.
+func TestDerivedPaths(t *testing.T) {
+	s := newState(nil, map[string][]string{"a": nil, "b": {"a"}})
+	certify(s, 1, "b")
+	turn := "product/work/turns/20261129-000000/turn.json"
+	tests := []struct {
+		name string
+		it   Item
+		want []string
+	}{
+		{"inbox", Item{Type: typeInbox, Turn: "20261129-000000"}, []string{turn}},
+		{"slice", Item{Type: typeSlice, Initiative: "i", Feature: "a", Slice: "S1"}, []string{featurePath("i", "a")}},
+		{"bug", Item{Type: typeBug, Initiative: "i", Feature: "a", Slice: "S1", Turn: "20261129-000000"}, []string{featurePath("i", "a"), turn}},
+		{"certification", Item{Type: typeCertification, Initiative: "i", Feature: "a"}, []string{featurePath("i", "a"), featurePath("i", "b")}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := s.paths(tt.it); !slices.Equal(got, tt.want) {
+				t.Errorf("paths(%s) = %v, want %v", tt.name, got, tt.want)
+			}
+		})
 	}
 }
 
 // TestCancelAndNotFound comprueba que cancelar archiva y que un id inexistente se rechaza.
 func TestCancelAndNotFound(t *testing.T) {
-	s := newState([]Item{row(1, typeSlice, "a", 1, "x", statusPending)}, map[string][]string{"a": nil})
-	if _, err := s.cancel(2, "x"); !errors.Is(err, errNotFound) {
+	s := newState([]Item{row(1, typeSlice, "a", statusPending)}, map[string][]string{"a": nil})
+	if _, err := s.cancel(2); !errors.Is(err, errNotFound) {
 		t.Errorf("cancel(2) = %v, want errNotFound", err)
 	}
-	if _, err := s.cancel(1, "x"); err != nil {
+	if _, err := s.cancel(1); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.open) != 0 || len(s.archive) != 1 || s.archive[0].Status != statusCancelled {
 		t.Errorf("open=%+v archive=%+v", s.open, s.archive)
 	}
-	if _, err := s.done(1, "x"); !errors.Is(err, errNotFound) {
+	if _, err := s.done(1); !errors.Is(err, errNotFound) {
 		t.Errorf("done(1) archivada = %v, want errNotFound", err)
 	}
 }
 
 // TestCancelLastOpenCreatesCertification comprueba que cancelar el único slice abierto, con otro ya terminado, crea la certification.
 func TestCancelLastOpenCreatesCertification(t *testing.T) {
-	s := newState([]Item{row(2, typeSlice, "a", 4, "2026-01-02T00:00:00Z", statusPending)}, map[string][]string{"a": nil})
-	s.archive = []Item{row(1, typeSlice, "a", 4, "2026-01-01T00:00:00Z", statusDone)}
-	made, err := s.cancel(2, "2026-02-01T00:00:00Z")
+	s := newState([]Item{row(2, typeSlice, "a", statusPending)}, map[string][]string{"a": nil})
+	s.archive = []Item{row(1, typeSlice, "a", statusDone)}
+	made, err := s.cancel(2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if made == nil || len(s.open) != 1 || s.open[0].ID != made.ID {
 		t.Fatalf("made=%v open=%+v, want una certification", made, s.open)
 	}
-	if made.Type != typeCertification || made.Feature != "a" || made.Priority != 4 || made.Status != statusPending || made.ID != 3 {
+	if made.Type != typeCertification || made.Feature != "a" || made.Status != statusPending || made.ID != 3 {
 		t.Errorf("certification = %+v", made)
 	}
-	if want := []string{featurePath("i", "a")}; !slices.Equal(made.Paths, want) {
-		t.Errorf("paths = %v, want %v", made.Paths, want)
+	if want := []string{featurePath("i", "a")}; !slices.Equal(s.paths(*made), want) {
+		t.Errorf("paths = %v, want %v", s.paths(*made), want)
 	}
 	if got := s.archive[len(s.archive)-1]; got.ID != 2 || got.Status != statusCancelled {
 		t.Errorf("archivada = %+v, want fila 2 cancelled", got)
@@ -269,17 +334,17 @@ func TestCancelWithoutDoneOrWithOpenRowsNoCertification(t *testing.T) {
 		archive []Item
 		id      int
 	}{
-		{"queda otra fila abierta", []Item{row(2, typeSlice, "a", 1, "x", statusPending), row(3, typeSlice, "a", 1, "y", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
-		{"ningun slice done", []Item{row(2, typeSlice, "a", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusCancelled)}, 2},
-		{"fila certification", []Item{row(2, typeCertification, "a", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
-		{"fila inbox", []Item{row(2, typeInbox, "", 1, "x", statusPending)}, []Item{row(1, typeSlice, "a", 1, "x", statusDone)}, 2},
+		{"queda otra fila abierta", []Item{row(2, typeSlice, "a", statusPending), row(3, typeSlice, "a", statusPending)}, []Item{row(1, typeSlice, "a", statusDone)}, 2},
+		{"ningun slice done", []Item{row(2, typeSlice, "a", statusPending)}, []Item{row(1, typeSlice, "a", statusCancelled)}, 2},
+		{"fila certification", []Item{row(2, typeCertification, "a", statusPending)}, []Item{row(1, typeSlice, "a", statusDone)}, 2},
+		{"fila inbox", []Item{row(2, typeInbox, "", statusPending)}, []Item{row(1, typeSlice, "a", statusDone)}, 2},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			s := newState(c.open, deps)
 			s.archive = c.archive
 			n := len(c.open)
-			made, err := s.cancel(c.id, "now")
+			made, err := s.cancel(c.id)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -287,17 +352,5 @@ func TestCancelWithoutDoneOrWithOpenRowsNoCertification(t *testing.T) {
 				t.Errorf("made=%v open=%+v, want sin certification", made, s.open)
 			}
 		})
-	}
-}
-
-// TestDoneStillCreatesCertification comprueba que done sigue creando la certification del último slice.
-func TestDoneStillCreatesCertification(t *testing.T) {
-	s := newState([]Item{row(1, typeSlice, "a", 2, "x", statusInProgress)}, map[string][]string{"a": nil})
-	made, err := s.done(1, "now")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if made == nil || made.Type != typeCertification || made.Feature != "a" || made.Priority != 2 {
-		t.Errorf("made = %+v, want certification de a", made)
 	}
 }

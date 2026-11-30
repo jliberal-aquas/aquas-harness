@@ -1,0 +1,37 @@
+{
+  "turn_id": "20261130-001405",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "question",
+      "summary": "Si el human-gate cambió la forma de comunicarse y si olvidó algo."
+    },
+    {
+      "kind": "error",
+      "summary": "El human-gate escribió todos los mensajes de la sesión sin cargar la skill human-communication: ids sin nombre, siglas sin explicar y el resultado del turno repetido en la caja de cierre de la app y en el tablero de diez campos."
+    },
+    {
+      "kind": "need",
+      "summary": "Cargar human-communication de forma determinista en el human-gate, sin depender de que el agente se acuerde."
+    },
+    {
+      "kind": "error",
+      "summary": "Tras turn-gate S2, aquas backlog add rechaza inbox y no hay otro comando para registrar un error o una necesidad nueva hasta que exista aquas turn (S3)."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta el orden real del backlog tras la migración de turn-gate S2; reordenar es tarea del comando de reordenar, no de reescribir criterios."
+    },
+    {
+      "kind": "order",
+      "summary": "Hacer commit y luego correr la revisión de documentación."
+    }
+  ],
+  "error_evidence": {
+    "expected": "El human-gate carga human-communication antes de su primer mensaje al humano y la sigue en todos.",
+    "observed": "En la sesión del 2026-11-29 la cargó recién después de que el humano dijo que no entendía; los mensajes previos nombran filas por número sin descripción y repiten el resultado dos veces.",
+    "reproduce": "Abrir una sesión del human-gate y pedir «retoma el backlog»: nada obliga a cargar la skill antes de responder."
+  },
+  "refinement": [],
+  "response": "Respondido; el error queda en el inbox, junto al de la fila 21 sobre el cierre repetido."
+}

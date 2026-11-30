@@ -11,7 +11,7 @@ verified: 01a8aa0
 
 # Backlog de AQUAS Driven Development
 
-> **En una frase.** El comando `aquas backlog` guarda en dos archivos JSON las filas del [backlog](../../GLOSSARY.md) y decide con código cuál se ejecuta: una sola a la vez, en orden fijo y sin adelantarse a las [features](../../GLOSSARY.md) de las que depende.
+> **En una frase.** El comando `aquas backlog` guarda en dos archivos JSON las filas del [backlog](../../GLOSSARY.md) y decide con código cuál se ejecuta: una sola a la vez, en el orden de las líneas y sin adelantarse a las [features](../../GLOSSARY.md) de las que depende.
 
 ## Estás aquí
 
@@ -23,8 +23,8 @@ flowchart LR
 ```
 
 - [Agregar fila](add.md): escribe la fila nueva si la [feature](../../GLOSSARY.md) que nombra existe y es válida.
-- [Elegir siguiente](next.md): ordena las filas pendientes y salta las que esperan a otra feature.
-- [Arrancar o pausar](start-and-pause.md): deja una sola fila en curso y exige motivo para pausarla.
+- [Elegir siguiente](next.md): toma la primera fila pendiente o pausada por tipo y posición, y salta las que esperan a otra feature.
+- [Arrancar o pausar](start-and-pause.md): deja una sola fila en curso y pausa solo lo que se puede retomar.
 - [Cerrar fila](close.md): archiva la fila y crea la [certification](../../GLOSSARY.md) cuando termina la feature, ya sea por `done` o por `cancel`.
 
 ## Lo que ya sabes
@@ -56,22 +56,22 @@ flowchart LR
 
 ## Resultado
 
-Un bloque por regla. Cada uno parte del mismo backlog: la fila 1 es el slice de `users-read` con `priority: 2` y la fila 2 es el slice de `users-write` con `priority: 1`.
+Un bloque por regla. Cada uno parte del mismo backlog: la fila 1 es el slice de `users-write` y la fila 2 es el slice de `users-read`; el orden de las líneas es la prioridad.
 
 ```mermaid
 flowchart TD
   subgraph K1["Salto por dependencia"]
     direction LR
-    a1[/"next"/] -. fila 2 pierde .-> b1[/"users-read sin certificar"/]
-    a1 == gana ==> c1[/"fila 1"/]
+    a1[/"next"/] -. fila 1 se salta .-> b1[/"users-read sin certificar"/]
+    a1 == gana ==> c1[/"fila 2"/]
   end
   subgraph K2["Un solo ítem en curso"]
     direction LR
-    a2[/"start 2, con la fila 1 en curso"/] --> b2[/"rechazado, código 1"/]
+    a2[/"start 1, con la fila 2 en curso"/] --> b2[/"rechazado, código 1"/]
   end
   subgraph K3["Certification automática"]
     direction LR
-    a3[/"done 1"/] --> b3[/"fila 3 agregada: certification de users-read"/]
+    a3[/"done 2"/] --> b3[/"fila 3 agregada: certification de users-read"/]
   end
   K1 ~~~ K2 ~~~ K3
   style c1 fill:#ffd54f,color:#000
@@ -79,15 +79,15 @@ flowchart TD
   style b3 fill:#ffd54f,color:#000
 ```
 
-La fila 2 tiene mejor `priority`, pero espera a `users-read`; por eso `next` devuelve la fila 1. Con la fila 1 en curso, `start 2` no puede arrancar. Al cerrar el único slice de `users-read`, el código agrega la fila de certification. Ejecución real del 2026-11-29, commit base `c3a7062` más los cambios sin commit de esta sesión:
+La fila 1 va primero en las líneas, pero espera a `users-read`; por eso `next` devuelve la fila 2. Con la fila 2 en curso, `start 1` no puede arrancar. Al cerrar el único slice de `users-read`, el código agrega la fila de certification al final. Ejecución real del 2026-11-29, commit base `3fe3038` más los cambios sin commit de esta sesión:
 
 ```text
-> aquas backlog start 2
-rechazado: ya hay un ítem en curso: fila 2 (en curso: 1)
+> aquas backlog start 1
+rechazado: ya hay un ítem en curso: fila 1 (en curso: 2)
 código de salida: 1
 
-> aquas backlog done 1
-fila 1 terminada y archivada
+> aquas backlog done 2
+fila 2 terminada y archivada
 fila 3 agregada (certification de users-read)
 código de salida: 0
 ```
@@ -109,14 +109,14 @@ Un schema puede limitar cuántas filas están en curso, pero no ordena ni recorr
 
 ## La certification también sale al cancelar
 
-`done` y `cancel` comparten una sola regla: al archivar un slice o [bug](../../GLOSSARY.md), si la feature ya no tiene filas abiertas y el archivo trae al menos un slice o bug de esa feature en `done`, el código agrega la fila certification con la prioridad de la fila archivada. Así una feature partida o recortada se certifica sin pasos a mano. No se crea si queda otra fila abierta de la feature, si ninguno de sus slices o bugs terminó, o si la fila cancelada es una certification o un [inbox](../../GLOSSARY.md). Mover un slice a otra feature es cancelarlo en la de origen y agregarlo en la de destino con `aquas backlog add`. La regla vive en `certifyIfLast`, en `tools/internal/backlog/backlog.go`.
+`done` y `cancel` comparten una sola regla: al archivar un slice o [bug](../../GLOSSARY.md), si la feature ya no tiene filas abiertas y el archivo trae al menos un slice o bug de esa feature en `done`, el código agrega la fila certification al final del backlog. Así una feature partida o recortada se certifica sin pasos a mano. No se crea si queda otra fila abierta de la feature, si ninguno de sus slices o bugs terminó, o si la fila cancelada es una certification o un [inbox](../../GLOSSARY.md). Mover un slice a otra feature es cancelarlo en la de origen y agregarlo en la de destino con `aquas backlog add`. La regla vive en `certifyIfLast`, en `tools/internal/backlog/backlog.go`.
 
 ## Cuándo se detiene
 
 El código rechaza con código 1 y no escribe nada cuando la regla no se cumple. Ejecución real con una feature cuyo `feature.json` no trae pruebas integrales:
 
 ```text
-> aquas backlog add -type slice -initiative users -feature users-broken -slice S1 -priority 1 -path product/work/turns/20261129-100000/turn.json
+> aquas backlog add -type slice -initiative users -feature users-broken -slice S1
 rechazado: feature.json no cumple el schema feature: product/work/initiatives/users/features/users-broken/feature.json: no cumple feature.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/feature.schema.json#'
 - at '': missing property 'integration_tests'
 - at '/slices': minItems: got 0, want 1
@@ -143,7 +143,7 @@ El agente nunca decide el orden: pide `aquas backlog next` y el código responde
 - **El orden lo calcula el código** ([ADR 0015](../adr/0015-backlog-order-enforced-by-aquas-backlog.md)): un schema no ordena ni recorre dependencias.
 - **Certificación con regresión** ([ADR 0016](../adr/0016-certification-reruns-dependents.md)): la fila certification incluye las features dependientes ya certificadas.
 - **Partición en [Initiative](../../GLOSSARY.md), Feature y Slice**, donde un [bug](../../GLOSSARY.md) apunta a su slice ([ADR 0011](../adr/0011-add-initiative-feature-slice-bug.md)), **un `need` por slice** ([ADR 0013](../adr/0013-slice-travels-as-need.md)) y **roles por nivel** ([ADR 0017](../adr/0017-roles-per-level.md)): el marco en que se usa el backlog.
-- **Implementación:** turno `20261129-022738`, sin commit al escribir esta página.
+- **Implementación:** turno `20261129-213532` (slice S2 de turn-gate), sin commit al escribir esta página.
 
 <details>
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
@@ -162,17 +162,17 @@ El agente nunca decide el orden: pide `aquas backlog next` y el código responde
 - `tools/internal/backlog/io.go`: lee y escribe los dos archivos, valida contra el schema `backlog` antes de escribir y guarda con archivo temporal y `Rename`.
 
 **Schemas** (en `.aquas-governance/config/contracts/`)
-- `backlog.schema.json` vale para los dos archivos de filas: tipo `bug`, `inbox`, `certification` o `slice`; una fila `paused` exige `pause_reason`; un `inbox` lleva `initiative`, `feature` y `slice` vacíos; a lo sumo una fila `in_progress`.
+- `backlog.schema.json` vale para los dos archivos de filas: una fila por línea con `id`, `type`, `initiative`, `feature`, `slice`, `turn` y `status`; tipo `bug`, `inbox`, `certification` o `slice`; un `inbox` lleva `initiative`, `feature` y `slice` vacíos y su `turn`; un `bug` lleva su `turn`; `paused` está prohibido en `inbox` y `bug`; a lo sumo una fila `in_progress`. No hay `priority`, `created_at`, `paths` ni `pause_reason`: el orden de las líneas es la prioridad y las rutas se deducen de la fila.
 - `feature.schema.json`: `goal`, `design`, `depends_on`, `integration_tests` (al menos una) y `slices` (al menos uno, cada uno con criterios y pruebas).
 - `initiative.schema.json`: `goal` y `capability`, la página de esta capacidad en `docs/`.
 
 **Comandos**
 
 ```text
-aquas backlog add [-root carpeta] -type <bug|inbox|slice> [-initiative id] [-feature id] [-slice id] -priority N [-path ruta]...
+aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]
 aquas backlog next [-root carpeta]
 aquas backlog start [-root carpeta] <id>
-aquas backlog pause [-root carpeta] -reason <motivo> <id>
+aquas backlog pause [-root carpeta] <id>
 aquas backlog cancel [-root carpeta] <id>
 aquas backlog done [-root carpeta] <id>
 ```

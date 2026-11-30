@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S2 de turn-gate según el diseño de feature.json y el scope_in del need 27. Primero escribir/adaptar las pruebas (backlog_test.go, io_test.go, main_test.go) y comprobar que fallan en rojo, guardando la salida; luego implementar hasta verde. Cambios: backlog.schema.json (fila nueva id,type,initiative,feature,slice,turn,status; reglas por tipo; paused prohibido en inbox y bug); backlog.go (Item nuevo, compare por tipo bug>inbox>certification>slice y luego posición, next con pending y paused saltando depends_on, start solo el id de next, pause sin motivo que rechaza inbox y bug, add al final solo slice y bug con turn obligatorio en bug, certification creada al final sin priority por done/cancel, paths deducidas); io.go (una fila por línea dentro del arreglo JSON); main.go (add sin -priority ni -path y con -turn; pause sin -reason; next imprime la fila con paths). Migrar product/work/backlog.json y product/work/backlog-archive.json con un programa Go desechable en product/.tmp/ (orden de compare actual; inbox y bug paused pasan a pending); orden abierto esperado 17,19,21,23,20,16,8,10,11,12,13,14 y luego las filas de turn-gate, con 17,19,20,21 en pending; ninguna fila con created_at, priority, paths ni pause_reason. Actualizar .aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md con las banderas nuevas y correr aquas compile. Actualizar docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md con salidas reales. Fuera de alcance: aquas turn, creación automática del inbox, backlog reorder, closing.VerifySeal, blocked, commitear el programa de migración en tools/, commits. Al final correr go vet ./tools/..., go test ./tools/..., aquas validate backlog sobre ambos archivos, aquas compile -check y aquas docs check (docs check puede quedar pendiente solo por hallazgos «sin commit»). Evidencia por criterio AC1-AC5 con comando y salida. Escribir result en product/work/turns/20261129-213532/need27/result-T1.json y validarlo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "inputs": [
+    "product/work/needs/27.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ]
+}

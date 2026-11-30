@@ -26,7 +26,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"aquas-tools/tools/internal/adapter"
 	"aquas-tools/tools/internal/backlog"
@@ -38,10 +37,10 @@ import (
 
 // usage es la ayuda que se muestra ante un subcomando desconocido.
 const usage = `uso:
-  aquas backlog add [-root carpeta] -type <bug|inbox|slice> [-initiative id] [-feature id] [-slice id] -priority N [-path ruta]...
+  aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]
   aquas backlog next [-root carpeta]
   aquas backlog start [-root carpeta] <id>
-  aquas backlog pause [-root carpeta] -reason <motivo> <id>
+  aquas backlog pause [-root carpeta] <id>
   aquas backlog cancel [-root carpeta] <id>
   aquas backlog done [-root carpeta] <id>
   aquas compile [-root carpeta] [-check]
@@ -221,37 +220,20 @@ func loadSchemas(root string) (map[string][]byte, error) {
 	return schemas, nil
 }
 
-// pathList acumula las veces que se repite una opción -path.
-type pathList []string
-
-// String devuelve las rutas unidas, para la ayuda de flag.
-func (p *pathList) String() string { return strings.Join(*p, ",") }
-
-// Set agrega una ruta cada vez que flag encuentra -path.
-func (p *pathList) Set(v string) error {
-	*p = append(*p, v)
-	return nil
-}
-
 // backlogCmd ejecuta una acción del backlog: 0 bien, 1 rechazada por regla, 2 no se pudo ejecutar.
 func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("aquas backlog "+action, flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	root := fs.String("root", ".", "carpeta raíz del repositorio (de ahí salen los schemas y product/work/)")
 	var it backlog.Item
-	var paths pathList
-	var reason string
 	switch action {
 	case "add":
-		fs.StringVar(&it.Type, "type", "", "tipo de fila: bug, inbox o slice")
+		fs.StringVar(&it.Type, "type", "", "tipo de fila: bug o slice")
 		fs.StringVar(&it.Initiative, "initiative", "", "id de la initiative")
 		fs.StringVar(&it.Feature, "feature", "", "id de la feature")
 		fs.StringVar(&it.Slice, "slice", "", "id del slice (S1, S2...)")
-		fs.IntVar(&it.Priority, "priority", 0, "prioridad: 1 es la más alta")
-		fs.Var(&paths, "path", "ruta que necesita la fila (repetible)")
-	case "pause":
-		fs.StringVar(&reason, "reason", "", "motivo de la pausa")
-	case "next", "start", "cancel", "done":
+		fs.StringVar(&it.Turn, "turn", "", "turn_id del turno donde se vio el error (solo bug)")
+	case "next", "start", "pause", "cancel", "done":
 	default:
 		fmt.Fprintf(stderr, "acción de backlog desconocida %q\n%s\n", action, usage)
 		return 2
@@ -281,9 +263,7 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
-	now := time.Now().UTC().Format("2006-01-02T15:04:05Z")
-	it.Paths = paths
-	if err := runBacklog(context.Background(), action, *root, schemas, it, id, reason, now, stdout); err != nil {
+	if err := runBacklog(context.Background(), action, *root, schemas, it, id, stdout); err != nil {
 		if errors.Is(err, backlog.ErrRejected) {
 			fmt.Fprintln(stderr, err) // el texto del error ya empieza con «rechazado:»
 			return 1
@@ -295,10 +275,10 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 }
 
 // runBacklog aplica la acción en el paquete backlog y escribe el resultado en stdout.
-func runBacklog(ctx context.Context, action, root string, schemas map[string][]byte, it backlog.Item, id int, reason, now string, stdout io.Writer) error {
+func runBacklog(ctx context.Context, action, root string, schemas map[string][]byte, it backlog.Item, id int, stdout io.Writer) error {
 	switch action {
 	case "add":
-		added, err := backlog.Add(ctx, root, schemas, it, now)
+		added, err := backlog.Add(ctx, root, schemas, it)
 		if err != nil {
 			return err
 		}
@@ -323,12 +303,12 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 		}
 		fmt.Fprintf(stdout, "fila %d en curso\n", id)
 	case "pause":
-		if err := backlog.Pause(ctx, root, schemas, id, reason); err != nil {
+		if err := backlog.Pause(ctx, root, schemas, id); err != nil {
 			return err
 		}
-		fmt.Fprintf(stdout, "fila %d en pausa: %s\n", id, reason)
+		fmt.Fprintf(stdout, "fila %d en pausa\n", id)
 	case "cancel":
-		made, err := backlog.Cancel(ctx, root, schemas, id, now)
+		made, err := backlog.Cancel(ctx, root, schemas, id)
 		if err != nil {
 			return err
 		}
@@ -347,7 +327,7 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 				return fmt.Errorf("%w: %w", backlog.ErrRejected, err)
 			}
 		}
-		made, err := backlog.Done(ctx, root, schemas, id, now)
+		made, err := backlog.Done(ctx, root, schemas, id)
 		if err != nil {
 			return err
 		}

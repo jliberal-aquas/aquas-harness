@@ -8,7 +8,7 @@ verified: 01a8aa0
 
 # Caso conductor: dos features, la segunda depende de la primera
 
-> **En una frase.** Dos [features](../../GLOSSARY.md) de ejemplo, `users-read` y `users-write`, se cargan al [backlog](../../GLOSSARY.md) y se ejecutan con `aquas backlog` de principio a fin, y cada regla del comando aparece con su respuesta real: una fila saltada, cuatro rechazos, tres [certifications](../../GLOSSARY.md), una de ellas por un [bug](../../GLOSSARY.md).
+> **En una frase.** Dos [features](../../GLOSSARY.md) de ejemplo, `users-read` y `users-write`, se cargan al [backlog](../../GLOSSARY.md) y se ejecutan con `aquas backlog` de principio a fin, y cada regla del comando aparece con su respuesta real: una fila saltada, varios rechazos, tres [certifications](../../GLOSSARY.md), una de ellas por un [bug](../../GLOSSARY.md).
 
 ## Estás aquí
 
@@ -26,13 +26,13 @@ flowchart LR
 
 ## Lo que ya sabes
 
-La [página principal](README.md) explica que `aquas backlog` es el único que escribe el backlog y que decide con código el siguiente ítem. Aquí se ve sobre dos features de la [initiative](../../GLOSSARY.md) `users`, cada una con un [slice](../../GLOSSARY.md), cuyo orden de prioridad choca con su dependencia: `users-write` tiene mejor `priority` pero necesita a `users-read`.
+La [página principal](README.md) explica que `aquas backlog` es el único que escribe el backlog y que decide con código el siguiente ítem. Aquí se ve sobre dos features de la [initiative](../../GLOSSARY.md) `users`, cada una con un [slice](../../GLOSSARY.md), cuyo orden de líneas choca con su dependencia: `users-write` se agrega primero, pero necesita a `users-read`.
 
-Ejecución real: 2026-11-29, en `product/.tmp/aquas-driven-development/`, que hace de `-root` (los comandos se corrieron desde esa carpeta con el valor por defecto `.`). El binario se compiló del commit `c3a7062` más los cambios sin commit del [turno](../../GLOSSARY.md) `20261129-022738`. Los comandos corrieron en dos tandas seguidas sobre el mismo backlog; la segunda empieza donde terminó la primera. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
+Ejecución real: 2026-11-29, en `product/.tmp/aquas-driven-development/`, que hace de `-root` (los comandos se corrieron desde esa carpeta con el valor por defecto `.`). El binario se compiló del commit `3fe3038` más los cambios sin commit del [turno](../../GLOSSARY.md) `20261129-213532`. Los sellos del [chequeo de cierre](../../GLOSSARY.md) que exige `done` los escribió el comando real `aquas hook ... closing-check` sobre un turno de prueba. Los comandos corrieron en dos tandas seguidas sobre el mismo backlog; la segunda empieza donde terminó la primera. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
 
 ## Entrada
 
-Los schemas son copia de los de `.aquas-governance/config/contracts/`. Las tres definiciones de feature están escritas a mano; ninguna fila existe todavía:
+Los schemas son copia de los de `.aquas-governance/config/contracts/`. Las tres definiciones de feature están escritas a mano; ninguna fila existe todavía. El orden de las líneas de `backlog.json` es la prioridad, y `add` agrega siempre al final:
 
 ```mermaid
 flowchart LR
@@ -51,72 +51,93 @@ flowchart LR
   S ~~~ F ~~~ B
 ```
 
-Cada feature válida trae un slice `S1` con un criterio `AC1`. Los turnos que nombran las rutas son `20261129-100000` y `20261129-100100`; no existen en disco porque el backlog solo guarda rutas.
+Cada feature válida trae un slice `S1` con un criterio `AC1`. Los bugs de la segunda tanda guardan los turnos `20261129-100100` y `20261129-100200`, que no existen en disco porque el backlog solo guarda el `turn_id`.
 
 ## Resultado
 
 Salida real, sin editar. El texto que sigue a cada `>` es el comando; `aquas` es el binario compilado.
 
-**Tanda 1 · agregar, elegir, arrancar, pausar y cerrar `users-read`.** Tres `add` (el tercero se rechaza), `next` que salta la fila 2, un `start` y un `pause` que se rechazan, una pausa con motivo y el cierre de la fila 1 con su certification. Al final, el contenido de los dos archivos:
+**Tanda 1 · agregar, elegir, arrancar, pausar y cerrar `users-read`.** `add` de `users-write` y de `users-read` (la fila 1 queda antes que la 2), tres `add` rechazados (feature rota, certification o [inbox](../../GLOSSARY.md) a mano, bug sin `-turn`), `next` que salta la fila 1 porque espera a `users-read`, un `start` fuera de orden y uno con otra fila en curso que se rechazan, una pausa (sin motivo: el motivo vive en el turno), la reanudación de la fila pausada que `next` vuelve a devolver y el cierre de la fila 2 con su certification. Al final, el contenido de los dos archivos:
 
 ```text
-> aquas backlog add -type slice -initiative users -feature users-read -slice S1 -priority 2 -path product/work/turns/20261129-100000/turn.json
+> aquas backlog add -type slice -initiative users -feature users-write -slice S1
 fila 1 agregada (slice)
 código de salida: 0
 
-> aquas backlog add -type slice -initiative users -feature users-write -slice S1 -priority 1 -path product/work/turns/20261129-100000/turn.json
+> aquas backlog add -type slice -initiative users -feature users-read -slice S1
 fila 2 agregada (slice)
 código de salida: 0
 
-> aquas backlog add -type slice -initiative users -feature users-broken -slice S1 -priority 1 -path product/work/turns/20261129-100000/turn.json
+> aquas backlog add -type slice -initiative users -feature users-broken -slice S1
 rechazado: feature.json no cumple el schema feature: product/work/initiatives/users/features/users-broken/feature.json: no cumple feature.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/feature.schema.json#'
 - at '': missing property 'integration_tests'
 - at '/slices': minItems: got 0, want 1
 código de salida: 1
 
+> aquas backlog add -type certification -initiative users -feature users-read
+rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
+código de salida: 1
+
+> aquas backlog add -type inbox
+rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
+código de salida: 1
+
+> aquas backlog add -type bug -initiative users -feature users-read -slice S1
+rechazado: un bug exige -turn con el turno donde se vio el error
+código de salida: 1
+
 > aquas backlog next
 {
-  "id": 1,
+  "id": 2,
   "type": "slice",
   "initiative": "users",
   "feature": "users-read",
   "slice": "S1",
-  "created_at": "2026-11-29T03:24:24Z",
-  "priority": 2,
+  "turn": "",
   "status": "pending",
   "paths": [
-    "product/work/initiatives/users/features/users-read/feature.json",
-    "product/work/turns/20261129-100000/turn.json"
+    "product/work/initiatives/users/features/users-read/feature.json"
   ]
 }
 código de salida: 0
 
 > aquas backlog start 1
-fila 1 en curso
-código de salida: 0
+rechazado: no es el siguiente ítem del backlog: el siguiente es 2, no 1
+código de salida: 1
 
 > aquas backlog start 2
-rechazado: ya hay un ítem en curso: fila 2 (en curso: 1)
-código de salida: 1
-
-> aquas backlog pause 1
-rechazado: pausar exige un motivo
-código de salida: 1
-
-> aquas backlog pause -reason esperando datos de prueba 1
-fila 1 en pausa: esperando datos de prueba
-código de salida: 0
-
-> aquas backlog next
-ninguna fila disponible
+fila 2 en curso
 código de salida: 0
 
 > aquas backlog start 1
-fila 1 en curso
+rechazado: ya hay un ítem en curso: fila 1 (en curso: 2)
+código de salida: 1
+
+> aquas backlog pause 2
+fila 2 en pausa
 código de salida: 0
 
-> aquas backlog done 1
-fila 1 terminada y archivada
+> aquas backlog next
+{
+  "id": 2,
+  "type": "slice",
+  "initiative": "users",
+  "feature": "users-read",
+  "slice": "S1",
+  "turn": "",
+  "status": "paused",
+  "paths": [
+    "product/work/initiatives/users/features/users-read/feature.json"
+  ]
+}
+código de salida: 0
+
+> aquas backlog start 2
+fila 2 en curso
+código de salida: 0
+
+> aquas backlog done 2
+fila 2 terminada y archivada
 fila 3 agregada (certification de users-read)
 código de salida: 0
 
@@ -127,8 +148,7 @@ código de salida: 0
   "initiative": "users",
   "feature": "users-read",
   "slice": "",
-  "created_at": "2026-11-29T03:24:25Z",
-  "priority": 2,
+  "turn": "",
   "status": "pending",
   "paths": [
     "product/work/initiatives/users/features/users-read/feature.json"
@@ -146,79 +166,39 @@ código de salida: 0
 
 > aquas backlog next
 {
-  "id": 2,
+  "id": 1,
   "type": "slice",
   "initiative": "users",
   "feature": "users-write",
   "slice": "S1",
-  "created_at": "2026-11-29T03:24:25Z",
-  "priority": 1,
+  "turn": "",
   "status": "pending",
   "paths": [
-    "product/work/initiatives/users/features/users-write/feature.json",
-    "product/work/turns/20261129-100000/turn.json"
+    "product/work/initiatives/users/features/users-write/feature.json"
   ]
 }
 código de salida: 0
 
 > cat product/work/backlog.json
 [
-  {
-    "id": 2,
-    "type": "slice",
-    "initiative": "users",
-    "feature": "users-write",
-    "slice": "S1",
-    "created_at": "2026-11-29T03:24:25Z",
-    "priority": 1,
-    "status": "pending",
-    "paths": [
-      "product/work/initiatives/users/features/users-write/feature.json",
-      "product/work/turns/20261129-100000/turn.json"
-    ]
-  }
+  {"id":1,"type":"slice","initiative":"users","feature":"users-write","slice":"S1","turn":"","status":"pending"}
 ]
 > cat product/work/backlog-archive.json
 [
-  {
-    "id": 1,
-    "type": "slice",
-    "initiative": "users",
-    "feature": "users-read",
-    "slice": "S1",
-    "created_at": "2026-11-29T03:24:24Z",
-    "priority": 2,
-    "status": "done",
-    "paths": [
-      "product/work/initiatives/users/features/users-read/feature.json",
-      "product/work/turns/20261129-100000/turn.json"
-    ]
-  },
-  {
-    "id": 3,
-    "type": "certification",
-    "initiative": "users",
-    "feature": "users-read",
-    "slice": "",
-    "created_at": "2026-11-29T03:24:25Z",
-    "priority": 2,
-    "status": "done",
-    "paths": [
-      "product/work/initiatives/users/features/users-read/feature.json"
-    ]
-  }
+  {"id":2,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"done"},
+  {"id":3,"type":"certification","initiative":"users","feature":"users-read","slice":"","turn":"","status":"done"}
 ]
 ```
 
-**Tanda 2 · certificar `users-write`, un bug y la recertificación.** Cierre de la fila 2 y de su certification, un bug en `users-read` ya certificada, un `add` de certification rechazado, un [inbox](../../GLOSSARY.md) cancelado y la certification de `users-read` con la regresión de `users-write`:
+**Tanda 2 · certificar `users-write`, un bug y la recertificación.** Cierre de la fila 1 y de su certification, un bug en `users-read` ya certificada que no se puede pausar, otro bug cancelado y la certification de `users-read` con la regresión de `users-write`:
 
 ```text
-> aquas backlog start 2
-fila 2 en curso
+> aquas backlog start 1
+fila 1 en curso
 código de salida: 0
 
-> aquas backlog done 2
-fila 2 terminada y archivada
+> aquas backlog done 1
+fila 1 terminada y archivada
 fila 4 agregada (certification de users-write)
 código de salida: 0
 
@@ -229,8 +209,7 @@ código de salida: 0
   "initiative": "users",
   "feature": "users-write",
   "slice": "",
-  "created_at": "2026-11-29T03:24:29Z",
-  "priority": 1,
+  "turn": "",
   "status": "pending",
   "paths": [
     "product/work/initiatives/users/features/users-write/feature.json"
@@ -246,13 +225,9 @@ código de salida: 0
 fila 4 terminada y archivada
 código de salida: 0
 
-> aquas backlog add -type bug -initiative users -feature users-read -slice S1 -priority 1 -path product/work/turns/20261129-100000/turn.json
+> aquas backlog add -type bug -initiative users -feature users-read -slice S1 -turn 20261129-100100
 fila 5 agregada (bug)
 código de salida: 0
-
-> aquas backlog add -type certification -initiative users -feature users-read -priority 1 -path product/work/turns/20261129-100000/turn.json
-rechazado: la fila certification la crea aquas backlog al cerrar el último slice o bug de una feature
-código de salida: 1
 
 > aquas backlog next
 {
@@ -261,12 +236,11 @@ código de salida: 1
   "initiative": "users",
   "feature": "users-read",
   "slice": "S1",
-  "created_at": "2026-11-29T03:24:29Z",
-  "priority": 1,
+  "turn": "20261129-100100",
   "status": "pending",
   "paths": [
     "product/work/initiatives/users/features/users-read/feature.json",
-    "product/work/turns/20261129-100000/turn.json"
+    "product/work/turns/20261129-100100/turn.json"
   ]
 }
 código de salida: 0
@@ -275,13 +249,17 @@ código de salida: 0
 fila 5 en curso
 código de salida: 0
 
+> aquas backlog pause 5
+rechazado: un inbox o un bug no se pausa: 5
+código de salida: 1
+
 > aquas backlog done 5
 fila 5 terminada y archivada
 fila 6 agregada (certification de users-read)
 código de salida: 0
 
-> aquas backlog add -type inbox -priority 3 -path product/work/turns/20261129-100100/turn.json
-fila 7 agregada (inbox)
+> aquas backlog add -type bug -initiative users -feature users-read -slice S1 -turn 20261129-100200
+fila 7 agregada (bug)
 código de salida: 0
 
 > aquas backlog cancel 7
@@ -295,8 +273,7 @@ código de salida: 0
   "initiative": "users",
   "feature": "users-read",
   "slice": "",
-  "created_at": "2026-11-29T03:24:29Z",
-  "priority": 1,
+  "turn": "",
   "status": "pending",
   "paths": [
     "product/work/initiatives/users/features/users-read/feature.json",
@@ -304,6 +281,20 @@ código de salida: 0
   ]
 }
 código de salida: 0
+
+> cat product/work/backlog.json
+[
+  {"id":6,"type":"certification","initiative":"users","feature":"users-read","slice":"","turn":"","status":"pending"}
+]
+> cat product/work/backlog-archive.json
+[
+  {"id":2,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"done"},
+  {"id":3,"type":"certification","initiative":"users","feature":"users-read","slice":"","turn":"","status":"done"},
+  {"id":1,"type":"slice","initiative":"users","feature":"users-write","slice":"S1","turn":"","status":"done"},
+  {"id":4,"type":"certification","initiative":"users","feature":"users-write","slice":"","turn":"","status":"done"},
+  {"id":5,"type":"bug","initiative":"users","feature":"users-read","slice":"S1","turn":"20261129-100100","status":"done"},
+  {"id":7,"type":"bug","initiative":"users","feature":"users-read","slice":"S1","turn":"20261129-100200","status":"cancelled"}
+]
 ```
 
 ## Síntesis

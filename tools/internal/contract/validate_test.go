@@ -32,8 +32,8 @@ func canonSchemas(t *testing.T) map[string][]byte {
 const (
 	initiativeDoc = `{"goal":"g","capability":"docs/users/README.md"}`
 	featureDoc    = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
-	rowSlice      = `{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","created_at":"2026-11-29T03:10:00Z","priority":1,"status":"pending","paths":["p.json"]}`
-	rowInbox      = `{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","created_at":"2026-11-29T03:20:00Z","priority":2,"status":"pending","paths":["t.json"]}`
+	rowSlice      = `{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"pending"}`
+	rowInbox      = `{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}`
 )
 
 const need = `{"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"Sum","scope_in":["func Sum"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"go test pasa"}]}`
@@ -78,8 +78,11 @@ func TestValidate(t *testing.T) {
 		{"backlog valid", "backlog", `[` + rowSlice + `,` + rowInbox + `]`, ""},
 		{"backlog empty", "backlog", `[]`, ""},
 		{"backlog inbox with initiative", "backlog", `[` + strings.Replace(rowInbox, `"initiative":""`, `"initiative":"x"`, 1) + `]`, "initiative"},
-		{"backlog paused without reason", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"paused"`, 1) + `]`, "pause_reason"},
-		{"backlog paused with reason", "backlog", `[` + strings.Replace(strings.Replace(rowSlice, `"pending"`, `"paused"`, 1), `"paths":["p.json"]`, `"paths":["p.json"],"pause_reason":"bug 5"`, 1) + `]`, ""},
+		{"backlog inbox paused", "backlog", `[` + strings.Replace(rowInbox, `"pending"`, `"paused"`, 1) + `]`, "status"},
+		{"backlog bug paused", "backlog", `[` + strings.Replace(strings.Replace(strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1), `"turn":""`, `"turn":"20261129-000000"`, 1), `"pending"`, `"paused"`, 1) + `]`, "status"},
+		{"backlog bug without turn", "backlog", `[` + strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1) + `]`, "turn"},
+		{"backlog slice paused", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"paused"`, 1) + `]`, ""},
+		{"backlog old field priority", "backlog", `[` + strings.Replace(rowSlice, `"status"`, `"priority":1,"status"`, 1) + `]`, "priority"},
 		{"backlog bug without slice", "backlog", `[` + strings.Replace(strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1), `"slice":"S1"`, `"slice":""`, 1) + `]`, "slice"},
 		{"backlog two in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `,` + strings.Replace(strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1), `"id":1`, `"id":2`, 1) + `]`, "contains"},
 		{"backlog one in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `]`, ""},

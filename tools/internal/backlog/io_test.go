@@ -61,23 +61,23 @@ func TestAddRejectsInvalidFeature(t *testing.T) {
 	schemas := canonSchemas(t)
 	root := t.TempDir()
 	writeFeature(t, root, "users", "users-read", `{"goal":"g","design":"d","depends_on":[],"slices":[]}`)
-	it := Item{Type: "slice", Initiative: "users", Feature: "users-read", Slice: "S1", Priority: 1, Paths: []string{"t.json"}}
-	if _, err := Add(context.Background(), root, schemas, it, "2026-11-29T03:10:00Z"); !errors.Is(err, errInvalidFeature) {
+	it := Item{Type: "slice", Initiative: "users", Feature: "users-read", Slice: "S1"}
+	if _, err := Add(context.Background(), root, schemas, it); !errors.Is(err, errInvalidFeature) {
 		t.Fatalf("Add con feature inválida = %v, want errInvalidFeature", err)
 	}
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(file))); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("backlog.json existe tras un rechazo: %v", err)
 	}
-	if _, err := Add(context.Background(), root, schemas, Item{Type: "slice", Initiative: "users", Feature: "nada", Slice: "S1", Priority: 1, Paths: []string{"t.json"}}, "now"); !errors.Is(err, errUnknownFeature) {
+	if _, err := Add(context.Background(), root, schemas, Item{Type: "slice", Initiative: "users", Feature: "nada", Slice: "S1"}); !errors.Is(err, errUnknownFeature) {
 		t.Errorf("Add sin feature.json = %v, want errUnknownFeature", err)
 	}
 	writeFeature(t, root, "users", "users-read", goodFeature)
-	got, err := Add(context.Background(), root, schemas, it, "2026-11-29T03:10:00Z")
+	got, err := Add(context.Background(), root, schemas, it)
 	if err != nil {
 		t.Fatalf("Add con feature válida = %v", err)
 	}
 	rows := readFile(t, root, file)
-	if len(rows) != 1 || rows[0].ID != got.ID || rows[0].Paths[0] != featurePath("users", "users-read") {
+	if len(rows) != 1 || rows[0].ID != got.ID || rows[0].Slice != "S1" {
 		t.Errorf("backlog.json = %+v", rows)
 	}
 }
@@ -89,19 +89,19 @@ func TestDoneAndCancelArchive(t *testing.T) {
 	writeFeature(t, root, "users", "users-read", goodFeature)
 	writeFeature(t, root, "users", "users-write", goodFeature)
 	for _, f := range []string{"users-read", "users-write"} {
-		it := Item{Type: "slice", Initiative: "users", Feature: f, Slice: "S1", Priority: 1, Paths: []string{"t.json"}}
-		if _, err := Add(context.Background(), root, schemas, it, "2026-11-29T03:10:00Z"); err != nil {
+		it := Item{Type: "slice", Initiative: "users", Feature: f, Slice: "S1"}
+		if _, err := Add(context.Background(), root, schemas, it); err != nil {
 			t.Fatal(err)
 		}
 	}
 	if err := Start(context.Background(), root, schemas, 1); err != nil {
 		t.Fatal(err)
 	}
-	made, err := Done(context.Background(), root, schemas, 1, "2026-11-29T04:00:00Z")
+	made, err := Done(context.Background(), root, schemas, 1)
 	if err != nil || made == nil || made.Type != typeCertification {
 		t.Fatalf("Done = %v, %v, want certification", made, err)
 	}
-	if _, err := Cancel(context.Background(), root, schemas, 2, "2026-11-29T04:00:00Z"); err != nil {
+	if _, err := Cancel(context.Background(), root, schemas, 2); err != nil {
 		t.Fatal(err)
 	}
 	open := readFile(t, root, file)
@@ -124,7 +124,7 @@ func TestLoadRejectsHandEditedBacklog(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "product", "work"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	two := `[{"id":1,"type":"slice","initiative":"u","feature":"f","slice":"S1","created_at":"2026-11-29T03:10:00Z","priority":1,"status":"in_progress","paths":["p"]},{"id":2,"type":"slice","initiative":"u","feature":"f","slice":"S2","created_at":"2026-11-29T03:10:00Z","priority":1,"status":"in_progress","paths":["p"]}]`
+	two := `[{"id":1,"type":"slice","initiative":"u","feature":"f","slice":"S1","turn":"","status":"in_progress"},{"id":2,"type":"slice","initiative":"u","feature":"f","slice":"S2","turn":"","status":"in_progress"}]`
 	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(file)), []byte(two), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -150,15 +150,7 @@ func TestOpenType(t *testing.T) {
 	root := t.TempDir()
 	writeFeature(t, root, "users", "users-read", goodFeature)
 	ctx := context.Background()
-	rows := []Item{
-		{Type: typeSlice, Initiative: "users", Feature: "users-read", Slice: "S1", Priority: 1, Paths: []string{"t.json"}},
-		{Type: typeInbox, Priority: 2, Paths: []string{"i.md"}},
-	}
-	for _, it := range rows {
-		if _, err := Add(ctx, root, schemas, it, "2026-11-29T03:10:00Z"); err != nil {
-			t.Fatal(err)
-		}
-	}
+	writeBacklog(t, root, `[{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"pending"},{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}]`)
 	tests := []struct {
 		name    string
 		id      int
@@ -180,6 +172,68 @@ func TestOpenType(t *testing.T) {
 			}
 			if err != nil || got != tt.want {
 				t.Errorf("OpenType(%d) = %q, %v, want %q", tt.id, got, err, tt.want)
+			}
+		})
+	}
+}
+
+// writeBacklog escribe backlog.json en una raíz temporal con el texto dado.
+func writeBacklog(t *testing.T, root, content string) {
+	t.Helper()
+	p := filepath.Join(root, filepath.FromSlash(file))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestEncodeOneRowPerLine comprueba que encode escribe un arreglo JSON con una fila por línea y sin campos viejos.
+func TestEncodeOneRowPerLine(t *testing.T) {
+	schemas := canonSchemas(t)
+	rows := []Item{
+		{ID: 1, Type: typeSlice, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPending},
+		{ID: 2, Type: typeInbox, Turn: "20261129-000000", Status: statusPending},
+	}
+	got, err := encode(schemas, file, rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := `[
+  {"id":1,"type":"slice","initiative":"u","feature":"f","slice":"S1","turn":"","status":"pending"},
+  {"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}
+]
+`
+	if string(got) != want {
+		t.Errorf("encode = %q, want %q", got, want)
+	}
+	empty, err := encode(schemas, file, nil)
+	if err != nil || string(empty) != "[]\n" {
+		t.Errorf("encode(nil) = %q, %v, want \"[]\n\"", empty, err)
+	}
+}
+
+// TestSchemaRejectsPausedInboxAndBug comprueba que el schema rechaza inbox o bug en paused y acepta un slice pausado.
+func TestSchemaRejectsPausedInboxAndBug(t *testing.T) {
+	schemas := canonSchemas(t)
+	tests := []struct {
+		name string
+		row  Item
+		ok   bool
+	}{
+		{"inbox paused", Item{ID: 1, Type: typeInbox, Turn: "20261129-000000", Status: statusPaused}, false},
+		{"bug paused", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Turn: "20261129-000000", Status: statusPaused}, false},
+		{"bug pending", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Turn: "20261129-000000", Status: statusPending}, true},
+		{"bug sin turn", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPending}, false},
+		{"slice paused", Item{ID: 1, Type: typeSlice, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPaused}, true},
+		{"certification paused", Item{ID: 1, Type: typeCertification, Initiative: "u", Feature: "f", Status: statusPaused}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := encode(schemas, file, []Item{tt.row})
+			if (err == nil) != tt.ok {
+				t.Errorf("encode(%s) = %v, want ok=%v", tt.name, err, tt.ok)
 			}
 		})
 	}

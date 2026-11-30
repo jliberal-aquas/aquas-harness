@@ -74,15 +74,17 @@ func TestBacklogFlow(t *testing.T) {
 		want int
 		out  string
 	}{
-		{"add certification", []string{"add", "-type", "certification", "-initiative", "u", "-feature", "f", "-priority", "1", "-path", "p"}, 1, ""},
-		{"add slice", []string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1", "-priority", "1", "-path", "p"}, 0, "fila 1 agregada (slice)"},
-		{"add slice 2", []string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2", "-priority", "1", "-path", "p"}, 0, "fila 2 agregada (slice)"},
+		{"add certification", []string{"add", "-type", "certification", "-initiative", "u", "-feature", "f"}, 1, ""},
+		{"add inbox", []string{"add", "-type", "inbox"}, 1, ""},
+		{"add slice", []string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1"}, 0, "fila 1 agregada (slice)"},
+		{"add slice 2", []string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2"}, 0, "fila 2 agregada (slice)"},
+		{"add bug without turn", []string{"add", "-type", "bug", "-initiative", "u", "-feature", "f", "-slice", "S1"}, 1, ""},
 		{"next", []string{"next"}, 0, `"id": 1`},
+		{"next paths", []string{"next"}, 0, "product/work/initiatives/u/features/f/feature.json"},
 		{"start out of order", []string{"start", "2"}, 1, ""},
 		{"start", []string{"start", "1"}, 0, "fila 1 en curso"},
 		{"start busy", []string{"start", "2"}, 1, ""},
-		{"pause without reason", []string{"pause", "1"}, 1, ""},
-		{"pause", []string{"pause", "-reason", "bug 3", "1"}, 0, "fila 1 en pausa: bug 3"},
+		{"pause", []string{"pause", "1"}, 0, "fila 1 en pausa"},
 		{"cancel", []string{"cancel", "2"}, 0, "fila 2 cancelada y archivada"},
 		{"resume", []string{"start", "1"}, 0, "fila 1 en curso"},
 		{"done", []string{"done", "1"}, 0, "fila 3 agregada (certification de f)"},
@@ -101,7 +103,7 @@ func TestBacklogFlow(t *testing.T) {
 }
 
 // TestBacklogCommandCancelCreatesCertification comprueba que done del S1 y cancel del S2
-// dejan una certification pendiente con los paths de la feature.
+// dejan una certification pendiente al final.
 func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 	root := t.TempDir()
 	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
@@ -118,8 +120,8 @@ func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 		args []string
 		out  string
 	}{
-		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1", "-priority", "1", "-path", "p"}, "fila 1 agregada"},
-		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2", "-priority", "1", "-path", "p"}, "fila 2 agregada"},
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1"}, "fila 1 agregada"},
+		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2"}, "fila 2 agregada"},
 		{[]string{"start", "1"}, "fila 1 en curso"},
 		{[]string{"done", "1"}, "fila 1 terminada y archivada"},
 		{[]string{"cancel", "2"}, "fila 3 agregada (certification de f)"},
@@ -138,7 +140,7 @@ func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`"type": "certification"`, `"status": "pending"`, "product/work/initiatives/u/features/f/feature.json"} {
+	for _, want := range []string{`"type":"certification"`, `"status":"pending"`} {
 		if !strings.Contains(string(data), want) {
 			t.Errorf("backlog.json no contiene %q:\n%s", want, data)
 		}
@@ -279,7 +281,7 @@ func sealedRoot(t *testing.T) string {
 		t.Fatal(err)
 	}
 	for _, args := range [][]string{
-		{"backlog", "add", "-root", root, "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1", "-priority", "1", "-path", "p"},
+		{"backlog", "add", "-root", root, "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S1"},
 		{"backlog", "start", "-root", root, "1"},
 	} {
 		var out, errOut bytes.Buffer
@@ -383,8 +385,16 @@ func TestBacklogDoneRequiresSeal(t *testing.T) {
 	// Una fila inbox no tiene need ni sello: done no lo exige.
 	inboxRoot := t.TempDir()
 	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config"), filepath.Join(inboxRoot, ".aquas-governance", "config"))
+	// El inbox lo crea otro comando; aquí se siembra la fila a mano.
+	inboxFile := filepath.Join(inboxRoot, "product", "work", "backlog.json")
+	if err := os.MkdirAll(filepath.Dir(inboxFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	seed := `[{"id":1,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}]`
+	if err := os.WriteFile(inboxFile, []byte(seed), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	for _, args := range [][]string{
-		{"backlog", "add", "-root", inboxRoot, "-type", "inbox", "-priority", "1", "-path", "p"},
 		{"backlog", "start", "-root", inboxRoot, "1"},
 		{"backlog", "done", "-root", inboxRoot, "1"},
 	} {
@@ -437,5 +447,39 @@ func TestHookUsesHandbackMessage(t *testing.T) {
 	}
 	if _, err := os.Stat(seal); err != nil {
 		t.Fatalf("falta el sello: %v", err)
+	}
+}
+
+// TestBacklogBugAndInboxCannotPause comprueba que un bug en curso sale con 1 al pausarlo y que add bug pide -turn.
+func TestBacklogBugAndInboxCannotPause(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	fdir := filepath.Join(root, "product", "work", "initiatives", "u", "features", "f")
+	if err := os.MkdirAll(fdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	steps := []struct {
+		args []string
+		want int
+		out  string
+	}{
+		{[]string{"add", "-type", "bug", "-initiative", "u", "-feature", "f", "-slice", "S1", "-turn", "20261129-000000"}, 0, "fila 1 agregada (bug)"},
+		{[]string{"next"}, 0, "product/work/turns/20261129-000000/turn.json"},
+		{[]string{"start", "1"}, 0, "fila 1 en curso"},
+		{[]string{"pause", "1"}, 1, ""},
+	}
+	for _, c := range steps {
+		var out, errOut bytes.Buffer
+		args := append([]string{"backlog", c.args[0], "-root", root}, c.args[1:]...)
+		if got := run(args, strings.NewReader(""), &out, &errOut); got != c.want {
+			t.Fatalf("%v: got %d, want %d\nstdout: %s\nstderr: %s", c.args, got, c.want, out.String(), errOut.String())
+		}
+		if !strings.Contains(out.String(), c.out) {
+			t.Errorf("%v: stdout %q no contiene %q", c.args, out.String(), c.out)
+		}
 	}
 }
