@@ -13,6 +13,5 @@
   {"id":11,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S5","turn":"","status":"pending"},
   {"id":12,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S1","turn":"","status":"pending"},
   {"id":13,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S2","turn":"","status":"pending"},
-  {"id":14,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S3","turn":"","status":"pending"},
-  {"id":35,"type":"bug","initiative":"efficiency","feature":"efficiency","slice":"S3","turn":"20261130-001405","status":"in_progress"}
+  {"id":14,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S3","turn":"","status":"pending"}
 ]
