@@ -293,3 +293,79 @@ func TestNoOutputStyleWithoutSkill(t *testing.T) {
 		t.Error("sin la skill no debe haber estilo de salida")
 	}
 }
+
+// outsideAtlas es eventsAtlas con la guarda de la carpeta de arranque declarada.
+var outsideAtlas = strings.Replace(eventsAtlas, `"default_agent"`, `"outside_root_events": {"prompt": "session-root"}, "default_agent"`, 1)
+
+// TestOutsideRootEventsCompileToLayerSettings comprueba que cada capa que aporta archivos
+// reciba un settings.json con un único hook UserPromptSubmit y el comando exacto, y que
+// .claude/settings.json y los agentes de la raíz no cambien.
+func TestOutsideRootEventsCompileToLayerSettings(t *testing.T) {
+	base := tree(t, eventsRoster(map[string]string{".product-governance/canon/x/rules.md": "# P"}))
+	run(t, base)
+	files := eventsRoster(map[string]string{
+		".aquas-governance/agents/atlas.json":  outsideAtlas,
+		".product-governance/canon/x/rules.md": "# P",
+	})
+	dir := tree(t, files)
+	run(t, dir)
+	want := `{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "go run -C \"/repo con espacio\" ./tools/cmd/aquas hook -harness claude-code session-root",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
+`
+	for _, l := range []string{".aquas-governance", ".product-governance"} {
+		if got := read(t, dir, l+"/.claude/settings.json"); got != want {
+			t.Errorf("%s/.claude/settings.json = %q, want %q", l, got, want)
+		}
+	}
+	for _, f := range []string{".claude/settings.json", ".claude/agents/reader.md", ".claude/agents/gate.md"} {
+		if read(t, dir, f) != read(t, base, f) {
+			t.Errorf("%s no debe cambiar con la guarda", f)
+		}
+	}
+	if exists(base, ".aquas-governance/.claude/settings.json") {
+		t.Error("sin outside_root_events no se escribe settings.json en la capa")
+	}
+}
+
+// TestInvalidOutsideRootEventFails comprueba el error exacto de un evento sin traducción,
+// un chequeo distinto de session-root y la falta de root, sin escribir nada.
+func TestInvalidOutsideRootEventFails(t *testing.T) {
+	bad := func(old, new string) string { return strings.Replace(outsideAtlas, old, new, 1) }
+	cases := []struct {
+		name    string
+		changes map[string]string
+		wantErr string
+	}{
+		{"untranslated event", map[string]string{".aquas-governance/agents/atlas.json": bad(`"prompt"`, `"start"`)}, `outside_root_events: el arnés "claude-code" no traduce el evento "start"`},
+		{"unknown check", map[string]string{".aquas-governance/agents/atlas.json": bad(`"session-root"`, `"closing-check"`)}, `outside_root_events: el chequeo "closing-check" no existe (único: session-root)`},
+		{"no root", map[string]string{govSettings: `{"harness": ["claude-code"]}`}, `falta «root»`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			changes := map[string]string{".aquas-governance/agents/atlas.json": outsideAtlas}
+			for k, v := range c.changes {
+				changes[k] = v
+			}
+			dir := tree(t, eventsRoster(changes))
+			_, err := Run(dir, false, &bytes.Buffer{})
+			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
+				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
+			}
+			if exists(dir, ".aquas-governance/.claude/settings.json") {
+				t.Error("con un atlas inválido no debe escribirse nada")
+			}
+		})
+	}
+}

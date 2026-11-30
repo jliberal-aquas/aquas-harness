@@ -1,6 +1,6 @@
 {
   "turn_id": "20261129-204757",
-  "status": "refining",
+  "status": "ready",
   "classification": [
     {
       "kind": "error",
@@ -17,13 +17,74 @@
     {
       "kind": "need",
       "summary": "Control determinista que impida trabajar con el gobierno sin cargar: detectar una sesión abierta fuera de la raíz del repo."
+    },
+    {
+      "kind": "comment",
+      "summary": "Corrección ortográfica: «aprobaste», no «apruebaste»."
+    },
+    {
+      "kind": "order",
+      "summary": "Arrancar el refinamiento de la fila 21."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta Q1 (opción A), Q2 y Q3."
+    },
+    {
+      "kind": "answer",
+      "summary": "La guarda solo compara la carpeta de la sesión con el root del config del repositorio: igual sigue, distinto da error."
+    },
+    {
+      "kind": "answer",
+      "summary": "El mensaje es el cierre de diez campos una sola vez, sin cuerpo aparte; cada campo lleva los ítems numerados que haga falta (objetivos, datos clave, decisiones, insights)."
+    },
+    {
+      "kind": "answer",
+      "summary": "Lugar en la cola a criterio del human-gate; acepta convivir con su CLAUDE.md global."
     }
   ],
-  "refinement": [],
-  "response": "Quedó en el inbox; la causa raíz es la carpeta de arranque de la sesión.",
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿Cómo queda el mensaje para que el resumen no se repita: (A) el tablero de diez campos es todo el mensaje y el cuerpo aparece solo si hay una decisión o un hallazgo que no cabe en una línea, y el tablero nunca repite una oración del cuerpo; o (B) se mantiene cuerpo más tablero y solo se quita la regla que obliga a resumir el cuerpo en el tablero?",
+      "context": "La causa está VERIFICADA en .aquas-governance/skills/human-communication/SKILL.md: la línea 87 dice «Lo ya dicho en el cuerpo se resume en el campo en una línea» y la 94 obliga a repetir la decisión en el cierre. Además la app de escritorio dibuja su propio recuadro de resumen, que el repositorio no controla.",
+      "why": "La regla misma ordena la repetición; mientras exista, cada mensaje la cumple.",
+      "recommendation": "A: tablero como mensaje; cuerpo solo para decisión o hallazgo; ningún campo repite el cuerpo (el campo de decisión dice solo «sí, arriba» con la recomendación en tres palabras).",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q2",
+      "question": "¿Agregamos un control determinista que avise y detenga una sesión abierta fuera de la raíz del repositorio, generado por aquas compile?",
+      "context": "868 de 884 llamadas medidas salieron de sesiones abiertas en .aquas-governance/, donde no carga .claude/settings.json: respondía un Claude genérico sin human-gate ni hooks. Hoy .aquas-governance/ no tiene carpeta .claude/. Falta verificar en la documentación oficial de Claude Code qué configuración lee una sesión abierta en una subcarpeta.",
+      "why": "Es la mayor fuente de gasto medida y hoy nada lo impide.",
+      "recommendation": "Sí; el architect diseña el mecanismo tras verificar la documentación oficial.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q3",
+      "question": "¿Cierro como resuelto el error de que efficiency dependía de closing-check?",
+      "context": "feature.json de efficiency trae depends_on vacío y la cola ya pone efficiency antes que closing-check-roles.",
+      "why": "Evita trabajo duplicado.",
+      "recommendation": "Sí, cerrarlo.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q4",
+      "question": "¿Apruebas la feature main-session (guarda de la carpeta de arranque y tablero sin repetición), las dos interpretaciones del architect y ponerla de primera en la cola?",
+      "context": "result-architect.json del turno.",
+      "why": "Sin aprobación no se escribe feature.json.",
+      "recommendation": "Aprobar y ponerla de primera.",
+      "answer": "Guarda: comparar con el root del config, igual sigue y distinto da error. Tablero: el cierre es todo el mensaje, una vez, con ítems numerados por campo; sin cuerpo aparte, así que las interpretaciones del architect se reemplazan. Cola: de primera."
+    }
+  ],
+  "response": "Feature main-session escrita con los cambios del humano y puesta de primera en la cola; fila 21 cerrada.",
   "error_evidence": {
     "expected": "La sesión arranca como human-gate, con su línea de clasificación y sus hooks.",
     "observed": "La sesión corre como Claude Code genérico, sin el agente human-gate; las 10 sesiones del proyecto llevan el sufijo --aquas-governance.",
     "reproduce": "Abrir Claude Code en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance y ver que el primer mensaje no trae la línea de clasificación del human-gate."
-  }
+  },
+  "outputs": [
+    "product/work/initiatives/efficiency/initiative.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json"
+  ]
 }

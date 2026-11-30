@@ -1,0 +1,28 @@
+{
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Slice S1 de main-session (need 48): revisar result-T1, result-T2, result-T3, result-T5 y result-T6 y rechazar todo criterio AC1 a AC5 dado por cumplido sin evidencia de comando con salida; comprobar con git status/git diff que nada cambió fuera de scope_in (en particular nada en scope_out: ~/.claude, closing.Check, ediciones a mano de .claude/). Emite un veredicto de alcance explícito. Devuelve tu result en product/work/turns/20261129-204757/need48/result-T4.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T2",
+    "T3",
+    "T5",
+    "T6"
+  ],
+  "inputs": [
+    "product/work/needs/48.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261129-204757/need48/result-T1.json",
+    "product/work/turns/20261129-204757/need48/result-T2.json",
+    "product/work/turns/20261129-204757/need48/result-T3.json",
+    "product/work/turns/20261129-204757/need48/result-T5.json",
+    "product/work/turns/20261129-204757/need48/result-T6.json"
+  ],
+  "turn_path": "product/work/turns/20261129-204757/turn.json"
+}

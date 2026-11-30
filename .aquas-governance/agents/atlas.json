@@ -1,5 +1,6 @@
 {
   "default_agent": "human-gate",
+  "outside_root_events": { "prompt": "session-root" },
   "roles": {
     "human-gate": {
       "description": "Único agente que habla con el humano y agente por defecto. Clasifica cada mensaje, refina necesidades y errores con grill-with-docs y entrega al orquestador el contrato need.",

@@ -1,6 +1,21 @@
 {
   "turn_id": "20261129-224818",
   "messages": [
-    {"at": "2026-11-29T22:48:18Z", "text": "¿cómo va el diseño del architect? Ya modificaste las documentaciones. Agregaste la documentación al checklist del fin de turno del orquestador."}
+    {
+      "at": "2026-11-29T22:48:18Z",
+      "text": "¿cómo va el diseño del architect? Ya modificaste las documentaciones. Agregaste la documentación al checklist del fin de turno del orquestador."
+    },
+    {
+      "at": "2026-11-30T02:27:20Z",
+      "text": "Sí, arranca"
+    },
+    {
+      "at": "2026-11-30T02:30:01Z",
+      "text": "Sí, las tres"
+    },
+    {
+      "at": "2026-11-30T10:19:54Z",
+      "text": "Acepto la opción A y corregir el texto del diseño"
+    }
   ]
 }

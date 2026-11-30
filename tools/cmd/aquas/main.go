@@ -8,8 +8,8 @@
 //	aquas docs check [-root carpeta]         revisa la documentación de capacidades en docs/
 //	aquas validate [-root carpeta] <tipo> <archivo>
 //	                                         valida un contrato JSON contra su schema
-//	aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>
-//	                                         corre un chequeo central para un hook del arnés
+//	aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>
+//	                                         corre un chequeo central (closing-check con -role, session-root) para un hook del arnés
 //
 // Códigos de salida: 0 bien; 1 hallazgos, desactualizado, contrato inválido o fila rechazada;
 // 2 no se pudo ejecutar. Excepción: hook sale con 1 cuando no puede ejecutarse, porque en
@@ -33,6 +33,7 @@ import (
 	"aquas-tools/tools/internal/closing"
 	"aquas-tools/tools/internal/contract"
 	"aquas-tools/tools/internal/docs"
+	"aquas-tools/tools/internal/session"
 )
 
 // usage es la ayuda que se muestra ante un subcomando desconocido.
@@ -47,7 +48,7 @@ const usage = `uso:
   aquas compile [-root carpeta] [-check]
   aquas docs check [-root carpeta]
   aquas validate [-root carpeta] <tipo> <archivo>
-  aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>`
+  aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>`
 
 // main elige el subcomando y traduce su resultado a código de salida.
 func main() {
@@ -151,17 +152,20 @@ func validate(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// closingCheckName es el único chequeo central que aquas hook sabe correr.
-const closingCheckName = "closing-check"
+// Chequeos centrales que aquas hook sabe correr.
+const (
+	closingCheckName     = "closing-check"
+	sessionRootCheckName = "session-root"
+)
 
-// hookCmd corre un chequeo central para el hook de un arnés: lee su entrada, corre
-// closing.Check y escribe su respuesta. Si no puede ejecutarse sale con 1, nunca con 2.
+// hookCmd corre un chequeo central para el hook de un arnés: lee su entrada, despacha
+// por nombre de chequeo y escribe su respuesta. Si no puede ejecutarse sale con 1, nunca con 2.
 func hookCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("aquas hook", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	root := fs.String("root", ".", "carpeta raíz del arnés (de ahí salen los schemas, el checklist y los turnos)")
 	harnessName := fs.String("harness", "", "arnés que dispara el hook (claude-code)")
-	role := fs.String("role", "", "rol del agente que intenta terminar")
+	role := fs.String("role", "", "rol del agente que intenta terminar (solo closing-check)")
 	if err := fs.Parse(args); err != nil {
 		return 1
 	}
@@ -172,14 +176,42 @@ func hookCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// runHook valida los argumentos y encadena adaptador, chequeo y adaptador.
+// runHook valida los argumentos y despacha al chequeo pedido; -role solo vale para closing-check.
 func runHook(ctx context.Context, root, harnessName, role string, rest []string, stdin io.Reader, stdout io.Writer) error {
-	if harnessName == "" || role == "" || len(rest) != 1 {
-		return errors.New("uso: aquas hook [-root carpeta] -harness <arnés> -role <rol> <chequeo>")
+	const hookUsage = "uso: aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>"
+	if harnessName == "" || len(rest) != 1 {
+		return errors.New(hookUsage)
 	}
-	if rest[0] != closingCheckName {
-		return fmt.Errorf("chequeo desconocido %q (único: %s)", rest[0], closingCheckName)
+	switch rest[0] {
+	case closingCheckName:
+		if role == "" {
+			return fmt.Errorf("%s: %s exige -role", hookUsage, closingCheckName)
+		}
+		return closingHook(ctx, root, harnessName, role, stdin, stdout)
+	case sessionRootCheckName:
+		if role != "" {
+			return fmt.Errorf("%s: %s no usa -role", hookUsage, sessionRootCheckName)
+		}
+		return sessionRootHook(root, harnessName, stdin, stdout)
 	}
+	return fmt.Errorf("chequeo desconocido %q (soportados: %s, %s)", rest[0], closingCheckName, sessionRootCheckName)
+}
+
+// sessionRootHook bloquea el mensaje si la sesión no está abierta en el root de la configuración.
+func sessionRootHook(root, harnessName string, stdin io.Reader, stdout io.Writer) error {
+	cwd, err := adapter.ReadPrompt(harnessName, stdin)
+	if err != nil {
+		return err
+	}
+	want, err := session.ReadRoot(root)
+	if err != nil {
+		return err
+	}
+	return adapter.WritePrompt(harnessName, stdout, session.CheckRoot(want, cwd))
+}
+
+// closingHook encadena adaptador, closing.Check y adaptador, y deja el sello si el cierre pasa.
+func closingHook(ctx context.Context, root, harnessName, role string, stdin io.Reader, stdout io.Writer) error {
 	in, err := adapter.Read(ctx, harnessName, stdin)
 	if err != nil {
 		return err

@@ -1,6 +1,9 @@
 ---
 sources:
   - .aquas-governance/agents/atlas.json
+  - tools/internal/canon/agents.go
+  - tools/internal/session/root.go
+  - tools/internal/session/io.go
   - .aquas-governance/skills/human-communication/SKILL.md
   - tools/internal/canon/compile.go
   - tools/internal/canon/skills.go
@@ -103,6 +106,34 @@ Las reglas de comunicación vuelven a cargarse de forma determinista solo en la 
 El [orquestador](../../GLOSSARY.md) reinició la sesión para que el arnés tomara la lista compilada, y lanzó la misma tarea de sondeo a cada rol. En los siete sondeos el arnés entregó exactamente la lista `tools` compilada más `SubagentHandback`, y todos terminaron. El único error de herramienta de cada transcript fue «File does not exist» al buscar `README.md`, que no existe en la raíz.
 
 Un primer sondeo, hecho antes de reiniciar la sesión, recibió la lista completa de herramientas. Se descartó y no figura en la tabla.
+
+## Guarda de la carpeta de arranque
+
+Claude Code lee `.claude/settings.json` solo de la carpeta donde se abrió la sesión ([documentación oficial](https://code.claude.com/docs/en/settings)). Una sesión abierta en `.aquas-governance/` o `.product-governance/` no carga el [human-gate](../../GLOSSARY.md) ni sus hooks, y trabaja sin gobierno. Se diseñó así para que esa sesión no responda: el único evento de hook que puede detener un mensaje es `UserPromptSubmit` ([hooks](https://code.claude.com/docs/en/hooks)), así que la guarda vive en un `.claude/settings.json` dentro de cada carpeta de [capa](../../GLOSSARY.md).
+
+```mermaid
+flowchart TD
+  Q{"¿El cwd de la sesión es el root de .aquas-governance/config/settings.json?"}
+  Q -- sí --> A(["el mensaje sigue"])
+  Q -- no --> B(["decision block con el aviso de abrir la sesión en el root"])
+```
+
+- El atlas declara `outside_root_events: {"prompt": "session-root"}`. `aquas compile` lo traduce a un único hook `UserPromptSubmit` y lo escribe en `.aquas-governance/.claude/settings.json` y `.product-governance/.claude/settings.json`; rechaza un evento que el arnés no traduce o un chequeo distinto de `session-root`.
+- `aquas hook -harness claude-code session-root` lee el `cwd` del mensaje, lo compara con el campo `root` y responde. En Windows no distingue mayúsculas ni `/` de `\`.
+- Límite: solo cubre las carpetas de las capas. Una sesión abierta en `tools/`, `docs/`, `product/` o más hondo no lee ningún `.claude/settings.json`, y la guarda no corre.
+
+Salida real del 2026-11-30 (con cambios sin commit), con el `cwd` del mensaje en `.aquas-governance`. El JSON del mensaje (`entrada.json`) es:
+
+```text
+{"cwd":"D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance"}
+```
+
+Comando y salida, sin editar:
+
+```text
+$ cd .product-governance && go run -C "D:/Sillicon Saint/AQUAS/Projects/aquas-harness" ./tools/cmd/aquas hook -harness claude-code session-root < entrada.json
+{"decision":"block","reason":"Sesión abierta en D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json, el human-gate ni sus hooks. Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness."}
+```
 
 ## Síntesis
 

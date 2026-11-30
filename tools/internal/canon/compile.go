@@ -63,8 +63,8 @@ type harness struct {
 	outputStyles string
 	// events traduce cada evento neutral del atlas al evento del arnés.
 	events map[string]string
-	// hookCommand es la plantilla del comando de hook; {root}, {harness}, {role} y
-	// {check} se reemplazan al compilar. {root} sale del campo root de la configuración.
+	// hookCommand es la plantilla del comando de hook; {root}, {harness} y {args}
+	// se reemplazan al compilar. {root} sale del campo root de la configuración.
 	hookCommand string
 }
 
@@ -80,10 +80,10 @@ var harnesses = map[string]harness{
 		agents:       ".claude/agents",
 		settings:     ".claude/settings.json",
 		outputStyles: ".claude/output-styles",
-		events:       map[string]string{"finish": "Stop"},
+		events:       map[string]string{"finish": "Stop", "prompt": "UserPromptSubmit"},
 		// go run -C cambia a la raíz del repositorio antes de compilar y correr aquas; no usa
 		// ${CLAUDE_PROJECT_DIR} porque es la carpeta donde se abrió la sesión, que puede ser otra.
-		hookCommand: `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} -role {role} {check}`,
+		hookCommand: `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} {args}`,
 	},
 }
 

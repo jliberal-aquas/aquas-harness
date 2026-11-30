@@ -90,7 +90,7 @@ Se diseñó así para que el código juzgue todo lo que pueda y el modelo solo r
 
 ### Declarar evento
 
-En el atlas, un rol gana el campo `events`. Hoy solo existe el evento neutral `finish` y el chequeo `closing-check`: `"events": {"finish": "closing-check"}`. El checklist vive en `.aquas-governance/config/closing-check.json`, por rol, y se une por [capas](../../GLOSSARY.md) como toda configuración.
+En el atlas, un rol gana el campo `events`. Para un rol, `finish` y `closing-check` son el único evento y chequeo: `"events": {"finish": "closing-check"}`. El evento `prompt` con el chequeo `session-root` no es de un rol sino de la sesión; está en la [guarda de la raíz](../efficiency/README.md). El checklist vive en `.aquas-governance/config/closing-check.json`, por rol, y se une por [capas](../../GLOSSARY.md) como toda configuración.
 
 ### Compilar hook
 

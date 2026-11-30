@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "qa",
+  "task_id": "T2",
+  "status": "done",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cat .aquas-governance/.claude/settings.json .product-governance/.claude/settings.json; git diff --stat .claude/settings.json .claude/agents/", "output": "Ambos archivos: un único hook UserPromptSubmit con command \"go run -C \\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\\\" ./tools/cmd/aquas hook -harness claude-code session-root\". git diff --stat de .claude/settings.json y .claude/agents/: sin salida (sin cambios)."},
+    {"criterion_id": "AC2", "command": "echo '{\"cwd\":\"<root>/.aquas-governance\",...}' | (cd .aquas-governance && go run -C <root> ./tools/cmd/aquas hook -harness claude-code session-root)", "output": "{\"decision\":\"block\",\"reason\":\"Sesión abierta en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: ... Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness.\"} exit=0"},
+    {"criterion_id": "AC2", "command": "hook con cwd igual al root en minúsculas (d:/sillicon saint/aquas/projects/aquas-harness) y con \\ (D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness), ejecutado desde .product-governance", "output": "Ambos: sin salida, exit=0"},
+    {"criterion_id": "AC2", "command": "echo x | (cd .aquas-governance && go run -C <root> ./tools/cmd/aquas hook -harness claude-code session-root)", "output": "error: la entrada de Claude Code no es un JSON legible: invalid character 'x' looking for beginning of value; exit=1"},
+    {"criterion_id": "AC3", "command": "go test ./tools/... (incluye TestInvalidOutsideRootEventFails); rojo de T1 leído de result-T1.json", "output": "ok aquas-tools/tools/internal/canon. Rojo registrado por T1: unknown object member name \"outside_root_events\" (falla por el criterio, no por compilación). No se revirtió código: se aceptó el rojo registrado."},
+    {"criterion_id": "AC4", "command": "go test ./tools/... (TestClaudeCodeReadsPromptCwd, TestClaudeCodeWritesPromptBlock, TestCheckRoot); rojo de T1 leído de result-T1.json", "output": "ok adapter, ok session. Rojo registrado: undefined: CheckRoot, ReadPrompt, WritePrompt. Comparación de rutas solo en tools/internal/session/root.go según T1."},
+    {"criterion_id": "AC5", "command": "go vet ./tools/... ; go test ./tools/... ; go run ./tools/cmd/aquas compile -check", "output": "vet exit 0; ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check: todo 'sin cambios', exit 0"},
+    {"criterion_id": "AC5", "command": "go run ./tools/cmd/aquas docs check | grep -v desactualizada", "output": "48 páginas revisadas, 33 hallazgos; exit status 1. Fuera de las líneas «desactualizada», no queda ningún otro hallazgo (solo el resumen). Esperado: no se puede commitear en este paso."}
+  ],
+  "findings": [],
+  "artifacts": ["product/work/turns/20261129-204757/need48/result-T2.json"]
+}

@@ -1,6 +1,6 @@
 {
   "turn_id": "20261129-201031",
-  "status": "refining",
+  "status": "ready",
   "classification": [
     {
       "kind": "need",
@@ -9,8 +9,65 @@
     {
       "kind": "need",
       "summary": "Después, si la auditoría está bien, una POC con claude -p u otra sesión que construya algo sencillo (una landing page) y mida cómo se cumplen las directivas, p. ej. que el producto no se escriba fuera de product/."
+    },
+    {
+      "kind": "order",
+      "summary": "Arrancar el refinamiento de la fila 20."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta Q1 (auditoría después de la fila 64), Q2 (lista fija, informe sin correcciones, hallazgos al inbox) y Q3 (la prueba de concepto se refina aparte después)."
+    },
+    {
+      "kind": "answer",
+      "summary": "Aprueba la auditoría, cancelar la fila 72 y ponerla antes de turn-gate."
+    },
+    {
+      "kind": "question",
+      "summary": "¿La cola prioriza los bugs y después el inbox?"
+    },
+    {
+      "kind": "question",
+      "summary": "¿Es a propósito que el mensaje sea solo el cierre? Esperaba la explicación con las reglas de comunicación y el cierre una sola vez al final."
     }
   ],
-  "refinement": [],
-  "response": "Quedó en el inbox detrás del bug de closing-check."
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿La auditoría corre después de la sesión principal, eficiencia y la revisión de documentación del cierre, o antes?",
+      "context": "La cola tiene 10 slices pendientes (filas 48 a 64) que cambian hooks, compilación, comunicación y el chequeo de cierre.",
+      "why": "Auditar antes revisa código que va a cambiar y gasta tokens dos veces.",
+      "recommendation": "Después: la auditoría va como funcionalidad nueva detrás de la fila 64 y antes de turn-gate.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q2",
+      "question": "¿La auditoría entrega un informe de hallazgos con una lista fija de chequeos, sin corregir nada?",
+      "context": "El auditor hoy revisa el result de un trabajador contra su need, no el repositorio entero. VERIFICADO: ningún código Go lee central_repo, así que «el producto solo escribe en product/» es solo texto.",
+      "why": "Define qué recibe el auditor y qué vuelve: sin lista fija, la auditoría es abierta y cara.",
+      "recommendation": "Lista fija: aquas compile -check, aquas docs check, go test ./..., y por cada directiva de .claude/rules si un código la hace cumplir (archivo) o es solo texto. Cada hallazgo con comando y salida; los hallazgos vuelven al inbox para que los apruebes.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q3",
+      "question": "¿La prueba de concepto con la landing page se refina como necesidad aparte, después de ver la auditoría?",
+      "context": "No existe un comando para instalar una instancia (aquas solo tiene backlog, compile, docs, validate y hook), y la regla de escribir solo en product/ solo aplica en una instancia (central_repo false).",
+      "why": "Su diseño depende de lo que encuentre la auditoría y de cómo se instala la instancia.",
+      "recommendation": "Sí: queda como fila del inbox; se refina al terminar la auditoría, y el método (claude -p u otra sesión) se verifica en la documentación oficial al diseñarla.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q4",
+      "question": "¿Apruebas la funcionalidad de auditoría del arquitecto (iniciativa nueva governance-audit, dos trabajos), cancelar la fila 72 y poner la auditoría antes de turn-gate?",
+      "context": "result-architect.json del turno.",
+      "why": "Sin aprobación no se escribe feature.json ni se toca la cola.",
+      "recommendation": "Aprobar las tres cosas.",
+      "answer": "Aprobadas las tres."
+    }
+  ],
+  "response": "Auditoría escrita (governance-audit/repository-audit, S1 y S2) y puesta antes de turn-gate; fila 72 cancelada; fila 20 cerrada. Se respondieron las dos dudas y se propuso corregir main-session S2.",
+  "outputs": [
+    "product/work/initiatives/governance-audit/initiative.json",
+    "product/work/initiatives/governance-audit/features/repository-audit/feature.json"
+  ]
 }

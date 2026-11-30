@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code session-root",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

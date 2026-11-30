@@ -21,8 +21,11 @@ const contractsDir = string(kindConfig) + "/contracts/"
 
 // atlas es la configuración del roster de agentes.
 type atlas struct {
-	DefaultAgent string          `json:"default_agent"`
-	Roles        map[string]role `json:"roles"`
+	DefaultAgent string `json:"default_agent"`
+	// OutsideRootEvents asocia un evento neutral (prompt) con el chequeo que corre en una sesión
+	// abierta en la carpeta de una capa.
+	OutsideRootEvents map[string]string `json:"outside_root_events"`
+	Roles             map[string]role   `json:"roles"`
 }
 
 // role es un agente del roster tal como lo declara el atlas.
@@ -37,6 +40,10 @@ type role struct {
 	// Events asocia un evento neutral (finish) con el chequeo central que corre.
 	Events map[string]string `json:"events"`
 }
+
+// sessionRootCheck es el único chequeo que el atlas puede declarar para una sesión abierta
+// en la carpeta de una capa.
+const sessionRootCheck = "session-root"
 
 // closingCheck es el único chequeo central que el atlas puede declarar.
 const closingCheck = "closing-check"
@@ -136,6 +143,11 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		return nil, err
 	}
 	files[h.settings] = file{data: settings, from: atlasFrom}
+	layerFiles, err := layerSettingsTargets(name, h, a, hookRoot, outs)
+	if err != nil {
+		return nil, err
+	}
+	maps.Copy(files, layerFiles)
 	return files, nil
 }
 
@@ -148,6 +160,9 @@ func settingsRoot(a atlas, harnessName string, built map[string][]byte) (string,
 	}
 	if root != "" {
 		return root, nil
+	}
+	if len(a.OutsideRootEvents) > 0 {
+		return "", fmt.Errorf("falta «root» en %s: la guarda de la carpeta de arranque lo necesita para fijar la raíz", settingsKey)
 	}
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
 		if r := a.Roles[id]; slices.Contains(r.Harness, harnessName) && len(r.Events) > 0 {
@@ -186,6 +201,7 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 	if _, ok := a.Roles[a.DefaultAgent]; !ok {
 		errs = append(errs, fmt.Errorf("default_agent %q no es un rol del atlas", a.DefaultAgent))
 	}
+	errs = append(errs, checkOutsideRoot(a)...)
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
 		r := a.Roles[id]
 		bad := func(format string, args ...any) {
@@ -267,7 +283,7 @@ func renderAgent(id, harnessName, hookRoot string, h harness, r role, body []byt
 		}
 	}
 	for _, ev := range slices.Sorted(maps.Keys(r.Events)) {
-		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", harnessName, "{role}", id, "{check}", r.Events[ev]).Replace(h.hookCommand)
+		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", harnessName, "{args}", "-role "+id+" "+r.Events[ev]).Replace(h.hookCommand)
 		fmt.Fprintf(&b, "hooks:\n  %s:\n    - hooks:\n        - type: command\n          command: %s\n", h.events[ev], yamlString(cmd))
 	}
 	b.WriteString("---\n\n")
@@ -339,4 +355,54 @@ func outputStyleTarget(h harness, outs map[string]*output, built map[string][]by
 	fmt.Fprintf(&b, "---\nname: %s\ndescription: %s\nkeep-coding-instructions: true\n---\n\n", outputStyleName, yamlString(sa.Skills[outputStyleName].Description))
 	b.Write(body)
 	return &file{data: b.Bytes(), from: "skill: " + o.layerNames()}, nil
+}
+
+// checkOutsideRoot rechaza un outside_root_events con un evento que un arnés declarado en el
+// atlas no traduce o con un chequeo distinto de session-root.
+func checkOutsideRoot(a atlas) []error {
+	var errs []error
+	declared := map[string]bool{}
+	for _, r := range a.Roles {
+		for _, h := range r.Harness {
+			declared[h] = true
+		}
+	}
+	for _, ev := range slices.Sorted(maps.Keys(a.OutsideRootEvents)) {
+		for _, h := range slices.Sorted(maps.Keys(declared)) {
+			if hr, known := harnesses[h]; known && hr.events[ev] == "" {
+				errs = append(errs, fmt.Errorf("outside_root_events: el arnés %q no traduce el evento %q", h, ev))
+			}
+		}
+		if check := a.OutsideRootEvents[ev]; check != sessionRootCheck {
+			errs = append(errs, fmt.Errorf("outside_root_events: el chequeo %q no existe (único: %s)", check, sessionRootCheck))
+		}
+	}
+	return errs
+}
+
+// layerSettingsTargets arma, por cada capa que aporta archivos, el settings.json de la guarda
+// de la carpeta de arranque: un hook por evento de outside_root_events. Claude Code solo lee
+// ese archivo desde la carpeta donde se abre la sesión, así que vive en la carpeta de la capa.
+func layerSettingsTargets(name string, h harness, a atlas, hookRoot string, outs map[string]*output) (map[string]file, error) {
+	files := map[string]file{}
+	if len(a.OutsideRootEvents) == 0 {
+		return files, nil
+	}
+	hooks := map[string]any{}
+	for ev, check := range a.OutsideRootEvents {
+		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", name, "{args}", check).Replace(h.hookCommand)
+		hooks[h.events[ev]] = []any{map[string]any{"hooks": []any{map[string]any{"type": "command", "command": cmd}}}}
+	}
+	data, err := encodeObject(map[string]any{"hooks": hooks})
+	if err != nil {
+		return nil, err
+	}
+	for _, l := range layers {
+		if slices.ContainsFunc(slices.Collect(maps.Values(outs)), func(o *output) bool {
+			return slices.ContainsFunc(o.parts, func(p part) bool { return p.layer == l.name })
+		}) {
+			files[path.Join(l.dir, h.settings)] = file{data: data, from: "atlas: " + outs[atlasKey].layerNames()}
+		}
+	}
+	return files, nil
 }

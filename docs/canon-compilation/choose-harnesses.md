@@ -73,7 +73,7 @@ La configuración va a `.claude/aquas/` y no a `.claude/settings.json`: ese arch
 
 ## Tabla de arneses
 
-Cada arnés soportado es una fila de la tabla **`harnesses`** en `compile.go`. Hoy tiene una sola fila, `claude-code`, que además de las carpetas del diagrama dice dónde van los agentes (`.claude/agents`), dónde van los estilos de salida (`outputStyles`, `.claude/output-styles`) y cuál es su archivo de configuración propio (`.claude/settings.json`), cómo traduce el evento neutral `finish` (`Stop`) y la plantilla del comando de hook (`events` y `hookCommand`). Antes de aceptar la lista, `aquas compile` hace tres comprobaciones en fila:
+Cada arnés soportado es una fila de la tabla **`harnesses`** en `compile.go`. Hoy tiene una sola fila, `claude-code`, que además de las carpetas del diagrama dice dónde van los agentes (`.claude/agents`), dónde van los estilos de salida (`outputStyles`, `.claude/output-styles`) y cuál es su archivo de configuración propio (`.claude/settings.json`), cómo traduce los eventos neutrales (`finish` a `Stop` y `prompt` a `UserPromptSubmit`) y la plantilla del comando de hook (`events` y `hookCommand`). Antes de aceptar la lista, `aquas compile` hace tres comprobaciones en fila:
 
 ```mermaid
 flowchart TD

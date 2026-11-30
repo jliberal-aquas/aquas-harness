@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261129-201031/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Diseñar, siguiendo la skill design, una feature nueva aprobada en el turno 20261129-201031 (lee Q1 a Q3 con sus respuestas): una auditoría de todo el repositorio de gobierno que corre el agente auditor con una lista fija de chequeos y entrega un informe de hallazgos sin corregir nada. Lista: (1) go run ./tools/cmd/aquas compile -check; (2) go run ./tools/cmd/aquas docs check; (3) go test ./... en tools/; (4) por cada directiva de .claude/rules (y sus fuentes en .aquas-governance/), si un código la hace cumplir (con archivo y prueba) o es solo texto. Cada hallazgo lleva comando y salida exacta. Los hallazgos vuelven al inbox del backlog para que el humano los apruebe. Di en qué initiative va (existente o nueva) y si hace falta un contrato o skill nueva para el auditor o basta una task; la solución más simple: si una pieza no se explica en una frase, sobra. Verifica todo supuesto externo en la documentación oficial y cita la URL. Devuelve en proposal el feature.json completo (goal, design, depends_on, integration_tests, slices con scope_in, scope_out, acceptance_criteria y tests), cada slice descrito por lo que hace, y si va initiative nueva, su initiative.json en el campo design. No escribas feature.json. Result en product/work/turns/20261129-201031/result-architect.json.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-201031/turn.json",
+    ".aquas-governance/skills/audit/SKILL.md",
+    ".aquas-governance/agents/auditor.md",
+    ".claude/rules",
+    ".aquas-governance/config/settings.json",
+    "product/work/initiatives",
+    "product/work/backlog.json",
+    "tools/internal/contracts"
+  ]
+}

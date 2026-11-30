@@ -1,0 +1,34 @@
+{
+  "turn_id": "20261130-111445",
+  "status": "ready",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "El trabajo del tablero (main-session S2, fila 49) dejaba el cierre como todo el mensaje; el humano pidió explicación con las reglas y el cierre una sola vez al final."
+    },
+    {
+      "kind": "order",
+      "summary": "Corregir main-session S2."
+    }
+  ],
+  "error_evidence": {
+    "expected": "Cuerpo que explica con las reglas de comunicación y, al final, el tablero de diez campos una sola vez sin repetir la explicación.",
+    "observed": "main-session S2 decía «el cierre de diez campos es todo el mensaje, sin cuerpo aparte», y los mensajes del human-gate de los turnos 20261129-224818 y 20261129-201031 ya salían así.",
+    "reproduce": "Leer goal y scope_in de S2 en product/work/initiatives/efficiency/features/main-session/feature.json antes de este turno."
+  },
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿Corrijo el trabajo del tablero (fila 49) a explicación más cierre al final?",
+      "context": "El human-gate interpretó «el resumen una sola vez» como «solo el resumen» (turno 20261129-204757, Q4).",
+      "why": "Si se implementa así, graba el error en la skill.",
+      "recommendation": "Corregirlo: cuerpo con las reglas y tablero al final que nombra con «(arriba)» lo ya explicado.",
+      "answer": "Sí, corrígelo."
+    }
+  ],
+  "outputs": [
+    "product/work/initiatives/efficiency/initiative.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json"
+  ],
+  "response": "TERMINADO: main-session S2 corregido a cuerpo más tablero al final; la fila 49 sigue en la cola sin cambios."
+}

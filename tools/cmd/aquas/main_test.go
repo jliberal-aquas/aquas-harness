@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -503,6 +504,107 @@ func TestBacklogBugAndInboxCannotPause(t *testing.T) {
 		}
 		if !strings.Contains(out.String(), c.out) {
 			t.Errorf("%v: stdout %q no contiene %q", c.args, out.String(), c.out)
+		}
+	}
+}
+
+// TestHookSessionRoot comprueba session-root: bloquea con un cwd distinto del root de la
+// configuración, no escribe nada con el cwd igual, y sale con 1 ante una entrada ilegible.
+func TestHookSessionRoot(t *testing.T) {
+	root := t.TempDir()
+	cfg := filepath.Join(root, ".aquas-governance", "config")
+	if err := os.MkdirAll(cfg, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rootSlash := filepath.ToSlash(root)
+	if err := os.WriteFile(filepath.Join(cfg, "settings.json"), []byte(`{"root": "`+rootSlash+`"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stdin := func(cwd string) string {
+		b, err := json.Marshal(map[string]string{"hook_event_name": "UserPromptSubmit", "cwd": cwd, "prompt": "hola"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	base := []string{"hook", "-root", root, "-harness", "claude-code", "session-root"}
+	inside := filepath.Join(root, ".aquas-governance")
+	cases := []struct {
+		name    string
+		args    []string
+		in      string
+		want    int
+		wantOut []string // fragmentos esperados en stdout; vacío = stdout vacío
+		wantErr bool
+	}{
+		{"outside", base, stdin(inside), 0, []string{"block", inside, rootSlash}, false},
+		{"inside", base, stdin(root), 0, nil, false},
+		{"unreadable input", base, "no es json", 1, nil, true},
+		{"role not used", []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "session-root"}, stdin(root), 1, nil, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var out, errOut bytes.Buffer
+			if got := run(c.args, strings.NewReader(c.in), &out, &errOut); got != c.want {
+				t.Fatalf("exit = %d, want %d\nstdout: %s\nstderr: %s", got, c.want, out.String(), errOut.String())
+			}
+			if len(c.wantOut) == 0 && out.Len() != 0 {
+				t.Errorf("stdout debe estar vacío, got %q", out.String())
+			}
+			var reply struct{ Decision, Reason string }
+			_ = json.Unmarshal(out.Bytes(), &reply) // si no es JSON, reply queda vacío y la comprobación de abajo falla
+			for _, w := range c.wantOut {
+				if !strings.Contains(reply.Decision+reply.Reason, w) {
+					t.Errorf("stdout %q no contiene %q", out.String(), w)
+				}
+			}
+			if c.wantErr && errOut.Len() == 0 {
+				t.Error("stderr debe traer el error")
+			}
+		})
+	}
+}
+
+// TestSessionRootGuardEndToEnd comprueba, en una raíz temporal con la config real, que
+// compile escriba el settings.json de la capa con un único hook UserPromptSubmit y que
+// ese hook bloquee desde .aquas-governance y calle desde la raíz.
+func TestSessionRootGuardEndToEnd(t *testing.T) {
+	root := t.TempDir()
+	for _, l := range []string{".aquas-governance", ".product-governance"} {
+		copyTree(t, filepath.Join(repoRoot, l), filepath.Join(root, l))
+	}
+	rootSlash := filepath.ToSlash(root)
+	settings := filepath.Join(root, ".aquas-governance", "config", "settings.json")
+	if err := os.WriteFile(settings, []byte(`{"harness": ["claude-code"], "root": "`+rootSlash+`"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if got := run([]string{"compile", "-root", root}, nil, &out, &errOut); got != 0 {
+		t.Fatalf("compile: exit %d\n%s\n%s", got, out.String(), errOut.String())
+	}
+	b, err := os.ReadFile(filepath.Join(root, ".aquas-governance", ".claude", "settings.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(string(b), "UserPromptSubmit"); n != 1 {
+		t.Fatalf("UserPromptSubmit aparece %d veces, want 1:\n%s", n, b)
+	}
+	for _, c := range []struct {
+		cwd     string
+		wantOut bool
+	}{{filepath.Join(root, ".aquas-governance"), true}, {root, false}} {
+		in, err := json.Marshal(map[string]string{"cwd": c.cwd, "prompt": "hola"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out.Reset()
+		errOut.Reset()
+		code := run([]string{"hook", "-root", root, "-harness", "claude-code", "session-root"}, bytes.NewReader(in), &out, &errOut)
+		if code != 0 || (out.Len() > 0) != c.wantOut {
+			t.Errorf("cwd %q: exit %d stdout %q stderr %q", c.cwd, code, out.String(), errOut.String())
+		}
+		if c.wantOut && !strings.Contains(out.String(), `"decision":"block"`) {
+			t.Errorf("cwd %q: falta decision block: %q", c.cwd, out.String())
 		}
 	}
 }

@@ -1,10 +1,65 @@
 {
   "turn_id": "20261129-224818",
-  "status": "refining",
+  "status": "ready",
   "classification": [
-    {"kind": "question", "summary": "Estado del diseño del architect de turn-gate y si se modificó la documentación."},
-    {"kind": "need", "summary": "El chequeo de cierre del orchestrator debe exigir la documentación (aquas docs check y la página de la capacidad al día); hoy no la exige y la sección Checklist de cierre no existe en .aquas-governance."}
+    {
+      "kind": "question",
+      "summary": "Estado del diseño del architect de turn-gate y si se modificó la documentación."
+    },
+    {
+      "kind": "need",
+      "summary": "El chequeo de cierre del orchestrator debe exigir la documentación (aquas docs check y la página de la capacidad al día); hoy no la exige y la sección Checklist de cierre no existe en .aquas-governance."
+    },
+    {
+      "kind": "order",
+      "summary": "Arrancar el refinamiento de la fila 25."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta Q1 (D7 por código), Q2 (P9 en el checklist) y Q3 (tramo nuevo de closing-check detrás de efficiency)."
+    },
+    {
+      "kind": "answer",
+      "summary": "Elige la opción A (docs.Run ignora los cambios sin commit en la revisión de documentación del cierre del orchestrator) y corregir los tres desvíos del texto del diseño de closing-check."
+    }
   ],
-  "refinement": [],
-  "response": "Diseño de turn-gate terminado y presentado para aprobación; docs/ sin cambios; la documentación no está en el chequeo de cierre del orchestrator y la necesidad queda en el inbox sin refinar."
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿Agregamos al chequeo de cierre del orquestador un chequeo por código (D7) que no lo deja terminar si go run ./tools/cmd/aquas docs check no sale con 0, mostrando su error exacto?",
+      "context": "Hoy el cierre del orquestador corre D1 a D6 (contratos, evidencia, auditor, reviewer, trabajadores terminados, transcript) y las preguntas P1 a P8; ninguno nombra la documentación. aquas docs check ya detecta enlaces rotos, páginas sin vigencia y código sin página. La sección «Checklist de cierre» sí existe: aquas compile la genera en .claude/agents/orchestrator.md.",
+      "why": "Es determinista y ya existe el comando; sin él, un slice puede cerrar con la documentación vieja.",
+      "recommendation": "Sí, D7 por código.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q2",
+      "question": "¿Agregamos una pregunta P9 al checklist: «la página de la capacidad explica lo que cambió este need», para lo que aquas docs check no puede juzgar?",
+      "context": "aquas docs check ve enlaces, vigencia y cobertura, pero no si el texto de la página describe el cambio; la skill capability-docs deja eso a revisión humana.",
+      "why": "Cubre el hueco que el código no ve, sin pedirte revisión en cada slice.",
+      "recommendation": "Sí, P9 en el checklist.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q3",
+      "question": "¿Va como tramo nuevo de la funcionalidad del chequeo de cierre y en qué lugar de la cola?",
+      "context": "Ningún tramo de closing-check lo prometía, así que es cambio de alcance. La certificación de closing-check (fila 16) está en pausa; la cola empieza por la sesión principal y eficiencia.",
+      "why": "Define cuándo se hace sin adelantarlo a lo de tokens.",
+      "recommendation": "Tramo nuevo de closing-check, detrás de eficiencia y antes del resto; el architect lo diseña.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q4",
+      "question": "¿Dónde corre la revisión de documentación del cierre (A, B o C) y se corrige el texto del diseño de closing-check?",
+      "context": "aquas docs check cuenta como desactualizada toda página con fuente sin commit, y el orchestrator termina antes del commit (result-architect.json).",
+      "why": "Tal como se aprobó, la revisión frenaría todo slice que cambia código documentado.",
+      "recommendation": "A, y corregir el texto del diseño.",
+      "answer": "A y corregir el texto del diseño."
+    }
+  ],
+  "response": "TERMINADO: slice S2 de closing-check escrito con la opción A y el diseño corregido; puesto detrás de eficiencia; fila 25 cerrada.",
+  "outputs": [
+    "product/work/initiatives/closing-check/initiative.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json"
+  ]
 }

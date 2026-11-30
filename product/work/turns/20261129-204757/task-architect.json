@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Diseñar, siguiendo la skill design, dos cambios aprobados en el turno 20261129-204757 y decir en qué initiative y feature viven (existentes o nuevas). (1) Q1 opción A: en .aquas-governance/skills/human-communication/SKILL.md (y su compilado), el tablero de diez campos es todo el mensaje; el cuerpo aparece solo si hay una decisión o un hallazgo que no cabe en una línea; ningún campo repite una oración del cuerpo. Quitar las reglas que obligan a repetir (líneas 87 y 94 hoy). Di si hace falta un control determinista o basta la regla; la solución más simple. (2) Q2: control determinista, generado por aquas compile, que avise y detenga una sesión de Claude Code abierta fuera de la raíz del repositorio (caso real: sesiones abiertas en .aquas-governance/, donde no carga .claude/settings.json y responde un agente genérico sin human-gate ni hooks). Antes de proponer el mecanismo, verifica en la documentación oficial vigente de Claude Code (code.claude.com/docs) qué settings, CLAUDE.md y hooks lee una sesión abierta en una subcarpeta del repositorio, y cita las URL. Respeta las directrices de arquitectura: lógica en el binario aquas, la carpeta del arnés se genera. Devuelve en proposal el diseño, los slices con scope_in, scope_out, acceptance_criteria y tests, y dónde van en la cola; cada slice descrito por lo que hace. No escribas feature.json. Result en product/work/turns/20261129-204757/result-architect.json.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-204757/turn.json",
+    ".aquas-governance/skills/human-communication/SKILL.md",
+    "product/work/backlog.json",
+    "tools/internal/compile",
+    "docs/adr"
+  ]
+}

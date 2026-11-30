@@ -132,3 +132,37 @@ func TestClaudeCodeWritesBlock(t *testing.T) {
 		t.Error("arnés desconocido debe devolver error")
 	}
 }
+
+// TestClaudeCodeReadsPromptCwd comprueba que el adaptador lea el cwd de UserPromptSubmit.
+func TestClaudeCodeReadsPromptCwd(t *testing.T) {
+	cwd, err := ReadPrompt("claude-code", strings.NewReader(`{"hook_event_name":"UserPromptSubmit","cwd":"D:\\repo\\sub","prompt":"hola"}`))
+	if err != nil || cwd != `D:\repo\sub` {
+		t.Errorf("ReadPrompt = %q, %v, want %q", cwd, err, `D:\repo\sub`)
+	}
+	if _, err := ReadPrompt("claude-code", strings.NewReader("no es json")); err == nil {
+		t.Error("una entrada que no es JSON debe devolver error")
+	}
+	if _, err := ReadPrompt("pi", strings.NewReader("{}")); err == nil {
+		t.Error("arnés desconocido debe devolver error")
+	}
+}
+
+// TestClaudeCodeWritesPromptBlock comprueba la salida exacta: un bloqueo con los
+// problemas, y nada cuando no hay ninguno.
+func TestClaudeCodeWritesPromptBlock(t *testing.T) {
+	var out bytes.Buffer
+	if err := WritePrompt("claude-code", &out, []string{"uno", "dos"}); err != nil {
+		t.Fatal(err)
+	}
+	want := `{"decision":"block","reason":"uno\ndos"}` + "\n"
+	if out.String() != want {
+		t.Errorf("WritePrompt = %q, want %q", out.String(), want)
+	}
+	out.Reset()
+	if err := WritePrompt("claude-code", &out, nil); err != nil || out.Len() != 0 {
+		t.Errorf("sin problemas no se escribe nada: %q, %v", out.String(), err)
+	}
+	if err := WritePrompt("pi", &out, []string{"x"}); err == nil {
+		t.Error("arnés desconocido debe devolver error")
+	}
+}

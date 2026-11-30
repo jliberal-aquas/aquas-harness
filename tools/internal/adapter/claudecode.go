@@ -142,3 +142,28 @@ func writeClaudeCode(w io.Writer, v closing.Verdict) error {
 	enc.SetEscapeHTML(false)
 	return enc.Encode(blockOutput{Decision: "block", Reason: b.String()})
 }
+
+// promptInput es el campo de UserPromptSubmit que el adaptador usa
+// (https://code.claude.com/docs/en/hooks).
+type promptInput struct {
+	Cwd string `json:"cwd"`
+}
+
+// readClaudeCodePrompt lee el cwd del JSON de UserPromptSubmit.
+func readClaudeCodePrompt(r io.Reader) (string, error) {
+	var p promptInput
+	if err := json.NewDecoder(r).Decode(&p); err != nil {
+		return "", fmt.Errorf("la entrada de Claude Code no es un JSON legible: %w", err)
+	}
+	return p.Cwd, nil
+}
+
+// writeClaudeCodePrompt escribe {decision: block, reason} con los problemas, o nada si no hay.
+func writeClaudeCodePrompt(w io.Writer, problems []string) error {
+	if len(problems) == 0 {
+		return nil
+	}
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	return enc.Encode(blockOutput{Decision: "block", Reason: strings.Join(problems, "\n")})
+}

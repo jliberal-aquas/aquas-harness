@@ -17,11 +17,14 @@ import (
 type harnessAdapter struct {
 	read  func(ctx context.Context, r io.Reader) (closing.Input, error)
 	write func(w io.Writer, v closing.Verdict) error
+	// readPrompt lee el cwd de una sesión que recibe un mensaje; writePrompt bloquea ese mensaje con los problemas.
+	readPrompt  func(r io.Reader) (string, error)
+	writePrompt func(w io.Writer, problems []string) error
 }
 
 // adapters es la tabla de adaptadores, una fila por arnés soportado (igual que canon.harnesses).
 var adapters = map[string]harnessAdapter{
-	"claude-code": {read: readClaudeCode, write: writeClaudeCode},
+	"claude-code": {read: readClaudeCode, write: writeClaudeCode, readPrompt: readClaudeCodePrompt, writePrompt: writeClaudeCodePrompt},
 }
 
 // lookup devuelve el adaptador del arnés o un error que lista los soportados.
@@ -50,4 +53,22 @@ func Write(harness string, w io.Writer, v closing.Verdict) error {
 		return err
 	}
 	return a.write(w, v)
+}
+
+// ReadPrompt lee la carpeta de trabajo (cwd) de la sesión que recibe un mensaje del humano.
+func ReadPrompt(harness string, r io.Reader) (string, error) {
+	a, err := lookup(harness)
+	if err != nil {
+		return "", err
+	}
+	return a.readPrompt(r)
+}
+
+// WritePrompt bloquea el mensaje del humano con los problemas, o no escribe nada si no hay.
+func WritePrompt(harness string, w io.Writer, problems []string) error {
+	a, err := lookup(harness)
+	if err != nil {
+		return err
+	}
+	return a.writePrompt(w, problems)
 }

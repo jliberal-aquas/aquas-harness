@@ -1,0 +1,45 @@
+{
+  "turn_id": "20261130-115446",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "Las filas del backlog no traen fecha y hora de creación, aunque el humano las pidió al definir el backlog (turno 20261129-022738)."
+    },
+    {
+      "kind": "need",
+      "summary": "Cada fila del backlog lleva también la fecha y hora de su última modificación."
+    },
+    {
+      "kind": "error",
+      "summary": "El backlog tiene filas certification, aunque el humano pidió filas solo de slice o bug (turno 20261129-022738); la certificación no debería ser una fila."
+    },
+    {
+      "kind": "need",
+      "summary": "Cada fila del backlog lleva la ruta al archivo de la necesidad, para retomar el trabajo tras un compact o clear leyendo solo el backlog y ese archivo."
+    },
+    {
+      "kind": "question",
+      "summary": "¿Dónde se guarda lo que pidió el humano y lo refinado, para no perderlo al ponerlo en el inbox?"
+    },
+    {
+      "kind": "comment",
+      "summary": "Percibe que la iniciativa no aparece en cada fila del backlog."
+    },
+    {
+      "kind": "question",
+      "summary": "¿Las fechas y la ruta están en un slice pendiente, en cuál y en qué orden? Si no, ¿por qué no se hicieron o no se registraron?"
+    },
+    {
+      "kind": "comment",
+      "summary": "Percibe que el repositorio no sirve y que el agente hace lo que quiere."
+    }
+  ],
+  "error_evidence": {
+    "expected": "Filas del backlog solo de slice o bug, con iniciativa, feature, slice, fecha y prioridad (turno 20261129-022738, raw.json).",
+    "observed": "product/work/backlog.json trae por fila id, type, initiative, feature, slice, turn y status: sin fecha ni hora; y aquas backlog crea filas type certification.",
+    "reproduce": "Abrir product/work/backlog.json o correr go run ./tools/cmd/aquas backlog next con una feature recién cerrada."
+  },
+  "refinement": [],
+  "response": "HALLAZGO: no están en ningún slice pendiente. created_at, priority y paths se construyeron (commit f92dda8, turno 20261129-022738, Q13) y se quitaron en turn-gate S2 (commit cfae101) por la Q5 del turno 20261129-213532, que el human-gate redactó metiendo la eliminación de la fecha dentro de «una línea por ítem». La fila certification la aprobó el humano en la Q7 del turno 20261129-022738. Fila 82 en el inbox, primera tras la fila 48."
+}
