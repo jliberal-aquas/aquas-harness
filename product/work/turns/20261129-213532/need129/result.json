@@ -1,0 +1,61 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/cmd/aquas/main_test.go",
+    "product/work/turns/20261129-213532/need129/plan.json",
+    "product/work/turns/20261129-213532/need129/result-T1.json",
+    "product/work/turns/20261129-213532/need129/result-T2.json",
+    "product/work/turns/20261129-213532/need129/result-T3.json",
+    "product/work/turns/20261129-213532/need129/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run TestTurnGateEndToEnd -v ./tools/cmd/aquas (T1, T2 y T4 lo reejecutaron)",
+      "output": "PASS. La prueba cubre los cuatro pasos de integration_tests: turn con need y slice en curso agrega inbox pendiente y sale 0; turn con refinement sale 1 y raw.json, turn.json y backlog.json quedan iguales byte a byte; tras backlog done del slice con sello, turn arranca el inbox y acepta el refinement; backlog pause del inbox sale 1. Auditor T4 lo confirmó leyendo el diff."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "Mutaciones en copias en product/.tmp/ (mut129, qa129, aud129), luego borradas",
+      "output": "Rojo por aserción con tres guardias distintas: refinement anulado -> main_test.go:890 'turn con refinement y slice en curso: exit 0, want 1' (T1 y T4); alta de inbox anulada -> main_test.go:881 (T2); arranque del inbox anulado -> main_test.go:909 'turn con inbox arrancado: exit 1' (T2)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/... ; go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check",
+      "output": "vet rc=0 sin salida; test ok en los 8 paquetes; compile -check todo 'sin cambios'; docs check 50 páginas, 0 hallazgos y sin avisos de desactualizada (T1, T2 y T4)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 859,
+      "rule": "Duplicated Code",
+      "observed": "Reviewer T3: la función local runCmd repite la forma de otras funciones locales del archivo (líneas 677, 712, 768) y de runHookFor.",
+      "fix": "Extraer un ayudante común; no bloquea."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "rule": "AC2 (rojo al anular una guardia)",
+      "observed": "QA T2 y auditor T4: anular solo la guardia de pause sobre inbox en backlog.go deja la prueba en verde, porque el schema backlog también rechaza un inbox pausado (defensa en profundidad). AC2 se cumple con las otras guardias.",
+      "fix": "Ninguno requerido; opcionalmente comprobar el mensaje de error de pause."
+    }
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "AC1 con go test en PASS reejecutado por T2 y T4 y lectura del diff paso a paso; AC2 con tres mutaciones en rojo por aserción; AC3 con salidas de vet, test, compile -check y docs check."},
+    {"id": "P2", "holds": true, "answer": "Rojo real: T1, T2 y T4 anularon guardias en copias en product/.tmp/ y la prueba falló por aserción en main_test.go:881, 890 y 909, no por compilación."},
+    {"id": "P3", "holds": true, "answer": "No hubo hallazgos hard. F1 (reviewer, standards) y F2 (qa/auditor, spec) son judgement y se reportan por separado sin mezclar ejes."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: toda evidencia sale de result-T1..T4 validados; no faltó nada que exigiera bloquear."},
+    {"id": "P5", "holds": true, "answer": "No hay afirmaciones externas; todo es del repositorio y de comandos locales."},
+    {"id": "P6", "holds": true, "answer": "Leí result-T4: veredicto DENTRO DE ALCANCE; solo cambió tools/cmd/aquas/main_test.go, sin carpeta Saint/."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, no failed, y el need es un bug, no certification."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."}
+  ]
+}

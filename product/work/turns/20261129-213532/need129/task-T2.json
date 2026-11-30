@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar TestTurnGateEndToEnd contra AC1-AC3 del need 129: reejecuta go test -count=1 -run TestTurnGateEndToEnd -v ./tools/cmd/aquas y lee la prueba para confirmar que cubre cada paso de integration_tests (inbox pendiente con salida 0; refinement rechazado con salida 1 sin cambiar raw.json, turn.json ni backlog.json; tras backlog done del slice con sello de prueba, turn arranca el inbox y acepta el refinement; backlog pause del inbox sale con 1). Confirma el rojo real tú mismo: en una copia dentro de product/.tmp/ anula una guardia distinta de la que usó el implementer y muestra que la prueba falla por aserción; borra la copia. Corre go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (los avisos 'desactualizada (sin commit)' cuentan como cumplidos si no hay hallazgos de otro tipo). Toda ruta con 'D:/Sillicon Saint' entre comillas dobles; un comando por archivo; confirma con git status que no queda carpeta Saint/ ni basura fuera de product/.tmp/. No modifiques código, no commitees, no toques tools/bin/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/129.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need129/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Escribir solo TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go, tal como lo describe el último integration_tests de turn-gate: en una raíz temporal (t.TempDir()) con un slice en curso, aquas turn de un turno nuevo con need agrega una fila inbox pendiente y sale con 0; el mismo turno con refinement sale con 1 sin cambiar raw.json, turn.json ni backlog.json (compara bytes antes y después); tras aquas backlog done del slice (con sello de prueba, como las pruebas existentes de backlog done), aquas turn arranca el inbox y acepta el refinement; aquas backlog pause de ese inbox sale con 1. Reutiliza los helpers existentes de main_test.go. AC1: muestra go test -count=1 -run TestTurnGateEndToEnd -v ./tools/cmd/aquas en verde. AC2: en una copia del repo o del paquete dentro de product/.tmp/, anula una guardia que la prueba ejercita (p. ej. el rechazo de refinement cuando el inbox no está en curso, o el rechazo de pause sobre inbox) y muestra que la prueba falla por aserción (no por compilación); borra la copia al terminar. AC3: salidas de go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (los avisos 'desactualizada (sin commit)' se resuelven con el commit del humano: clasifícalos, no son fallo). Restricciones: no cambies código de producción, documentos ni feature.json; un comando por archivo, sin ciclos for; toda ruta con 'D:/Sillicon Saint' entre comillas dobles; temporales solo en product/.tmp/ o t.TempDir(); no commitees; no toques tools/bin/ ni product/work/backlog.json real.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/129.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
+  "depends_on": []
+}

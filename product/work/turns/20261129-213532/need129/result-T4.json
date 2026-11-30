@@ -1,0 +1,29 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "auditor",
+  "task_id": "T4",
+  "status": "done",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need129/result-T1.json (y result-T2.json, result-T3.json, un comando por archivo)", "output": "válido result-T1.json (result) rc=0; válido result-T2.json (result) rc=0; válido result-T3.json (result) rc=0"},
+    {"criterion_id": "AC1", "command": "go test -count=1 -v -run TestTurnGateEndToEnd ./tools/cmd/aquas", "output": "=== RUN   TestTurnGateEndToEnd\n--- PASS: TestTurnGateEndToEnd (0.34s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.568s. Coincide con la evidencia de T1 y T2."},
+    {"criterion_id": "AC1", "command": "git diff HEAD -- tools/cmd/aquas/main_test.go (lectura contra integration_tests de turn-gate)", "output": "+74 líneas, solo TestTurnGateEndToEnd. Cada paso tiene su aserción: (1) sealedRoot deja el slice 1 en curso; turn con need exige exit 0 y stdout con \"type\":\"inbox\" y \"status\":\"pending\"; (2) mismo turno con refinement Q1 exige exit 1 y bytes.Equal de raw.json, turn.json y backlog.json contra la copia previa; (3) runHookFor escribe el sello y backlog done 1 exige exit 0; (4) turn exige exit 0, stdout con \"status\":\"in_progress\" y turn.json con \"Q1\"; (5) backlog pause 2 exige exit 1."},
+    {"criterion_id": "AC2", "command": "copia de go.mod, go.sum, tools/cmd, tools/internal y .aquas-governance en product/.tmp/aud129; tools/internal/backlog/turn.go línea 127 cambiada a 'if false && (!ok || cur.Type != typeInbox || cur.Turn != nt.TurnID) {'; go test -count=1 -run TestTurnGateEndToEnd ./tools/cmd/aquas", "output": "--- FAIL: TestTurnGateEndToEnd (0.28s)\n    main_test.go:890: turn con refinement y slice en curso: exit 0, want 1\n        stderr: \nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.513s. Rojo por aserción, igual al de T1. Copia borrada (rm -r product/.tmp/aud129). Las otras dos mutaciones rojas de T2 (alta del inbox, arranque del inbox) no se repitieron."},
+    {"criterion_id": "AC3", "command": "go vet ./tools/...", "output": "sin salida, rc=0"},
+    {"criterion_id": "AC3", "command": "go test -count=1 ./tools/...", "output": "ok cmd/aquas 3.664s; ok adapter 0.279s; ok backlog 1.563s; ok canon 1.909s; ok closing 2.187s; ok contract 0.420s; ok docs 0.981s; ok session 0.284s; rc=0"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas compile -check", "output": "todas las líneas 'sin cambios' (de .aquas-governance/.claude/settings.json a .product-governance/.claude/settings.json), rc=0"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos; rc=0"},
+    {"criterion_id": "AC3", "command": "git status --short; ls -d Saint", "output": "Veredicto de alcance: DENTRO DE ALCANCE. M product/work/backlog.json, M product/work/turns/20261129-213532/raw.json, M product/work/turns/20261129-213532/turn.json, M tools/cmd/aquas/main_test.go, ?? product/work/needs/116.json, ?? product/work/needs/129.json, ?? product/work/turns/20261129-213532/need129/, ?? tools/bin/. El único cambio de este need es tools/cmd/aquas/main_test.go (scope_in); el resto es la lista de cambios previos ajenos que da la tarea. Sin código de producción, documentos ni feature.json tocados; sin otras pruebas de punta a punta (scope_out). ls -d Saint: 'No such file or directory': no existe carpeta Saint/ en la raíz. Estado igual antes y después de la auditoría."}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 916,
+      "rule": "AC2",
+      "observed": "El paso 'backlog pause del inbox' solo comprueba exit 1. Según la evidencia de T2 (no repetida aquí), al anular la guardia de pause en backlog.go la prueba sigue en verde porque el schema backlog también rechaza un inbox paused. AC2 pide rojo al anular una de las guardias y eso se cumple con la de refinement; esta guardia sola no queda cubierta por la prueba.",
+      "fix": "Opcional: comprobar también el texto de stderr de la guardia de pause para distinguirla del rechazo del schema. No bloquea."
+    }
+  ]
+}

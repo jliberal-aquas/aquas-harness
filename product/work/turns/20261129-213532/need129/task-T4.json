@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar los result de este need en product/work/turns/20261129-213532/need129/ (result-T1 implementer, result-T2 qa, result-T3 reviewer): cada criterio AC1-AC3 con evidencia real que lo prueba, y nada fuera del scope_in ni dentro del scope_out del need (git status y git diff). Cambios previos ajenos a este need en el árbol: product/work/backlog.json, product/work/turns/20261129-213532/raw.json (no lo leas), product/work/turns/20261129-213532/turn.json, product/work/needs/116.json, product/work/needs/129.json, tools/bin/ y la carpeta need129/. Los avisos 'desactualizada (sin commit)' de docs check no son hallazgo hard: se resuelven con el commit del humano. Comprueba que no existe una carpeta Saint/ en la raíz. Emite un veredicto de alcance explícito.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/129.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need129/result-T1.json",
+    "product/work/turns/20261129-213532/need129/result-T2.json",
+    "product/work/turns/20261129-213532/need129/result-T3.json"
+  ],
+  "depends_on": [
+    "T2",
+    "T3"
+  ]
+}

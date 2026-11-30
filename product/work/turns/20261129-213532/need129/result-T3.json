@@ -1,0 +1,26 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "reviewer",
+  "task_id": "T3",
+  "status": "done",
+  "artifacts": ["tools/cmd/aquas/main_test.go"],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 859,
+      "rule": "Olor Duplicated Code",
+      "observed": "runCmd := func(stdin string, args ...string) (int, string, string) { var out, errOut bytes.Buffer; code := run(args, strings.NewReader(stdin), &out, &errOut) ... } repite la forma de las closures de las líneas 677, 712 y 768 y de runHookFor (323).",
+      "fix": "Posible extracción de un ayudante de paquete runAquas(stdin string, args ...string) (int, string, string) usado por esta prueba y las demás; no bloquea."
+    }
+  ],
+  "evidence": [
+    {"criterion_id": "AC3", "command": "cd tools; gofmt -l .", "output": "lista 15 archivos (main.go, main_test.go, internal/*), todos por finales CRLF del checkout con core.autocrlf=true; las líneas nuevas (846+) tienen 0 CR. tr -d '\r' < cmd/aquas/main_test.go | gofmt -l -> sin salida, rc=0. No es hallazgo del cambio."},
+    {"criterion_id": "AC3", "command": "cd tools; go vet ./...", "output": "sin salida, rc=0"},
+    {"criterion_id": "AC3", "command": "cd tools; go test -count=1 ./...", "output": "ok cmd/aquas 3.308s; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session; rc=0"},
+    {"criterion_id": "AC3", "command": "cd tools; go build -o $TEMP/rvbin/ ./cmd/...", "output": "sin errores, rc=0 (salida fuera de tools/bin/ para no tocarlo)"},
+    {"criterion_id": "AC1", "command": "git diff HEAD -- tools/cmd/aquas/main_test.go (revisión manual contra go-engineering)", "output": "+71 líneas: TestTurnGateEndToEnd con comentario de doc, identificadores en inglés, t.Helper() en el ayudante read, errores manejados sin _, sin librerías de aserciones, mensajes con exit/want. Sin cambios en go.mod/go.sum (govulncheck no aplica)."}
+  ]
+}

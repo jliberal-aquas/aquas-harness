@@ -846,3 +846,74 @@ func TestBacklogReorderCommand(t *testing.T) {
 		t.Errorf("next tras reorder: code=%d stdout=%q, want fila 2", code, out)
 	}
 }
+
+// TestTurnGateEndToEnd recorre el turn-gate en una raíz temporal: un need agrega el inbox, el
+// refinement se rechaza con otro ítem en curso sin escribir nada, y tras cerrar el slice el
+// inbox arranca y acepta el refinement; el inbox no se pausa.
+func TestTurnGateEndToEnd(t *testing.T) {
+	root := sealedRoot(t)
+	turnDir := filepath.Join(root, "product", "work", "turns", "20261130-100000")
+	envelope := func(refinement string) string {
+		return `{"message":"hola","turn":{"turn_id":"20261130-100000","status":"refining","classification":[{"kind":"need","summary":"s"}],"refinement":[` + refinement + `],"response":"r"}}`
+	}
+	question := `{"id":"Q1","question":"q","context":"c","why":"w","recommendation":"r"}`
+	runCmd := func(stdin string, args ...string) (int, string, string) {
+		var out, errOut bytes.Buffer
+		code := run(args, strings.NewReader(stdin), &out, &errOut)
+		return code, out.String(), errOut.String()
+	}
+	read := func(p string) []byte {
+		t.Helper()
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	files := []string{
+		filepath.Join(turnDir, "raw.json"),
+		filepath.Join(turnDir, "turn.json"),
+		filepath.Join(root, "product", "work", "backlog.json"),
+	}
+
+	// Un need con un slice en curso agrega el inbox pendiente.
+	if code, out, errOut := runCmd(envelope(""), "turn", "-root", root); code != 0 || !strings.Contains(out, `"type":"inbox"`) || !strings.Contains(out, `"status":"pending"`) {
+		t.Fatalf("turn con need: exit %d\nstdout: %s\nstderr: %s", code, out, errOut)
+	}
+	before := make([][]byte, len(files))
+	for i, f := range files {
+		before[i] = read(f)
+	}
+
+	// El mismo turno con refinement se rechaza y no cambia raw.json, turn.json ni backlog.json.
+	if code, _, errOut := runCmd(envelope(question), "turn", "-root", root); code != 1 {
+		t.Fatalf("turn con refinement y slice en curso: exit %d, want 1\nstderr: %s", code, errOut)
+	}
+	for i, f := range files {
+		if after := read(f); !bytes.Equal(before[i], after) {
+			t.Errorf("%s cambió tras el rechazo:\n%s", f, after)
+		}
+	}
+
+	// Se cierra el slice con el sello que escribe aquas hook.
+	if c, _ := runHookFor(root, "result en product/work/turns/20261129-000000/need1/result.json"); c != 0 {
+		t.Fatalf("hook: exit %d", c)
+	}
+	if code, _, errOut := runCmd("", "backlog", "done", "-root", root, "1"); code != 0 {
+		t.Fatalf("backlog done del slice: exit %d\nstderr: %s", code, errOut)
+	}
+
+	// Sin nada en curso, el inbox arranca y el refinement se acepta.
+	code, out, errOut := runCmd(envelope(question), "turn", "-root", root)
+	if code != 0 || !strings.Contains(out, `"status":"in_progress"`) {
+		t.Fatalf("turn con inbox arrancado: exit %d\nstdout: %s\nstderr: %s", code, out, errOut)
+	}
+	if !bytes.Contains(read(files[1]), []byte(`"Q1"`)) {
+		t.Errorf("turn.json no guardó el refinement:\n%s", read(files[1]))
+	}
+
+	// El inbox no se pausa.
+	if code, _, _ := runCmd("", "backlog", "pause", "-root", root, "2"); code != 1 {
+		t.Errorf("backlog pause del inbox: exit %d, want 1", code)
+	}
+}

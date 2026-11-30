@@ -1,0 +1,42 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "goal": "Certificar la feature turn-gate: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+  "scope_in": [
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
+  "scope_out": [
+    "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+      "id": "AC1"
+    },
+    {
+      "criterion": "Pasa go run ./tools/cmd/aquas validate backlog con product/work/backlog.json y con product/work/backlog-archive.json",
+      "id": "AC2"
+    },
+    {
+      "criterion": "Pasa go run ./tools/cmd/aquas validate feature con cada product/work/initiatives/*/features/*/feature.json",
+      "id": "AC3"
+    },
+    {
+      "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+      "id": "AC4"
+    },
+    {
+      "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+      "id": "AC5"
+    },
+    {
+      "criterion": "Pasa TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go) tal como lo describe integration_tests",
+      "id": "AC6"
+    }
+  ],
+  "constraints": [
+    "Un comando por archivo: AC3 se prueba con un go run ./tools/cmd/aquas validate feature por cada feature.json, sin ciclos for.",
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales solo en product/.tmp/.",
+    "No commitear; no tocar tools/bin/. Cada fallo se reporta en el result con el slice dueño del criterio roto, para que el human-gate lo registre como bug."
+  ],
+  "feature_path": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+}

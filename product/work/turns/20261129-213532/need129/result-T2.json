@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "qa",
+  "task_id": "T2",
+  "status": "done",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test -count=1 -run TestTurnGateEndToEnd -v ./tools/cmd/aquas", "output": "=== RUN   TestTurnGateEndToEnd\n--- PASS: TestTurnGateEndToEnd (0.34s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.581s. Lectura de main_test.go:850-925: need con slice en curso -> inbox pending y exit 0; mismo turno con refinement -> exit 1 y raw.json, turn.json, backlog.json byte a byte iguales; hook sella, backlog done del slice exit 0; turn arranca inbox (in_progress) y turn.json guarda Q1; backlog pause del inbox exit 1."},
+    {"criterion_id": "AC2", "command": "copia en product/.tmp/qa129 con if false && en hasKind(need,error) de tools/internal/backlog/turn.go (guardia que agrega el inbox); go test -count=1 -run TestTurnGateEndToEnd ./tools/cmd/aquas", "output": "main_test.go:881: turn con need: exit 0 ... (sin inbox en stdout)\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.367s"},
+    {"criterion_id": "AC2", "command": "misma copia con if false && en la condicion que arranca el inbox (ok && nx.Type == typeInbox ...); mismo go test", "output": "main_test.go:909: turn con inbox arrancado: exit 1 ... stderr: rechazado: el refinement solo cambia si la fila en curso es el inbox de este turno\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.488s"},
+    {"criterion_id": "AC2", "command": "copia con if false && en la guardia de pause de backlog.go; mismo go test", "output": "ok (la prueba sigue pasando). Hallazgo menor: el paso pause tambien lo frena el schema backlog (allOf: inbox no puede ser paused; stderr: 'jsonschema validation failed ... /0/status not failed'), asi que esa guardia sola no pone la prueba en rojo; defensa en profundidad, no hueco de la prueba. Copia borrada (rm -r product/.tmp/qa129)."},
+    {"criterion_id": "AC3", "command": "go vet ./tools/...", "output": "vet=0, sin salida"},
+    {"criterion_id": "AC3", "command": "go test -count=1 ./tools/...", "output": "ok cmd/aquas 3.695s; ok adapter, backlog, canon, closing, contract, docs, session"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas compile -check", "output": "todas las lineas 'sin cambios' (.claude/skills/*, .product-governance/.claude/settings.json)"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos"},
+    {"criterion_id": "AC3", "command": "git status --short; ls (raiz)", "output": "igual que al inicio: M backlog.json, raw.json, turn.json, main_test.go; ?? needs/116, needs/129, need129/, tools/bin/. Sin carpeta Saint/; raiz: CLAUDE.md GLOSSARY.md docs go.mod go.sum product tools"}
+  ]
+}

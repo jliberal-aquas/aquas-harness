@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar contra los estándares del arnés el código Go sin commit de este need: TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go (git diff de ese archivo). Hallazgos con eje standards o spec y severidad hard o judgement. No modifiques código.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/129.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need129/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

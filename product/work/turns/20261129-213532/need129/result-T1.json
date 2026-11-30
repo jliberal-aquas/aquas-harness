@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "task_id": "T1",
+  "status": "done",
+  "artifacts": ["tools/cmd/aquas/main_test.go"],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test -count=1 -run TestTurnGateEndToEnd ./tools/cmd/aquas (antes de escribir la prueba)", "output": "la función no existía: ninguna prueba ejecutada (rojo por ausencia); el rojo por aserción está en AC2"},
+    {"criterion_id": "AC1", "command": "go test -count=1 -run TestTurnGateEndToEnd -v ./tools/cmd/aquas", "output": "=== RUN   TestTurnGateEndToEnd\n--- PASS: TestTurnGateEndToEnd (0.31s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.546s"},
+    {"criterion_id": "AC2", "command": "copia de tools, go.mod y config en product/.tmp/mut129 con la guardia de refinement anulada (if false && ...): go test -count=1 -run TestTurnGateEndToEnd ./tools/cmd/aquas", "output": "--- FAIL: TestTurnGateEndToEnd (0.21s)\n    main_test.go:890: turn con refinement y slice en curso: exit 0, want 1\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.452s (copia borrada)"},
+    {"criterion_id": "AC3", "command": "go vet ./tools/...", "output": "sin salida, vet=0"},
+    {"criterion_id": "AC3", "command": "go test -count=1 ./tools/...", "output": "ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs y session"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas compile -check", "output": "todas las líneas 'sin cambios', rc=0"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos"}
+  ]
+}

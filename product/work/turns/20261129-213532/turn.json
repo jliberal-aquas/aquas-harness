@@ -1,18 +1,55 @@
 {
   "turn_id": "20261129-213532",
   "status": "ready",
-  "outputs": ["product/work/initiatives/deterministic-gate/initiative.json", "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"],
+  "outputs": [
+    "product/work/initiatives/deterministic-gate/initiative.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
   "classification": [
-    {"kind": "error", "summary": "El análisis de tokens se escribió en Python en un repositorio cuyas herramientas deterministas van en Go."},
-    {"kind": "need", "summary": "Reducir las iteraciones (llamadas al modelo) de human-gate, orchestrator, workers y QA con buenas prácticas verificadas, sin topes."},
-    {"kind": "need", "summary": "Auditar todas las conversaciones del repositorio contra lo pedido y definido: necesidades, capacidades, documentación, controles deterministas y checklist de cierre por agente."},
-    {"kind": "question", "summary": "Qué pasa con el backlog y cómo se maneja por feature."},
-    {"kind": "need", "summary": "Memoria caliente: un archivo que sobrevive a caídas y /clear durante un slice, solo con rutas (fila del backlog, feature, slice, need, plan y results) para retomar."},
-    {"kind": "need", "summary": "Al terminar un ítem, su material se archiva en una carpeta de auditoría y sale del contexto de trabajo."},
-    {"kind": "need", "summary": "Bajar la carga fija de la sesión: sistema 11.8K, herramientas MCP 13K, archivos de memoria 11K y skills 9K."},
-    {"kind": "error", "summary": "El human-gate mezcló en la auditoría un proyecto ajeno, D:/AI/Claude/aquas-harness-audit, porque filtró las transcripciones por el texto aquas-harness."},
-    {"kind": "question", "summary": "Cómo se cargan los archivos de constitución si CLAUDE.md casi no trae contenido."},
-    {"kind": "error", "summary": "La sesión anterior pidió reiniciar sin dejar una memoria caliente ni el trabajo de la fila 9 en un commit; retomar costó reconstruir el estado a mano. Lo cubre la necesidad de memoria caliente de este turno."}
+    {
+      "kind": "error",
+      "summary": "El análisis de tokens se escribió en Python en un repositorio cuyas herramientas deterministas van en Go."
+    },
+    {
+      "kind": "need",
+      "summary": "Reducir las iteraciones (llamadas al modelo) de human-gate, orchestrator, workers y QA con buenas prácticas verificadas, sin topes."
+    },
+    {
+      "kind": "need",
+      "summary": "Auditar todas las conversaciones del repositorio contra lo pedido y definido: necesidades, capacidades, documentación, controles deterministas y checklist de cierre por agente."
+    },
+    {
+      "kind": "question",
+      "summary": "Qué pasa con el backlog y cómo se maneja por feature."
+    },
+    {
+      "kind": "need",
+      "summary": "Memoria caliente: un archivo que sobrevive a caídas y /clear durante un slice, solo con rutas (fila del backlog, feature, slice, need, plan y results) para retomar."
+    },
+    {
+      "kind": "need",
+      "summary": "Al terminar un ítem, su material se archiva en una carpeta de auditoría y sale del contexto de trabajo."
+    },
+    {
+      "kind": "need",
+      "summary": "Bajar la carga fija de la sesión: sistema 11.8K, herramientas MCP 13K, archivos de memoria 11K y skills 9K."
+    },
+    {
+      "kind": "error",
+      "summary": "El human-gate mezcló en la auditoría un proyecto ajeno, D:/AI/Claude/aquas-harness-audit, porque filtró las transcripciones por el texto aquas-harness."
+    },
+    {
+      "kind": "question",
+      "summary": "Cómo se cargan los archivos de constitución si CLAUDE.md casi no trae contenido."
+    },
+    {
+      "kind": "error",
+      "summary": "La sesión anterior pidió reiniciar sin dejar una memoria caliente ni el trabajo de la fila 9 en un commit; retomar costó reconstruir el estado a mano. Lo cubre la necesidad de memoria caliente de este turno."
+    },
+    {
+      "kind": "error",
+      "summary": "La certificación de turn-gate (S6, AC6) exige TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go y ningún slice la escribió; se registra como bug de S3 y la fila 116 se pausa."
+    }
   ],
   "error_evidence": {
     "expected": "Herramientas de análisis deterministas escritas en Go, como el binario aquas.",
@@ -20,15 +57,78 @@
     "reproduce": "Ver product/.tmp/audit-20261129/tokens.py."
   },
   "refinement": [
-    {"id": "Q2", "question": "¿Qué parte del backlog está mal: el orden, la dependencia que se quitó a efficiency, o que las filas se agrupen por feature?", "context": "Hoy hay 0 en curso, 8 pending, 4 paused; el 29-nov se quitó depends_on closing-check de efficiency y se pausaron 17, 19 y 20.", "why": "Sin el síntoma concreto no se puede diagnosticar.", "recommendation": "Describir un ejemplo: qué fila esperabas ver y qué viste.", "answer": "El backlog es demasiado complejo: cada ítem debe ser una sola línea con iniciativa, feature, slice o bug y un estatus de 4 valores; al terminar, la línea sale al archivo. El human-gate no debe poder refinar una petición nueva con un ítem en curso: lo impide aquas, no la prosa."},
-    {"id": "Q3", "question": "¿Arranco por eficiencia y dejo la auditoría completa para después?", "context": "La medición ya muestra dos causas concretas de gasto.", "why": "Eficiencia baja el costo de todo lo que venga, incluida la auditoría.", "recommendation": "Sí: eficiencia primero.", "answer": "Eficiencia primero, empezando por el human-gate."},
-    {"id": "Q4", "question": "¿Cómo baja el human-gate a 1-2 llamadas por mensaje: comando aquas turn o refinamiento en el orchestrator?", "context": "El 29-nov el human-gate real hizo 62 llamadas en esta sesión; registrar un turno cuesta 4 a 6 llamadas sueltas.", "why": "El human-gate debe recibir y enviar, no trabajar.", "recommendation": "Comando aquas turn que guarda, valida y carga el backlog en una llamada.", "answer": "Comando aquas turn."},
-    {"id": "Q5", "question": "¿Cada fila del backlog queda así: una línea JSON con id, initiative, feature, slice, type y status, donde el orden de las líneas es la prioridad?", "context": "Hoy cada fila ocupa unas 15 líneas con created_at, priority, paths y pause_reason. Ejemplo propuesto: {\"id\":25,\"initiative\":\"human-gate\",\"feature\":\"turn-command\",\"slice\":\"S1\",\"type\":\"slice\",\"status\":\"pending\"}. status: pending, in_progress, paused, done; done sale a backlog-archive. Un inbox lleva turn en vez de feature y slice. Las rutas se deducen de initiative y feature.", "why": "Define el formato que aquas backlog lee y escribe; todo lo demás depende de esto.", "recommendation": "Sí, con los 4 estatus y el orden de líneas como prioridad; el motivo de una pausa vive en el turno, no en la fila.", "answer": "Sí: una línea por ítem con un estatus y nada más; sin campos de motivo ni datos repartidos en varios sitios."},
-    {"id": "Q6", "question": "Un error sobre el slice que está en curso, ¿también entra al inbox?", "context": "Ejemplo: el orquestador trabaja S1 y tú ves que S1 rompe algo. Hoy la skill no lo define.", "why": "Es el único caso en que una petición nueva toca el ítem en curso; decide si el hermetismo tiene excepción.", "recommendation": "Sí, al inbox como todo lo demás: sin excepciones; al cerrar S1 sale primero como bug de S1.", "answer": "No: un error sobre el slice que no ha terminado se corrige en el mismo slice, porque aún no se entregó. Viaja al orquestador del slice en curso, no al inbox."},
-    {"id": "Q7", "question": "¿Uno la fila 24 (hermetismo del ítem en curso) a este turno y la cancelo, y ordeno el trabajo así: 1) aquas turn + bloqueo de refinamiento + backlog de una línea, 2) memoria caliente y archivo, 3) carga fija de la sesión, 4) auditoría completa?", "context": "La fila 24 pide lo mismo que Q2 y Q4 de este turno: que aquas impida refinar con un ítem en curso.", "why": "Dos turnos con la misma necesidad generan dos refinamientos que pueden contradecirse.", "recommendation": "Sí: primero el control determinista, porque protege todo lo que venga después.", "answer": "Sí: se une la fila 24 y se cancela; orden aprobado."},
-    {"id": "Q8", "question": "¿Cómo lee y escribe el human-gate?", "context": "Hoy el human-gate lee archivos y edita turn.json con sus propias herramientas.", "why": "El human-gate corre en el modelo más caro; cada lectura suya cuesta más que la de un worker.", "recommendation": "Leer solo con un worker barato y escribir solo con comandos deterministas de aquas.", "answer": "El human-gate no lee: manda un worker haiku que le trae la información y él la entrega. No escribe: solo escribe a través de los comandos deterministas de aquas (aquas turn, aquas backlog)."},
-    {"id": "Q9", "question": "¿En qué orden sale el trabajo del backlog y qué se puede reordenar?", "context": "Hoy aquas backlog next elige el siguiente; el humano pide que el orden por tipo lo imponga el programa.", "why": "Sin un orden fijo por tipo, una petición en espera depende de que el humano se acuerde.", "recommendation": "Orden fijo por tipo en aquas backlog next y un comando de reorden limitado a las filas de una misma necesidad.", "answer": "Primero los bugs, después los inbox por refinar, después las necesidades y los cambios de alcance. Se puede reordenar, pero solo entre las filas que pertenecen a una misma necesidad. Lo en espera no puede depender de la memoria del humano: un mecanismo obliga a atacarlo."},
-    {"id": "Q10", "question": "¿Qué directriz nueva entra a la constitución?", "context": "Una pausa con motivo «prioridad: efficiency primero» dejó tres peticiones del inbox fuera del orden sin decir hasta cuándo ni frente a qué.", "why": "Los textos ambiguos permiten que el agente se salte el orden sin que nadie lo note.", "recommendation": "Directriz de simplicidad en la constitución: nada ambiguo, la solución más simple, y lo que no se puede explicar de forma sencilla no se entiende lo suficiente.", "answer": "Sumar la directriz: simplicidad; sin ambigüedades ni sobrecomplicaciones; si no puedes explicar algo de forma sencilla, no lo entiendes lo suficiente. La eficiencia es un control: se aplica o no se aplica, no es un motivo de prioridad."}
+    {
+      "id": "Q2",
+      "question": "¿Qué parte del backlog está mal: el orden, la dependencia que se quitó a efficiency, o que las filas se agrupen por feature?",
+      "context": "Hoy hay 0 en curso, 8 pending, 4 paused; el 29-nov se quitó depends_on closing-check de efficiency y se pausaron 17, 19 y 20.",
+      "why": "Sin el síntoma concreto no se puede diagnosticar.",
+      "recommendation": "Describir un ejemplo: qué fila esperabas ver y qué viste.",
+      "answer": "El backlog es demasiado complejo: cada ítem debe ser una sola línea con iniciativa, feature, slice o bug y un estatus de 4 valores; al terminar, la línea sale al archivo. El human-gate no debe poder refinar una petición nueva con un ítem en curso: lo impide aquas, no la prosa."
+    },
+    {
+      "id": "Q3",
+      "question": "¿Arranco por eficiencia y dejo la auditoría completa para después?",
+      "context": "La medición ya muestra dos causas concretas de gasto.",
+      "why": "Eficiencia baja el costo de todo lo que venga, incluida la auditoría.",
+      "recommendation": "Sí: eficiencia primero.",
+      "answer": "Eficiencia primero, empezando por el human-gate."
+    },
+    {
+      "id": "Q4",
+      "question": "¿Cómo baja el human-gate a 1-2 llamadas por mensaje: comando aquas turn o refinamiento en el orchestrator?",
+      "context": "El 29-nov el human-gate real hizo 62 llamadas en esta sesión; registrar un turno cuesta 4 a 6 llamadas sueltas.",
+      "why": "El human-gate debe recibir y enviar, no trabajar.",
+      "recommendation": "Comando aquas turn que guarda, valida y carga el backlog en una llamada.",
+      "answer": "Comando aquas turn."
+    },
+    {
+      "id": "Q5",
+      "question": "¿Cada fila del backlog queda así: una línea JSON con id, initiative, feature, slice, type y status, donde el orden de las líneas es la prioridad?",
+      "context": "Hoy cada fila ocupa unas 15 líneas con created_at, priority, paths y pause_reason. Ejemplo propuesto: {\"id\":25,\"initiative\":\"human-gate\",\"feature\":\"turn-command\",\"slice\":\"S1\",\"type\":\"slice\",\"status\":\"pending\"}. status: pending, in_progress, paused, done; done sale a backlog-archive. Un inbox lleva turn en vez de feature y slice. Las rutas se deducen de initiative y feature.",
+      "why": "Define el formato que aquas backlog lee y escribe; todo lo demás depende de esto.",
+      "recommendation": "Sí, con los 4 estatus y el orden de líneas como prioridad; el motivo de una pausa vive en el turno, no en la fila.",
+      "answer": "Sí: una línea por ítem con un estatus y nada más; sin campos de motivo ni datos repartidos en varios sitios."
+    },
+    {
+      "id": "Q6",
+      "question": "Un error sobre el slice que está en curso, ¿también entra al inbox?",
+      "context": "Ejemplo: el orquestador trabaja S1 y tú ves que S1 rompe algo. Hoy la skill no lo define.",
+      "why": "Es el único caso en que una petición nueva toca el ítem en curso; decide si el hermetismo tiene excepción.",
+      "recommendation": "Sí, al inbox como todo lo demás: sin excepciones; al cerrar S1 sale primero como bug de S1.",
+      "answer": "No: un error sobre el slice que no ha terminado se corrige en el mismo slice, porque aún no se entregó. Viaja al orquestador del slice en curso, no al inbox."
+    },
+    {
+      "id": "Q7",
+      "question": "¿Uno la fila 24 (hermetismo del ítem en curso) a este turno y la cancelo, y ordeno el trabajo así: 1) aquas turn + bloqueo de refinamiento + backlog de una línea, 2) memoria caliente y archivo, 3) carga fija de la sesión, 4) auditoría completa?",
+      "context": "La fila 24 pide lo mismo que Q2 y Q4 de este turno: que aquas impida refinar con un ítem en curso.",
+      "why": "Dos turnos con la misma necesidad generan dos refinamientos que pueden contradecirse.",
+      "recommendation": "Sí: primero el control determinista, porque protege todo lo que venga después.",
+      "answer": "Sí: se une la fila 24 y se cancela; orden aprobado."
+    },
+    {
+      "id": "Q8",
+      "question": "¿Cómo lee y escribe el human-gate?",
+      "context": "Hoy el human-gate lee archivos y edita turn.json con sus propias herramientas.",
+      "why": "El human-gate corre en el modelo más caro; cada lectura suya cuesta más que la de un worker.",
+      "recommendation": "Leer solo con un worker barato y escribir solo con comandos deterministas de aquas.",
+      "answer": "El human-gate no lee: manda un worker haiku que le trae la información y él la entrega. No escribe: solo escribe a través de los comandos deterministas de aquas (aquas turn, aquas backlog)."
+    },
+    {
+      "id": "Q9",
+      "question": "¿En qué orden sale el trabajo del backlog y qué se puede reordenar?",
+      "context": "Hoy aquas backlog next elige el siguiente; el humano pide que el orden por tipo lo imponga el programa.",
+      "why": "Sin un orden fijo por tipo, una petición en espera depende de que el humano se acuerde.",
+      "recommendation": "Orden fijo por tipo en aquas backlog next y un comando de reorden limitado a las filas de una misma necesidad.",
+      "answer": "Primero los bugs, después los inbox por refinar, después las necesidades y los cambios de alcance. Se puede reordenar, pero solo entre las filas que pertenecen a una misma necesidad. Lo en espera no puede depender de la memoria del humano: un mecanismo obliga a atacarlo."
+    },
+    {
+      "id": "Q10",
+      "question": "¿Qué directriz nueva entra a la constitución?",
+      "context": "Una pausa con motivo «prioridad: efficiency primero» dejó tres peticiones del inbox fuera del orden sin decir hasta cuándo ni frente a qué.",
+      "why": "Los textos ambiguos permiten que el agente se salte el orden sin que nadie lo note.",
+      "recommendation": "Directriz de simplicidad en la constitución: nada ambiguo, la solución más simple, y lo que no se puede explicar de forma sencilla no se entiende lo suficiente.",
+      "answer": "Sumar la directriz: simplicidad; sin ambigüedades ni sobrecomplicaciones; si no puedes explicar algo de forma sencilla, no lo entiendes lo suficiente. La eficiencia es un control: se aplica o no se aplica, no es un motivo de prioridad."
+    }
   ],
-  "response": "HALLAZGO: el principal (human-gate) gasta el 45% con 893 llamadas y 162K de contexto por llamada; cada agente con todas las herramientas arranca en 64-74K antes de trabajar y el reader, con 3 herramientas, en 19K. Corrección: se retiran las cifras del proyecto ajeno aquas-harness-audit; Q1 se anuló; Q3: eficiencia primero; Q2 abierta. 2026-11-29 22:29: explicada la tabla de casos del human-gate y la delegación; Q2 respondida; abiertas entonces Q5, Q6 y Q7 (formato de una línea del backlog, error del slice en curso, unir la fila 24). 22:33: Q8 y Q9 respondidas; el orden por tipo ya existe en aquas backlog next (ADR 0015, backlog.go:42); los huecos son la pausa libre, la falta de reorden y que nada obliga a llamar next. 22:50: el humano aprobó el diseño de turn-gate (4 slices) con las tres recomendaciones del architect; turno cerrado."
+  "response": "Bug de S3 registrado para escribir TestTurnGateEndToEnd; certificación 116 en pausa hasta que pase."
 }

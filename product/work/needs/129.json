@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "goal": "Escribir TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go, la prueba de punta a punta que exige la certificación de turn-gate (S6, AC6) y que ningún slice escribió.",
+  "scope_in": [
+    "tools/cmd/aquas/main_test.go: TestTurnGateEndToEnd tal como lo describe integration_tests de turn-gate: en una raíz temporal con un slice en curso, aquas turn de un turno nuevo con need agrega una fila inbox pendiente y sale con 0; el mismo turno con refinement sale con 1 sin cambiar raw.json, turn.json ni backlog.json; tras aquas backlog done del slice (con sello de prueba), aquas turn arranca el inbox y acepta el refinement; aquas backlog pause de ese inbox sale con 1"
+  ],
+  "scope_out": [
+    "Cambiar código de producción, documentos o feature.json",
+    "Pruebas de punta a punta de otras features (TestClosingCheckEndToEnd, TestTelemetryEndToEnd)"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "go test -count=1 -run TestTurnGateEndToEnd ./tools/cmd/aquas pasa y cubre cada paso de integration_tests: inbox pendiente con salida 0; refinement rechazado con salida 1 sin cambiar raw.json, turn.json ni backlog.json; tras backlog done del slice con sello de prueba, aquas turn arranca el inbox y acepta el refinement; backlog pause de ese inbox sale con 1."
+    },
+    {
+      "id": "AC2",
+      "criterion": "La prueba falla por aserción si se anula una de las guardias que ejercita (rojo real en una copia en product/.tmp/)."
+    },
+    {
+      "id": "AC3",
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan; docs check puede dar solo avisos «desactualizada (sin commit)», que se resuelven con el commit."
+    }
+  ],
+  "constraints": [
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales solo en product/.tmp/ o t.TempDir().",
+    "Un comando por archivo, sin ciclos for.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+  "slice_id": "S3"
+}
