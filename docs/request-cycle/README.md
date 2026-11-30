@@ -19,7 +19,7 @@ sources:
   - .aquas-governance/skills/go-engineering/SKILL.md
   - .aquas-governance/skills/design/SKILL.md
   - .aquas-governance/skills/verify/SKILL.md
-verified: 6a20987
+verified: d2d1948
 ---
 
 # Ciclo del pedido

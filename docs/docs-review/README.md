@@ -4,7 +4,7 @@ sources:
   - tools/internal/docs/check.go
   - tools/internal/docs/io.go
   - .aquas-governance/skills/capability-docs/SKILL.md
-verified: 6a20987
+verified: d2d1948
 ---
 
 # Revisión de la documentación

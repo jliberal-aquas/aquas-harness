@@ -8,7 +8,7 @@ sources:
   - .aquas-governance/config/contracts/turn.schema.json
   - .aquas-governance/agents/human-gate.md
   - .aquas-governance/skills/human-gate/SKILL.md
-verified: 6a20987
+verified: d2d1948
 ---
 
 # Compuerta determinista del turno

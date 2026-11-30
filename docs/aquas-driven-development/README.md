@@ -6,7 +6,7 @@ sources:
   - .aquas-governance/config/contracts/backlog.schema.json
   - .aquas-governance/config/contracts/initiative.schema.json
   - .aquas-governance/config/contracts/feature.schema.json
-verified: 6a20987
+verified: d2d1948
 ---
 
 # Backlog de AQUAS Driven Development

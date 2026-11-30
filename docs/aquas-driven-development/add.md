@@ -4,7 +4,7 @@ sources:
   - tools/internal/backlog/io.go
   - .aquas-governance/config/contracts/backlog.schema.json
   - .aquas-governance/config/contracts/feature.schema.json
-verified: 6a20987
+verified: d2d1948
 ---
 
 # Agregar fila
