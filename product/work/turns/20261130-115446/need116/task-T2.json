@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Certificación de la feature turn-gate (need 116), modo adversarial: corre cada integration_tests de feature.json y deja la salida real por criterio. AC1: go vet ./tools/... && go test ./tools/... . AC2: go run ./tools/cmd/aquas validate backlog product/work/backlog.json y, aparte, con product/work/backlog-archive.json. AC3: un go run ./tools/cmd/aquas validate feature <archivo> por cada uno de los 8 product/work/initiatives/*/features/*/feature.json, un comando por archivo, sin ciclos for. AC4: go run ./tools/cmd/aquas compile -check. AC5: go run ./tools/cmd/aquas docs check. AC6: go test ./tools/cmd/aquas -run TestTurnGateEndToEnd -count=1 -v y lee la prueba para confirmar que recorre exactamente lo que describe integration_tests (raíz temporal con slice en curso; turno nuevo con need agrega inbox pendiente y sale 0; mismo turno con refinement sale 1 sin cambiar raw.json, turn.json ni backlog.json; tras backlog done del slice con sello, aquas turn arranca el inbox y acepta el refinement; backlog pause de ese inbox sale 1). Adversarial: intenta romper el comportamiento con casos extra en una raíz temporal bajo product/.tmp/ (p. ej. aquas turn dos veces con el mismo need, sobre inválido, -to-current sin slice en curso, reorder entre initiatives) usando go run ./tools/cmd/aquas -root. Nunca toques product/work/backlog*.json reales salvo para leer. Cada fallo: esperado, observado y slice dueño (S1 a S5). No cambies código, docs ni feature.json; no hagas commit; no toques tools/bin/. Rutas con «D:/Sillicon Saint» entre comillas dobles.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/needs/116.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ]
+}

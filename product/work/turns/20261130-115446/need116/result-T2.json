@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go vet ./tools/... && go test ./tools/...", "output": "vet sin salida; ok aquas-tools/tools/cmd/aquas 3.579s; ok adapter, backlog, canon, closing, contract, docs, session; rc=0"},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas validate backlog product/work/backlog.json; ... product/work/backlog-archive.json", "output": "válido product/work/backlog.json (backlog) rc=0; válido product/work/backlog-archive.json (backlog) rc=0"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas validate feature <archivo> (8 comandos, uno por feature.json: cancel-certification, closing-check-roles, closing-check, turn-gate, efficiency, main-session, repository-audit, work-record)", "output": "las 8 salidas: «válido ... (feature)», rc=0 cada una"},
+    {"criterion_id": "AC4", "command": "go run ./tools/cmd/aquas compile -check", "output": "todas las líneas «sin cambios» (agents, contracts, rules, skills, settings); rc=0"},
+    {"criterion_id": "AC5", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos; rc=0"},
+    {"criterion_id": "AC6", "command": "go test ./tools/cmd/aquas -run TestTurnGateEndToEnd -count=1 -v", "output": "=== RUN TestTurnGateEndToEnd --- PASS: TestTurnGateEndToEnd (0.33s) PASS. Lectura de main_test.go:850-930: raíz temporal con slice 1 en curso; turn con need sale 0 y agrega inbox pending; mismo turno con refinement sale 1 y compara byte a byte raw.json, turn.json y backlog.json; hook escribe sello, backlog done 1; turn arranca inbox (in_progress) y turn.json guarda Q1; backlog pause 2 sale 1. Coincide exactamente con integration_tests."},
+    {"criterion_id": "AC6", "command": "adversarial en product/.tmp/qa116 con binario compilado (-root): need sin slice en curso; mismo need dos veces; -to-current con inbox en curso; -to-current con slice en curso; sobre sin turn; texto no JSON; turn_id '../x'; reorder entre initiatives, de inbox, id inexistente, consigo mismo; pause de inbox; error repetido", "output": "need sin slice: inbox queda in_progress prioridad 1, rc=0. Mismo need dos veces: sin segunda fila inbox (rc=0). -to-current con inbox en curso: rc=1 «exige un slice o un bug en curso». -to-current con slice en curso: rc=0 y no crea inbox. Sobre inválido y no JSON: rc=1 «rechazado», backlog intacto. turn_id '../x': rc=1 por patrón, no crea carpeta. reorder cross-initiative, inbox, id inexistente, mismo id: rc=1 con mensaje claro, backlog.json con md5 sin cambio. pause de inbox: rc=1. Error repetido: 1 solo inbox. Backlogs temporales validan. Nada tocado en product/work/backlog*.json (el M de backlog.json ya estaba antes)."}
+  ],
+  "artifacts": ["product/.tmp/qa116"]
+}

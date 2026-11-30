@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Certificación de la feature turn-gate (need 116): revisa la feature completa contra su design (puntos 1 a 12 y la regla del fallo en una feature certificada) leyendo el código real (tools/internal/backlog/, tools/cmd/aquas/main.go), los schemas (.aquas-governance/config/contracts/backlog.schema.json y feature.schema.json), las skills y agentes human-gate, design y architect, y docs/deterministic-gate/ y docs/aquas-driven-development/. Por cada desvío entre design y lo implementado da un hallazgo con archivo, línea, lo observado y el slice dueño (S1 a S5) del criterio roto. Solo lees: no cambies código, docs ni feature.json; no hagas commit; no toques tools/bin/. Temporales solo en product/.tmp/. Rutas con «D:/Sillicon Saint» entre comillas dobles.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/needs/116.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ]
+}

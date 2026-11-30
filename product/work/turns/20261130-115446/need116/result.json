@@ -1,0 +1,33 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261130-115446/need116/plan.json",
+    "product/work/turns/20261130-115446/need116/result-T1.json",
+    "product/work/turns/20261130-115446/need116/result-T2.json",
+    "product/work/turns/20261130-115446/need116/result-T3.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go vet ./tools/... && go test ./tools/...", "output": "qa (result-T2) y auditor (result-T3, reejecutado): vet sin salida; ok en los 8 paquetes de tools (aquas, adapter, backlog, canon, closing, contract, docs, session); rc=0"},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas validate backlog product/work/backlog.json ; go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json", "output": "válido product/work/backlog.json (backlog) rc=0; válido product/work/backlog-archive.json (backlog) rc=0 (qa y auditor)"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas validate feature <archivo>, 8 comandos separados sin for: cancel-certification, closing-check-roles, closing-check, turn-gate, efficiency, main-session, repository-audit, work-record", "output": "«válido ... (feature)» rc=0 en cada uno de los 8; el auditor reejecutó los 8 por separado y confirmó que son todos los feature.json existentes"},
+    {"criterion_id": "AC4", "command": "go run ./tools/cmd/aquas compile -check", "output": "40 líneas «sin cambios» (agents, contracts, rules, skills, settings); rc=0"},
+    {"criterion_id": "AC5", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos; rc=0"},
+    {"criterion_id": "AC6", "command": "go test ./tools/cmd/aquas -run TestTurnGateEndToEnd -count=1 -v", "output": "=== RUN TestTurnGateEndToEnd --- PASS (0.33s) PASS. qa y auditor leyeron main_test.go:850-930: raíz temporal con slice en curso; turn con need agrega inbox pending y sale 0; mismo turno con refinement sale 1 con raw.json, turn.json y backlog.json idénticos; tras backlog done con sello el turn arranca el inbox y acepta el refinement; backlog pause del inbox sale 1. Casos adversariales extra de qa (need repetido, -to-current, sobres inválidos, reorder prohibido, pause de inbox) sin fallos."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": ".aquas-governance/agents/human-gate.md", "line": 13, "rule": "design (9) de turn-gate: aquas turn agrega el inbox la primera vez que el turno trae need o error", "observed": "Slice dueño S3. El agente dice que el inbox se crea «cuando hay un ítem en curso»; turn.go lo crea haya o no ítem en curso. Comportamiento correcto, redacción estrecha (architect F1, confirmado por el auditor).", "fix": "Corregir la frase en .aquas-governance/agents/human-gate.md y correr aquas compile."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json", "rule": "design (6): tests del slice de certificación = integration_tests de la feature", "observed": "Slice dueño S5 (migración 10a). En S6, tests[5] es «TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go)» e integration_tests[5] es la descripción larga de la misma prueba; las otras 7 features coinciden literal (architect F2).", "fix": "Igualar tests[5] al texto de integration_tests[5] si el human-gate lo decide."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC1-AC6 trae el comando exacto del criterio y su salida real, corrida por qa y reejecutada por el auditor; AC6 además con lectura de la prueba contra integration_tests."},
+    {"id": "P2", "holds": true, "answer": "No aplica rojo: es una certification sin cambios de código; no hubo implementer."},
+    {"id": "P3", "holds": true, "answer": "No hubo hallazgos hard; los judgement del architect (F1, F2) y del auditor se reportan separados por origen sin mezclar ejes."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado; no faltó información para planificar ni para cerrar."},
+    {"id": "P5", "holds": true, "answer": "No hay afirmaciones externas; todo se verificó en el repositorio."},
+    {"id": "P6", "holds": true, "answer": "Leí result-T3: veredicto de alcance «dentro de alcance», git status igual al previo, sin cambios en tools/, docs/, .aquas-governance/, .claude/ ni feature.json; tools/bin/ intacto."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, sin fallos; los hallazgos judgement nombran su slice dueño (S3, S5)."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."}
+  ]
+}

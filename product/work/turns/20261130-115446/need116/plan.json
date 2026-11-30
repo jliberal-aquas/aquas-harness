@@ -1,0 +1,43 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T1",
+      "role": "architect",
+      "goal": "Certificación de la feature turn-gate (need 116): revisa la feature completa contra su design (puntos 1 a 12 y la regla del fallo en una feature certificada) leyendo el código real (tools/internal/backlog/, tools/cmd/aquas/main.go), los schemas (.aquas-governance/config/contracts/backlog.schema.json y feature.schema.json), las skills y agentes human-gate, design y architect, y docs/deterministic-gate/ y docs/aquas-driven-development/. Por cada desvío entre design y lo implementado da un hallazgo con archivo, línea, lo observado y el slice dueño (S1 a S5) del criterio roto. Solo lees: no cambies código, docs ni feature.json; no hagas commit; no toques tools/bin/. Temporales solo en product/.tmp/. Rutas con «D:/Sillicon Saint» entre comillas dobles.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": [],
+      "inputs": [
+        "product/work/needs/116.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Certificación de la feature turn-gate (need 116), modo adversarial: corre cada integration_tests de feature.json y deja la salida real por criterio. AC1: go vet ./tools/... && go test ./tools/... . AC2: go run ./tools/cmd/aquas validate backlog product/work/backlog.json y, aparte, con product/work/backlog-archive.json. AC3: un go run ./tools/cmd/aquas validate feature <archivo> por cada uno de los 8 product/work/initiatives/*/features/*/feature.json, un comando por archivo, sin ciclos for. AC4: go run ./tools/cmd/aquas compile -check. AC5: go run ./tools/cmd/aquas docs check. AC6: go test ./tools/cmd/aquas -run TestTurnGateEndToEnd -count=1 -v y lee la prueba para confirmar que recorre exactamente lo que describe integration_tests (raíz temporal con slice en curso; turno nuevo con need agrega inbox pendiente y sale 0; mismo turno con refinement sale 1 sin cambiar raw.json, turn.json ni backlog.json; tras backlog done del slice con sello, aquas turn arranca el inbox y acepta el refinement; backlog pause de ese inbox sale 1). Adversarial: intenta romper el comportamiento con casos extra en una raíz temporal bajo product/.tmp/ (p. ej. aquas turn dos veces con el mismo need, sobre inválido, -to-current sin slice en curso, reorder entre initiatives) usando go run ./tools/cmd/aquas -root. Nunca toques product/work/backlog*.json reales salvo para leer. Cada fallo: esperado, observado y slice dueño (S1 a S5). No cambies código, docs ni feature.json; no hagas commit; no toques tools/bin/. Rutas con «D:/Sillicon Saint» entre comillas dobles.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": [],
+      "inputs": [
+        "product/work/needs/116.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T3",
+      "role": "auditor",
+      "goal": "Cierra la certificación de turn-gate (need 116): revisa result-T1.json (architect) y result-T2.json (qa) y rechaza todo criterio AC1 a AC6 dado por cumplido sin evidencia de un comando con su salida real. Reejecuta lo que dudes. Confirma que AC3 se probó con un comando por feature.json sin ciclos for, que nada se cambió fuera de alcance (git status: no hay cambios en código, docs ni feature.json hechos en esta certificación; tools/bin/ intacto) y emite tu veredicto de alcance. No cambies nada; no hagas commit.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": ["T1", "T2"],
+      "inputs": [
+        "product/work/needs/116.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need116/result-T1.json",
+        "product/work/turns/20261130-115446/need116/result-T2.json"
+      ]
+    }
+  ]
+}

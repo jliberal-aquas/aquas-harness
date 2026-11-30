@@ -1,0 +1,75 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "role": "auditor",
+  "task_id": "T3",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-115446/need116/result-T1.json; go run ./tools/cmd/aquas validate result product/work/turns/20261130-115446/need116/result-T2.json; go vet ./tools/... && go test ./tools/...",
+      "output": "válido .../result-T1.json (result) rc=0; válido .../result-T2.json (result) rc=0. Reejecución: vet sin salida; ok aquas-tools/tools/cmd/aquas 3.473s; ok adapter, backlog, canon, closing, contract, docs, session (cached); rc=0. Coincide con la evidencia AC1 de result-T2.json."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas validate backlog product/work/backlog.json; go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json",
+      "output": "válido product/work/backlog.json (backlog) rc=0; válido product/work/backlog-archive.json (backlog) rc=0. Coincide con result-T2.json."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "8 comandos separados, sin ciclo for: go run ./tools/cmd/aquas validate feature <archivo> con cancel-certification, closing-check-roles, closing-check, turn-gate, efficiency, main-session, repository-audit y work-record (ls product/work/initiatives/*/features/*/feature.json lista exactamente esos 8)",
+      "output": "válido product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json (feature) rc=0; válido .../closing-check/features/closing-check-roles/feature.json (feature) rc=0; válido .../closing-check/features/closing-check/feature.json (feature) rc=0; válido .../deterministic-gate/features/turn-gate/feature.json (feature) rc=0; válido .../efficiency/features/efficiency/feature.json (feature) rc=0; válido .../efficiency/features/main-session/feature.json (feature) rc=0; válido .../governance-audit/features/repository-audit/feature.json (feature) rc=0; válido .../work-record/features/work-record/feature.json (feature) rc=0. result-T2.json declara 8 comandos, uno por archivo, y nombra las mismas 8 features; su salida viene resumida (ver F1), la reejecución la confirma."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "40 líneas, todas «sin cambios» (agents, contracts, rules, skills, output-styles, settings); rc=0. Coincide con result-T2.json."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 0 hallazgos; rc=0. Coincide con result-T2.json."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test ./tools/cmd/aquas -run TestTurnGateEndToEnd -count=1 -v; sed -n 850,921p tools/cmd/aquas/main_test.go",
+      "output": "=== RUN TestTurnGateEndToEnd --- PASS: TestTurnGateEndToEnd (0.33s) PASS ok aquas-tools/tools/cmd/aquas 0.591s rc=0. Lectura de la prueba (línea 853): raíz temporal sealedRoot con slice 1 en curso; turn con need exige code 0, \"type\":\"inbox\" y \"status\":\"pending\"; mismo turno con refinement exige code 1 y bytes.Equal de raw.json, turn.json y backlog.json; sello con runHookFor y backlog done 1 con code 0; turn exige code 0, \"status\":\"in_progress\" y \"Q1\" en turn.json; backlog pause 2 exige code 1. Recorre los cinco pasos de integration_tests[5]."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short --ignored (sin product/.tmp/); git diff HEAD --stat; git diff HEAD -- product/work/backlog.json; git log -1 --format='%H %cI'; ls -la --time-style=full-iso tools/bin",
+      "output": "VEREDICTO DE ALCANCE: dentro de alcance. git status:  M product/work/backlog.json; ?? product/work/turns/20261130-115446/need116/; ?? tools/bin/. git diff HEAD --stat: solo product/work/backlog.json, 1 inserción y 1 borrado: fila 116 de paused a in_progress con updated_at 2026-11-30T19:27:13Z (arranque del human-gate, previo a la certificación). Ningún cambio en tools/, docs/, .aquas-governance/, .claude/ ni en ningún feature.json. HEAD sigue en 67dd6cf (2026-11-30T16:27:06-03:00): sin commits nuevos. tools/bin/ contiene solo aquas.exe con fecha 2026-11-30 15:16:33 -0300, anterior al arranque de la fila 116 (16:27:13 -0300): intacto. Los temporales de T2 están en product/.tmp/qa116 (ignorado por .gitignore:1), creados 16:28 -0300."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-115446/need116/result-T2.json",
+      "line": 9,
+      "rule": "AC3",
+      "observed": "La evidencia AC3 de qa resume los 8 comandos en una plantilla («validate feature <archivo> (8 comandos...)») y la salida en «las 8 salidas: válido ... (feature), rc=0 cada una», no trae la salida literal de cada uno. El auditor reejecutó los 8 comandos por separado y todos salen válido con rc=0, así que el criterio se sostiene.",
+      "fix": "En próximas certificaciones, una entrada de evidence por archivo con su comando y salida literales."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-115446/need116/result-T2.json",
+      "line": 13,
+      "rule": "AC6",
+      "observed": "Los casos adversariales se corrieron con un binario compilado en product/.tmp/qa116/aq.exe y no con go run ./tools/cmd/aquas -root como pedía task-T2.json; la salida viene resumida y no se reejecutó en esta auditoría. No afecta AC1 a AC6: ningún caso adversarial reportó fallo y no son criterios del need.",
+      "fix": "Usar el comando que nombra la task o declarar el cambio en el result."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-115446/need116/result-T1.json",
+      "line": 19,
+      "rule": "AC3",
+      "observed": "La evidencia AC3 del architect cita python product/.tmp/certcheck.py, «temporal ya borrado»: no se puede reejecutar. El auditor comprobó aparte lo que toca a turn-gate: S6 tiene certification true, 6 criterios frente a 6 integration_tests y tests[0..4] iguales; tests[5] difiere solo en el texto (hallazgo F2 del architect, confirmado). El hallazgo F1 del architect también se confirma: .aquas-governance/agents/human-gate.md:13 dice «cuando hay un ítem en curso» y tools/internal/backlog/turn.go:105-109 crea el inbox haya o no ítem en curso.",
+      "fix": "Conservar el script temporal hasta que cierre la auditoría. Los hallazgos F1 (slice dueño S3) y F2 (slice dueño S5) del architect son judgement y quedan para que el human-gate decida si los registra."
+    }
+  ]
+}

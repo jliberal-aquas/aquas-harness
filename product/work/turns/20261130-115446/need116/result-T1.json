@@ -1,0 +1,59 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "role": "architect",
+  "task_id": "T1",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "Lectura de tools/internal/backlog/backlog.go, io.go, turn.go y tools/cmd/aquas/main.go contra design (1) a (9); Grep 'func .*(Ready|paths|dependents|certificationPaths)\\b' en tools/",
+      "output": "Sin desvíos. (1) Item trae id, type, initiative, feature, slice, turn, status, created_at, updated_at, priority (omitempty) y path; typeRank solo bug, inbox, slice. (3) compare ordena solo por tipo y SortStableFunc conserva la línea; sortAndNumber pone Priority = i+1 en save; archiveRow pone Priority = 0; next toma pending o paused y salta blocked; start exige nx.ID == id; add agrega al final slice, bug e inbox (bug e inbox con turn). (4) reloj s.now inyectable; stamp con 2006-01-02T15:04:05Z; start, pause, done, cancel y reorder tocan UpdatedAt solo de su fila; sortAndNumber no toca UpdatedAt. (5) add calcula Path por tipo; next imprime la fila con json.MarshalIndent; grep de Ready, paths, certificationPaths y dependents: No matches found. (6) done y cancel solo llaman archiveRow; blocked espera el slice de certificación mientras otra fila de su feature esté abierta; certified usa el último de certSlices, done en el archivo y sin filas abiertas. (7) pause sin motivo rechaza inbox y bug. (8) reorder exige misma initiative, mismo tipo, ids distintos y ninguna inbox. (9) applyTurn: inbox con add la primera vez que trae need o error y ninguna fila abierta o archivada lleva el turn; arranque del inbox propio si es next y no hay nada en curso; guardia de refinement; -to-current rechaza si lo en curso no es slice ni bug; raw y turn validados antes de escribir; writeFileAtomic; printSummary imprime las filas abiertas y «siguiente:»."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cat product/work/backlog.json; lectura de product/work/backlog-archive.json; git diff product/work/backlog.json; TZ=UTC git log --date=format-local:%Y-%m-%dT%H:%M:%SZ -- product/work/backlog.json product/work/backlog-archive.json",
+      "output": "Sin desvíos con (2), (10) y (11). Una fila por línea; priority 1 a 21 en backlog.json y ninguna en el archivo; tipos del archivo {'inbox','slice','bug'}. (10b) 15 = cancel-certification S2 done; 16 = closing-check S3 cancelled; 50 = efficiency S8 cancelled; 51 = turn-gate S6 cancelled. (10c) filas de certificación 117 (main-session S3), 118 (closing-check S3), 119 (efficiency S8), 120 (work-record S3), 121 (repository-audit S3) y 122 (closing-check-roles S4) justo después de la última fila abierta de su feature; 116 (turn-gate S6) en curso tras cerrar 99, 100, 101 y el bug 129. (11) orden: main-session S2, efficiency S6, S7, closing-check S2, efficiency S2, S4, S5, work-record S1, S2, repository-audit S1, S2, closing-check-roles S1, S2, S3; 83 a 98 cancelled en el archivo y 99 a 115 agregadas. Fechas coherentes con el commit 7be4346 (2026-11-30T12:08:11Z) y la hora de la migración (12:35:50Z). Único cambio sin commit: fila 116 de paused a in_progress (arranque de esta certificación)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "python product/.tmp/certcheck.py (temporal ya borrado): por cada feature.json, slices con certification, último slice, dependientes, len(integration_tests) frente a criterios y tests del slice de certificación, turn_path del slice anterior; grep certification en .aquas-governance/config/contracts/feature.schema.json",
+      "output": "Las 8 features tienen un solo slice con certification: true y es el último (cancel-certification S2, closing-check-roles S4, closing-check S3, turn-gate S6, efficiency S8, main-session S3, repository-audit S3, work-record S3), con goal «Certificar la feature <f>», el turn_path de su slice anterior y scope_in = su propio feature.json (ninguna feature dependiente está certificada). Criterios = integration_tests en todas (3, 5, 6, 6, 6, 6, 5, 7). tests == integration_tests: True en 7; False en turn-gate (ver F2). feature.schema.json: slices con contains certification const true y campo certification const true en slice."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -n Simplicidad .aquas-governance/canon/governance-directives/rules.md .claude/rules/governance-directives/rules.md; lectura de .aquas-governance/skills/human-gate/SKILL.md, .aquas-governance/agents/human-gate.md, .aquas-governance/agents/architect.md y .aquas-governance/skills/design/SKILL.md; git log -- .aquas-governance/skills/orchestrate/",
+      "output": "(12) línea 26 del canon y línea 28 de .claude: «13. Simplicidad: nada ambiguo ni sobrecomplicado; si no puedes explicar algo de forma sencilla, no lo entiendes lo suficiente. La eficiencia es un control: se aplica o no se aplica; nunca es motivo de prioridad.» (6) La skill human-gate (pasos 6, 8 y 9) arma el need de certificación sin slice_id, describe el último slice con certification: true, ante un fallo agrega el bug y pausa, y trae la regla del fallo en una feature certificada (slice nuevo de certificación y su fila detrás del bug). (9) pasos 3 y 4: registra con aquas turn, no escribe raw.json ni turn.json ni lee backlog.json, -to-current. Skill orchestrate sin cambios desde 23bc4e3 (anterior a la feature): planifica como certification el need sin slice_id. Desvío de redacción en el agente human-gate: F1."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep -n -i 'certification|certificaci|paths|priority|created_at|reason' docs/aquas-driven-development/*.md GLOSSARY.md; lectura de docs/deterministic-gate/README.md; grep deterministic-gate docs/README.md",
+      "output": "docs/aquas-driven-development describe filas con created_at, updated_at, priority y path, tipos bug, inbox y slice, done y cancel que solo archivan, la certificación como último slice y la regla del fallo en una feature certificada (README.md:127, close.md:68 y 124); `add -type certification` solo aparece como rechazo con código 1. GLOSSARY.md:114 define Certification como último slice, no como tipo de fila. docs/deterministic-gate/README.md cubre las reglas de aquas turn de (9) y reorder (líneas 139 a 148); docs/README.md:15 trae la línea de la capacidad."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -rl 'func <Test>(' tools para cada prueba nombrada en los slices S2 a S6",
+      "output": "Encontradas todas, incluida TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go, salvo TestDerivedPaths (S2), que S5 quitó junto con paths como manda design (5): «se quitan las rutas deducidas aparte (Ready, paths, certificationPaths y dependents)». No es desvío. Las pruebas no se corrieron: es tarea de qa (T2)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/agents/human-gate.md",
+      "line": 13,
+      "rule": "agrega la fila inbox con add la primera vez que el turno trae need o error y ninguna fila abierta o archivada lleva ese turn; si no hay ítem en curso y el siguiente es ese inbox, lo arranca",
+      "observed": "El agente dice «El comando crea el inbox de una necesidad o un error nuevo cuando hay un ítem en curso». El código (tools/internal/backlog/turn.go:106-123) lo crea siempre la primera vez, haya o no ítem en curso, y lo arranca si no hay nada en curso. La skill human-gate (paso 3) lo dice bien. Slice dueño: S3. El comportamiento es correcto; solo la descripción del agente es más estrecha.",
+      "fix": "Cambiar la frase por «El comando crea el inbox la primera vez que el turno trae una necesidad o un error y lo arranca si es el siguiente y no hay nada en curso» y recompilar con aquas compile."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+      "rule": "un criterio por cada integration_tests de esas features y tests = esas pruebas",
+      "observed": "El último elemento de tests de S6 es «TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go)» y el último de integration_tests es la descripción larga de la misma prueba. Nombran la misma prueba, pero el texto no es igual. Slice dueño: S5, punto (10a), que marcó certification: true en S6. Las otras 7 features cumplen tests == integration_tests.",
+      "fix": "Copiar literal el texto de integration_tests[5] en tests[5] de S6 la próxima vez que el human-gate toque este feature.json."
+    }
+  ]
+}
