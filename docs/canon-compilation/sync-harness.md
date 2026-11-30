@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/compile.go
   - tools/internal/canon/io.go
-verified: 6a20987
+verified: 33aea54
 ---
 
 # Sincronizar arnés

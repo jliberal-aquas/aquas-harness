@@ -9,7 +9,7 @@ sources:
   - tools/internal/canon/skills.go
   - .aquas-governance/agents/human-gate.md
   - .aquas-governance/skills/human-gate/SKILL.md
-verified: 490e1dc
+verified: 33aea54
 ---
 
 # Eficiencia del arranque

@@ -1,7 +1,7 @@
 ---
 sources:
   - tools/internal/canon/compile.go
-verified: 6a20987
+verified: 33aea54
 ---
 
 # Recolectar capas
