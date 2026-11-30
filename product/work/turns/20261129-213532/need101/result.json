@@ -1,7 +1,7 @@
 {
   "turn_path": "product/work/turns/20261129-213532/turn.json",
   "role": "orchestrator",
-  "status": "blocked",
+  "status": "done",
   "artifacts": [
     "tools/internal/backlog/backlog.go",
     "tools/internal/backlog/io.go",
@@ -15,7 +15,8 @@
     "product/work/turns/20261129-213532/need101/result-T1.json",
     "product/work/turns/20261129-213532/need101/result-T2.json",
     "product/work/turns/20261129-213532/need101/result-T3.json",
-    "product/work/turns/20261129-213532/need101/result-T4.json"
+    "product/work/turns/20261129-213532/need101/result-T4.json",
+    "product/work/turns/20261129-213532/need101/result-T5.json"
   ],
   "evidence": [
     {
@@ -30,31 +31,50 @@
     },
     {
       "criterion_id": "AC3",
-      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
-      "output": "vet sin salida; test 8 paquetes ok; compile -check exit 0; docs check exit 1: '50 páginas revisadas, 27 hallazgos', los 27 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit: M ...)' sobre main.go, backlog.go, human-gate SKILL.md e io.go; ningún hallazgo de otra clase. El auditor lo marca hard F1 (spec, AC3)."
-    }
-  ],
-  "questions": [
-    {
-      "id": "Q1",
-      "question": "¿Das por cumplida la parte 'aquas docs check pasa' de AC3 aunque hoy sale con 1 solo por páginas 'desactualizada (sin commit)', o prefieres hacer tú el commit y que yo vuelva a correr docs check para cerrar en done?",
-      "context": "AC1, AC2 y el resto de AC3 (go vet, go test, compile -check) pasan con evidencia de qa y auditor; el reviewer no tiene hallazgos hard y el auditor da alcance LIMPIO. aquas docs check sale con exit 1 con 27 hallazgos, todos 'desactualizada: las fuentes cambiaron después de 6a20987 (sin commit)', causados por los archivos de este slice que aún no están commiteados. El need prohíbe commitear, así que ningún trabajador puede resolverlo.",
-      "why": "El criterio dice que docs check pasa y no pasa; aceptar la excepción o commitear es una decisión de aceptación que solo toma el humano. Los turnos anteriores trataron este mismo caso de forma mixta.",
-      "options": [
-        "Aceptar: AC3 cumplido con los avisos 'sin commit' y cerrar en done",
-        "Commitear tú los cambios del slice; luego reanudo, corro docs check y cierro en done si sale limpio"
-      ],
-      "recommendation": "Commitear y reanudar: deja docs check en verde de verdad y no crea una excepción al criterio. Si prefieres no commitear aún, aceptar es seguro porque los 27 hallazgos son solo de vigencia y no de contenido."
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (rerun por el orquestador y por el auditor T5 tras d2d1948 y 97957dd)",
+      "output": "vet sin salida; test 8 paquetes ok; compile -check exit 0 (T4); docs check: '50 páginas revisadas, 0 hallazgos' exit=0 con HEAD 97957dd. Auditor T5 confirma resuelto el hard F1 de T4 (antes 27 hallazgos 'desactualizada (sin commit)', exit 1). Humano eligió opción b en answer.json Q1."
     }
   ],
   "self_check": [
-    {"id": "P1", "holds": true, "answer": "AC1 y AC2 con pruebas y e2e que verifican orden, priority, updated_at, exit 1 y sha256 intacto; AC3 queda abierto en docs check y por eso blocked."},
-    {"id": "P2", "holds": true, "answer": "qa T2 anuló reorder en product/.tmp/ y vio fallar por aserción; T1 también mostró rojo con stub."},
-    {"id": "P3", "holds": true, "answer": "Reviewer T3 sin hard (2 judgement). El hard F1 del auditor T4 no lo puede corregir el implementer por la prohibición de commit; va a Q1. Hallazgos de reviewer y auditor no se mezclaron."},
-    {"id": "P4", "holds": true, "answer": "No di AC3 por cumplido; lo faltante se bloquea con Q1."},
-    {"id": "P5", "holds": true, "answer": "Sin afirmaciones externas."},
-    {"id": "P6", "holds": true, "answer": "Auditor T4: veredicto de alcance LIMPIO, sin carpeta Saint/ y tools/bin/ sin tocar."},
-    {"id": "P7", "holds": true, "answer": "No es failed ni certification."},
-    {"id": "P8", "holds": true, "answer": "Q1 es aceptación de criterio o commit, ambas solo del humano."}
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "AC1 y AC2 con pruebas y e2e (orden, priority, updated_at, exit 1, sha256 intacto); AC3 con vet, test, compile -check y docs check exit 0 tras el commit, confirmado por auditor T5."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "qa T2 anuló reorder y vio fallar por aserción; T1 mostró rojo con stub."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "Reviewer T3 sin hard. Hard F1 del auditor T4 resuelto por el commit del humano (opción b) y confirmado por T5. Hallazgos de reviewer y auditor no se mezclaron."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado: AC3 se bloqueó con Q1 hasta tener docs check en 0 real."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "Sin afirmaciones externas."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Auditor T4: alcance LIMPIO; T5: git status solo con plan.json, task-T5.json y tools/bin/ sin tocar."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No es failed ni certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "Sin preguntas abiertas; Q1 ya respondida por el humano."
+    }
   ]
 }

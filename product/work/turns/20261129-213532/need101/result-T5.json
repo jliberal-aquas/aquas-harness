@@ -1,0 +1,23 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "auditor",
+  "task_id": "T5",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 0 hallazgos\nexit=0\nEjecutado por el auditor desde la raíz con HEAD en 97957dd (git log --oneline -3: 97957dd docs: vigencia de las páginas al commit d2d1948; d2d1948 feat(backlog): aquas backlog reorder ...; ac71d68). El hallazgo hard F1 de result-T4.json (docs check con exit 1 y 27 hallazgos 'desactualizada (sin commit)') queda resuelto: ya no hay ningún hallazgo."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need101/result-T4.json",
+      "output": "válido product/work/turns/20261129-213532/need101/result-T4.json (result)\nexit=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "git status --short",
+      "output": " M product/work/turns/20261129-213532/need101/plan.json\n?? product/work/turns/20261129-213532/need101/task-T5.json\n?? tools/bin/\nNingún archivo fuente ni página de docs sin commit; el auditor no hizo commit ni tocó tools/bin/. Alcance de esta tarea: solo F1; AC1, AC2 y el resto de AC3 no se re-auditaron, por indicación de la tarea."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T5",
+  "role": "auditor",
+  "goal": "Confirmar solo si el hallazgo hard F1 (spec, AC3) de result-T4.json quedó resuelto: tras los commits d2d1948 (código del tramo) y 97957dd (vigencia de docs), corre tú mismo `go run ./tools/cmd/aquas docs check` desde la raíz y comprueba que sale con 0 y sin hallazgos. No re-audites AC1, AC2 ni el resto de AC3. No commitees ni toques tools/bin/; toda ruta con la raíz va entre comillas dobles.",
+  "acceptance_criteria": ["AC3"],
+  "inputs": [
+    "product/work/needs/101.json",
+    "product/work/turns/20261129-213532/need101/result-T4.json"
+  ],
+  "depends_on": ["T4"]
+}
