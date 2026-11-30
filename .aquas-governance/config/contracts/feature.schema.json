@@ -11,7 +11,12 @@
     "design": { "type": "string", "minLength": 1, "description": "Diseño del architect y partición en slices, aprobados por el humano antes del primer slice." },
     "depends_on": { "type": "array", "uniqueItems": true, "items": { "$ref": "initiative.schema.json#/$defs/id" } },
     "integration_tests": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Comandos o pruebas que certifican la feature completa." },
-    "slices": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slice" } }
+    "slices": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/slice" },
+      "contains": { "type": "object", "properties": { "certification": { "const": true } }, "required": ["certification"] }
+    }
   },
   "$defs": {
     "slice_id": { "type": "string", "pattern": "^S[0-9]+$" },
@@ -21,6 +26,7 @@
       "required": ["id", "turn_path", "goal", "scope_in", "scope_out", "acceptance_criteria", "tests"],
       "properties": {
         "id": { "$ref": "#/$defs/slice_id" },
+        "certification": { "const": true, "description": "Marca el slice que certifica la feature; toda feature trae al menos uno y el último es el que cuenta." },
         "turn_path": { "$ref": "need.schema.json#/properties/turn_path" },
         "goal": { "type": "string", "minLength": 1 },
         "scope_in": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },

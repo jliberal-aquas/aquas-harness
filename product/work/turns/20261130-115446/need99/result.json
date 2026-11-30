@@ -1,0 +1,119 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261130-115446/need99/plan.json",
+    "product/work/turns/20261130-115446/need99/result-T1.json",
+    "product/work/turns/20261130-115446/need99/result-T2.json",
+    "product/work/turns/20261130-115446/need99/result-T3.json",
+    "product/work/turns/20261130-115446/need99/result-T4.json",
+    "product/work/turns/20261130-115446/need99/result-T5.json",
+    "product/work/turns/20261130-115446/need99/result-T6.json",
+    "product/.tmp/migrate99/main.go",
+    "product/.tmp/pre99/"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run 'TestAddStampsPathAndDates|TestActionsTouchOnlyTheirUpdatedAt' ./tools/internal/backlog/ (T4 y T6 reejecutan; rojo y verde en result-T1.json)",
+      "output": "ok: add pone created_at/updated_at UTC con Z y path por tipo sin bandera; start, pause, done y cancel cambian solo el updated_at de su fila. Rojo previo de compilación (API nueva) en result-T1."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run 'TestSaveSortsAndNumbersPriority|TestArchivedRowsHaveNoPriority' ./tools/internal/backlog/ && go test -count=1 -run TestBacklogFlow ./tools/cmd/aquas/; script de T6 sobre product/work/backlog.json",
+      "output": "ok; backlog.json: 24 filas ordenadas bug, inbox, slice con priority 1..24 igual a la posición; backlog-archive.json: 98 filas sin priority; next imprime la fila con path (TestBacklogFlow rojo real por el criterio, verde ahora)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run 'TestDoneAndCancelCreateNoRow' ./tools/internal/backlog/ && go test -count=1 -run 'TestValidate' ./tools/internal/contract/",
+      "output": "ok; casos backlog_type_certification, path de otro tipo y feature_without_certification_slice rechazados. T4 confirmó el rojo real con los schemas de HEAD en product/.tmp/red99c."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run 'TestCertificationSliceWaitsForItsFeature|TestCertifiedByCertificationSlice' ./tools/internal/backlog/",
+      "output": "ok: next salta el slice de certificación con otra fila abierta de su feature; certificada solo con el último slice de certificación done y sin filas abiertas; un segundo slice de certificación pendiente la descertifica."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./product/.tmp/migrate99 (T2); go run ./tools/cmd/aquas validate backlog product/work/backlog.json && ... backlog-archive.json; for f in product/work/initiatives/*/features/*/feature.json; do go run ./tools/cmd/aquas validate feature \"$f\"; done; scripts de T4 y T6",
+      "output": "10 archivos «válido»; las 7 features con filas abiertas tienen su fila de certificación (ids 116-122) justo después de su última fila abierta; archivadas 15 (cancel-certification S2 done), 16 (closing-check S3), 50 (efficiency S8), 51 (turn-gate S6) cancelled ahora type slice; 0 filas certification; T6 recalculó created_at/updated_at de las 122 filas desde git: 0 diferencias con la regla (10)(e)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check; grep en las 4 fuentes de skills/agentes",
+      "output": "vet sin salida; test ok en 8 paquetes; compile -check exit 0; skills human-gate/design y agentes human-gate/architect describen la certificación como último slice (need sin slice_id; fallo → bug y pausa), sin filas certification ni paths de next, y la skill human-gate dice «slice nuevo de certificación» detrás del bug. docs check: exit 1, 48 páginas, 33 hallazgos, los 33 «desactualizada ... (sin commit ...)», ninguno de otro tipo; se limpian con el commit del humano (mismo precedente que need 48)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/",
+      "rule": "AC6: aquas docs check pasa",
+      "observed": "docs check exit 1 con 33 hallazgos, todos «desactualizada ... (sin commit ...)», porque las fuentes no están commiteadas.",
+      "fix": "Tras el commit del humano, subir verified en las páginas afectadas (incluidas canon-compilation, closing-check, contract-validation, docs-review y request-cycle) y reejecutar docs check antes de cerrar la fila."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/deterministic-gate/features/closing-check/feature.json",
+      "rule": "AC4: certified por feature y slice de certificación",
+      "observed": "El slice de certificación nuevo de closing-check es S3, y el archivo trae la fila 3 de un S3 viejo cancelado que ya no está en el feature.json; certified() los trata como el mismo slice. Hoy sin efecto (ambas cancelled).",
+      "fix": "Decisión del humano: dejarlo o renombrar el slice de certificación de closing-check a un id no usado."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io_test.go",
+      "rule": "nombres de prueba claros",
+      "observed": "Hallazgos judgement de result-T5 sin corregir: nombre viejo TestSchemaRejectsPausedInboxAndBug, caso «slice with inbox path» de validate_test.go que no usa path de inbox, bucle de un elemento en backlog_test.go.",
+      "fix": "Opcional: renombrar y limpiar en un slice posterior."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC tiene pruebas nombradas en tests de S5 y comandos reejecutados por qa (T4) y auditor (T6); AC5 con scripts que recalculan orden, posiciones y fechas desde git."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "T4 confirmó rojo real de schemas y TestBacklogFlow con los schemas de HEAD en product/.tmp/red99c; el rojo del código Go fue de compilación por cambio de API, declarado como tal en result-T1 y result-T4."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "El único hard (F1 gofmt de result-T5) volvió a T1, se corrigió y T6 verificó gofmt -l sin salida; hallazgos del reviewer (standards) y del auditor (spec) se reportan separados."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado; fechas de filas sin commit llevan la hora de la migración según (10)(e); docs check sin commit se reporta como no demostrado."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "No hubo afirmaciones externas; todo es del repositorio."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí result-T6: alcance dentro de lo pedido, sin cambios en orchestrate, need.schema.json ni closing; migración solo en product/.tmp/."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, no es certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "Sin preguntas blocked; F2 queda como hallazgo para el humano."
+    }
+  ]
+}

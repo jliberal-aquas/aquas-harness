@@ -1,6 +1,6 @@
 // Package backlog ordena y hace cumplir el backlog de AQUAS Driven Development:
 // un solo ítem en curso, orden por tipo y luego por posición de la línea, salto
-// por dependencias sin certificar y fila certification automática.
+// por dependencias sin certificar y slice de certificación al final de cada feature.
 package backlog
 
 import (
@@ -8,10 +8,12 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 )
 
 // Item es una fila de backlog.json o backlog-archive.json. Turn es el turn_id
-// y lo llevan inbox y bug; el campo que no aplica al tipo va vacío.
+// y lo llevan inbox y bug; el campo que no aplica al tipo va vacío. Priority
+// solo existe en backlog.json; Path lo calcula add y next lo imprime.
 type Item struct {
 	ID         int    `json:"id"`
 	Type       string `json:"type"`
@@ -20,19 +22,16 @@ type Item struct {
 	Slice      string `json:"slice"`
 	Turn       string `json:"turn"`
 	Status     string `json:"status"`
-}
-
-// Ready es la fila siguiente con las rutas que necesita quien la ejecuta.
-type Ready struct {
-	Item
-	Paths []string `json:"paths"`
+	CreatedAt  string `json:"created_at"`
+	UpdatedAt  string `json:"updated_at"`
+	Priority   int    `json:"priority,omitempty"`
+	Path       string `json:"path"`
 }
 
 const (
-	typeBug           = "bug"
-	typeInbox         = "inbox"
-	typeCertification = "certification"
-	typeSlice         = "slice"
+	typeBug   = "bug"
+	typeInbox = "inbox"
+	typeSlice = "slice"
 
 	statusPending    = "pending"
 	statusInProgress = "in_progress"
@@ -41,13 +40,18 @@ const (
 	statusCancelled  = "cancelled"
 )
 
-// typeRank fija el orden entre tipos: bug, inbox, certification, slice.
-var typeRank = map[string]int{typeBug: 0, typeInbox: 1, typeCertification: 2, typeSlice: 3}
+// typeRank fija el orden entre tipos: bug, inbox, slice.
+var typeRank = map[string]int{typeBug: 0, typeInbox: 1, typeSlice: 2}
+
+// timeLayout es la hora UTC con segundos de created_at y updated_at.
+const timeLayout = "2006-01-02T15:04:05Z"
 
 // feature es lo que el núcleo necesita de un feature.json.
 type feature struct {
 	path      string // ruta desde la raíz, con «/»
 	dependsOn []string
+	// certSlices son los ids de sus slices con certification: true, en el orden del archivo.
+	certSlices []string
 }
 
 // state es el backlog en memoria.
@@ -55,6 +59,12 @@ type state struct {
 	open     []Item             // backlog.json
 	archive  []Item             // backlog-archive.json
 	features map[string]feature // por id de feature
+	now      func() time.Time   // reloj inyectable
+}
+
+// stamp devuelve la hora actual en UTC con el formato de created_at y updated_at.
+func (s *state) stamp() string {
+	return s.now().UTC().Format(timeLayout)
 }
 
 // ErrRejected es la base de todo rechazo por regla; main sale con 1 ante ella.
@@ -67,7 +77,7 @@ var (
 	errOutOfOrder       = fmt.Errorf("%w: no es el siguiente ítem del backlog", ErrRejected)
 	errNotPausable      = fmt.Errorf("%w: un inbox o un bug no se pausa", ErrRejected)
 	errNotInProgress    = fmt.Errorf("%w: la fila no está en curso", ErrRejected)
-	errNotAddable       = fmt.Errorf("%w: add solo agrega slice, bug e inbox; la certification la crea aquas backlog al cerrar el último slice o bug de una feature", ErrRejected)
+	errNotAddable       = fmt.Errorf("%w: add solo agrega slice, bug e inbox", ErrRejected)
 	errBugNeedsTurn     = fmt.Errorf("%w: un bug exige -turn con el turno donde se vio el error", ErrRejected)
 	errInboxNeedsTurn   = fmt.Errorf("%w: un inbox exige -turn con el turno donde llegó la necesidad", ErrRejected)
 	errUnknownFeature   = fmt.Errorf("%w: la feature no tiene feature.json", ErrRejected)
@@ -97,15 +107,22 @@ func (s *state) inProgress() (Item, bool) {
 	return s.open[i], true
 }
 
-// certified dice si la feature tiene una certification terminada y ninguna fila abierta.
+// certified dice si el último slice de certificación de la feature está done en el
+// archivo y la feature no tiene filas abiertas.
 func (s *state) certified(f string) bool {
+	cs := s.features[f].certSlices
+	if len(cs) == 0 {
+		return false
+	}
+	last := cs[len(cs)-1]
 	done := slices.ContainsFunc(s.archive, func(it Item) bool {
-		return it.Type == typeCertification && it.Feature == f && it.Status == statusDone
+		return it.Type == typeSlice && it.Feature == f && it.Slice == last && it.Status == statusDone
 	})
 	return done && !slices.ContainsFunc(s.open, func(it Item) bool { return it.Feature == f })
 }
 
-// blocked dice si un slice o bug espera a una feature de la que depende sin certificar.
+// blocked dice si un slice o bug espera a una feature de la que depende sin certificar,
+// o si es un slice de certificación y su feature aún tiene otra fila abierta.
 func (s *state) blocked(it Item) (bool, error) {
 	if it.Type != typeSlice && it.Type != typeBug {
 		return false, nil
@@ -113,6 +130,10 @@ func (s *state) blocked(it Item) (bool, error) {
 	f, ok := s.features[it.Feature]
 	if !ok {
 		return false, fmt.Errorf("%w: %s", errUnknownFeature, it.Feature)
+	}
+	if it.Type == typeSlice && slices.Contains(f.certSlices, it.Slice) &&
+		slices.ContainsFunc(s.open, func(o Item) bool { return o.Feature == it.Feature && o.ID != it.ID }) {
+		return true, nil
 	}
 	for _, d := range f.dependsOn {
 		if !s.certified(d) {
@@ -160,10 +181,11 @@ func (s *state) start(id int) error {
 		return fmt.Errorf("%w: el siguiente es %d, no %d", errOutOfOrder, nx.ID, id)
 	}
 	s.open[i].Status = statusInProgress
+	s.open[i].UpdatedAt = s.stamp()
 	return nil
 }
 
-// pause deja en pausa un slice o una certification en curso y libera el lugar;
+// pause deja en pausa un slice en curso y libera el lugar;
 // el inbox y el bug no se pausan.
 func (s *state) pause(id int) error {
 	i, ok := s.find(id)
@@ -177,63 +199,46 @@ func (s *state) pause(id int) error {
 		return fmt.Errorf("%w: %d", errNotInProgress, id)
 	}
 	s.open[i].Status = statusPaused
+	s.open[i].UpdatedAt = s.stamp()
 	return nil
 }
 
-// archiveRow quita la fila de open, le pone el estado final y la agrega al archivo.
-func (s *state) archiveRow(i int, status string) Item {
+// archiveRow quita la fila de open, le pone el estado final y la hora, la deja sin
+// priority y la agrega al archivo.
+func (s *state) archiveRow(i int, status string) {
 	it := s.open[i]
 	it.Status = status
+	it.UpdatedAt = s.stamp()
+	it.Priority = 0
 	s.open = slices.Delete(s.open, i, i+1)
 	s.archive = append(s.archive, it)
-	return it
 }
 
-// cancel archiva cualquier fila abierta como cancelada y, si era el último slice
-// o bug abierto de una feature con uno terminado, crea y devuelve la certification.
-func (s *state) cancel(id int) (*Item, error) {
+// cancel archiva cualquier fila abierta como cancelada.
+func (s *state) cancel(id int) error {
 	i, ok := s.find(id)
 	if !ok {
-		return nil, fmt.Errorf("%w: %d", errNotFound, id)
+		return fmt.Errorf("%w: %d", errNotFound, id)
 	}
-	return s.certifyIfLast(s.archiveRow(i, statusCancelled)), nil
+	s.archiveRow(i, statusCancelled)
+	return nil
 }
 
-// certifyIfLast crea la certification de la feature de it si it es slice o bug,
-// no queda fila abierta de esa feature y el archivo trae un slice o bug terminado.
-func (s *state) certifyIfLast(it Item) *Item {
-	if it.Type != typeSlice && it.Type != typeBug {
-		return nil
-	}
-	if slices.ContainsFunc(s.open, func(o Item) bool { return o.Feature == it.Feature }) {
-		return nil
-	}
-	hasDone := slices.ContainsFunc(s.archive, func(a Item) bool {
-		return (a.Type == typeSlice || a.Type == typeBug) && a.Feature == it.Feature && a.Status == statusDone
-	})
-	if !hasDone {
-		return nil
-	}
-	c := Item{ID: s.newID(), Type: typeCertification, Initiative: it.Initiative, Feature: it.Feature, Status: statusPending}
-	s.open = append(s.open, c)
-	return &c
-}
-
-// done archiva la fila en curso y, si era el último slice o bug de su feature,
-// crea y devuelve la fila certification.
-func (s *state) done(id int) (*Item, error) {
+// done archiva la fila en curso como terminada.
+func (s *state) done(id int) error {
 	i, ok := s.find(id)
 	if !ok {
-		return nil, fmt.Errorf("%w: %d", errNotFound, id)
+		return fmt.Errorf("%w: %d", errNotFound, id)
 	}
 	if s.open[i].Status != statusInProgress {
-		return nil, fmt.Errorf("%w: %d", errNotInProgress, id)
+		return fmt.Errorf("%w: %d", errNotInProgress, id)
 	}
-	return s.certifyIfLast(s.archiveRow(i, statusDone)), nil
+	s.archiveRow(i, statusDone)
+	return nil
 }
 
-// add agrega al final una fila pendiente: slice, bug o inbox (bug e inbox exigen turn).
-// La certification la crean done y cancel.
+// add agrega al final una fila pendiente: slice, bug o inbox (bug e inbox exigen turn),
+// con sus fechas y su path.
 func (s *state) add(it Item) (Item, error) {
 	if it.Type != typeSlice && it.Type != typeBug && it.Type != typeInbox {
 		return Item{}, errNotAddable
@@ -246,23 +251,18 @@ func (s *state) add(it Item) (Item, error) {
 	}
 	it.ID = s.newID()
 	it.Status = statusPending
-	s.open = append(s.open, it)
-	return it, nil
-}
-
-// paths deduce las rutas que necesita quien ejecuta la fila: inbox, su turn.json;
-// slice, su feature.json; bug, feature.json y turn.json; certification, certificationPaths.
-func (s *state) paths(it Item) []string {
-	turn := "product/work/turns/" + it.Turn + "/turn.json"
+	it.CreatedAt = s.stamp()
+	it.UpdatedAt = it.CreatedAt
 	switch it.Type {
 	case typeInbox:
-		return []string{turn}
+		it.Path = "product/work/turns/" + it.Turn + "/raw.json"
 	case typeBug:
-		return []string{featurePath(it.Initiative, it.Feature), turn}
-	case typeCertification:
-		return s.certificationPaths(it.Initiative, it.Feature)
+		it.Path = "product/work/turns/" + it.Turn + "/turn.json"
+	default:
+		it.Path = featurePath(it.Initiative, it.Feature)
 	}
-	return []string{featurePath(it.Initiative, it.Feature)}
+	s.open = append(s.open, it)
+	return it, nil
 }
 
 // newID es 1 más el mayor id entre filas abiertas y archivadas.
@@ -272,39 +272,4 @@ func (s *state) newID() int {
 		m = max(m, it.ID)
 	}
 	return m + 1
-}
-
-// dependents devuelve, ordenadas, las features que dependen de f directa o transitivamente.
-func (s *state) dependents(f string) []string {
-	seen := map[string]bool{f: true}
-	queue := []string{f}
-	var out []string
-	for len(queue) > 0 {
-		cur := queue[0]
-		queue = queue[1:]
-		for id, ft := range s.features {
-			if !seen[id] && slices.Contains(ft.dependsOn, cur) {
-				seen[id] = true
-				out = append(out, id)
-				queue = append(queue, id)
-			}
-		}
-	}
-	slices.Sort(out)
-	return out
-}
-
-// certificationPaths lista el feature.json de f y el de cada dependiente ya certificado.
-func (s *state) certificationPaths(initiative, f string) []string {
-	own := s.features[f].path
-	if own == "" {
-		own = featurePath(initiative, f)
-	}
-	paths := []string{own}
-	for _, d := range s.dependents(f) {
-		if s.certified(d) {
-			paths = append(paths, s.features[d].path)
-		}
-	}
-	return paths
 }

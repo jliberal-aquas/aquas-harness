@@ -116,6 +116,57 @@
         "go run ./tools/cmd/aquas compile -check",
         "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json'"
       ]
+    },
+    {
+      "id": "S3",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-231250/turn.json",
+      "goal": "Certificar la feature work-record: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/work-record/features/work-record/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas backlog next (lee .aquas-work/ y sale con 0)",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC5"
+        },
+        {
+          "criterion": "Pasa git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada",
+          "id": "AC6"
+        },
+        {
+          "criterion": "Pasa git ls-files product devuelve solo product/.gitkeep",
+          "id": "AC7"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+        "go run ./tools/cmd/aquas backlog next (lee .aquas-work/ y sale con 0)",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada",
+        "git ls-files product devuelve solo product/.gitkeep"
+      ]
     }
   ]
 }

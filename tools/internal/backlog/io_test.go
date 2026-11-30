@@ -1,15 +1,18 @@
 package backlog
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
-const goodFeature = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
+const goodFeature = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]},{"id":"S2","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
 
 // canonSchemas lee los schemas reales del canon de gobierno.
 func canonSchemas(t *testing.T) map[string][]byte {
@@ -97,23 +100,22 @@ func TestDoneAndCancelArchive(t *testing.T) {
 	if err := Start(context.Background(), root, schemas, 1); err != nil {
 		t.Fatal(err)
 	}
-	made, err := Done(context.Background(), root, schemas, 1)
-	if err != nil || made == nil || made.Type != typeCertification {
-		t.Fatalf("Done = %v, %v, want certification", made, err)
+	if err := Done(context.Background(), root, schemas, 1); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := Cancel(context.Background(), root, schemas, 2); err != nil {
+	if err := Cancel(context.Background(), root, schemas, 2); err != nil {
 		t.Fatal(err)
 	}
 	open := readFile(t, root, file)
 	archive := readFile(t, root, archiveFile)
-	if len(open) != 1 || open[0].Type != typeCertification {
-		t.Errorf("backlog.json = %+v, want solo la certification", open)
+	if len(open) != 0 {
+		t.Errorf("backlog.json = %+v, want vacío", open)
 	}
 	if len(archive) != 2 || archive[0].Status != statusDone || archive[1].Status != statusCancelled {
 		t.Errorf("backlog-archive.json = %+v, want done y cancelled", archive)
 	}
-	if _, ok, err := Next(context.Background(), root, schemas); err != nil || !ok {
-		t.Errorf("Next = %v, %v", ok, err)
+	if _, ok, err := Next(context.Background(), root, schemas); err != nil || ok {
+		t.Errorf("Next = %v, %v, want ninguna fila", ok, err)
 	}
 }
 
@@ -124,7 +126,7 @@ func TestLoadRejectsHandEditedBacklog(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "product", "work"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	two := `[{"id":1,"type":"slice","initiative":"u","feature":"f","slice":"S1","turn":"","status":"in_progress"},{"id":2,"type":"slice","initiative":"u","feature":"f","slice":"S2","turn":"","status":"in_progress"}]`
+	two := `[` + seedRow(1, "S1", "in_progress", 1) + `,` + seedRow(2, "S2", "in_progress", 2) + `]`
 	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(file)), []byte(two), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +152,7 @@ func TestOpenType(t *testing.T) {
 	root := t.TempDir()
 	writeFeature(t, root, "users", "users-read", goodFeature)
 	ctx := context.Background()
-	writeBacklog(t, root, `[{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"pending"},{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}]`)
+	writeBacklog(t, root, `[`+seedRow(1, "S1", "pending", 1)+`,`+seedInbox(2, "20261129-000000", 2)+`]`)
 	tests := []struct {
 		name    string
 		id      int
@@ -177,6 +179,16 @@ func TestOpenType(t *testing.T) {
 	}
 }
 
+// seedRow devuelve el JSON de una fila slice de la feature u/f con fechas y path válidos.
+func seedRow(id int, slice, status string, priority int) string {
+	return fmt.Sprintf(`{"id":%d,"type":"slice","initiative":"u","feature":"f","slice":"%s","turn":"","status":"%s","created_at":"2026-11-30T12:00:00Z","updated_at":"2026-11-30T12:00:00Z","priority":%d,"path":"product/work/initiatives/u/features/f/feature.json"}`, id, slice, status, priority)
+}
+
+// seedInbox devuelve el JSON de una fila inbox con fechas y path válidos.
+func seedInbox(id int, turn string, priority int) string {
+	return fmt.Sprintf(`{"id":%d,"type":"inbox","initiative":"","feature":"","slice":"","turn":"%s","status":"pending","created_at":"2026-11-30T12:00:00Z","updated_at":"2026-11-30T12:00:00Z","priority":%d,"path":"product/work/turns/%s/raw.json"}`, id, turn, priority, turn)
+}
+
 // writeBacklog escribe backlog.json en una raíz temporal con el texto dado.
 func writeBacklog(t *testing.T, root, content string) {
 	t.Helper()
@@ -189,45 +201,67 @@ func writeBacklog(t *testing.T, root, content string) {
 	}
 }
 
-// TestEncodeOneRowPerLine comprueba que encode escribe un arreglo JSON con una fila por línea y sin campos viejos.
+// TestEncodeOneRowPerLine comprueba que encode escribe un arreglo JSON con una fila por línea.
 func TestEncodeOneRowPerLine(t *testing.T) {
 	schemas := canonSchemas(t)
 	rows := []Item{
-		{ID: 1, Type: typeSlice, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPending},
-		{ID: 2, Type: typeInbox, Turn: "20261129-000000", Status: statusPending},
+		{ID: 1, Type: typeSlice, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPending, CreatedAt: "2026-11-30T12:00:00Z", UpdatedAt: "2026-11-30T12:00:00Z", Priority: 1, Path: "product/work/initiatives/u/features/f/feature.json"},
+		{ID: 2, Type: typeInbox, Turn: "20261129-000000", Status: statusPending, CreatedAt: "2026-11-30T12:00:00Z", UpdatedAt: "2026-11-30T12:00:00Z", Priority: 2, Path: "product/work/turns/20261129-000000/raw.json"},
 	}
 	got, err := encode(schemas, file, rows)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `[
-  {"id":1,"type":"slice","initiative":"u","feature":"f","slice":"S1","turn":"","status":"pending"},
-  {"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}
-]
-`
+	want := "[\n  " + seedRow(1, "S1", "pending", 1) + ",\n  " + seedInbox(2, "20261129-000000", 2) + "\n]\n"
 	if string(got) != want {
 		t.Errorf("encode = %q, want %q", got, want)
 	}
 	empty, err := encode(schemas, file, nil)
 	if err != nil || string(empty) != "[]\n" {
-		t.Errorf("encode(nil) = %q, %v, want \"[]\n\"", empty, err)
+		t.Errorf("encode(nil) = %q, %v, want \"[]\\n\"", empty, err)
 	}
 }
 
-// TestSchemaRejectsPausedInboxAndBug comprueba que el schema rechaza inbox o bug en paused y acepta un slice pausado.
+// validRow arma una fila válida del tipo dado para las pruebas del schema.
+func validRow(typ, status string) Item {
+	it := Item{ID: 1, Type: typ, Status: status, CreatedAt: "2026-11-30T12:00:00Z", UpdatedAt: "2026-11-30T12:00:00Z", Priority: 1}
+	switch typ {
+	case typeInbox:
+		it.Turn = "20261129-000000"
+		it.Path = "product/work/turns/20261129-000000/raw.json"
+	case typeBug:
+		it.Initiative, it.Feature, it.Slice, it.Turn = "u", "f", "S1", "20261129-000000"
+		it.Path = "product/work/turns/20261129-000000/turn.json"
+	default:
+		it.Initiative, it.Feature, it.Slice = "u", "f", "S1"
+		it.Path = "product/work/initiatives/u/features/f/feature.json"
+	}
+	return it
+}
+
+// TestSchemaRejectsPausedInboxAndBug comprueba las reglas del schema backlog: paused, type, path, fechas y priority.
 func TestSchemaRejectsPausedInboxAndBug(t *testing.T) {
 	schemas := canonSchemas(t)
+	with := func(it Item, f func(*Item)) Item { f(&it); return it }
 	tests := []struct {
 		name string
 		row  Item
 		ok   bool
 	}{
-		{"inbox paused", Item{ID: 1, Type: typeInbox, Turn: "20261129-000000", Status: statusPaused}, false},
-		{"bug paused", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Turn: "20261129-000000", Status: statusPaused}, false},
-		{"bug pending", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Turn: "20261129-000000", Status: statusPending}, true},
-		{"bug sin turn", Item{ID: 1, Type: typeBug, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPending}, false},
-		{"slice paused", Item{ID: 1, Type: typeSlice, Initiative: "u", Feature: "f", Slice: "S1", Status: statusPaused}, true},
-		{"certification paused", Item{ID: 1, Type: typeCertification, Initiative: "u", Feature: "f", Status: statusPaused}, true},
+		{"inbox paused", validRow(typeInbox, statusPaused), false},
+		{"bug paused", validRow(typeBug, statusPaused), false},
+		{"bug pending", validRow(typeBug, statusPending), true},
+		{"bug sin turn", with(validRow(typeBug, statusPending), func(i *Item) { i.Turn = "" }), false},
+		{"slice paused", validRow(typeSlice, statusPaused), true},
+		{"type certification", with(validRow(typeSlice, statusPending), func(i *Item) { i.Type = "certification" }), false},
+		{"slice con path de inbox", with(validRow(typeSlice, statusPending), func(i *Item) { i.Path = "product/work/turns/20261129-000000/raw.json" }), false},
+		{"inbox con path de bug", with(validRow(typeInbox, statusPending), func(i *Item) { i.Path = "product/work/turns/20261129-000000/turn.json" }), false},
+		{"bug con path de slice", with(validRow(typeBug, statusPending), func(i *Item) { i.Path = "product/work/initiatives/u/features/f/feature.json" }), false},
+		{"fecha sin Z", with(validRow(typeSlice, statusPending), func(i *Item) { i.CreatedAt = "2026-11-30T12:00:00" }), false},
+		{"fecha con offset", with(validRow(typeSlice, statusPending), func(i *Item) { i.UpdatedAt = "2026-11-30T12:00:00+00:00" }), false},
+		{"abierta sin priority", with(validRow(typeSlice, statusPending), func(i *Item) { i.Priority = 0 }), false},
+		{"archivada con priority", validRow(typeSlice, statusDone), false},
+		{"archivada sin priority", with(validRow(typeSlice, statusDone), func(i *Item) { i.Priority = 0 }), true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -236,5 +270,65 @@ func TestSchemaRejectsPausedInboxAndBug(t *testing.T) {
 				t.Errorf("encode(%s) = %v, want ok=%v", tt.name, err, tt.ok)
 			}
 		})
+	}
+}
+
+// TestSaveSortsAndNumbersPriority comprueba que save ordena por tipo y posición y numera priority desde 1.
+func TestSaveSortsAndNumbersPriority(t *testing.T) {
+	schemas := canonSchemas(t)
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "product", "work"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	r, err := os.OpenRoot(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	mk := func(id int, typ string) Item {
+		it := validRow(typ, statusPending)
+		it.ID, it.Priority = id, 0
+		return it
+	}
+	s := &state{open: []Item{mk(1, typeSlice), mk(2, typeInbox), mk(3, typeSlice), mk(4, typeBug), mk(5, typeInbox)}}
+	if err := s.save(r, schemas); err != nil {
+		t.Fatal(err)
+	}
+	rows := readFile(t, root, file)
+	var gotIDs []int
+	for i, it := range rows {
+		gotIDs = append(gotIDs, it.ID)
+		if it.Priority != i+1 {
+			t.Errorf("fila %d en la línea %d tiene priority %d, want %d", it.ID, i+1, it.Priority, i+1)
+		}
+	}
+	if want := []int{4, 2, 5, 1, 3}; !slices.Equal(gotIDs, want) {
+		t.Errorf("orden = %v, want %v", gotIDs, want)
+	}
+}
+
+// TestArchivedRowsHaveNoPriority comprueba que una fila archivada pierde priority y la numeración de las abiertas se cierra.
+func TestArchivedRowsHaveNoPriority(t *testing.T) {
+	schemas := canonSchemas(t)
+	root := t.TempDir()
+	writeFeature(t, root, "u", "f", goodFeature)
+	writeBacklog(t, root, `[`+seedRow(1, "S1", "in_progress", 1)+`,`+seedRow(2, "S2", "pending", 2)+`]`)
+	if err := Done(context.Background(), root, schemas, 1); err != nil {
+		t.Fatal(err)
+	}
+	archive := readFile(t, root, archiveFile)
+	if len(archive) != 1 || archive[0].Priority != 0 {
+		t.Errorf("backlog-archive.json = %+v, want una fila sin priority", archive)
+	}
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(archiveFile)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(data, []byte("priority")) {
+		t.Errorf("backlog-archive.json contiene priority:\n%s", data)
+	}
+	open := readFile(t, root, file)
+	if len(open) != 1 || open[0].ID != 2 || open[0].Priority != 1 {
+		t.Errorf("backlog.json = %+v, want la fila 2 con priority 1", open)
 	}
 }

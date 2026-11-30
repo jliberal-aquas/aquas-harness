@@ -150,6 +150,47 @@
         "TestClosingCheckEndToEnd (tools/cmd/aquas/main_test.go): por cada rol orchestrator, implementer, qa y human-gate, ejecuta el comando de hook que aquas compile escribió con un fixture que debe bloquear y uno que debe pasar",
         "go run ./tools/cmd/aquas compile -check"
       ]
+    },
+    {
+      "id": "S4",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "goal": "Certificar la feature closing-check-roles: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/closing-check/features/closing-check-roles/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa TestClosingCheckEndToEnd (tools/cmd/aquas/main_test.go): por cada rol orchestrator, implementer, qa y human-gate, ejecuta el comando de hook que aquas compile escribió en .claude/agents/<rol>.md o en .claude/settings.json con un fixture de Stop o SubagentStop que debe bloquear y uno que debe pasar, y comprueba la salida exacta",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: lanzar al implementer con una tarea cuyo result no trae self_check y comprobar que Claude Code lo mantiene trabajando con el reason del chequeo de cierre",
+          "id": "AC5"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "TestClosingCheckEndToEnd (tools/cmd/aquas/main_test.go): por cada rol orchestrator, implementer, qa y human-gate, ejecuta el comando de hook que aquas compile escribió en .claude/agents/<rol>.md o en .claude/settings.json con un fixture de Stop o SubagentStop que debe bloquear y uno que debe pasar, y comprueba la salida exacta",
+        "Prueba real en este equipo: lanzar al implementer con una tarea cuyo result no trae self_check y comprobar que Claude Code lo mantiene trabajando con el reason del chequeo de cierre"
+      ]
     }
   ]
 }

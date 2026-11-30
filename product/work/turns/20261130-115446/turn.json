@@ -1,6 +1,6 @@
 {
   "turn_id": "20261130-115446",
-  "status": "refining",
+  "status": "ready",
   "classification": [
     {
       "kind": "error",
@@ -33,6 +33,14 @@
     {
       "kind": "comment",
       "summary": "Percibe que el repositorio no sirve y que el agente hace lo que quiere."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta Q1 a Q5."
+    },
+    {
+      "kind": "answer",
+      "summary": "Aprueba el diseño, la migración, el orden y la regla del bug en una feature certificada."
     }
   ],
   "error_evidence": {
@@ -40,6 +48,59 @@
     "observed": "product/work/backlog.json trae por fila id, type, initiative, feature, slice, turn y status: sin fecha ni hora; y aquas backlog crea filas type certification.",
     "reproduce": "Abrir product/work/backlog.json o correr go run ./tools/cmd/aquas backlog next con una feature recién cerrada."
   },
-  "refinement": [],
-  "response": "HALLAZGO: no están en ningún slice pendiente. created_at, priority y paths se construyeron (commit f92dda8, turno 20261129-022738, Q13) y se quitaron en turn-gate S2 (commit cfae101) por la Q5 del turno 20261129-213532, que el human-gate redactó metiendo la eliminación de la fecha dentro de «una línea por ítem». La fila certification la aprobó el humano en la Q7 del turno 20261129-022738. Fila 82 en el inbox, primera tras la fila 48."
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿Cada fila del backlog lleva created_at y updated_at (fecha y hora UTC), que solo escribe aquas backlog?",
+      "context": "Pedido en el turno 20261129-022738 (Q13, aprobado) y quitado por la Q5 del turno 20261129-213532 al pasar a una línea por ítem. Ej.: {\"id\":83,...,\"created_at\":\"2026-11-30T12:40:00Z\",\"updated_at\":\"2026-11-30T12:40:00Z\"}.",
+      "why": "Sin fecha no se sabe cuándo entró ni cuándo cambió cada ítem.",
+      "recommendation": "Sí; caben en la misma línea.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q2",
+      "question": "¿La prioridad se ve como un campo priority (1, 2, 3...) que aquas backlog reescribe en cada cambio con la posición real en la cola?",
+      "context": "Hoy la prioridad es el orden de las líneas (Q5 del turno 20261129-213532) y no se ve como número. Ej.: la fila 83 mostraría priority 1 si es la próxima.",
+      "why": "La prioridad debe leerse sin contar líneas, y el número nunca puede contradecir el orden real.",
+      "recommendation": "Sí, calculado por código; nadie lo escribe a mano.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q3",
+      "question": "¿Cada fila lleva path con el archivo que hay que leer: inbox, el raw.json del turno; slice, el feature.json con su slice; bug, el turn.json con la evidencia del error?",
+      "context": "Hoy la ruta se arma desde los identificadores y no se ve en la fila. Tras un compact o un clear, el backlog debe bastar para saber qué leer.",
+      "why": "Es la ruta exacta de lo pedido o de lo refinado, sin depender de la memoria del agente.",
+      "recommendation": "Sí.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q4",
+      "question": "¿La certificación deja de ser una fila aparte y pasa a ser el último slice de cada feature, escrito al refinar, para que el backlog solo tenga slice, bug e inbox?",
+      "context": "En el turno 20261129-022738 pediste filas solo de slice o bug; la Q7 de ese turno aprobó la fila certification que crea el código. Hoy aquas backlog la crea sola al cerrar el último slice.",
+      "why": "Define qué tipos de fila existen.",
+      "recommendation": "Sí: último slice «Certificar la feature», con la misma revisión de hoy (arquitecto, QA adversarial, pruebas integrales); el código deja de crear filas solas.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q5",
+      "question": "¿Estos cambios van como un slice nuevo de turn-gate, primero en la cola y diseñado por el arquitecto junto con aquas turn (fila 83)?",
+      "context": "aquas turn (fila 83) guarda el prompt textual y crea el inbox; usa el mismo formato de fila.",
+      "why": "Dos trabajos que cambian la fila del backlog por separado se pisan.",
+      "recommendation": "Sí.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q6",
+      "question": "¿Apruebas el diseño del arquitecto (turn-gate S5 nuevo con fechas, priority, path y certificación como slice; S6 que certifica turn-gate; ajustes menores en S3 y S4), su migración, ponerlo primero en la cola con agregar y cancelar, y que un bug sobre una feature ya certificada agregue al refinarlo un slice nuevo de certificación?",
+      "context": "result-architect.json del turno. S5 quita la creación automática de la certificación, que hoy cubre la Q19 aprobada en el turno 20261129-022738 (un bug en una feature certificada la vuelve a certificar).",
+      "why": "Sin aprobación no se escribe feature.json ni se toca la cola; sin regla para el bug, se pierde lo aprobado en Q19.",
+      "recommendation": "Aprobar todo, con el bug sumando su slice de certificación al refinarse.",
+      "answer": "Sí, todo."
+    }
+  ],
+  "response": "TERMINADO: turn-gate S5 y S6 escritos con la regla del bug; S5 primero en la cola; fila 82 cerrada.",
+  "outputs": [
+    "product/work/initiatives/deterministic-gate/initiative.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ]
 }

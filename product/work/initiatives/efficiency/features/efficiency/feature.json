@@ -325,6 +325,52 @@
         "go run ./tools/cmd/aquas docs check"
       ],
       "turn_path": "product/work/turns/20261129-203439/turn.json"
+    },
+    {
+      "id": "S8",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-203439/turn.json",
+      "goal": "Certificar la feature efficiency: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa TestTelemetryEndToEnd (tools/cmd/aquas/main_test.go): ejecuta el comando Stop que aquas compile escribió en .claude/settings.json con fixtures de un transcript principal y de dos subagentes anidados, comprueba que telemetry.json valida con aquas validate telemetry, enlaza los nodos por parent_id, atribuye cada uno al turno esperado, no duplica nodos al repetir el Stop, y que aquas telemetry sum -feature devuelve las sumas por slice y por rol; ningún caso sale con 2 ni escribe decision",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: tras una respuesta del human-gate que lanza un reader, el telemetry.json del turno trae un nodo de la sesión principal y uno de reader con parent_id igual al session_id y tokens mayores que cero, y go run ./tools/cmd/aquas validate telemetry sobre ese archivo sale con 0",
+          "id": "AC5"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: tras S6, una sesión nueva en la app abierta en la raíz trae en su primera petición solo las herramientas de la lista del human-gate y un contexto de primera llamada menor que los 84.139 tokens de la sesión 4598b243; el human-gate lanza un reader y retoma un agente con SendMessage sin error de herramienta faltante",
+          "id": "AC6"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "TestTelemetryEndToEnd (tools/cmd/aquas/main_test.go): ejecuta el comando Stop que aquas compile escribió en .claude/settings.json con fixtures de un transcript principal y de dos subagentes anidados, comprueba que telemetry.json valida con aquas validate telemetry, enlaza los nodos por parent_id, atribuye cada uno al turno esperado, no duplica nodos al repetir el Stop, y que aquas telemetry sum -feature devuelve las sumas por slice y por rol; ningún caso sale con 2 ni escribe decision",
+        "Prueba real en este equipo: tras una respuesta del human-gate que lanza un reader, el telemetry.json del turno trae un nodo de la sesión principal y uno de reader con parent_id igual al session_id y tokens mayores que cero, y go run ./tools/cmd/aquas validate telemetry sobre ese archivo sale con 0",
+        "Prueba real en este equipo: tras S6, una sesión nueva en la app abierta en la raíz trae en su primera petición solo las herramientas de la lista del human-gate y un contexto de primera llamada menor que los 84.139 tokens de la sesión 4598b243; el human-gate lanza un reader y retoma un agente con SendMessage sin error de herramienta faltante"
+      ]
     }
   ]
 }

@@ -10,6 +10,10 @@
           "minItems": 1,
           "type": "array"
         },
+        "certification": {
+          "const": true,
+          "description": "Marca el slice que certifica la feature; toda feature trae al menos uno y el último es el que cuenta."
+        },
         "goal": {
           "minLength": 1,
           "type": "string"
@@ -92,6 +96,17 @@
       "type": "array"
     },
     "slices": {
+      "contains": {
+        "properties": {
+          "certification": {
+            "const": true
+          }
+        },
+        "required": [
+          "certification"
+        ],
+        "type": "object"
+      },
       "items": {
         "$ref": "#/$defs/slice"
       },

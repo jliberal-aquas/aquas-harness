@@ -1,0 +1,134 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Slice S5 de turn-gate, parte código y schemas: backlog.schema.json (created_at/updated_at UTC con Z, priority entero desde 1 solo en backlog.json, path con patrón por tipo, type sin certification) y feature.schema.json (certification const true en slice, al menos uno por feature); tools/internal/backlog/backlog.go e io.go y tools/cmd/aquas/main.go según los puntos (1) a (7) del design de feature.json; actualiza backlog_test.go, io_test.go, main_test.go y los feature.json de prueba. Escribe primero las pruebas de la lista tests de S5 y comprueba el rojo; luego el verde. Corre go vet ./tools/... y go test ./tools/.... No toques product/work/backlog*.json ni los feature.json reales (eso es T2). No hagas commit.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T2",
+      "role": "implementer",
+      "goal": "Escribe y corre un programa Go desechable en product/.tmp/ (no en tools/) que migra product/work/backlog.json, product/work/backlog-archive.json y los 8 product/work/initiatives/*/features/*/feature.json según el punto (10) del design (a-f), usando el historial de git para las fechas. Nunca edites backlog.json a mano. Luego valida los dos archivos del backlog y cada feature.json con go run ./tools/cmd/aquas validate, y muestra que cada feature con filas abiertas tiene su fila de certificación justo después de su última fila abierta y que las filas certification archivadas (15, 16, 50, 51) son ahora type slice con el slice de certificación y su status. No hagas commit.",
+      "acceptance_criteria": [
+        "AC5"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need99/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T3",
+      "role": "implementer",
+      "goal": "Actualiza .aquas-governance/skills/human-gate/SKILL.md, .aquas-governance/agents/human-gate.md, .aquas-governance/skills/design/SKILL.md y .aquas-governance/agents/architect.md: certificación como último slice (need sin slice_id; ante un fallo, bug y pausa de la fila de certificación), sin filas certification ni paths de next; la skill human-gate dice que al refinar un bug de una feature ya certificada se agrega un slice nuevo de certificación y su fila detrás del bug. Corre aquas compile. Actualiza docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md con el formato nuevo y salidas reales (de una copia en product/.tmp/, nunca del backlog real). Corre go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. No hagas commit.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "depends_on": [
+        "T1",
+        "T2"
+      ],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need99/result-T1.json",
+        "product/work/turns/20261130-115446/need99/result-T2.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T4",
+      "role": "qa",
+      "goal": "Reejecuta las pruebas de la lista tests de S5 y los comandos de los criterios (go vet ./tools/..., go test ./tools/..., validate de backlog y feature.json, aquas compile -check, aquas docs check). Confirma que el rojo reportado en result-T1 fue real (p. ej. revirtiendo temporalmente en una copia o revisando la salida de rojo) y comprueba AC5 sobre los archivos migrados.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need99/result-T1.json",
+        "product/work/turns/20261130-115446/need99/result-T2.json",
+        "product/work/turns/20261130-115446/need99/result-T3.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T5",
+      "role": "reviewer",
+      "goal": "Revisa el código Go que cambió T1 (tools/internal/backlog/*.go, tools/cmd/aquas/main.go y sus pruebas) contra los estándares del arnés y el design de feature.json; devuelve hallazgos con eje y severidad.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need99/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-115446/turn.json",
+      "id": "T6",
+      "role": "auditor",
+      "goal": "Revisa todos los result (T1 a T5): cada criterio AC1-AC6 tiene evidencia real de comando; nada fuera de alcance (scope_out del need; sin cambios en orchestrate, need.schema.json, closing.VerifySeal ni programa de migración en tools/). Da veredicto de alcance.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "inputs": [
+        "product/work/needs/99.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261130-115446/need99/result-T1.json",
+        "product/work/turns/20261130-115446/need99/result-T2.json",
+        "product/work/turns/20261130-115446/need99/result-T3.json",
+        "product/work/turns/20261130-115446/need99/result-T4.json",
+        "product/work/turns/20261130-115446/need99/result-T5.json"
+      ]
+    }
+  ]
+}

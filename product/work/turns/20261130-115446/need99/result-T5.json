@@ -1,0 +1,84 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "task_id": "T5",
+  "role": "reviewer",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (gofmt sobre tools/internal/backlog/backlog.go: alineación del bloque const tras quitar typeCertification)"
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/backlog.go",
+      "line": 32,
+      "rule": "go-engineering · Comprobación final: 1. gofmt -l . sin salida",
+      "observed": "Al borrar typeCertification el bloque const quedó con la alineación vieja: `typeBug           = \"bug\"`, `typeInbox         = \"inbox\"`, `typeSlice         = \"slice\"`. gofmt -d (sin CRLF) propone `typeBug   = \"bug\"`, `typeInbox = \"inbox\"`, `typeSlice = \"slice\"`. Es el único archivo del cambio que falla gofmt por contenido; el resto de la lista de gofmt -l se debe a CRLF de core.autocrlf=true en la copia de trabajo y aparece también en archivos no tocados.",
+      "fix": "Ejecutar `gofmt -w internal/backlog/backlog.go` desde tools/ (o realinear a mano las tres constantes)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io_test.go",
+      "line": 247,
+      "rule": "Olor Mysterious Name",
+      "observed": "TestSchemaRejectsPausedInboxAndBug ahora prueba type, path, fechas y priority (su comentario ya lo dice: «las reglas del schema backlog: paused, type, path, fechas y priority»), pero el nombre sigue hablando solo de paused.",
+      "fix": "Renombrar a algo como TestSchemaBacklogRules."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/contract/validate_test.go",
+      "line": 86,
+      "rule": "Olor Mysterious Name",
+      "observed": "El caso \"backlog slice with inbox path\" reemplaza `features/users-read/feature.json` por `x`, lo que deja `product/work/initiatives/users/x`, no un path de inbox.",
+      "fix": "Usar un path real de inbox (`product/work/turns/20261129-000000/raw.json`) o renombrar el caso a \"backlog slice with bad path\"."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/backlog_test.go",
+      "line": 104,
+      "rule": "Olor Speculative Generality",
+      "observed": "`for _, typ := range []string{typeSlice} {` quedó como bucle de un solo elemento tras quitar typeCertification.",
+      "fix": "Quitar el bucle y probar typeSlice directamente."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; gofmt -l .",
+      "output": "13 archivos (rutas con barra invertida en la salida real): cmd/aquas/main.go, cmd/aquas/main_test.go, internal/adapter/claudecode.go, internal/backlog/backlog.go, internal/backlog/io.go, internal/backlog/io_test.go, internal/canon/agents.go, internal/canon/agents_test.go, internal/closing/closing_test.go, internal/contract/validate_test.go, internal/docs/check.go, internal/docs/check_test.go, internal/docs/io.go"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "copiar los 7 .go del cambio sin retorno de carro a product/.tmp/gf/ y correr gofmt -l product/.tmp/gf; gofmt -d del que queda",
+      "output": "../product/.tmp/gf/internal_backlog_backlog.go\n@@ -29,9 +29,9 @@\n const (\n-\ttypeBug           = \"bug\"\n-\ttypeInbox         = \"inbox\"\n-\ttypeSlice         = \"slice\"\n+\ttypeBug   = \"bug\"\n+\ttypeInbox = \"inbox\"\n+\ttypeSlice = \"slice\"\n(la versión HEAD de backlog.go pasa gofmt -l sin salida)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test ./...",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t2.501s\nok  \taquas-tools/tools/internal/adapter\t(cached)\nok  \taquas-tools/tools/internal/backlog\t(cached)\nok  \taquas-tools/tools/internal/canon\t(cached)\nok  \taquas-tools/tools/internal/closing\t(cached)\nok  \taquas-tools/tools/internal/contract\t(cached)\nok  \taquas-tools/tools/internal/docs\t(cached)\nok  \taquas-tools/tools/internal/session\t(cached)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go build -o ../product/.tmp/revbin/ ./cmd/...",
+      "output": "(sin salida) rc=0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD --stat -- tools/go.mod tools/go.sum",
+      "output": "(sin salida: no cambiaron dependencias, govulncheck no aplica)"
+    }
+  ]
+}

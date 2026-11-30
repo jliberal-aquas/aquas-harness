@@ -9,18 +9,23 @@
   "minContains": 0,
   "maxContains": 1,
   "$defs": {
+    "utc_time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "Hora UTC con segundos y Z." },
     "item": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "initiative", "feature", "slice", "turn", "status"],
+      "required": ["id", "type", "initiative", "feature", "slice", "turn", "status", "created_at", "updated_at", "path"],
       "properties": {
         "id": { "type": "integer", "minimum": 1 },
-        "type": { "enum": ["bug", "inbox", "certification", "slice"] },
+        "type": { "enum": ["bug", "inbox", "slice"] },
         "initiative": { "type": "string" },
         "feature": { "type": "string" },
         "slice": { "type": "string" },
         "turn": { "type": "string", "description": "turn_id del turno: lo llevan inbox y bug." },
-        "status": { "enum": ["pending", "in_progress", "paused", "done", "cancelled"] }
+        "status": { "enum": ["pending", "in_progress", "paused", "done", "cancelled"] },
+        "created_at": { "$ref": "#/$defs/utc_time" },
+        "updated_at": { "$ref": "#/$defs/utc_time" },
+        "priority": { "type": "integer", "minimum": 1, "description": "Posición de la línea en backlog.json, desde 1; las filas archivadas no la llevan." },
+        "path": { "type": "string", "description": "Archivo que lee quien ejecuta la fila; lo calcula aquas backlog add según el tipo." }
       },
       "allOf": [
         {
@@ -37,12 +42,21 @@
           "then": { "properties": { "turn": { "$ref": "turn.schema.json#/$defs/turn_id" } } }
         },
         {
-          "if": { "properties": { "type": { "enum": ["slice", "certification"] } }, "required": ["type"] },
-          "then": { "properties": { "turn": { "const": "" } } }
+          "if": { "properties": { "type": { "const": "slice" } }, "required": ["type"] },
+          "then": { "properties": { "turn": { "const": "" }, "path": { "pattern": "^product/work/initiatives/[^/]+/features/[^/]+/feature\\.json$" } } }
         },
         {
-          "if": { "properties": { "type": { "const": "certification" } }, "required": ["type"] },
-          "then": { "properties": { "slice": { "const": "" } } }
+          "if": { "properties": { "type": { "const": "inbox" } }, "required": ["type"] },
+          "then": { "properties": { "path": { "pattern": "^product/work/turns/[^/]+/raw\\.json$" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "bug" } }, "required": ["type"] },
+          "then": { "properties": { "path": { "pattern": "^product/work/turns/[^/]+/turn\\.json$" } } }
+        },
+        {
+          "if": { "properties": { "status": { "enum": ["done", "cancelled"] } }, "required": ["status"] },
+          "then": { "not": { "required": ["priority"] } },
+          "else": { "required": ["priority"] }
         },
         {
           "if": { "properties": { "type": { "enum": ["inbox", "bug"] } }, "required": ["type"] },

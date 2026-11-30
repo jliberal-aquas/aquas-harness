@@ -341,33 +341,25 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 		}
 		fmt.Fprintf(stdout, "fila %d en pausa\n", id)
 	case "cancel":
-		made, err := backlog.Cancel(ctx, root, schemas, id)
-		if err != nil {
+		if err := backlog.Cancel(ctx, root, schemas, id); err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "fila %d cancelada y archivada\n", id)
-		if made != nil {
-			fmt.Fprintf(stdout, "fila %d agregada (certification de %s)\n", made.ID, made.Feature)
-		}
 	case "done":
 		typ, err := backlog.OpenType(ctx, root, schemas, id)
 		if err != nil {
 			return err
 		}
-		// Solo slice, bug y certification pasan por el orchestrator; un inbox no tiene need ni sello.
+		// Solo slice y bug pasan por el orchestrator; un inbox no tiene need ni sello.
 		if typ != "inbox" {
 			if err := closing.VerifySeal(root, id); err != nil {
 				return fmt.Errorf("%w: %w", backlog.ErrRejected, err)
 			}
 		}
-		made, err := backlog.Done(ctx, root, schemas, id)
-		if err != nil {
+		if err := backlog.Done(ctx, root, schemas, id); err != nil {
 			return err
 		}
 		fmt.Fprintf(stdout, "fila %d terminada y archivada\n", id)
-		if made != nil {
-			fmt.Fprintf(stdout, "fila %d agregada (certification de %s)\n", made.ID, made.Feature)
-		}
 	}
 	return nil
 }

@@ -1,0 +1,26 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T4",
+  "role": "qa",
+  "goal": "Reejecuta las pruebas de la lista tests de S5 y los comandos de los criterios (go vet ./tools/..., go test ./tools/..., validate de backlog y feature.json, aquas compile -check, aquas docs check). Confirma que el rojo reportado en result-T1 fue real (p. ej. revirtiendo temporalmente en una copia o revisando la salida de rojo) y comprueba AC5 sobre los archivos migrados.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "inputs": [
+    "product/work/needs/99.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261130-115446/need99/result-T1.json",
+    "product/work/turns/20261130-115446/need99/result-T2.json",
+    "product/work/turns/20261130-115446/need99/result-T3.json"
+  ]
+}

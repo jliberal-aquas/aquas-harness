@@ -111,6 +111,47 @@
         "Cada directiva de .claude/rules/*/rules.md (línea numerada o viñeta) aparece en una evidence con criterion_id AC4 o en un finding",
         "git status --porcelain -- . \":!product/work\" antes y después de la auditoría da la misma salida"
       ]
+    },
+    {
+      "id": "S3",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-201031/turn.json",
+      "goal": "Certificar la feature repository-audit: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/governance-audit/features/repository-audit/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go test ./tools/...",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas validate result product/work/turns/20261129-201031/need<id>/result.json (id = fila S2 de repository-audit): valida, trae una evidence por cada criterio AC1 a AC6 del slice S2, y cada finding tiene severity judgement y un observed con comando y salida",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa product/work/turns/20261129-201031/turn.json trae en classification una entrada need que nombra la ruta de ese result, y backlog.json o backlog-archive.json trae una fila inbox con turn 20261129-201031 e id mayor que el de la fila S2 de repository-audit",
+          "id": "AC5"
+        }
+      ],
+      "tests": [
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "go test ./tools/...",
+        "go run ./tools/cmd/aquas validate result product/work/turns/20261129-201031/need<id>/result.json (id = fila S2 de repository-audit): valida, trae una evidence por cada criterio AC1 a AC6 del slice S2, y cada finding tiene severity judgement y un observed con comando y salida",
+        "product/work/turns/20261129-201031/turn.json trae en classification una entrada need que nombra la ruta de ese result, y backlog.json o backlog-archive.json trae una fila inbox con turn 20261129-201031 e id mayor que el de la fila S2 de repository-audit"
+      ]
     }
   ]
 }

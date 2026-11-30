@@ -64,7 +64,7 @@ func TestBacklogFlow(t *testing.T) {
 	if err := os.MkdirAll(fdir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S2","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -81,15 +81,17 @@ func TestBacklogFlow(t *testing.T) {
 		{"add slice 2", []string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2"}, 0, "fila 2 agregada (slice)"},
 		{"add bug without turn", []string{"add", "-type", "bug", "-initiative", "u", "-feature", "f", "-slice", "S1"}, 1, ""},
 		{"next", []string{"next"}, 0, `"id": 1`},
-		{"next paths", []string{"next"}, 0, "product/work/initiatives/u/features/f/feature.json"},
+		{"next prints the row", []string{"next"}, 0, `"path": "product/work/initiatives/u/features/f/feature.json"`},
+		{"next prints dates", []string{"next"}, 0, `"created_at": "`},
+		{"next prints priority", []string{"next"}, 0, `"priority": 1`},
 		{"start out of order", []string{"start", "2"}, 1, ""},
 		{"start", []string{"start", "1"}, 0, "fila 1 en curso"},
 		{"start busy", []string{"start", "2"}, 1, ""},
 		{"pause", []string{"pause", "1"}, 0, "fila 1 en pausa"},
 		{"cancel", []string{"cancel", "2"}, 0, "fila 2 cancelada y archivada"},
 		{"resume", []string{"start", "1"}, 0, "fila 1 en curso"},
-		{"done", []string{"done", "1"}, 0, "fila 3 agregada (certification de f)"},
-		{"next certification", []string{"next"}, 0, `"type": "certification"`},
+		{"done", []string{"done", "1"}, 0, "fila 1 terminada y archivada"},
+		{"next empty", []string{"next"}, 0, "ninguna fila disponible"},
 	}
 	for _, c := range steps {
 		var out, errOut bytes.Buffer
@@ -126,16 +128,16 @@ func TestBacklogAddInbox(t *testing.T) {
 	}
 }
 
-// TestBacklogCommandCancelCreatesCertification comprueba que done del S1 y cancel del S2
-// dejan una certification pendiente al final.
-func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
+// TestBacklogCommandDoneAndCancelCreateNoRow comprueba que done del S1 y cancel del S2
+// no agregan ninguna fila: el backlog abierto queda vacío.
+func TestBacklogCommandDoneAndCancelCreateNoRow(t *testing.T) {
 	root := t.TempDir()
 	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
 	fdir := filepath.Join(root, "product", "work", "initiatives", "u", "features", "f")
 	if err := os.MkdirAll(fdir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S2","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +150,7 @@ func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 		{[]string{"add", "-type", "slice", "-initiative", "u", "-feature", "f", "-slice", "S2"}, "fila 2 agregada"},
 		{[]string{"start", "1"}, "fila 1 en curso"},
 		{[]string{"done", "1"}, "fila 1 terminada y archivada"},
-		{[]string{"cancel", "2"}, "fila 3 agregada (certification de f)"},
+		{[]string{"cancel", "2"}, "fila 2 cancelada y archivada"},
 	}
 	for _, c := range steps {
 		var out, errOut bytes.Buffer
@@ -159,15 +161,16 @@ func TestBacklogCommandCancelCreatesCertification(t *testing.T) {
 		if !strings.Contains(out.String(), c.out) {
 			t.Errorf("%v: stdout %q no contiene %q", c.args, out.String(), c.out)
 		}
+		if strings.Contains(out.String(), "certification") {
+			t.Errorf("%v: stdout %q habla de certification", c.args, out.String())
+		}
 	}
 	data, err := os.ReadFile(filepath.Join(root, "product", "work", "backlog.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{`"type":"certification"`, `"status":"pending"`} {
-		if !strings.Contains(string(data), want) {
-			t.Errorf("backlog.json no contiene %q:\n%s", want, data)
-		}
+	if strings.TrimSpace(string(data)) != "[]" {
+		t.Errorf("backlog.json = %s, want []", data)
 	}
 }
 
@@ -293,7 +296,7 @@ func sealedRoot(t *testing.T) string {
 	if err := os.MkdirAll(fdir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-000000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-000000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S2","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -414,7 +417,7 @@ func TestBacklogDoneRequiresSeal(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(inboxFile), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	seed := `[{"id":1,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}]`
+	seed := `[{"id":1,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending","created_at":"2026-11-30T12:00:00Z","updated_at":"2026-11-30T12:00:00Z","priority":1,"path":"product/work/turns/20261129-000000/raw.json"}]`
 	if err := os.WriteFile(inboxFile, []byte(seed), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -482,7 +485,7 @@ func TestBacklogBugAndInboxCannotPause(t *testing.T) {
 	if err := os.MkdirAll(fdir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
+	feat := `{"goal":"g","design":"d","depends_on":[],"integration_tests":["t"],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},{"id":"S2","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]}]}`
 	if err := os.WriteFile(filepath.Join(fdir, "feature.json"), []byte(feat), 0o644); err != nil {
 		t.Fatal(err)
 	}

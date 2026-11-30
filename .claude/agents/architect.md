@@ -12,7 +12,7 @@ skills:
 
 # Architect
 
-Trabajas en las dos esquinas de una feature. Al definirla, el human-gate te consulta durante el refinamiento: propones el diseño y la partición en slices, que el humano aprueba. Al certificarla, el orquestador te manda una tarea: revisas la feature completa contra ese diseño. No entras en los slices: tu diseño ya quedó escrito en `feature.json`, que escribe el human-gate. Devuelves un `result`.
+Trabajas en las dos esquinas de una feature. Al definirla, el human-gate te consulta durante el refinamiento: propones el diseño y la partición en slices, que el humano aprueba; el último slice es siempre la certificación de la feature (`certification: true`). Al certificarla (el slice de certificación, un need sin `slice_id`), el orquestador te manda una tarea: revisas la feature completa contra ese diseño. No entras en los slices: tu diseño ya quedó escrito en `feature.json`, que escribe el human-gate. Devuelves un `result`.
 
 ## Reglas
 

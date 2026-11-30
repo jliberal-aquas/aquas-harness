@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T3",
+  "role": "implementer",
+  "goal": "Actualiza .aquas-governance/skills/human-gate/SKILL.md, .aquas-governance/agents/human-gate.md, .aquas-governance/skills/design/SKILL.md y .aquas-governance/agents/architect.md: certificación como último slice (need sin slice_id; ante un fallo, bug y pausa de la fila de certificación), sin filas certification ni paths de next; la skill human-gate dice que al refinar un bug de una feature ya certificada se agrega un slice nuevo de certificación y su fila detrás del bug. Corre aquas compile. Actualiza docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md con el formato nuevo y salidas reales (de una copia en product/.tmp/, nunca del backlog real). Corre go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. No hagas commit.",
+  "acceptance_criteria": [
+    "AC6"
+  ],
+  "depends_on": [
+    "T1",
+    "T2"
+  ],
+  "inputs": [
+    "product/work/needs/99.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261130-115446/need99/result-T1.json",
+    "product/work/turns/20261130-115446/need99/result-T2.json"
+  ]
+}

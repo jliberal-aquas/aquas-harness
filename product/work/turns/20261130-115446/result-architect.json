@@ -1,0 +1,302 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "task_id": "T1",
+  "role": "architect",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "Read turn.json del turno 20261130-115446 (Q1 a Q5 aceptadas), feature.json de turn-gate, tools/internal/backlog/backlog.go e io.go, tools/cmd/aquas/main.go (backlogCmd, runBacklog), backlog.schema.json, feature.schema.json, need.schema.json, product/work/backlog.json, backlog-archive.json, skills human-gate, orchestrate y design, agents/architect.md; git show cfae101^:product/work/backlog.json. raw.json no se leyó: el rol architect lo prohíbe; turn.json trae lo refinado.",
+      "output": "Hoy Item = id, type, initiative, feature, slice, turn, status; certifyIfLast crea la certification en done y cancel; paths(), certificationPaths() y Ready deducen rutas; feature.schema tiene slice con additionalProperties false; antes de cfae101 las filas traían created_at (p. ej. id 8: 2026-11-29T18:26:54Z); archivo con certification 15 done y 16, 50, 51 cancelled; abiertas 82 (inbox en curso) y 83 a 98 (slices); features con filas abiertas: turn-gate, main-session, efficiency, closing-check, work-record, repository-audit, closing-check-roles; cancel-certification ya certificada; work-record depende de turn-gate; closing-check-roles y repository-audit dependen de closing-check (y repository-audit de efficiency y main-session). La skill orchestrate ya trata como certification un need con feature_path sin slice_id."
+    }
+  ],
+  "proposal": {
+    "depends_on": [],
+    "design": "Feature turn-gate (product/work/initiatives/deterministic-gate/features/turn-gate/feature.json), initiative deterministic-gate, capacidad docs/deterministic-gate/README.md. Todo vive en el paquete existente tools/internal/backlog y en tools/cmd/aquas/main.go; no hay paquete nuevo. (1) Fila: id, type, initiative, feature, slice, turn, status, created_at, updated_at, priority y path. type es inbox, bug o slice; no existe certification. inbox lleva turn (sin initiative, feature ni slice); bug, initiative, feature, slice y turn (el turno con la evidencia del error); slice, initiative, feature y slice. status abierto: pending, in_progress, paused (paused prohibido en inbox y bug); al archivo van done y cancelled. Solo aquas backlog escribe filas; ningún campo nuevo es una bandera. (2) Archivo: backlog.json y backlog-archive.json son un arreglo JSON válido con un objeto por línea. (3) Orden y priority: compare ordena por tipo (bug, inbox, slice) y luego por posición de la línea; save escribe backlog.json en ese orden y pone priority = posición de la línea (1, 2, 3...); las filas archivadas no llevan priority. next toma la primera fila pending o paused en ese orden que no esté bloqueada por depends_on; una fila bloqueada conserva su número y next la salta. start(id) exige el id de next. add agrega al final y admite slice, bug e inbox (bug e inbox exigen -turn). (4) Fechas: created_at y updated_at en UTC con segundos (2026-11-30T12:40:00Z), de un reloj inyectable en state; add pone ambas; start, pause, done, cancel y reorder cambian updated_at solo de la fila que nombran; renumerar priority no cambia updated_at. (5) path: add lo calcula de la fila: inbox → product/work/turns/<turn>/raw.json; slice → su feature.json; bug → product/work/turns/<turn>/turn.json. next imprime la fila tal cual; se quitan las rutas deducidas aparte (Ready, paths, certificationPaths y dependents). (6) Certificación: es el último slice de cada feature, «Certificar la feature <f>», marcado con certification: true (feature.schema exige exactamente uno por feature) y escrito al refinar: scope_in con su feature.json y el de cada feature ya certificada que depende de ella, un criterio por cada integration_tests de esas features y tests = esas pruebas; conserva la revisión de hoy (architect, qa adversarial con pruebas integrales y auditor). aquas backlog no crea filas solas: done y cancel solo archivan. blocked suma una regla: el slice de certificación espera mientras otra fila de su feature esté abierta. Una feature está certificada cuando su slice de certificación está done en el archivo y no tiene filas abiertas. El human-gate arma el need del slice de certificación sin slice_id, y así el orquestador lo planifica como certification sin cambiar su skill; ante un fallo agrega el bug del slice dueño y pausa la fila de certificación. (7) pause <id> sin motivo; rechaza inbox y bug. (8) reorder <id> -before <id2> mueve la línea id justo antes de id2 solo si ambas filas abiertas son de la misma initiative y del mismo tipo (un inbox no tiene initiative y no se reordena). (9) aquas turn [-root] [-to-current] lee de stdin {\"message\": \"<texto exacto, opcional>\", \"turn\": {turn.json completo}}; agrega el mensaje con su at a product/work/turns/<turn_id>/raw.json, reemplaza turn.json, valida ambos con los schemas raw y turn antes de escribir y escribe todo con writeFileAtomic. Reglas en una frase cada una: agrega la fila inbox con add la primera vez que el turno trae need o error y ninguna fila abierta o archivada lleva ese turn; si no hay ítem en curso y el siguiente es ese inbox, lo arranca; un cambio en refinement respecto del turn.json guardado solo se acepta si la fila en curso es el inbox de este turno (si no, sale con 1 y no escribe nada); -to-current marca un error del slice o bug en curso: no crea inbox y rechaza si lo en curso no es slice ni bug. Siempre imprime el backlog abierto y una línea «siguiente:» con la fila en curso o, si no hay, la de next, que trae su path. (10) Migraciones: S2 ya dejó una línea por ítem. S5 migra con un programa Go desechable en product/.tmp/ (no se commitea en tools/): (a) agrega a cada feature.json que no lo tiene su slice de certificación según (6), con el turn_path de su último slice, y marca certification: true en S6 de turn-gate; (b) las filas certification archivadas (15 done; 16, 50 y 51 cancelled) pasan a type slice con el id del slice de certificación de su feature y el mismo status; (c) inserta una fila pending del slice de certificación justo después de la última fila abierta de cada feature con filas abiertas (turn-gate, main-session, closing-check, efficiency, work-record, repository-audit, closing-check-roles); (d) path según (5); (e) created_at = la fecha más antigua en que el historial de git de los dos archivos muestra el ítem (un slice: misma feature y slice; el resto: mismo id), usando su created_at viejo si lo traía; updated_at = la fecha del primer commit que trae la línea actual de la fila; las filas insertadas y lo que no está en ningún commit llevan la hora de la migración; (f) priority según (3). (11) Alta de S5 primera en la cola, con el aquas backlog actual: el human-gate agrega la fila de S5, agrega de nuevo las filas 83 a 98 en su orden y luego cancela 83 a 98 (agregar antes de cancelar evita que cancel cree certifications). Queda: turn-gate S5, S3, S4, main-session S2, efficiency S6, S7, closing-check S2, efficiency S2, S4, S5, work-record S1, S2, repository-audit S1, S2, closing-check-roles S1, S2, S3; la migración de S5 inserta después las certificaciones. (12) Constitución: .aquas-governance/canon/governance-directives/rules.md suma la directriz de simplicidad de Q10 y se recompila (S1). Fuera de pedido: el resto de Q8 (human-gate que lee con un worker y escribe initiative.json y feature.json con un comando aquas), recertificar una feature si le entra un slice o un bug después de certificada, y un ADR que reemplace las consecuencias sobre priority del ADR 0015.",
+    "goal": "Que el human-gate no pueda saltarse el turno ni el backlog: aquas turn registra raw.json y turn.json, valida y devuelve el backlog y el ítem a atacar en una llamada, y solo deja guardar refinement mientras el inbox de ese turno está en curso; el backlog queda en una línea por ítem con created_at, updated_at, priority y path que solo escribe aquas backlog, el orden de las líneas es la prioridad, next impone bug → inbox → slice sin pausas libres, la certificación es el último slice de cada feature y aquas backlog no crea filas solas, y la constitución suma la directriz de simplicidad.",
+    "integration_tests": [
+      "go vet ./tools/... && go test ./tools/...",
+      "go run ./tools/cmd/aquas validate backlog product/work/backlog.json && go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json",
+      "for f in product/work/initiatives/*/features/*/feature.json; do go run ./tools/cmd/aquas validate feature \"$f\" || exit 1; done",
+      "go run ./tools/cmd/aquas compile -check",
+      "go run ./tools/cmd/aquas docs check",
+      "TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go): en una raíz temporal con un slice en curso, aquas turn de un turno nuevo con need agrega una fila inbox pendiente y sale con 0; el mismo turno con refinement sale con 1 sin cambiar raw.json, turn.json ni backlog.json; tras aquas backlog done del slice (con sello de prueba), aquas turn arranca el inbox y acepta el refinement; aquas backlog pause de ese inbox sale con 1"
+    ],
+    "slices": [
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": ".aquas-governance/canon/governance-directives/rules.md y .claude/rules/governance-directives/rules.md traen la directriz de simplicidad con las tres ideas de Q10: sin ambigüedad ni sobrecomplicación, explicar sencillo o no se entiende, y la eficiencia como control y no como motivo de prioridad.",
+            "id": "AC1"
+          },
+          {
+            "criterion": "go run ./tools/cmd/aquas compile -check sale con 0.",
+            "id": "AC2"
+          }
+        ],
+        "goal": "La constitución trae la directriz de simplicidad aprobada en Q10.",
+        "id": "S1",
+        "scope_in": [
+          ".aquas-governance/canon/governance-directives/rules.md: directriz nueva «Simplicidad: nada ambiguo ni sobrecomplicado; si no puedes explicar algo de forma sencilla, no lo entiendes lo suficiente. La eficiencia es un control: se aplica o no se aplica; nunca es motivo de prioridad.»",
+          "go run ./tools/cmd/aquas compile para regenerar .claude/rules/governance-directives/rules.md"
+        ],
+        "scope_out": [
+          "Cambios en tools/",
+          "Otras reglas de la constitución",
+          "Editar a mano .claude/"
+        ],
+        "tests": [
+          "go run ./tools/cmd/aquas compile -check",
+          "grep -n \"Simplicidad\" .claude/rules/governance-directives/rules.md"
+        ],
+        "turn_path": "product/work/turns/20261129-213532/turn.json"
+      },
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": "Los dos archivos migrados pasan aquas validate backlog, una fila por línea, sin created_at, priority, paths ni pause_reason; el orden de las líneas sale de la regla del diseño (bug → inbox → certification → slice; dentro de cada tipo, la priority y luego created_at previos); inbox y bug no quedan en paused.",
+            "id": "AC1"
+          },
+          {
+            "criterion": "next devuelve el primer candidato pending o paused por tipo (bug, inbox, certification, slice) y luego por posición de línea, salta lo bloqueado por depends_on e imprime la fila con sus paths deducidas; start rechaza cualquier id que no sea el de next.",
+            "id": "AC2"
+          },
+          {
+            "criterion": "pause <id> sin -reason pone en pausa un slice o una certification en curso y sale con 1 ante un inbox o un bug; el schema rechaza una fila inbox o bug en paused.",
+            "id": "AC3"
+          },
+          {
+            "criterion": "add agrega al final una fila slice, bug o inbox (bug e inbox exigen -turn) y sale con 1 ante certification; done y cancel crean la certification al final sin priority.",
+            "id": "AC4"
+          },
+          {
+            "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+            "id": "AC5"
+          }
+        ],
+        "goal": "El backlog queda en una línea por ítem con id, type, initiative, feature, slice, turn y status; el orden de las líneas es la prioridad; next impone bug → inbox → certification → slice tomando también lo pausado; pause rechaza inbox y bug; y los archivos actuales quedan migrados.",
+        "id": "S2",
+        "scope_in": [
+          ".aquas-governance/config/contracts/backlog.schema.json: campos y reglas por tipo de la fila nueva; paused prohibido en inbox y bug",
+          "tools/internal/backlog/backlog.go: Item nuevo, compare por tipo y posición, next con pending y paused, start solo el de next, pause sin motivo que rechaza inbox y bug, add al final solo slice y bug (bug con turn), certification sin priority, paths(it) deducidas",
+          "tools/internal/backlog/io.go: encode de una fila por línea dentro del arreglo JSON",
+          "tools/cmd/aquas/main.go: add sin -priority ni -path y con -turn; pause sin -reason; next imprime la fila con paths de salida",
+          "tools/internal/backlog/backlog_test.go, io_test.go y tools/cmd/aquas/main_test.go adaptados",
+          "Migración de product/work/backlog.json y product/work/backlog-archive.json con un programa Go desechable en product/.tmp/, según el diseño (orden de compare actual, inbox y bug paused a pending)",
+          ".aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md con las banderas nuevas; aquas compile",
+          "docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md al formato nuevo, con salidas reales"
+        ],
+        "scope_out": [
+          "aquas turn y la creación automática del inbox (S3)",
+          "aquas backlog reorder (S4)",
+          "Cambios en closing.VerifySeal o en blocked",
+          "Commitear el programa de migración en tools/"
+        ],
+        "tests": [
+          "TestEncodeOneRowPerLine (tools/internal/backlog/io_test.go)",
+          "TestNextOrdersByTypeThenLineIncludingPaused (tools/internal/backlog/backlog_test.go)",
+          "TestStartOnlyNext (tools/internal/backlog/backlog_test.go)",
+          "TestPauseRejectsInboxAndBug (tools/internal/backlog/backlog_test.go)",
+          "TestAddAppendsSliceAndBugOnly (tools/internal/backlog/backlog_test.go)",
+          "TestDerivedPaths (tools/internal/backlog/backlog_test.go)",
+          "TestBacklogFlow (tools/cmd/aquas/main_test.go) con las banderas nuevas",
+          "go run ./tools/cmd/aquas validate backlog product/work/backlog.json && go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json"
+        ],
+        "turn_path": "product/work/turns/20261129-213532/turn.json"
+      },
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": "Con un slice en curso, aquas turn de un turno nuevo con need o error agrega una sola fila inbox con su turn (aunque se llame dos veces) y escribe raw.json con el mensaje y su at y turn.json, ambos válidos.",
+            "id": "AC1"
+          },
+          {
+            "criterion": "Un cambio en refinement respecto del turn.json guardado sale con 1 y no escribe raw.json, turn.json ni backlog.json si la fila en curso no es el inbox de ese turno; se acepta si lo es.",
+            "id": "AC2"
+          },
+          {
+            "criterion": "Sin ítem en curso, si el siguiente es el inbox del turno, aquas turn lo pone en curso y acepta el refinement en la misma llamada.",
+            "id": "AC3"
+          },
+          {
+            "criterion": "Con -to-current no se crea inbox; sale con 1 si lo en curso no es slice ni bug.",
+            "id": "AC4"
+          },
+          {
+            "criterion": "Un sobre que no cumple los schemas raw o turn sale con 1 sin escribir nada; la salida siempre trae el backlog abierto y la línea «siguiente:» con la fila en curso o la de next, que trae su path, o «ninguno».",
+            "id": "AC5"
+          },
+          {
+            "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+            "id": "AC6"
+          }
+        ],
+        "goal": "aquas turn registra raw.json y turn.json, valida, crea el inbox, solo deja guardar refinement con el inbox del turno en curso, enruta al slice en curso un error suyo y devuelve el backlog y el ítem a atacar en una llamada.",
+        "id": "S3",
+        "scope_in": [
+          "tools/internal/backlog/turn.go: Turn con las reglas del diseño (mensaje a raw.json, turn.json reemplazado, inbox con add la primera vez que trae need o error, arranque del inbox si es el siguiente y no hay nada en curso, guardia de refinement, -to-current)",
+          "tools/cmd/aquas/main.go: subcomando turn que lee el sobre de stdin e imprime el backlog abierto y la línea «siguiente:» con la fila y su path",
+          "tools/internal/backlog/turn_test.go y tools/cmd/aquas/main_test.go",
+          ".aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md: el human-gate registra cada mensaje con aquas turn, no escribe raw.json ni turn.json ni lee backlog.json, y lleva un error del slice en curso a su orquestador con -to-current; aquas compile",
+          "docs/deterministic-gate/README.md y driving-case.md según la skill capability-docs, con salidas reales; línea en docs/README.md"
+        ],
+        "scope_out": [
+          "Lectura del human-gate con un worker y comando para escribir initiative.json y feature.json (resto de Q8)",
+          "Memoria caliente, archivo de material, carga fija de la sesión y auditoría (bloques 2 a 4)",
+          "Despachar al orquestador desde aquas",
+          "Formato de la fila, fechas, priority y path (S5)"
+        ],
+        "tests": [
+          "TestTurnAddsInboxOnce (tools/internal/backlog/turn_test.go)",
+          "TestTurnRejectsRefinementWhileOtherInProgress (tools/internal/backlog/turn_test.go)",
+          "TestTurnStartsOwnInboxWhenNext (tools/internal/backlog/turn_test.go)",
+          "TestTurnToCurrent (tools/internal/backlog/turn_test.go)",
+          "TestTurnInvalidWritesNothing (tools/internal/backlog/turn_test.go)",
+          "TestTurnCommandPrintsBacklogAndNext (tools/cmd/aquas/main_test.go)",
+          "go run ./tools/cmd/aquas docs check"
+        ],
+        "turn_path": "product/work/turns/20261129-213532/turn.json"
+      },
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": "reorder -before <id2> <id> deja la línea id justo antes de id2 cuando ambas filas abiertas son de la misma initiative y del mismo tipo; next refleja el nuevo orden, priority queda renumerada y solo la fila movida cambia su updated_at.",
+            "id": "AC1"
+          },
+          {
+            "criterion": "Sale con 1 y no escribe si las filas son de initiatives o tipos distintos, si alguna es inbox o si algún id no está abierto.",
+            "id": "AC2"
+          },
+          {
+            "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+            "id": "AC3"
+          }
+        ],
+        "goal": "aquas backlog reorder mueve una fila antes de otra solo dentro de una misma initiative y un mismo tipo.",
+        "id": "S4",
+        "scope_in": [
+          "tools/internal/backlog/backlog.go e io.go: reorder(id, before) y Reorder",
+          "tools/cmd/aquas/main.go: aquas backlog reorder -before <id2> <id>",
+          "tools/internal/backlog/backlog_test.go y tools/cmd/aquas/main_test.go",
+          ".aquas-governance/skills/human-gate/SKILL.md con el comando; aquas compile",
+          "docs/deterministic-gate/ ampliada con reorder"
+        ],
+        "scope_out": [
+          "Reordenar entre initiatives, entre tipos o filas inbox",
+          "Cambiar el orden por tipo de next"
+        ],
+        "tests": [
+          "TestReorderWithinInitiative (tools/internal/backlog/backlog_test.go)",
+          "TestReorderRejectsAcrossInitiativesTypesAndInbox (tools/internal/backlog/backlog_test.go)",
+          "TestBacklogReorderCommand (tools/cmd/aquas/main_test.go)"
+        ],
+        "turn_path": "product/work/turns/20261129-213532/turn.json"
+      },
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": "add escribe created_at y updated_at con la hora UTC (AAAA-MM-DDTHH:MM:SSZ) y el path según el tipo (inbox → product/work/turns/<turn>/raw.json; slice → su feature.json; bug → product/work/turns/<turn>/turn.json), sin bandera para ninguno; start, pause, done y cancel cambian updated_at solo de la fila que nombran.",
+            "id": "AC1"
+          },
+          {
+            "criterion": "Tras cualquier acción, backlog.json queda ordenado por tipo (bug, inbox, slice) y luego por posición, con priority 1, 2, 3... igual a la posición de la línea; las filas de backlog-archive.json no llevan priority; next imprime la fila con su path.",
+            "id": "AC2"
+          },
+          {
+            "criterion": "done y cancel solo archivan y no crean filas; el schema backlog rechaza type certification y un path que no corresponde a su tipo; el schema feature rechaza un feature.json sin exactamente un slice con certification: true.",
+            "id": "AC3"
+          },
+          {
+            "criterion": "next salta el slice de certificación mientras otra fila de su feature esté abierta; una feature cuenta como certificada para depends_on cuando su slice de certificación está done en el archivo y no tiene filas abiertas.",
+            "id": "AC4"
+          },
+          {
+            "criterion": "Tras la migración, los dos archivos del backlog y los 8 feature.json pasan aquas validate; cada feature con filas abiertas tiene la fila de su slice de certificación justo después de su última fila abierta; las filas certification archivadas son filas slice del slice de certificación con su status; created_at y updated_at siguen la regla de git del diseño.",
+            "id": "AC5"
+          },
+          {
+            "criterion": "Las skills human-gate y design y los agentes human-gate y architect describen la certificación como último slice (need sin slice_id; ante un fallo, bug y pausa) y ya no hablan de filas certification ni de paths de next; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+            "id": "AC6"
+          }
+        ],
+        "goal": "Cada fila del backlog trae created_at, updated_at, priority y path, que solo escribe aquas backlog; la certificación pasa a ser el último slice de cada feature y aquas backlog deja de crear filas solas; los archivos del backlog y los feature.json actuales quedan migrados.",
+        "id": "S5",
+        "scope_in": [
+          ".aquas-governance/config/contracts/backlog.schema.json: created_at y updated_at (UTC con Z), priority (entero desde 1, solo en backlog.json), path con patrón por tipo y type sin certification",
+          ".aquas-governance/config/contracts/feature.schema.json: campo certification (const true) en slice y exactamente un slice con él por feature",
+          "tools/internal/backlog/backlog.go: Item con los campos nuevos; add calcula path y fechas; start, pause, done y cancel cambian updated_at; reloj inyectable en state; save ordena por compare y numera priority; archiveRow quita priority; certified y blocked según el slice de certificación; se quitan certifyIfLast, typeCertification, Ready, paths, certificationPaths y dependents",
+          "tools/internal/backlog/io.go: load guarda de cada feature.json el id de su slice de certificación; Next devuelve la fila; Done y Cancel dejan de devolver una fila creada",
+          "tools/cmd/aquas/main.go: next imprime la fila; done y cancel sin la línea de certification; uso sin certification",
+          "tools/internal/backlog/backlog_test.go, io_test.go, tools/cmd/aquas/main_test.go y los feature.json de prueba con su slice de certificación",
+          "Programa Go desechable en product/.tmp/ que migra backlog.json, backlog-archive.json y los 8 feature.json según el punto (10) del diseño",
+          ".aquas-governance/skills/human-gate/SKILL.md, .aquas-governance/agents/human-gate.md, .aquas-governance/skills/design/SKILL.md y .aquas-governance/agents/architect.md; aquas compile",
+          "docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md con el formato nuevo, con salidas reales"
+        ],
+        "scope_out": [
+          "aquas turn (S3) y aquas backlog reorder (S4)",
+          "Cambios en la skill orchestrate, en need.schema.json o en closing.VerifySeal",
+          "Recertificar una feature a la que le entra un slice o un bug después de certificada",
+          "Commitear el programa de migración en tools/"
+        ],
+        "tests": [
+          "TestAddStampsPathAndDates (tools/internal/backlog/backlog_test.go)",
+          "TestActionsTouchOnlyTheirUpdatedAt (tools/internal/backlog/backlog_test.go)",
+          "TestSaveSortsAndNumbersPriority (tools/internal/backlog/io_test.go)",
+          "TestArchivedRowsHaveNoPriority (tools/internal/backlog/io_test.go)",
+          "TestDoneAndCancelCreateNoRow (tools/internal/backlog/backlog_test.go)",
+          "TestCertificationSliceWaitsForItsFeature (tools/internal/backlog/backlog_test.go)",
+          "TestCertifiedByCertificationSlice (tools/internal/backlog/backlog_test.go)",
+          "TestBacklogFlow (tools/cmd/aquas/main_test.go) con la fila nueva",
+          "go run ./tools/cmd/aquas validate backlog product/work/backlog.json && go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json",
+          "for f in product/work/initiatives/*/features/*/feature.json; do go run ./tools/cmd/aquas validate feature \"$f\" || exit 1; done"
+        ],
+        "turn_path": "product/work/turns/20261130-115446/turn.json"
+      },
+      {
+        "acceptance_criteria": [
+          {
+            "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+            "id": "AC1"
+          },
+          {
+            "criterion": "Pasa go run ./tools/cmd/aquas validate backlog con product/work/backlog.json y con product/work/backlog-archive.json",
+            "id": "AC2"
+          },
+          {
+            "criterion": "Pasa go run ./tools/cmd/aquas validate feature con cada product/work/initiatives/*/features/*/feature.json",
+            "id": "AC3"
+          },
+          {
+            "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+            "id": "AC4"
+          },
+          {
+            "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+            "id": "AC5"
+          },
+          {
+            "criterion": "Pasa TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go) tal como lo describe integration_tests",
+            "id": "AC6"
+          }
+        ],
+        "goal": "Certificar la feature turn-gate: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+        "id": "S6",
+        "scope_in": [
+          "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+        ],
+        "scope_out": [
+          "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+        ],
+        "tests": [
+          "go vet ./tools/... && go test ./tools/...",
+          "go run ./tools/cmd/aquas validate backlog product/work/backlog.json && go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json",
+          "for f in product/work/initiatives/*/features/*/feature.json; do go run ./tools/cmd/aquas validate feature \"$f\" || exit 1; done",
+          "go run ./tools/cmd/aquas compile -check",
+          "go run ./tools/cmd/aquas docs check",
+          "TestTurnGateEndToEnd (tools/cmd/aquas/main_test.go)"
+        ],
+        "turn_path": "product/work/turns/20261130-115446/turn.json"
+      }
+    ]
+  }
+}

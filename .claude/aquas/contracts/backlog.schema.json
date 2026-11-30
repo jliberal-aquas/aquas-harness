@@ -86,10 +86,7 @@
           "if": {
             "properties": {
               "type": {
-                "enum": [
-                  "slice",
-                  "certification"
-                ]
+                "const": "slice"
               }
             },
             "required": [
@@ -98,6 +95,9 @@
           },
           "then": {
             "properties": {
+              "path": {
+                "pattern": "^product/work/initiatives/[^/]+/features/[^/]+/feature\\.json$"
+              },
               "turn": {
                 "const": ""
               }
@@ -108,7 +108,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "certification"
+                "const": "inbox"
               }
             },
             "required": [
@@ -117,9 +117,55 @@
           },
           "then": {
             "properties": {
-              "slice": {
-                "const": ""
+              "path": {
+                "pattern": "^product/work/turns/[^/]+/raw\\.json$"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bug"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "pattern": "^product/work/turns/[^/]+/turn\\.json$"
+              }
+            }
+          }
+        },
+        {
+          "else": {
+            "required": [
+              "priority"
+            ]
+          },
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "done",
+                  "cancelled"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "priority"
+              ]
             }
           }
         },
@@ -149,6 +195,9 @@
         }
       ],
       "properties": {
+        "created_at": {
+          "$ref": "#/$defs/utc_time"
+        },
         "feature": {
           "type": "string"
         },
@@ -158,6 +207,15 @@
         },
         "initiative": {
           "type": "string"
+        },
+        "path": {
+          "description": "Archivo que lee quien ejecuta la fila; lo calcula aquas backlog add según el tipo.",
+          "type": "string"
+        },
+        "priority": {
+          "description": "Posición de la línea en backlog.json, desde 1; las filas archivadas no la llevan.",
+          "minimum": 1,
+          "type": "integer"
         },
         "slice": {
           "type": "string"
@@ -179,9 +237,11 @@
           "enum": [
             "bug",
             "inbox",
-            "certification",
             "slice"
           ]
+        },
+        "updated_at": {
+          "$ref": "#/$defs/utc_time"
         }
       },
       "required": [
@@ -191,9 +251,17 @@
         "feature",
         "slice",
         "turn",
-        "status"
+        "status",
+        "created_at",
+        "updated_at",
+        "path"
       ],
       "type": "object"
+    },
+    "utc_time": {
+      "description": "Hora UTC con segundos y Z.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
     }
   },
   "$id": "https://schemas.aquas.local/contracts/backlog.schema.json",

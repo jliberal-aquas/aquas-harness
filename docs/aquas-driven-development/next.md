@@ -1,12 +1,12 @@
 ---
 sources:
   - tools/internal/backlog/backlog.go
-verified: d9690f4
+verified: eeb6d0e
 ---
 
 # Elegir siguiente
 
-> **En una frase.** `aquas backlog next` ordena las filas `pending` y `paused` por tipo y luego por su posición en el archivo, descarta las que esperan a una [feature](../../GLOSSARY.md) sin certificar y devuelve la primera con sus rutas deducidas, sin escribir nada.
+> **En una frase.** `aquas backlog next` ordena las filas `pending` y `paused` por tipo y luego por su posición en el archivo, descarta las que esperan y devuelve la primera tal como está en el archivo, con su `path`, sin escribir nada. Esperan un [slice](../../GLOSSARY.md) o un [bug](../../GLOSSARY.md) cuya [feature](../../GLOSSARY.md) depende de otra sin certificar, y un slice de certificación mientras otra fila de su feature siga abierta.
 
 ## Estás aquí
 
@@ -21,11 +21,11 @@ flowchart LR
 - [Agregar fila](add.md): escribe la fila nueva si su feature existe y es válida.
 - [Elegir siguiente](#elegir-siguiente): esta página.
 - [Arrancar o pausar](start-and-pause.md): deja una sola fila en curso y pausa solo lo que se puede retomar.
-- [Cerrar fila](close.md): archiva la fila y crea la fila de [certification](../../GLOSSARY.md).
+- [Cerrar fila](close.md): archiva la fila; no crea filas.
 
 ## Lo que ya sabes
 
-En [Agregar fila](add.md) entraron al [backlog](../../GLOSSARY.md) dos [slices](../../GLOSSARY.md) del [caso conductor](driving-case.md): la fila 1 de `users-write` y, después, la fila 2 de `users-read`. La [feature](../../GLOSSARY.md) `users-write` depende de `users-read`. Esta página muestra cuál de las dos devuelve `next` y por qué.
+En [Agregar fila](add.md) entraron al [backlog](../../GLOSSARY.md) cuatro [slices](../../GLOSSARY.md) del [caso conductor](driving-case.md): `S1` y `S2` de `users-write` (filas 1 y 2) y, después, `S1` y `S2` de `users-read` (filas 3 y 4). En cada feature, `S2` es su [certification](../../GLOSSARY.md). La [feature](../../GLOSSARY.md) `users-write` depende de `users-read`. Esta página muestra cuál devuelve `next` y por qué.
 
 ## Entrada
 
@@ -37,29 +37,29 @@ flowchart LR
   end
   subgraph B["backlog.json"]
     direction TB
-    b1[/"fila 1: slice users-write, pending"/] ~~~ b2[/"fila 2: slice users-read, pending"/]
+    b1[/"filas 1 y 2: slices S1 y S2 de users-write, pending"/] ~~~ b2[/"filas 3 y 4: slices S1 y S2 de users-read, pending"/]
   end
   F ~~~ B
 ```
 
 ## Resultado
 
-Un bloque por consulta. Las tres primeras ocurren con las mismas dos filas; la última, después de cerrar la certification de `users-read`:
+Un bloque por consulta. Los dos primeros ocurren con las mismas cuatro filas; el tercero, después de cerrar la certificación de `users-read`:
 
 ```mermaid
 flowchart TD
   subgraph K1["Salto por dependencia"]
     direction LR
-    a1[/"fila 2: users-read, sin dependencias"/] == gana ==> c1[/"next devuelve la fila 2"/]
-    b1[/"fila 1: va primero, espera a users-read"/] -. se salta .-> c1
+    a1[/"fila 3: users-read, sin dependencias"/] == gana ==> c1[/"next devuelve la fila 3"/]
+    b1[/"filas 1 y 2: van primero, esperan a users-read"/] -. se saltan .-> c1
   end
   subgraph K2["Una fila en pausa sigue en su lugar"]
     direction LR
-    a2[/"fila 2 paused, fila 1 bloqueada"/] --> b2[/"next devuelve la fila 2, status paused"/]
+    a2[/"fila 3 paused, filas 1 y 2 bloqueadas"/] --> b2[/"next devuelve la fila 3, status paused"/]
   end
   subgraph K3["Dependencia certificada"]
     direction LR
-    a3[/"users-read certificada"/] --> b3[/"next devuelve la fila 1"/]
+    a3[/"users-read certificada"/] --> b3[/"next devuelve la fila 1, S1 de users-write"/]
   end
   K1 ~~~ K2 ~~~ K3
   style c1 fill:#ffd54f,color:#000
@@ -67,7 +67,61 @@ flowchart TD
   style b3 fill:#ffd54f,color:#000
 ```
 
-En el primer caso la fila 1 va primero en las líneas, pero `users-write` espera a `users-read`, que aún no tiene una certification terminada; `next` devuelve la fila 2. En el segundo, la fila 2 está en pausa y sigue compitiendo: una pausa no la saca del orden. En el tercero, la certification de `users-read` ya está archivada como `done` y la fila 1 queda libre. Ejecución real del 2026-11-29, commit base `3fe3038` más los cambios sin commit de esta sesión:
+En el primer caso las filas 1 y 2 van primero en las líneas, pero `users-write` espera a `users-read`, que aún no está certificada; `next` devuelve la fila 3. En el segundo, la fila 3 está en pausa y sigue compitiendo: una pausa no la saca del orden. En el tercero, `users-read` ya está certificada (su slice `S2` de certificación está archivado como `done` y no le quedan filas abiertas) y la fila 1 queda libre. Ejecución real del 2026-11-30, commit base `eeb6d0e` más los cambios sin commit de esta sesión:
+
+```text
+> aquas backlog next
+{
+  "id": 3,
+  "type": "slice",
+  "initiative": "users",
+  "feature": "users-read",
+  "slice": "S1",
+  "turn": "",
+  "status": "pending",
+  "created_at": "2026-11-30T12:37:51Z",
+  "updated_at": "2026-11-30T12:37:51Z",
+  "priority": 3,
+  "path": "product/work/initiatives/users/features/users-read/feature.json"
+}
+código de salida: 0
+
+> aquas backlog next
+{
+  "id": 3,
+  "type": "slice",
+  "initiative": "users",
+  "feature": "users-read",
+  "slice": "S1",
+  "turn": "",
+  "status": "paused",
+  "created_at": "2026-11-30T12:37:51Z",
+  "updated_at": "2026-11-30T12:37:52Z",
+  "priority": 3,
+  "path": "product/work/initiatives/users/features/users-read/feature.json"
+}
+código de salida: 0
+
+> aquas backlog next
+{
+  "id": 1,
+  "type": "slice",
+  "initiative": "users",
+  "feature": "users-write",
+  "slice": "S1",
+  "turn": "",
+  "status": "pending",
+  "created_at": "2026-11-30T12:37:51Z",
+  "updated_at": "2026-11-30T12:37:51Z",
+  "priority": 1,
+  "path": "product/work/initiatives/users/features/users-write/feature.json"
+}
+código de salida: 0
+```
+
+La segunda salida es la consulta con la fila 3 en pausa; la tercera, la del tercer caso, con `users-read` certificada. Cada fila trae `created_at`, `updated_at`, `priority` y `path` tal como están en el archivo: `next` imprime la fila y no deduce nada. El `path` lo calculó `add` (para un slice, su `feature.json`; para un [bug](../../GLOSSARY.md), el `turn.json` de su [turno](../../GLOSSARY.md); para un [inbox](../../GLOSSARY.md), su `raw.json`).
+
+Un slice de certificación también se salta mientras otra fila de su feature siga abierta. Ejecución real aparte: el slice `S2` de `users-read` (su certificación) se agregó primero, como fila 1, y el `S1` después, como fila 2. La certificación va antes en las líneas, pero `next` devuelve la fila 2:
 
 ```text
 > aquas backlog next
@@ -79,33 +133,17 @@ En el primer caso la fila 1 va primero en las líneas, pero `users-write` espera
   "slice": "S1",
   "turn": "",
   "status": "pending",
-  "paths": [
-    "product/work/initiatives/users/features/users-read/feature.json"
-  ]
-}
-código de salida: 0
-
-> aquas backlog next
-{
-  "id": 2,
-  "type": "slice",
-  "initiative": "users",
-  "feature": "users-read",
-  "slice": "S1",
-  "turn": "",
-  "status": "paused",
-  "paths": [
-    "product/work/initiatives/users/features/users-read/feature.json"
-  ]
+  "created_at": "2026-11-30T12:40:09Z",
+  "updated_at": "2026-11-30T12:40:09Z",
+  "priority": 2,
+  "path": "product/work/initiatives/users/features/users-read/feature.json"
 }
 código de salida: 0
 ```
 
-La segunda salida es la consulta con la fila 2 en pausa. La consulta del tercer caso, ya con la certification terminada, devolvió la fila 1 con `"feature": "users-write"`. `paths` no está en el archivo: `next` lo deduce de la fila (para un slice, su `feature.json`; para un [bug](../../GLOSSARY.md), también el `turn.json` de su [turno](../../GLOSSARY.md); para un [inbox](../../GLOSSARY.md), su `turn.json`).
-
 ## El orden del siguiente ítem
 
-Recién aquí el nombre: el **orden del siguiente ítem** compara las filas por tipo (`bug`, `inbox`, `certification`, `slice`) y, dentro de un tipo, por la posición de la línea en `backlog.json`: el orden de las líneas es la prioridad. Las filas `pending` y `paused` compiten por igual. Se diseñó así para que un [bug](../../GLOSSARY.md) o una necesidad guardada se atienda antes que el trabajo nuevo, y para que dos consultas sobre el mismo backlog den siempre la misma fila.
+Recién aquí el nombre: el **orden del siguiente ítem** compara las filas por tipo (`bug`, `inbox`, `slice`) y, dentro de un tipo, por la posición de la línea en `backlog.json`: el orden de las líneas es la prioridad. Las filas `pending` y `paused` compiten por igual. Se diseñó así para que un [bug](../../GLOSSARY.md) o una necesidad guardada se atienda antes que el trabajo nuevo, y para que dos consultas sobre el mismo backlog den siempre la misma fila.
 
 ```mermaid
 flowchart TD
@@ -120,7 +158,7 @@ flowchart TD
 - [Ordenar por tipo y posición de la línea](#el-orden-del-siguiente-ítem): `compare`.
 - [Pasar a la siguiente](#el-orden-del-siguiente-ítem): `blocked` y `certified`.
 
-Una feature está certificada cuando su `certification` está archivada como `done` y no queda ninguna fila abierta de esa feature. Solo cuentan las dependencias directas de `depends_on`.
+Una feature está certificada cuando el último de sus slices de certificación (`certification: true` en su `feature.json`) está archivado como `done` y no queda ninguna fila abierta de esa feature; si le entra un segundo slice de certificación pendiente, deja de contar como certificada. Solo cuentan las dependencias directas de `depends_on`.
 
 ## Cuándo se detiene
 
@@ -140,13 +178,12 @@ flowchart TD
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
 **Funciones en `tools/internal/backlog/backlog.go`**
-- `compare`: ordena solo por tipo; el rango es `bug` 0, `inbox` 1, `certification` 2, `slice` 3. La posición de la línea la conserva `slices.SortStableFunc`.
-- `paths`: deduce las rutas de la fila (inbox, su `turn.json`; slice, su `feature.json`; bug, ambos; certification, `certificationPaths`).
-- `certified`: verdadero si el archivo tiene una `certification` `done` de esa feature y `open` no tiene ninguna fila de ella.
-- `blocked`: solo para `slice` y `bug`. Devuelve `ErrUnknownFeature` si la feature no tiene `feature.json`; una dependencia que no existe cuenta como no certificada.
+- `compare`: ordena solo por tipo; el rango es `bug` 0, `inbox` 1, `slice` 2. La posición de la línea la conserva `slices.SortStableFunc`.
+- `certified`: verdadero si el último slice de certificación de la feature (que `load` guarda de su `feature.json`) está `done` en el archivo y `open` no tiene ninguna fila de ella.
+- `blocked`: solo para `slice` y `bug`. Devuelve `ErrUnknownFeature` si la feature no tiene `feature.json`; una dependencia que no existe cuenta como no certificada; un slice de certificación espera mientras otra fila de su feature siga abierta.
 - `next`: toma las filas `pending` y `paused` (la `in_progress` no compite), las ordena con `slices.SortStableFunc` sobre una copia y devuelve la primera no bloqueada.
 
-La función `Next` de `io.go` abre la raíz, carga el estado, llama a `next` y agrega `paths` a la fila; no guarda.
+La función `Next` de `io.go` abre la raíz, carga el estado y devuelve lo que devuelve `next`; no guarda.
 
 **Recorrido completo**
 

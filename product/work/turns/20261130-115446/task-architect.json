@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Con la skill design, diseñar un slice nuevo de la feature turn-gate (product/work/initiatives/deterministic-gate/features/turn-gate/feature.json) aprobado en Q1 a Q5 del turno 20261130-115446: (1) cada fila del backlog lleva created_at y updated_at (UTC, solo los escribe aquas backlog); (2) campo priority = posición real en la cola, reescrito por aquas backlog en cada cambio; (3) campo path: inbox → product/work/turns/<turn>/raw.json, slice → su feature.json, bug → el turn.json del error; (4) la fila certification desaparece: la certificación es el último slice de cada feature, escrito al refinar, con la misma revisión de hoy, y aquas backlog deja de crear filas solas; di cómo migran las features abiertas y las filas actuales; (5) diseñarlo junto con turn-gate S3 (aquas turn, fila 83), que usa el mismo formato de fila: di si S3 cambia y en qué. Lee las palabras del humano en raw.json del turno. Revisa tools/internal/backlog, los schemas del backlog y las skills human-gate y orchestrate. La solución más simple; si una pieza no se explica en una frase, sobra. Devuelve en proposal el feature.json completo de turn-gate con el slice nuevo (y S3 ajustado si hace falta), cada slice descrito por lo que hace. No escribas feature.json. Result en product/work/turns/20261130-115446/result-architect.json.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/turns/20261130-115446/turn.json",
+    "product/work/turns/20261130-115446/raw.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "tools/internal/backlog",
+    "product/work/backlog.json",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".aquas-governance/skills/orchestrate/SKILL.md"
+  ]
+}

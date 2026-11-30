@@ -31,9 +31,9 @@ func canonSchemas(t *testing.T) map[string][]byte {
 
 const (
 	initiativeDoc = `{"goal":"g","capability":"docs/users/README.md"}`
-	featureDoc    = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
-	rowSlice      = `{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"pending"}`
-	rowInbox      = `{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending"}`
+	featureDoc    = `{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","certification":true,"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}`
+	rowSlice      = `{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"pending","created_at":"2026-11-30T12:00:00Z","updated_at":"2026-11-30T12:00:00Z","priority":1,"path":"product/work/initiatives/users/features/users-read/feature.json"}`
+	rowInbox      = `{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-000000","status":"pending","created_at":"2026-11-30T12:00:00Z","updated_at":"2026-11-30T12:00:00Z","priority":2,"path":"product/work/turns/20261129-000000/raw.json"}`
 )
 
 const need = `{"turn_path":"product/work/turns/20261128-153000/turn.json","goal":"Sum","scope_in":["func Sum"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"go test pasa"}]}`
@@ -66,8 +66,8 @@ func TestValidate(t *testing.T) {
 		{"result done with hard finding", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"done","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"(sin salida)"}],"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","rule":"go-engineering · Errores","observed":"o","fix":"f"}]}`, "severity"},
 		{"result failed with hard finding", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"spec","severity":"hard","file":"tools/x.go","line":12,"rule":"AC1","observed":"o","fix":"f"}]}`, ""},
 		{"result finding without rule", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"failed","failure":{"expected":"e","observed":"o"},"findings":[{"id":"F1","axis":"standards","severity":"hard","file":"tools/x.go","observed":"o","fix":"f"}]}`, "rule"},
-		{"result architect with proposal", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, ""},
-		{"result proposal without integration test", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":[],"slices":[{"id":"S1","turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, "integration_tests"},
+		{"result architect with proposal", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":["go test ./..."],"slices":[{"id":"S1","certification":true,"turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, ""},
+		{"result proposal without integration test", "result", `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"architect","status":"done","evidence":[{"criterion_id":"AC1","command":"git log","output":"o"}],"proposal":{"goal":"g","design":"d","depends_on":[],"integration_tests":[],"slices":[{"id":"S1","certification":true,"turn_path":"product/work/turns/20261129-120000/turn.json","goal":"g","scope_in":["x"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["TestX"]}]}}`, "integration_tests"},
 		{"answer valid", "answer", `{"turn_path":"product/work/turns/20261128-153000/turn.json","answers":[{"question_id":"Q1","decision":"sí"}]}`, ""},
 		{"initiative valid", "initiative", initiativeDoc, ""},
 		{"initiative bad capability", "initiative", `{"goal":"g","capability":"docs/x.md"}`, "capability"},
@@ -82,7 +82,10 @@ func TestValidate(t *testing.T) {
 		{"backlog bug paused", "backlog", `[` + strings.Replace(strings.Replace(strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1), `"turn":""`, `"turn":"20261129-000000"`, 1), `"pending"`, `"paused"`, 1) + `]`, "status"},
 		{"backlog bug without turn", "backlog", `[` + strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1) + `]`, "turn"},
 		{"backlog slice paused", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"paused"`, 1) + `]`, ""},
-		{"backlog old field priority", "backlog", `[` + strings.Replace(rowSlice, `"status"`, `"priority":1,"status"`, 1) + `]`, "priority"},
+		{"backlog type certification", "backlog", `[` + strings.Replace(rowSlice, `"type":"slice"`, `"type":"certification"`, 1) + `]`, "type"},
+		{"backlog slice with inbox path", "backlog", `[` + strings.Replace(rowSlice, `features/users-read/feature.json`, `x`, 1) + `]`, "path"},
+		{"backlog open row without priority", "backlog", `[` + strings.Replace(rowSlice, `"priority":1,`, ``, 1) + `]`, "priority"},
+		{"feature without certification slice", "feature", strings.Replace(featureDoc, `"certification":true,`, ``, 1), "slices"},
 		{"backlog bug without slice", "backlog", `[` + strings.Replace(strings.Replace(rowSlice, `"type":"slice"`, `"type":"bug"`, 1), `"slice":"S1"`, `"slice":""`, 1) + `]`, "slice"},
 		{"backlog two in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `,` + strings.Replace(strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1), `"id":1`, `"id":2`, 1) + `]`, "contains"},
 		{"backlog one in progress", "backlog", `[` + strings.Replace(rowSlice, `"pending"`, `"in_progress"`, 1) + `]`, ""},

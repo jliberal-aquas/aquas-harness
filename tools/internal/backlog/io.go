@@ -9,7 +9,9 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"slices"
 	"strings"
+	"time"
 
 	"aquas-tools/tools/internal/contract"
 )
@@ -66,7 +68,7 @@ func readRows(root *os.Root, schemas map[string][]byte, name string) ([]Item, er
 
 // load lee y valida los dos archivos y descubre las features.
 func load(root *os.Root, schemas map[string][]byte) (*state, error) {
-	s := &state{features: map[string]feature{}}
+	s := &state{features: map[string]feature{}, now: time.Now}
 	var err error
 	if s.open, err = readRows(root, schemas, file); err != nil {
 		return nil, err
@@ -89,11 +91,21 @@ func load(root *os.Root, schemas map[string][]byte) (*state, error) {
 		}
 		var f struct {
 			DependsOn []string `json:"depends_on"`
+			Slices    []struct {
+				ID            string `json:"id"`
+				Certification bool   `json:"certification"`
+			} `json:"slices"`
 		}
 		if err := json.Unmarshal(data, &f); err != nil {
 			return nil, fmt.Errorf("%s: %w", p, err)
 		}
-		s.features[id] = feature{path: p, dependsOn: f.DependsOn}
+		ft := feature{path: p, dependsOn: f.DependsOn}
+		for _, sl := range f.Slices {
+			if sl.Certification {
+				ft.certSlices = append(ft.certSlices, sl.ID)
+			}
+		}
+		s.features[id] = ft
 	}
 	return s, nil
 }
@@ -110,8 +122,17 @@ func encode(schemas map[string][]byte, name string, rows []Item) ([]byte, error)
 	return data, nil
 }
 
-// save valida los dos archivos antes de escribir y luego los escribe: primero el archivo, después backlog.json.
+// sortAndNumber ordena las filas abiertas por compare (estable) y numera priority desde 1.
+func (s *state) sortAndNumber() {
+	slices.SortStableFunc(s.open, compare)
+	for i := range s.open {
+		s.open[i].Priority = i + 1
+	}
+}
+
+// save ordena y numera, valida los dos archivos antes de escribir y luego los escribe: primero el archivo, después backlog.json.
 func (s *state) save(root *os.Root, schemas map[string][]byte) error {
+	s.sortAndNumber()
 	open, err := encode(schemas, file, s.open)
 	if err != nil {
 		return err
@@ -181,24 +202,20 @@ func Add(ctx context.Context, rootPath string, schemas map[string][]byte, it Ite
 }
 
 // Next devuelve la siguiente fila a ejecutar; no escribe.
-func Next(ctx context.Context, rootPath string, schemas map[string][]byte) (Ready, bool, error) {
+func Next(ctx context.Context, rootPath string, schemas map[string][]byte) (Item, bool, error) {
 	if err := ctx.Err(); err != nil {
-		return Ready{}, false, err
+		return Item{}, false, err
 	}
 	root, err := os.OpenRoot(rootPath)
 	if err != nil {
-		return Ready{}, false, err
+		return Item{}, false, err
 	}
 	defer root.Close()
 	s, err := load(root, schemas)
 	if err != nil {
-		return Ready{}, false, err
+		return Item{}, false, err
 	}
-	it, ok, err := s.next()
-	if err != nil || !ok {
-		return Ready{}, false, err
-	}
-	return Ready{Item: it, Paths: s.paths(it)}, true, nil
+	return s.next()
 }
 
 // OpenType devuelve el tipo de la fila abierta con ese id; no escribe.
@@ -227,31 +244,19 @@ func Start(ctx context.Context, rootPath string, schemas map[string][]byte, id i
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.start(id) })
 }
 
-// Pause pone en pausa un slice o una certification en curso.
+// Pause pone en pausa un slice en curso.
 func Pause(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
 	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.pause(id) })
 }
 
-// Cancel archiva la fila como cancelada y devuelve la certification que creó, si la hubo.
-func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (*Item, error) {
-	var made *Item
-	err := mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error {
-		var err error
-		made, err = s.cancel(id)
-		return err
-	})
-	return made, err
+// Cancel archiva la fila como cancelada.
+func Cancel(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
+	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.cancel(id) })
 }
 
-// Done archiva la fila como terminada y devuelve la certification que creó, si la hubo.
-func Done(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (*Item, error) {
-	var made *Item
-	err := mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error {
-		var err error
-		made, err = s.done(id)
-		return err
-	})
-	return made, err
+// Done archiva la fila como terminada.
+func Done(ctx context.Context, rootPath string, schemas map[string][]byte, id int) error {
+	return mutate(ctx, rootPath, schemas, func(_ *os.Root, s *state) error { return s.done(id) })
 }
 
 // marshalRows escribe el arreglo JSON con una fila por línea, para que el orden

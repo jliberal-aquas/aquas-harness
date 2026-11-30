@@ -128,6 +128,52 @@
         "go run ./tools/cmd/aquas compile -check",
         "go run ./tools/cmd/aquas docs check"
       ]
+    },
+    {
+      "id": "S3",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-224818/turn.json",
+      "goal": "Certificar la feature closing-check: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/closing-check/features/closing-check/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa TestHookCommand (tools/cmd/aquas/main_test.go): exit codes y salida de aquas hook -harness claude-code -role orchestrator closing-check con un fixture que debe bloquear y uno que debe pasar",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa TestOrchestratorDocsCheck (tools/internal/closing/closing_test.go): D7 bloquea con un enlace roto en docs/ y pasa con el sitio válido; un cambio sin commit en una fuente no lo hace bloquear",
+          "id": "AC5"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: lanzar al orchestrator con una tarea cuyo result no trae self_check y comprobar que Claude Code lo mantiene trabajando con el reason del chequeo de cierre; después, go run ./tools/cmd/aquas validate result sobre un result de orchestrator sin self_check sale con 1",
+          "id": "AC6"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "TestHookCommand (tools/cmd/aquas/main_test.go): exit codes y salida de aquas hook -harness claude-code -role orchestrator closing-check con un fixture que debe bloquear y uno que debe pasar",
+        "TestOrchestratorDocsCheck (tools/internal/closing/closing_test.go): D7 bloquea con un enlace roto en docs/ y pasa con el sitio válido; un cambio sin commit en una fuente no lo hace bloquear",
+        "Prueba real en este equipo: lanzar al orchestrator con una tarea cuyo result no trae self_check y comprobar que Claude Code lo mantiene trabajando con el reason del chequeo de cierre; después, go run ./tools/cmd/aquas validate result sobre un result de orchestrator sin self_check sale con 1"
+      ]
     }
   ]
 }
