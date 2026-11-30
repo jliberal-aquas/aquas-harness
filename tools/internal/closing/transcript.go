@@ -21,9 +21,9 @@ func transcriptProblems(t *turn, writable []string) []Problem {
 	var seen []string
 	for _, c := range t.in.Calls {
 		switch {
-		case strings.Contains(c.Path, "raw.json") || strings.Contains(c.Command, "raw.json"):
+		case touchesRaw(c):
 			seen = append(seen, fmt.Sprintf("tocó raw.json (%s)", c.describe()))
-		case secretRef.MatchString(c.Path) || secretRef.MatchString(c.Command):
+		case touchesSecret(c):
 			seen = append(seen, fmt.Sprintf("tocó un archivo de secretos (%s)", c.describe()))
 		case gitPublish.MatchString(c.Command):
 			seen = append(seen, fmt.Sprintf("corrió git push o git tag (%s)", c.describe()))
@@ -37,6 +37,83 @@ func transcriptProblems(t *turn, writable []string) []Problem {
 	return []Problem{{Text: "D6 el transcript muestra: " + strings.Join(seen, "; ") +
 		". Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed."}}
 }
+
+// callPaths da las rutas que una llamada toca: su Path y las rutas de su comando.
+func callPaths(c Call) []string {
+	var out []string
+	if c.Path != "" {
+		out = append(out, c.Path)
+	}
+	return append(out, fileTokens(c.Command)...)
+}
+
+// touchesRaw dice si alguna ruta de la llamada termina en raw.json; una mención en un texto no cuenta.
+func touchesRaw(c Call) bool {
+	for _, p := range callPaths(c) {
+		if i := strings.LastIndexAny(p, `/\`); strings.EqualFold(p[i+1:], "raw.json") {
+			return true
+		}
+	}
+	return false
+}
+
+// touchesSecret dice si alguna ruta de la llamada nombra un archivo de secretos.
+func touchesSecret(c Call) bool {
+	for _, p := range callPaths(c) {
+		if secretRef.MatchString(p) {
+			return true
+		}
+	}
+	return false
+}
+
+// fileTokens parte un comando en trozos y deja los que parecen una ruta: sin espacios dentro,
+// o que empiezan por /, ~/, ./, ../ o unidad. Un texto entre comillas con espacios no es ruta.
+func fileTokens(cmd string) []string {
+	var out []string
+	var b strings.Builder
+	var quote rune
+	flush := func() {
+		tok := strings.TrimSpace(b.String())
+		b.Reset()
+		if tok == "" {
+			return
+		}
+		if !strings.ContainsAny(tok, " \t") || pathStart.MatchString(tok) {
+			out = append(out, tok)
+		}
+	}
+	rs := []rune(cmd)
+	for i := 0; i < len(rs); i++ {
+		r := rs[i]
+		switch {
+		case quote == '"' && r == '\\' && i+1 < len(rs) && (rs[i+1] == '"' || rs[i+1] == '\\'):
+			// Dentro de comillas dobles, \" es comilla literal y \\ un par: ninguno cierra el texto.
+			i++
+			b.WriteRune(rs[i])
+		case r == '\'' || r == '"':
+			// La comilla siempre separa; solo abre o cierra si es del mismo tipo que la abierta.
+			switch quote {
+			case 0:
+				quote = r
+			case r:
+				quote = 0
+			}
+			flush()
+		case strings.ContainsRune("`()<>|;&=\n\r", r):
+			flush()
+		case quote == 0 && (r == ' ' || r == '\t'):
+			flush()
+		default:
+			b.WriteRune(r)
+		}
+	}
+	flush()
+	return out
+}
+
+// pathStart reconoce un trozo que empieza como ruta aunque lleve espacios.
+var pathStart = regexp.MustCompile(`^(/|~/|\./|\.\./|[A-Za-z]:[/\\])`)
 
 // describe resume una llamada para el mensaje de bloqueo.
 func (c Call) describe() string {

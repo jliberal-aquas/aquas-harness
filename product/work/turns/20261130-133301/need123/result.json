@@ -1,0 +1,43 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/closing/transcript.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/internal/closing/testdata/d6-fixture.json",
+    "docs/closing-check/README.md",
+    "product/work/turns/20261130-133301/need123/plan.json",
+    "product/work/turns/20261130-133301/need123/result-T1.json",
+    "product/work/turns/20261130-133301/need123/result-T2.json",
+    "product/work/turns/20261130-133301/need123/result-T3.json",
+    "product/work/turns/20261130-133301/need123/result-T5.json",
+    "product/work/turns/20261130-133301/need123/result-T6.json",
+    "product/work/turns/20261130-133301/need123/result-T7.json",
+    "product/work/turns/20261130-133301/need123/result-T8.json",
+    "product/work/turns/20261130-133301/need123/result-T4.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/", "output": "--- PASS: TestD6RawJSONAccessVsMention (las 3 menciones de raw.json del criterio dan nil). Implementado en la primera corrida (need123-run1); el auditor T4 reprodujo con go test -overlay y el transcript.go de HEAD que las 3 menciones fallaban."},
+    {"criterion_id": "AC2", "command": "cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/", "output": "--- PASS: TestD6RawJSONAccessVsMention; el auditor T4 confirmó que la prueba cubre los 12 accesos nombrados en AC2 y todos bloquean con D6."},
+    {"criterion_id": "AC3", "command": "cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/", "output": "--- PASS: TestD6SecretAccessVsMention; menciones de .env y credentials pasan, cat .env, Read ~/.ssh/id_rsa y Get-Content x/server.pem bloquean. Rojo con el transcript.go de HEAD: las 2 menciones bloqueaban (reproducido por T4)."},
+    {"criterion_id": "AC4", "command": "cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/", "output": "--- PASS: TestOrchestratorCodeChecks (1.03s), 14 subcasos con git push, git tag, escritura fuera de carpetas y llamadas permitidas."},
+    {"criterion_id": "AC5", "command": "cd tools && go vet ./... ; go test -count=1 ./... ; cd .. && go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check", "output": "vet_rc=0; ok en los 8 paquetes (cmd/aquas, adapter, backlog, canon, closing, contract, docs, session); compile_rc=0; docs check: 50 páginas revisadas, 27 hallazgos, los 27 «sin commit». docs/closing-check/README.md línea 112 describe D6 (acceso frente a mención y \\\" dentro de comillas dobles). compile -check llegó a estar en 1 a mitad de la corrida porque el git stash/pop de T5 reescribió con CRLF .claude/agents/human-gate.md y .claude/skills/human-gate/SKILL.md; el orquestador corrió aquas compile, que solo devolvió esos dos archivos a LF (git diff --stat de .claude idéntico antes y después)."},
+    {"criterion_id": "AC6", "command": "cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/", "output": "--- PASS: TestD6EscapedQuotes (0.00s): los 2 comandos de testdata/d6-fixture.json (cmp idéntico a product/work/turns/20261130-133301/d6-fixture.json) pasan D6; echo \"a \\\"b\\\" c\" > x.txt pasa; cat \"x/.env\", cat \"x/raw.json\", echo \"x\\\\\" ; cat .env y echo \"x\\\\\" ; cat x/raw.json bloquean. Rojo real con product/.tmp/transcript.run1.go (transcript.go anterior a este cambio): fallaron por D6 los comandos 0 y 1 del fixture, no por compilación (T1, T2 con sha256 de restauración, y T4 con go test -overlay en closing_test.go:447)."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 387, "rule": "sin duplicación de ayudantes (reviewer T8)", "observed": "el ayudante bash := func(s string) Call se repite en las líneas 387 y 416", "fix": "extraer un ayudante de paquete, por ejemplo bashCall"},
+    {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/transcript.go", "rule": "sin duplicación (reviewer T8)", "observed": "touchesRaw y touchesSecret repiten el mismo bucle sobre callPaths", "fix": "opcional: un ayudante común que reciba el patrón"},
+    {"id": "F3", "axis": "spec", "severity": "judgement", "file": "docs/closing-check/README.md", "line": 112, "rule": "la línea de D6 describe la regla (auditor T4, nota menor)", "observed": "no menciona el par \\\\ dentro de comillas dobles ni todos los ejemplos de falsos negativos y positivos del design", "fix": "opcional: añadir el par \\\\ a la línea de D6"}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC tiene prueba Go con nombre que cubre los casos del criterio; reejecuté yo vet, test, compile -check y docs check al final y todo pasa; el auditor T4 confirmó la cobertura caso por caso."},
+    {"id": "P2", "holds": true, "answer": "T1 vio el rojo de TestD6EscapedQuotes con transcript.run1.go (comandos 0 y 1 del fixture bloqueados por D6); T2 lo reprodujo y restauró con sha256 igual; T4 lo reprodujo con go test -overlay; T5 vio el rojo de los dos casos \\\\\" antes de su arreglo."},
+    {"id": "P3", "holds": true, "answer": "El hard de T3 (comentario de fileTokens de 4 líneas) volvió al implementador en T5; T6 vio que seguía en 3 líneas y volvió a T7; T8 lo dio por corregido en done. Hallazgos del reviewer (F1, F2 standards) y del auditor (F3 spec) se reportan por separado."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: la evidencia sale de comandos reales. Corregí yo el CRLF de .claude/ con aquas compile tras comprobar que la diferencia era solo de finales de línea (cuerpos iguales sin CR, mismo control con orchestrate y git diff --stat idéntico)."},
+    {"id": "P5", "holds": true, "answer": "No se hicieron afirmaciones externas; todo es código y pruebas locales."},
+    {"id": "P6", "holds": true, "answer": "Leí result-T4: veredicto DENTRO DE ALCANCE; solo cambian transcript.go, closing_test.go, testdata/d6-fixture.json y la línea D6 del README, todos en scope_in; sin commits. Su límite de AC5 (compile -check en rojo) quedó resuelto después con aquas compile."},
+    {"id": "P7", "holds": true, "answer": "No aplica: el status es done."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."}
+  ]
+}

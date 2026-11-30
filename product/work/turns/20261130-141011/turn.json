@@ -1,0 +1,21 @@
+{
+  "turn_id": "20261130-141011",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "order",
+      "summary": "Correr de nuevo el chequeo de cierre del need 123 sobre el transcript del orquestador, con el D6 corregido."
+    },
+    {
+      "kind": "error",
+      "summary": "En el reintento del chequeo de cierre, D6 ya no bloquea, así que el orquestador puede terminar en done aunque D6 le ordenó devolver failed."
+    }
+  ],
+  "error_evidence": {
+    "expected": "Si D6 encontró algo, el chequeo de cierre no deja terminar hasta que result.json esté en failed y nombre el hallazgo en failure.observed.",
+    "observed": "Need 123 (product/work/turns/20261130-133301/need123/): el hook bloqueó con D6 (falso positivo de secretos del código viejo) y ordenó status failed; en el reintento (stop_hook_active true) D6 no volvió a bloquear y el orquestador terminó con result.json en done y sin sello.",
+    "reproduce": "Prueba de closing con un transcript que dispara D6, Retry true y un result.json en done: hoy no hay problemas; debería bloquear exigiendo failed."
+  },
+  "refinement": [],
+  "response": "Hueco registrado como inbox 124. El chequeo de cierre corrido de nuevo con el D6 corregido sigue bloqueando el need 123: fileTokens no respeta \\\" dentro de comillas dobles, así que echo \\\"sin credentials del sistema\\\" dentro de un JSON cierra la comilla y credentials queda como ruta. Sin sello."
+}

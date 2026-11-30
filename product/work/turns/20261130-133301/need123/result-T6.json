@@ -1,0 +1,50 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T6",
+  "artifacts": ["product/work/turns/20261130-133301/need123/result-T6.json"],
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (el comentario de fileTokens sigue con 3 líneas; el máximo es 2). F1 de result-T3 quedó corregido a medias: se quitó la línea duplicada, pero no se condensó a 2 líneas. Aparte y fuera del alcance de los artefactos: go test ./... falla en cmd/aquas TestRunExitCodes/compile_check porque .claude/agents/human-gate.md y .claude/skills/human-gate/SKILL.md están desactualizados frente a .aquas-governance."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/closing/transcript.go",
+      "line": 70,
+      "rule": "go-engineering · Documentación: toda función tiene encima un comentario de máximo 2 líneas que dice qué hace",
+      "observed": "El comentario de fileTokens ocupa 3 líneas (70-72): «parte un comando en trozos ... sin espacios» / «dentro, o que empiezan por /, ~/, ./, ../ o unidad. ...» / «Dentro de comillas dobles, \\\" es comilla literal y \\ un par.». T5 afirmó que quedó en 2 líneas.",
+      "fix": "Condensar a 2 líneas como máximo; la línea 72 puede borrarse porque el mismo detalle ya está comentado dentro del case de la barra invertida (línea 92)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 416,
+      "rule": "Olor Duplicated Code",
+      "observed": "bash := func(s string) Call { return Call{Tool: \"Bash\", Command: s} } sigue definido igual en TestD6RawJSONAccessVsMention y TestD6SecretAccessVsMention (persiste F2 de result-T3).",
+      "fix": "Extraer un ayudante de paquete en el archivo de prueba (por ejemplo bashCall(s string) Call) y usarlo en las tres pruebas D6."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/transcript.go",
+      "line": 51,
+      "rule": "Olor Duplicated Code",
+      "observed": "touchesRaw y touchesSecret repiten el mismo bucle «for _, p := range callPaths(c) { if <predicado>(p) { return true } }; return false».",
+      "fix": "Opcional: una sola función anyPath(c Call, match func(string) bool) bool llamada por ambas, o aceptar la repetición por ser de 2 casos cortos."
+    }
+  ],
+  "evidence": [
+    {"criterion_id": "AC6", "command": "grep -n \"fileTokens parte\" -A3 tools/internal/closing/transcript.go", "output": "70:// fileTokens parte un comando en trozos y deja los que parecen una ruta: sin espacios\n71-// dentro, o que empiezan por /, ~/, ./, ../ o unidad. Un texto entre comillas con espacios no es ruta.\n72-// Dentro de comillas dobles, \\\" es comilla literal y \\ un par.\n73-func fileTokens(cmd string) []string {"},
+    {"criterion_id": "AC6", "command": "cd tools; gofmt -l ./internal/closing/", "output": "internal/closing/closing_test.go\ninternal/closing/transcript.go. Causa: copia de trabajo con finales CRLF (git ls-files --eol: i/lf w/crlf; core.autocrlf=true). Con los CR quitados (tr -d '\r' a product/.tmp/) gofmt -l no lista nada: el contenido que se commitea está formateado. gofmt -l . en el módulo lista además 11 archivos fuera del alcance por la misma causa."},
+    {"criterion_id": "AC6", "command": "cd tools; go vet ./...", "output": "sin salida (rc=0)"},
+    {"criterion_id": "AC6", "command": "cd tools; go test -count=1 ./...", "output": "ok adapter, backlog, canon, closing (2.607s), contract, docs, session. FAIL cmd/aquas: TestRunExitCodes/compile_check got 1, want 0; stdout: desactualizado .claude/agents/human-gate.md y .claude/skills/human-gate/SKILL.md; stderr: el arnés está desactualizado: ejecuta aquas compile sin -check. Fuera del alcance de los artefactos de T5 (cambios sin compilar en .aquas-governance/human-gate)."},
+    {"criterion_id": "AC6", "command": "cd tools; go build -o ../product/.tmp/revbinT6/ ./cmd/...", "output": "sin errores (rc=0)"}
+  ]
+}

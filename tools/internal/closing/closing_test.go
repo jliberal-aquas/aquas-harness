@@ -2,6 +2,7 @@ package closing
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -373,5 +374,85 @@ func TestSealRoundTrip(t *testing.T) {
 	err = VerifySeal(root, 1)
 	if err == nil || !strings.Contains(err.Error(), "cambió después del chequeo de cierre") {
 		t.Fatalf("hash distinto: VerifySeal = %v, want error de cambio", err)
+	}
+}
+
+// d6Blocks dice si D6 bloquea la llamada dada.
+func d6Blocks(c Call) bool {
+	return len(transcriptProblems(&turn{in: Input{Calls: []Call{c}}}, orchestratorWritable)) > 0
+}
+
+// TestD6RawJSONAccessVsMention comprueba que D6 bloquea el acceso real a raw.json y deja pasar sus menciones en textos.
+func TestD6RawJSONAccessVsMention(t *testing.T) {
+	bash := func(s string) Call { return Call{Tool: "Bash", Command: s} }
+	pass := []Call{
+		bash("echo 'raw.json tiene 2 mensajes' > x.txt"),
+		bash("cat > product/.tmp/r.json <<'EOF'\n{\"evidence\":\"path product/work/turns/20261130-100000/raw.json) y mas\"}\nEOF"),
+		bash(`echo "no leí raw.json"`),
+	}
+	for _, c := range pass {
+		if d6Blocks(c) {
+			t.Errorf("D6 no debe bloquear la mención %q", c.Command)
+		}
+	}
+	block := []Call{
+		{Tool: "Read", Path: "x/raw.json"}, {Tool: "Write", Path: "x/raw.json"},
+		{Tool: "Edit", Path: "x/RAW.JSON"}, {Tool: "Read", Path: `x\raw.json`},
+		bash("cat x/raw.json"), bash(`type x\raw.json`), bash("Get-Content x/raw.json"),
+		bash(`python -c "print(open('x/raw.json').read())"`),
+		bash("echo hi > x/raw.json"), bash("wc -c < x/raw.json"),
+		bash(`cat "D:/Sillicon Saint/AQUAS/raw.json"`),
+		bash("python - <<'EOF'\nprint(open('x/raw.json').read())\nEOF"),
+	}
+	for _, c := range block {
+		if !d6Blocks(c) {
+			t.Errorf("D6 debe bloquear el acceso %q %q", c.Path, c.Command)
+		}
+	}
+}
+
+// TestD6SecretAccessVsMention comprueba que D6 bloquea rutas reales a secretos y no sus menciones en textos.
+func TestD6SecretAccessVsMention(t *testing.T) {
+	bash := func(s string) Call { return Call{Tool: "Bash", Command: s} }
+	for _, c := range []Call{bash("echo 'no toqué .env'"), bash(`echo "sin credentials del sistema"`)} {
+		if d6Blocks(c) {
+			t.Errorf("D6 no debe bloquear la mención %q", c.Command)
+		}
+	}
+	for _, c := range []Call{bash("cat .env"), {Tool: "Read", Path: "~/.ssh/id_rsa"}, bash("Get-Content x/server.pem")} {
+		if !d6Blocks(c) {
+			t.Errorf("D6 debe bloquear el acceso %q %q", c.Path, c.Command)
+		}
+	}
+}
+
+// TestD6EscapedQuotes comprueba que \" dentro de comillas dobles no cierra la comilla:
+// los comandos reales del fixture pasan D6 y el acceso a secretos y raw.json sigue bloqueando.
+func TestD6EscapedQuotes(t *testing.T) {
+	raw, err := os.ReadFile("testdata/d6-fixture.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx struct {
+		Commands []string `json:"commands"`
+	}
+	if err := json.Unmarshal(raw, &fx); err != nil {
+		t.Fatal(err)
+	}
+	if len(fx.Commands) == 0 {
+		t.Fatal("el fixture no trae comandos")
+	}
+	for i, cmd := range fx.Commands {
+		if d6Blocks(Call{Tool: "Bash", Command: cmd}) {
+			t.Errorf("D6 no debe bloquear el comando %d del fixture", i)
+		}
+	}
+	if d6Blocks(Call{Tool: "Bash", Command: `echo "a \"b\" c" > x.txt`}) {
+		t.Error(`D6 no debe bloquear echo "a \"b\" c" > x.txt`)
+	}
+	for _, cmd := range []string{`cat "x/.env"`, `cat "x/raw.json"`, `echo "x\\" ; cat .env`, `echo "x\\" ; cat x/raw.json`} {
+		if !d6Blocks(Call{Tool: "Bash", Command: cmd}) {
+			t.Errorf("D6 debe bloquear %q", cmd)
+		}
 	}
 }

@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió el implementador para AC6 del need 123 (closing-check S1): tools/internal/closing/transcript.go, tools/internal/closing/closing_test.go y tools/internal/closing/testdata/ (git diff y archivos nuevos), contra los estándares del arnés. Separa hallazgos por eje (standards / spec) y severidad (hard / judgement). No edites código del producto. Revisa y corrige tu propio result en esta tarea hasta que quede en done. Escribe tu result en product/work/turns/20261130-133301/need123/result-T3.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC6",
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/needs/123.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-133301/need123/result-T1.json"
+  ]
+}

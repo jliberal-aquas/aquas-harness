@@ -1,0 +1,26 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "id": "T5",
+  "role": "implementer",
+  "goal": "Corregir los hallazgos de la revisión de T1 (need 123, closing-check S1, AC6), en la misma tarea hasta done. (1) Hallazgo hard F1 del reviewer en product/work/turns/20261130-133301/need123/result-T3.json: en tools/internal/closing/transcript.go el comentario de fileTokens repite la línea sobre \\\" y supera 2 líneas; déjalo en 2 líneas como máximo, sin duplicados. (2) Hallazgo F1 del qa en product/work/turns/20261130-133301/need123/result-T2.json: este cambio introdujo un falso negativo, porque dentro de comillas dobles \\\\\" (barra doble antes de la comilla) se toma como comilla escapada y por eso echo \"x\\\\\" ; cat .env y echo \"x\\\\\" ; cat x/raw.json pasan D6, cuando en bash la comilla sí cierra (con el transcript.go anterior bloqueaban). Dentro de comillas dobles consume \\ como un par para que solo \\\" sin barra previa sea comilla literal; agrega esos dos casos a TestD6EscapedQuotes como bloqueantes y comprueba su rojo antes del arreglo. No rompas AC1-AC6. Corre go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (solo hallazgos «sin commit»). Fuera de alcance: adaptador, .claude/, commits. Escribe tu result en product/work/turns/20261130-133301/need123/result-T5.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC6",
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "inputs": [
+    "product/work/needs/123.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-133301/need123/result-T1.json",
+    "product/work/turns/20261130-133301/need123/result-T2.json",
+    "product/work/turns/20261130-133301/need123/result-T3.json"
+  ]
+}

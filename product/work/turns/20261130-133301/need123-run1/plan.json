@@ -1,0 +1,92 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-133301/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Corregir closing-check S1 (bug, need 123): D6 bloquea solo la lectura o escritura real de raw.json y de archivos de secretos, y deja pasar sus menciones dentro de textos. Escribe primero TestD6RawJSONAccessVsMention y TestD6SecretAccessVsMention en tools/internal/closing/closing_test.go y comprueba el rojo (la prueba de secretos debe mostrar el falso positivo actual: echo 'no toqué .env' y echo \"sin credentials del sistema\" bloquean hoy); luego cambia tools/internal/closing/transcript.go (fileTokens y la regla de raw.json para Path y Bash; secretRef aplicado a cada ruta de fileTokens y al Path, no al comando entero) hasta verde, y actualiza la línea de D6 en docs/closing-check/README.md (acceso frente a mención, y los falsos negativos y positivos declarados en el design de feature.json). Sin parser de shell externo, sin tocar el adaptador, sin editar .claude/ a mano, sin commits. Corre go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (solo puede quedar con hallazgos «sin commit»). Revisa y corrige tú mismo en esta tarea hasta que tu result quede en done. Escribe tu result en product/work/turns/20261130-133301/need123/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "product/work/needs/123.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "tools/internal/closing/transcript.go",
+        "tools/internal/closing/closing_test.go",
+        "docs/closing-check/README.md"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-133301/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Probar el arreglo de closing-check S1 (need 123) contra AC1-AC5. Reejecuta go vet ./tools/..., go test ./tools/... (en particular TestD6RawJSONAccessVsMention, TestD6SecretAccessVsMention y TestOrchestratorCodeChecks), go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. Confirma que el rojo fue real: con git stash o una copia temporal en product/.tmp/ del transcript.go original (git show HEAD:tools/internal/closing/transcript.go), las pruebas nuevas deben fallar; restaura después el estado. Prueba además casos adversariales de mención frente a acceso. Revisa y corrige tu propio result en esta tarea hasta que quede en done si la evidencia lo sostiene; no edites código del producto. Escribe tu result en product/work/turns/20261130-133301/need123/result-T2.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/123.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-133301/need123/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-133301/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementador para closing-check S1 (need 123): tools/internal/closing/transcript.go y tools/internal/closing/closing_test.go (git diff), contra los estándares del arnés. Separa hallazgos por eje (standards / spec) y severidad (hard / judgement). Revisa y corrige tu propio result en esta tarea hasta que quede en done, o failed con hallazgos hard si los hay; no edites código del producto. Escribe tu result en product/work/turns/20261130-133301/need123/result-T3.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/123.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-133301/need123/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-133301/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar el need 123 (closing-check S1): comprobar que cada criterio AC1-AC5 tiene evidencia real en los result de los trabajadores y que no se tocó nada fuera de scope_in (revisa git status/git diff frente a scope_in y scope_out del need; hay otros cambios previos en el árbol ajenos a este need: human-gate, backlog, docs/request-cycle, docs/deterministic-gate, tools/cmd/aquas, tools/internal/backlog; solo cuentan los de tools/internal/closing y docs/closing-check). Da un veredicto de alcance explícito. Revisa y corrige tu propio result en esta tarea hasta que quede en done o failed. Escribe tu result en product/work/turns/20261130-133301/need123/result-T4.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/needs/123.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-133301/need123/result-T1.json",
+        "product/work/turns/20261130-133301/need123/result-T2.json",
+        "product/work/turns/20261130-133301/need123/result-T3.json"
+      ]
+    }
+  ]
+}
