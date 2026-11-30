@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Cumplir el need 125 (bug de closing-check S1): en tools/internal/closing/closing.go, con Retry, un problema no Fixable (D6) se descarta solo si result.json de la carpeta del need está en status failed. Agregar las pruebas de scope_in (closing_test.go y main_test.go), comprobar primero el rojo y luego el verde, y actualizar la frase de stop_hook_active en docs/closing-check/README.md con la skill capability-docs. Respetar scope_out. Revisa y corrige en la misma tarea para que tu último result quede en done. Escribe tu result en product/work/turns/20261130-141011/need125/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/needs/125.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json"
+  ]
+}

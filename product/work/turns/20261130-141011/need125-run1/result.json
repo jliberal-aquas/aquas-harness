@@ -1,0 +1,38 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "docs/closing-check/README.md",
+    "product/work/turns/20261130-141011/need125/plan.json",
+    "product/work/turns/20261130-141011/need125/result-T1.json",
+    "product/work/turns/20261130-141011/need125/result-T2.json",
+    "product/work/turns/20261130-141011/need125/result-T3.json",
+    "product/work/turns/20261130-141011/need125/result-T4.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test ./tools/internal/closing -run TestRetryBlocksOnlyFixable (T2 y T4)", "output": "PASS; caso 'retry done' con git push devuelve D6. Con closing.go de HEAD el caso falla (rojo real, T2)."},
+    {"criterion_id": "AC2", "command": "go test ./tools/internal/closing -run TestVerdictDirOnlyWhenClean; go test ./tools/cmd/aquas -run TestHookRetryD6NeedsFailed (T2 y T4)", "output": "PASS; con Retry y failed: sin problemas, Verdict.Dir vacío; aquas hook sale 0, sin decision y sin closing-check.json. Con HEAD el test del hook falla (rojo real, T2)."},
+    {"criterion_id": "AC3", "command": "go test ./tools/internal/closing -run TestRetryBlocksOnlyFixable (tabla de 6 casos)", "output": "PASS; sin Retry D6 bloquea con done y failed; con Retry, P8 faltante bloquea con done y failed."},
+    {"criterion_id": "AC4", "command": "go vet ./tools/...; go test -count=1 ./tools/...; aquas compile -check; aquas docs check", "output": "vet exit 0; test 8 paquetes ok; compile -check exit 0 sin cambios; README línea 114 dice que D6 bloquea hasta failed y que con D6 no hay sello. docs check exit 1 con 27 hallazgos, todos 'desactualizada (sin commit)'; ninguno de contenido. Se resuelven al hacer commit, que es scope_out (veredicto del auditor T4)."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": "docs/closing-check/README.md", "rule": "AC4: aquas docs check pasa", "observed": "docs check sale 1 solo por fuentes sin commit (1 hallazgo de este need, 26 ajenos).", "fix": "Tras el commit del humano, sellar verified en el README y reejecutar aquas docs check."},
+    {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 282, "rule": "nombres de prueba describen la conducta", "observed": "TestRetryBlocksOnlyFixable describe la conducta anterior; la tabla decide lo esperado por nombre de caso (línea 312).", "fix": "Renombrar y añadir un campo wantClean a la tabla."},
+    {"id": "F3", "axis": "spec", "severity": "judgement", "file": "tools/bin/aquas.exe", "rule": "temporales en product/.tmp/", "observed": "El reviewer (T3) reescribió tools/bin/aquas.exe, sin seguimiento de git.", "fix": "No incluirlo en el commit."},
+    {"id": "F4", "axis": "spec", "severity": "judgement", "file": ".aquas-governance/agents/human-gate.md", "rule": "no tocar lo que no es del need", "observed": "El implementer (T1) corrió git stash/pop; cambió finales de línea de human-gate y lo recompiló con aquas compile. compile -check queda sin diferencias.", "fix": "Revisar el diff de human-gate antes del commit."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "AC1-AC3 con pruebas reejecutadas por QA y auditor. AC4: vet, test y compile -check pasan; docs check sale 1 solo por 'sin commit', declarado en F1 y en la evidencia, no ocultado."},
+    {"id": "P2", "holds": true, "answer": "QA revirtió solo closing.go a HEAD: fallaron TestRetryBlocksOnlyFixable y TestHookRetryD6NeedsFailed por el criterio, no por compilación; restauró y git diff --stat quedó igual."},
+    {"id": "P3", "holds": true, "answer": "Reviewer y auditor no dieron hallazgos hard; sus judgement se listan separados (F2 de reviewer, F1/F3 de auditor, F4 propio)."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado; la condición post-commit de docs check queda como NO comprobada en F1."},
+    {"id": "P5", "holds": true, "answer": "No hubo afirmaciones externas; todo sale del repositorio."},
+    {"id": "P6", "holds": true, "answer": "Leí result-T4: veredicto de alcance LIMPIO, cambios solo en los 4 archivos de scope_in, sin commits."},
+    {"id": "P7", "holds": true, "answer": "No aplica: el status es done, no failed."},
+    {"id": "P8", "holds": true, "answer": "No hay preguntas blocked."}
+  ]
+}

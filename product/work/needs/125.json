@@ -1,0 +1,52 @@
+{
+  "goal": "Corregir closing-check S1: en el reintento del chequeo de cierre (stop_hook_active true), D6 sigue bloqueando mientras result.json no esté en failed; con failed deja de bloquear y no se escribe el sello. Además, D6 cuenta git push y git tag solo fuera de comillas, para que mencionarlos en un texto no bloquee.",
+  "scope_in": [
+    "tools/internal/closing/closing.go: en Check, con Retry, un problema no Fixable (D6) se descarta solo si result.json de la carpeta del need está en status failed",
+    "tools/internal/closing/closing_test.go: TestRetryBlocksOnlyFixable con result.json en done (D6 sigue) y en failed (pasa); TestVerdictDirOnlyWhenClean con D6, Retry y failed (sin problemas, Dir vacío)",
+    "tools/cmd/aquas/main_test.go: caso de TestHookCommand con stop_hook_active true, git push en el transcript y result.json en failed",
+    "docs/closing-check/README.md: la frase de stop_hook_active, con la skill capability-docs",
+    "tools/internal/closing/transcript.go: gitPublish se aplica solo al texto del comando fuera de comillas (simples o dobles, con la misma regla de comillas escapadas que fileTokens), no al comando entero",
+    "tools/internal/closing/closing_test.go: prueba con los comandos de product/work/turns/20261130-141011/d6-gitpush-fixture.json (deben pasar) y con git push y git tag reales (deben bloquear)"
+  ],
+  "scope_out": [
+    "El adaptador, Input, Problem, el sello (io.go) y aquas backlog done",
+    "Exigir un texto concreto en failure.observed",
+    "La feature closing-check-roles",
+    "Editar .claude/ a mano",
+    "Commits",
+    "Las reglas de raw.json, secretos y escritura de D6"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Debe bloquear: con Retry true, un transcript con git push y result.json en done (válido y con self_check completo), Check devuelve el problema D6 que ordena devolver status failed y nombrarlo en failure.observed."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Debe pasar: con Retry true, el mismo transcript y result.json en failed (válido, con failure.observed y self_check completo), Check no devuelve problemas y Verdict.Dir queda vacío; aquas hook sale con 0, no escribe decision y no crea closing-check.json en la carpeta del need."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Sin Retry, D6 bloquea con result.json en done y en failed; con Retry, un problema corregible (por ejemplo, falta P8 en self_check) sigue bloqueando con done y con failed."
+    },
+    {
+      "id": "AC4",
+      "criterion": "docs/closing-check/README.md dice que, con stop_hook_active true, D6 sigue bloqueando hasta que result.json esté en failed y que con D6 no hay sello; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."
+    },
+    {
+      "id": "AC5",
+      "criterion": "Debe pasar: los dos comandos de product/work/turns/20261130-141011/d6-gitpush-fixture.json (git push solo dentro de comillas de un heredoc) no dan problema D6."
+    },
+    {
+      "id": "AC6",
+      "criterion": "Debe bloquear: git push, git tag v1, cd x && git push origin main y un comando con git push fuera de comillas y otro texto entre comillas siguen dando el problema D6 de git push o git tag."
+    },
+    {
+      "id": "AC7",
+      "criterion": "docs/closing-check/README.md dice que D6 cuenta git push y git tag solo fuera de comillas."
+    }
+  ],
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S1"
+}

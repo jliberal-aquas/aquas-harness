@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/transcript.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/internal/closing/testdata/d6-gitpush-fixture.json",
+    "tools/cmd/aquas/main_test.go",
+    "docs/closing-check/README.md",
+    "product/work/turns/20261130-141011/need125/plan.json",
+    "product/work/turns/20261130-141011/need125/result-T1.json",
+    "product/work/turns/20261130-141011/need125/result-T2.json",
+    "product/work/turns/20261130-141011/need125/result-T3.json",
+    "product/work/turns/20261130-141011/need125/result-T4.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test -count=1 ./tools/internal/closing -run TestRetryBlocksOnlyFixable (T1, T2 y T4)", "output": "PASS; con Retry, transcript con git push y result.json en done, Check devuelve D6. Codigo de la corrida need125-run1 reusado y verificado, no rehecho."},
+    {"criterion_id": "AC2", "command": "go test -count=1 ./tools/internal/closing -run TestVerdictDirOnlyWhenClean; go test -count=1 ./tools/cmd/aquas -run 'TestHookCommand|TestHookRetryD6NeedsFailed' (T2 y T4)", "output": "PASS; con Retry y failed: sin problemas y Verdict.Dir vacio; aquas hook sale 0, sin decision y sin closing-check.json."},
+    {"criterion_id": "AC3", "command": "go test -count=1 ./tools/internal/closing -run TestRetryBlocksOnlyFixable (tabla de 6 casos, T2 y T4)", "output": "PASS; sin Retry D6 bloquea con done y failed; con Retry, P8 faltante bloquea con done y failed."},
+    {"criterion_id": "AC4", "command": "go vet ./tools/...; go test -count=1 ./tools/...; aquas compile -check; aquas docs check (T2 y T4)", "output": "vet exit 0; test 8 paquetes ok; compile -check exit 0 sin cambios; README linea 114 dice que con stop_hook_active true D6 bloquea hasta failed y que con D6 no hay sello. docs check exit 1 con 28 hallazgos, los 28 'desactualizada (sin commit)', 0 de contenido (filtrado por el orquestador: 0 lineas sin 'sin commit' salvo el resumen). Solo se resuelven con commit, que es scope_out; auditor T4 lo acepta como salvedad declarada (F1)."},
+    {"criterion_id": "AC5", "command": "go test -count=1 ./tools/internal/closing -run TestD6GitPublishOutsideQuotes (T1, T2 y T4)", "output": "PASS; los dos comandos must_pass del fixture no dan D6. Rojo real (T2): con transcript.go de HEAD la prueba compila y falla con 'D6 no debe bloquear el comando 0 del fixture' y 'comando 1'; restaurado, git diff --stat igual."},
+    {"criterion_id": "AC6", "command": "go test -count=1 ./tools/internal/closing -run TestD6GitPublishOutsideQuotes (T1, T2 y T4)", "output": "PASS; push y tag reales, el encadenado con cd y el mixto con texto entre comillas siguen dando D6. Ya bloqueaban con HEAD, por eso no tienen rojo propio (es una regresion protegida)."},
+    {"criterion_id": "AC7", "command": "lectura de docs/closing-check/README.md linea 112 (T1, T2 y T4)", "output": "La linea 112 dice que D6 cuenta push y tag de git solo fuera de comillas."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": "docs/closing-check/README.md", "rule": "AC4: aquas docs check pasa", "observed": "docs check sale 1 solo por fuentes sin commit (28 hallazgos de vigencia, 2 de este need). QA T2 devolvio failed solo por esto; el auditor T4 lo acepta como salvedad.", "fix": "Tras el commit del humano, sellar verified en el README y reejecutar aquas docs check."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "tools/internal/closing/testdata/d6-gitpush-fixture.json", "rule": "scope_in literal", "observed": "Copia del fixture del turno para la prueba; el auditor la juzga dentro de alcance. Los dos comandos must_pass son identicos (reviewer F2).", "fix": "Conservar una sola copia del fixture."},
+    {"id": "F3", "axis": "spec", "severity": "judgement", "file": "tools/internal/closing/transcript.go", "rule": "falsos negativos de D6 documentados", "observed": "Con la regla pedida, un push real dentro de comillas (bash -c con el comando entre comillas) ya no bloquea, y el README no lo lista (auditor F5, leido, no ejecutado).", "fix": "Fuera de pedido: decidir si se nombra en la lista de falsos negativos del README."},
+    {"id": "F4", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/transcript.go", "line": 117, "rule": "Duplicated Code", "observed": "unquoted repite el recorrido de comillas de fileTokens; ningun caso cubre la comilla escapada en unquoted (reviewer F1 y F4).", "fix": "Un recorrido comun para las dos funciones y un caso con comilla escapada."},
+    {"id": "F5", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 312, "rule": "nombres de prueba describen la conducta", "observed": "TestRetryBlocksOnlyFixable decide lo esperado por nombre de caso (reviewer F3).", "fix": "Campo wantClean y otro nombre."},
+    {"id": "F6", "axis": "spec", "severity": "judgement", "file": "product/.tmp/", "rule": "temporales", "observed": "Quedan product/.tmp/transcript.go.bak (T2), product/.tmp/t3bin/ y product/.tmp/t3fmt/ (T3).", "fix": "Borrarlos; no van al commit."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "AC1 a AC3, AC5 y AC6 con pruebas reejecutadas por QA y auditor; AC7 por lectura del README. AC4: vet, test y compile -check pasan; docs check sale 1 solo por 'sin commit', declarado en F1 y en la evidencia, no ocultado."},
+    {"id": "P2", "holds": true, "answer": "T2 restauro solo transcript.go de HEAD: TestD6GitPublishOutsideQuotes compilo y fallo por los comandos del fixture; restaurado, git diff --stat igual. AC6 no tiene rojo porque ya bloqueaba: se declara."},
+    {"id": "P3", "holds": true, "answer": "Reviewer T3 y auditor T4 no dieron hallazgos hard; sus judgement se listan aparte por eje (standards del reviewer, spec del auditor)."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado; la condicion post-commit de docs check y el falso negativo F3 quedan como no comprobados."},
+    {"id": "P5", "holds": true, "answer": "No hubo afirmaciones externas; todo sale del repositorio."},
+    {"id": "P6", "holds": true, "answer": "Lei result-T4: veredicto de alcance limpio, HEAD sin commits nuevos, la copia del fixture dentro de alcance."},
+    {"id": "P7", "holds": true, "answer": "No aplica: el status es done."},
+    {"id": "P8", "holds": true, "answer": "No hay preguntas blocked."}
+  ]
+}

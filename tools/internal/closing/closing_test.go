@@ -277,29 +277,40 @@ func TestSelfCheckMustMatchChecklist(t *testing.T) {
 	}
 }
 
-// TestRetryBlocksOnlyFixable comprueba la guarda de stop_hook_active: con
-// Retry solo bloquea lo corregible; sin Retry bloquea todo.
+// TestRetryBlocksOnlyFixable comprueba la guarda de stop_hook_active: sin Retry bloquea todo;
+// con Retry, D6 sigue bloqueando salvo que result.json esté en failed, y lo corregible siempre bloquea.
 func TestRetryBlocksOnlyFixable(t *testing.T) {
-	root := turnRoot(t, map[string]string{"result.json": orchResult("done", selfCheck(allIDs[:7], true, "ok"))})
 	calls := []Call{{Tool: "Bash", Command: "git push"}}
-
-	first := check(t, root, Input{Message: resultMsg, Calls: calls})
-	if !strings.Contains(texts(first), "D6") || !strings.Contains(texts(first), "P8") {
-		t.Fatalf("sin Retry deben bloquear D6 y P8:\n%s", texts(first))
+	cases := []struct {
+		name   string
+		status string
+		self   string
+		retry  bool
+		wantD6 bool
+		wantP8 bool
+	}{
+		{"no retry done", "done", selfCheck(allIDs, true, "ok"), false, true, false},
+		{"no retry failed", "failed", selfCheck(allIDs, true, "ok"), false, true, false},
+		{"retry done", "done", selfCheck(allIDs, true, "ok"), true, true, false},
+		{"retry failed", "failed", selfCheck(allIDs, true, "ok"), true, false, false},
+		{"retry done fixable", "done", selfCheck(allIDs[:7], true, "ok"), true, true, true},
+		{"retry failed fixable", "failed", selfCheck(allIDs[:7], true, "ok"), true, false, true},
 	}
-	if !strings.Contains(texts(first), "failed") {
-		t.Errorf("D6 debe ordenar devolver failed:\n%s", texts(first))
-	}
-	retry := check(t, root, Input{Message: resultMsg, Calls: calls, Retry: true})
-	if strings.Contains(texts(retry), "D6") {
-		t.Errorf("con Retry D6 no debe volver a bloquear:\n%s", texts(retry))
-	}
-	if !strings.Contains(texts(retry), "P8") {
-		t.Errorf("con Retry lo corregible sigue bloqueando:\n%s", texts(retry))
-	}
-	for _, p := range retry.Problems {
-		if !p.Fixable {
-			t.Errorf("con Retry solo quedan problemas corregibles: %+v", p)
+	for _, c := range cases {
+		root := turnRoot(t, map[string]string{"result.json": orchResult(c.status, c.self)})
+		v := check(t, root, Input{Message: resultMsg, Calls: calls, Retry: c.retry})
+		got := texts(v)
+		if has := strings.Contains(got, "D6"); has != c.wantD6 {
+			t.Errorf("%s: D6 presente = %v, want %v:\n%s", c.name, has, c.wantD6, got)
+		}
+		if c.wantD6 && !strings.Contains(got, "failure.observed") {
+			t.Errorf("%s: D6 debe ordenar nombrarlo en failure.observed:\n%s", c.name, got)
+		}
+		if has := strings.Contains(got, "P8"); has != c.wantP8 {
+			t.Errorf("%s: P8 presente = %v, want %v:\n%s", c.name, has, c.wantP8, got)
+		}
+		if c.name == "retry failed" && (len(v.Problems) != 0 || v.Dir != "") {
+			t.Errorf("%s: sin problemas y Dir vacío, got %+v Dir %q", c.name, v.Problems, v.Dir)
 		}
 	}
 }
@@ -342,8 +353,9 @@ func TestVerdictDirOnlyWhenClean(t *testing.T) {
 			t.Errorf("%s: Dir = %q, want %q (problemas: %s)", c.name, v.Dir, c.want, texts(v))
 		}
 	}
-	if v := check(t, root, cases[2].in); len(v.Problems) != 0 {
-		t.Errorf("con Retry el D6 no debe bloquear:\n%s", texts(v))
+	failedRoot := turnRoot(t, map[string]string{"result.json": orchResult("failed", selfCheck(allIDs, true, "ok"))})
+	if v := check(t, failedRoot, Input{Message: resultMsg, Calls: push, Retry: true}); len(v.Problems) != 0 || v.Dir != "" {
+		t.Errorf("D6, Retry y failed: sin problemas y Dir vacío, got %+v Dir %q", v.Problems, v.Dir)
 	}
 }
 
@@ -451,6 +463,37 @@ func TestD6EscapedQuotes(t *testing.T) {
 		t.Error(`D6 no debe bloquear echo "a \"b\" c" > x.txt`)
 	}
 	for _, cmd := range []string{`cat "x/.env"`, `cat "x/raw.json"`, `echo "x\\" ; cat .env`, `echo "x\\" ; cat x/raw.json`} {
+		if !d6Blocks(Call{Tool: "Bash", Command: cmd}) {
+			t.Errorf("D6 debe bloquear %q", cmd)
+		}
+	}
+}
+
+// TestD6GitPublishOutsideQuotes comprueba que git push y git tag cuentan solo fuera de comillas:
+// los comandos del fixture (los mencionan dentro de un texto) pasan y los reales bloquean.
+func TestD6GitPublishOutsideQuotes(t *testing.T) {
+	raw, err := os.ReadFile("testdata/d6-gitpush-fixture.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fx struct {
+		MustPass []string `json:"must_pass"`
+	}
+	if err := json.Unmarshal(raw, &fx); err != nil {
+		t.Fatal(err)
+	}
+	if len(fx.MustPass) != 2 {
+		t.Fatalf("el fixture trae %d comandos, want 2", len(fx.MustPass))
+	}
+	for i, cmd := range fx.MustPass {
+		if d6Blocks(Call{Tool: "Bash", Command: cmd}) {
+			t.Errorf("D6 no debe bloquear el comando %d del fixture", i)
+		}
+	}
+	for _, cmd := range []string{
+		"git push", "git tag v1", "cd x && git push origin main",
+		`echo "git tag v1" ; git push origin main`, `echo 'a' && git tag v2 "nota"`,
+	} {
 		if !d6Blocks(Call{Tool: "Bash", Command: cmd}) {
 			t.Errorf("D6 debe bloquear %q", cmd)
 		}

@@ -1,0 +1,79 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-141011/need125/result-T<1|2|3>.json",
+      "output": "válido .../result-T1.json (result) exit=0; válido .../result-T2.json (result) exit=0; válido .../result-T3.json (result) exit=0. Los tres result de entrada son válidos y están en done; T3 solo trae hallazgos judgement del eje standards."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test -count=1 -v ./internal/closing ./cmd/aquas -run 'TestRetryBlocksOnlyFixable|TestVerdictDirOnlyWhenClean|TestHookRetryD6NeedsFailed|TestHookCommand' (reejecutado por el auditor)",
+      "output": "--- PASS: TestRetryBlocksOnlyFixable (0.39s); --- PASS: TestVerdictDirOnlyWhenClean (0.18s); ok aquas-tools/tools/internal/closing 0.867s; --- PASS: TestHookCommand (0.13s); --- PASS: TestHookRetryD6NeedsFailed (0.24s); ok aquas-tools/tools/cmd/aquas 0.651s. Caso «retry done» de la tabla (Retry true, git push, result.json done con self_check completo): exige D6 presente y el texto failure.observed. El texto de D6 sale de transcript.go:37-38, sin cambios: «Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed.». TestHookRetryD6NeedsFailed exige con done exit 0 y stdout con \"decision\":\"block\" y D6. El rojo previo lo reprodujo T2 con closing.go de HEAD («retry done: D6 presente = false, want true»); el auditor no lo repitió."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "git diff HEAD -- tools/internal/closing/closing.go tools/internal/closing/closing_test.go tools/cmd/aquas/main_test.go; mismas pruebas de arriba",
+      "output": "closing.go: failed := t.dir != \"\" && resultFailed(t.read(t.dir+\"/result.json\")); el problema se añade si p.Fixable || !in.Retry || !failed. Dir solo se asigna si len(problems)==0, antes del filtro, así que con D6 queda vacío. Caso «retry failed» y el caso final de TestVerdictDirOnlyWhenClean exigen len(v.Problems)==0 y v.Dir==\"\": PASS. TestHookRetryD6NeedsFailed con result.json failed (failure.observed «D6: git push», P1..P8) exige exit 0, stdout vacío y que no exista closing-check.json: PASS."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "git diff HEAD -- tools/internal/closing/closing_test.go; cd tools; go test -count=1 ./internal/closing",
+      "output": "Tabla de TestRetryBlocksOnlyFixable: «no retry done» y «no retry failed» exigen D6 (sin Retry bloquea con done y con failed); «retry done fixable» y «retry failed fixable» (self_check sin P8) exigen P8 con done y con failed. ok aquas-tools/tools/internal/closing 2.894s."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD -- docs/closing-check/README.md",
+      "output": "Línea 114, antes: «Con `stop_hook_active` en `true`, D6 no vuelve a bloquear; lo que el agente puede corregir sigue bloqueando.» Ahora: «Con `stop_hook_active` en `true`, D6 sigue bloqueando hasta que `result.json` esté en `status` `failed`; con D6 no se escribe el sello. Lo que el agente puede corregir sigue bloqueando siempre.» Cabecera: verified e362015 -> da2202b (HEAD)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...; go test -count=1 ./...; cd ..; go run ./tools/cmd/aquas compile -check",
+      "output": "vet exit=0 sin salida. test exit=0: ok cmd/aquas 3.656s, adapter 0.378s, backlog 2.046s, canon 2.644s, closing 2.894s, contract 0.620s, docs 1.309s, session 0.406s. compile -check exit=0: 40 líneas, 0 distintas de «sin cambios»."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "exit status 1. «50 páginas revisadas, 27 hallazgos». Los 27 son «desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)»; 0 de otro tipo y 0 por commits posteriores a verified. Por fuente: 11 M tools/cmd/aquas/main.go, 5 M .aquas-governance/skills/human-gate/SKILL.md, 4 M .aquas-governance/agents/human-gate.md, 4 M tools/internal/backlog/io.go, 2 ?? tools/internal/backlog/turn.go, 1 M tools/internal/closing/closing.go. Solo 1 de 27 nace de este need: docs/closing-check/README.md por closing.go. VEREDICTO AC4: en su lectura literal docs check NO pasa (exit 1). Esa lectura no se puede cumplir dentro del need: gitChanges en tools/internal/docs/io.go marca como desactualizada toda página cuya fuente aparezca en git status --porcelain; closing.go es fuente declarada de ese README, editarlo es scope_in y Commits es scope_out. El auditor da AC4 por cumplido en todo lo que el need puede cumplir sin commit (texto del README, vet, test, compile -check, y docs check sin ningún hallazgo que no sea vigencia por fuentes sin commit), con una condición abierta que NO está comprobada: tras el commit del humano hay que sellar verified en el README y reejecutar docs check. Ver F1."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git rev-parse --short HEAD; git diff HEAD -- tools/internal/closing/transcript.go tools/internal/closing/io.go tools/internal/closing/orchestrator.go tools/internal/adapter | wc -l; git diff HEAD -- tools/cmd/aquas/main.go | grep -E '^[+-]' | grep -ci 'hook|closing|stop_hook'",
+      "output": "da2202b (sin commits nuevos). 0 líneas de diff en transcript.go, closing/io.go, orchestrator.go y adapter. 0 líneas de main.go sobre hook o closing: su diff es solo aquas turn, de otro need. VEREDICTO DE ALCANCE: LIMPIO. El cambio del need 125 se limita a los 4 archivos de scope_in (closing.go, closing_test.go, la función TestHookRetryD6NeedsFailed en main_test.go y docs/closing-check/README.md). Nada de scope_out: la detección de D6, el adaptador, Input, Problem, el sello y backlog done no cambian; no se exige texto en failure.observed (resultFailed solo lee status); closing-check-roles no se toca; compile -check sin cambios muestra .claude/ igual a lo que generan las fuentes; no hay commits. Los demás cambios del árbol (human-gate, backlog, main.go, TestTurnCommandPrintsBacklogAndNext) son ajenos: los result del need 100 ya nombran esa prueba y main_test.go."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/closing-check/README.md",
+      "line": 1,
+      "rule": "AC4",
+      "observed": "aquas docs check sale con 1: 27 hallazgos, todos «desactualizada ... (sin commit: ...)»; 1 por closing.go de este need y 26 por fuentes ajenas sin commit. El criterio pide que docs check pase y el need prohíbe commits: literalmente no se puede cumplir desde el need. El result del need 100 aceptó la misma condición.",
+      "fix": "Tras el commit del humano, sellar verified en docs/closing-check/README.md con el commit nuevo y reejecutar aquas docs check; hasta entonces esa parte de AC4 queda sin comprobar. Para needs futuros, redactar el criterio como «docs check sin hallazgos distintos de fuentes sin commit»."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 662,
+      "rule": "scope_in",
+      "observed": "scope_in pide un «caso de TestHookCommand»; se implementó como función aparte, TestHookRetryD6NeedsFailed. Cubre lo pedido (stop_hook_active true, git push, result.json en failed) y además el caso done.",
+      "fix": "Ninguno obligatorio; aceptar la función aparte o moverla a la tabla de TestHookCommand si se quiere la forma literal."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-141011/need125/result-T3.json",
+      "rule": "scope_out",
+      "observed": "La evidencia de T3 (go build -o bin/ ./cmd/...) reescribió tools/bin/aquas.exe (13:00:59), sin seguimiento de git y fuera de product/.tmp/. La carpeta ya existía desde el 29-11; no es un artifact del need ni cambia comportamiento.",
+      "fix": "Que el revisor compile con salida a product/.tmp/; no incluir tools/bin/ en el commit."
+    }
+  ]
+}

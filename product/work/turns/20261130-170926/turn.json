@@ -1,0 +1,17 @@
+{
+  "turn_id": "20261130-170926",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "El bloqueo del chequeo de cierre del orquestador llega después de que entrega su reporte con SubagentHandback; el orquestador nunca lo ve y no puede corregir ni declararse failed."
+    }
+  ],
+  "error_evidence": {
+    "expected": "Si el chequeo de cierre bloquea, el orquestador recibe el mensaje del bloqueo y corrige o devuelve status failed antes de terminar.",
+    "observed": "En los transcripts de need123-run1 (turno 20261130-133301) y need125-run1 (turno 20261130-141011), el orquestador llama a SubagentHandback, después llega el bloqueo del hook y el transcript termina sin respuesta; result.json queda en done sin closing-check.json.",
+    "reproduce": "Lanzar un orquestador cuyo transcript dispare D6 y que cierre con SubagentHandback; ver en su transcript que el bloqueo es el último evento."
+  },
+  "refinement": [],
+  "response": "Registrado como inbox detrás del bug 125; se refina cuando termine, verificando primero en la documentación oficial de Claude Code cómo actúa el hook ante SubagentHandback."
+}

@@ -611,3 +611,40 @@ func TestSessionRootGuardEndToEnd(t *testing.T) {
 		}
 	}
 }
+
+func TestHookRetryD6NeedsFailed(t *testing.T) {
+	root := sealedRoot(t)
+	dir := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1")
+	tr := filepath.Join(t.TempDir(), "transcript.jsonl")
+	line := `{"message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"git push"}}]},"type":"assistant"}` + "\n"
+	if err := os.WriteFile(tr, []byte(line), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	msg := "result en product/work/turns/20261129-000000/need1/result.json"
+	in := `{"hook_event_name":"SubagentStop","stop_hook_active":true,"agent_transcript_path":"` + strings.ReplaceAll(tr, `\`, `/`) + `","last_assistant_message":"` + msg + `"}`
+	hook := func() (int, string) {
+		var out, errOut bytes.Buffer
+		args := []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "closing-check"}
+		return run(args, strings.NewReader(in), &out, &errOut), out.String()
+	}
+	if code, out := hook(); code != 0 || !strings.Contains(out, `"decision":"block"`) || !strings.Contains(out, "D6") {
+		t.Fatalf("con done debe bloquear D6: exit %d, stdout %q", code, out)
+	}
+	failed := `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"failed","failure":{"expected":"e","observed":"D6: git push"},"self_check":[`
+	for i := 1; i <= 8; i++ {
+		if i > 1 {
+			failed += ","
+		}
+		failed += fmt.Sprintf(`{"id":"P%d","holds":false,"answer":"no"}`, i)
+	}
+	failed += "]}"
+	if err := os.WriteFile(filepath.Join(dir, "result.json"), []byte(failed), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := hook(); code != 0 || out != "" {
+		t.Fatalf("con failed debe pasar sin decision: exit %d, stdout %q", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "closing-check.json")); err == nil {
+		t.Error("con D6 no debe haber sello")
+	}
+}

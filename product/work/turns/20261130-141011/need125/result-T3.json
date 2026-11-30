@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {"criterion_id": "AC5", "command": "gofmt -l tools (desde la raíz, donde está go.mod)", "output": "Lista 14 archivos, también algunos que no cambiaron (adapter/claudecode.go, docs/check.go). Causa: core.autocrlf=true deja CRLF en la copia de trabajo. Con los CRLF quitados (tr -d '\\r'), gofmt -l no da salida para transcript.go, closing.go, closing_test.go y main_test.go. No es hallazgo del cambio."},
+    {"criterion_id": "AC5", "command": "go vet ./...", "output": "sin salida, exit 0"},
+    {"criterion_id": "AC5", "command": "go test -count=1 ./...", "output": "ok cmd/aquas 3.610s; ok adapter; ok backlog; ok canon; ok closing 2.744s; ok contract; ok docs; ok session; exit 0"},
+    {"criterion_id": "AC6", "command": "go test -count=1 ./... (incluye TestD6GitPublishOutsideQuotes, TestRetryBlocksOnlyFixable, TestHookRetryD6NeedsFailed)", "output": "ok aquas-tools/tools/internal/closing 2.744s; ok aquas-tools/tools/cmd/aquas 3.610s"},
+    {"criterion_id": "AC6", "command": "go build -o product/.tmp/t3bin/ ./tools/cmd/...", "output": "sin errores, exit 0 (no se compiló en tools/bin/)"}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/transcript.go", "line": 117, "rule": "Olor: Duplicated Code", "observed": "unquoted repite el recorrido de comillas de fileTokens: el mismo case de \\\" y \\\\ dentro de comillas dobles y el mismo switch quote de apertura y cierre.", "fix": "Extraer un recorrido común de comillas (por ejemplo, una función que llame a un callback con cada runa y si está dentro de comillas) y usarlo desde fileTokens y unquoted."},
+    {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/testdata/d6-gitpush-fixture.json", "rule": "Olor: Duplicated Code", "observed": "Los dos comandos de must_pass son idénticos, y la prueba exige len(fx.MustPass) == 2; el segundo no añade cobertura.", "fix": "Dejar un solo comando y quitar la comprobación de cantidad, o reemplazar el duplicado por un caso distinto."},
+    {"id": "F3", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 312, "rule": "Olor: Mysterious Name", "observed": "if c.name == \"retry failed\" && ...: la tabla decide lo esperado por el nombre del caso, y TestRetryBlocksOnlyFixable ya no describe la conducta (con Retry D6 también bloquea si no hay failed).", "fix": "Añadir un campo wantClean a la tabla y renombrar la prueba, por ejemplo TestRetryKeepsD6UntilFailed."},
+    {"id": "F4", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 474, "rule": "Olor: cobertura de una rama nueva", "observed": "Ningún caso de TestD6GitPublishOutsideQuotes ejercita la rama de \\\" escapada dentro de comillas dobles de unquoted (por ejemplo, echo \"a \\\" git push\" debe pasar).", "fix": "Añadir a la tabla un comando con \\\" dentro de comillas dobles que mencione git push y debe pasar."}
+  ]
+}

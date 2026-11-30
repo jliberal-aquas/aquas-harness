@@ -126,13 +126,23 @@ func Check(ctx context.Context, root string, in Input, cfg Config) (Verdict, err
 	if len(problems) == 0 {
 		v.Dir = t.dir
 	}
+	failed := t.dir != "" && resultFailed(t.read(t.dir+"/result.json"))
 	for _, p := range problems {
-		// Con stop_hook_active el agente ya fue bloqueado: solo se insiste en lo que puede corregir.
-		if p.Fixable || !in.Retry {
+		// Con stop_hook_active el agente ya fue bloqueado: lo no corregible (D6) solo se
+		// deja pasar si ya devolvió status failed; lo corregible siempre se insiste.
+		if p.Fixable || !in.Retry || !failed {
 			v.Problems = append(v.Problems, p)
 		}
 	}
 	return v, nil
+}
+
+// resultFailed dice si el result.json dado está en status failed; ilegible o ausente da false.
+func resultFailed(result []byte) bool {
+	var r struct {
+		Status string `json:"status"`
+	}
+	return json.Unmarshal(result, &r) == nil && r.Status == "failed"
 }
 
 // read devuelve un archivo del turno ya leído; nil si no existe o no se pudo leer.
