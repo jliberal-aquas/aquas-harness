@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "architect",
+  "task_id": "T1",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261130-111445/need117/result-T1.json"
+  ],
+  "findings": [],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cat -n tools/internal/session/root.go tools/internal/session/io.go tools/internal/adapter/adapter.go tools/internal/adapter/claudecode.go; grep -rn \"EqualFold\\|filepath.Clean\" tools/internal/adapter tools/cmd/aquas/main.go",
+      "output": "S1 (diseño punto 4 y 5): session.CheckRoot(root, cwd string) []string en root.go:14 compara con filepath.Clean y strings.EqualFold en Windows (samePath, root.go:22-28) y devuelve el aviso literal del design («Sesión abierta en <cwd>, fuera de la raíz <root>: ... Cierra esta sesión y ábrela en <root>.»); session.ReadRoot lee el campo root de .aquas-governance/config/settings.json (io.go). adapter.go exporta ReadPrompt y WritePrompt sobre la tabla (readPrompt/writePrompt en la fila claude-code); claudecode.go solo decodifica cwd y escribe {\"decision\":\"block\",\"reason\":...} o nada. El grep de EqualFold/filepath.Clean en adapter y main.go no devuelve nada: la comparación de rutas vive solo en tools/internal/session. Sin desvíos."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -n events/hookCommand tools/internal/canon/compile.go; grep -n OutsideRoot/checkAtlas/{args}/settingsRoot/layerSettingsTargets tools/internal/canon/agents.go; cat .aquas-governance/agents/atlas.json; grep -n \"aquas hook\" .claude/agents/orchestrator.md",
+      "output": "S1 (diseño puntos 1-3): atlas.json trae \"outside_root_events\": { \"prompt\": \"session-root\" }. compile.go:89-95: events de claude-code con \"prompt\": {{name: \"UserPromptSubmit\"}} y hookCommand `go run -C \"{root}\" ./tools/cmd/aquas hook -harness {harness} {args}`. agents.go:289 renderAgent rellena {args} con \"-role \"+id+\" \"+evento; .claude/agents/orchestrator.md:13 y :18 conservan «... hook -harness claude-code -role orchestrator closing-check» (último cambio del archivo en 6a20987, anterior a la feature: byte a byte igual). agents.go:192-204 checkAtlas llama checkOutsideRoot (agents.go:373-391), que rechaza un evento que un arnés declarado no traduce y un chequeo distinto de session-root. agents.go:164-165 settingsRoot exige root si outside_root_events no está vacío. agents.go:397-424 layerSettingsTargets escribe <carpeta de la capa>/.claude/settings.json por cada capa que aporta archivos. Sin desvíos."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cat .aquas-governance/.claude/settings.json .product-governance/.claude/settings.json .claude/settings.json; grep -rn UserPromptSubmit .claude/; sed -n 160,216p tools/cmd/aquas/main.go; grep -n \"func TestSessionRootGuardEndToEnd\\|func TestHookSessionRoot\" tools/cmd/aquas/main_test.go",
+      "output": "S1 (diseño punto 3 y 6): los dos settings.json de capa traen un único hook UserPromptSubmit con command «go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code session-root»; el .claude/settings.json raíz solo trae agent y outputStyle, y grep UserPromptSubmit en .claude/ no devuelve nada. main.go:185-203 runHook despacha por nombre: closing-check exige -role, session-root rechaza -role y llama sessionRootHook (ReadPrompt -> session.ReadRoot -> CheckRoot -> WritePrompt); hookCmd sale con 1 ante cualquier error. TestHookSessionRoot (main_test.go:516) y TestSessionRootGuardEndToEnd (main_test.go:574) existen. No corrí las pruebas: son de qa. Sin desvíos."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -c \"puede ser todo el mensaje\" y grep -c \"máximo 3 viñetas\" en .aquas-governance/skills/human-communication/SKILL.md, .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md; grep -n \"(arriba)\\|TERMINADO: pedido\\|cuerpo más tablero\\|ítems numerados\" en los dos compilados",
+      "output": "S2 contra la CORRECCIÓN DEL HUMANO (turno 20261130-111445): los seis conteos dan 0. Fuente sección 7, líneas 85-87 y 94: «El mensaje es cuerpo más tablero. Primero el cuerpo, que explica con las reglas de las secciones 1 a 6. Al final, el tablero de diez campos, una sola vez.»; «Ningún campo repite la explicación del cuerpo: la nombra en pocas palabras con «(arriba)».»; «Cada campo lleva los ítems numerados que haga falta, uno por línea.»; Decisión pendiente «número y nombre de cada decisión planteada en el cuerpo, con «(arriba)». Ej.: «1. Corregir la fila 49 (arriba)»». Las mismas líneas están en .claude/skills/human-communication/SKILL.md:92-94,101 y .claude/output-styles/human-communication.md:93-95,102. La plantilla TERMINADO sigue en la sección 5 (fuente:71, compilados :78 y :79) y la regla «La primera vez que aparece una pregunta importante es en el cuerpo, nunca en el cierre» sigue en la sección 6 (fuente:80), como pide la corrección. Sin desvíos."
+    }
+  ]
+}

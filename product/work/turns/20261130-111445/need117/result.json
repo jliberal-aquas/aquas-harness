@@ -1,0 +1,39 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261130-111445/need117/plan.json",
+    "product/work/turns/20261130-111445/need117/task-T1.json",
+    "product/work/turns/20261130-111445/need117/task-T2.json",
+    "product/work/turns/20261130-111445/need117/task-T3.json",
+    "product/work/turns/20261130-111445/need117/result-T1.json",
+    "product/work/turns/20261130-111445/need117/result-T2.json",
+    "product/work/turns/20261130-111445/need117/result-T3.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go vet ./tools/... ; go test -count=1 ./tools/... (qa T2 y reejecutado por auditor T3)", "output": "vet rc=0 sin salida; test rc=0: ok tools/cmd/aquas, adapter, backlog, canon, closing, contract, docs, session."},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas compile -check (qa T2 y auditor T3)", "output": "rc=0; todo «sin cambios», incluidos .claude/settings.json, .claude/agents/*.md, .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json."},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check (qa T2 y auditor T3)", "output": "50 páginas revisadas, 0 hallazgos; rc=0."},
+    {"criterion_id": "AC4", "command": "go test -count=1 -run TestSessionRootGuardEndToEnd -v ./tools/cmd/aquas/ (qa T2 y auditor T3)", "output": "--- PASS: TestSessionRootGuardEndToEnd; ok aquas-tools/tools/cmd/aquas; rc=0. La prueba exige un único UserPromptSubmit, decision block con exit 0 fuera de la raíz y sin salida con exit 0 en la raíz."},
+    {"criterion_id": "AC4", "command": "printf '{\"cwd\":\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance\",\"prompt\":\"hola\"}' | go run ./tools/cmd/aquas hook -harness claude-code session-root (y cwd = raíz)", "output": "{\"decision\":\"block\",\"reason\":\"Sesión abierta en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: ...\"} rc=0; con cwd = raíz (también con barra final, otras mayúsculas o barra invertida): sin salida, rc=0; entrada no JSON o vacía: rc=1."},
+    {"criterion_id": "AC5", "command": "cd \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance\" && claude -p \"hola\" (claude 2.1.332; qa T2 y auditor T3)", "output": "rc=0; stdout: «UserPromptSubmit operation blocked by hook: Sesión abierta en <raíz con barras invertidas>/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json ...»; sin respuesta del modelo."},
+    {"criterion_id": "AC5", "command": "cd \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" && claude -p \"Responde solo con el nombre del agente activo de esta sesion (campo agent).\" (qa T2); cat .claude/settings.json (auditor T3)", "output": "stdout: human-gate, rc=0. .claude/settings.json: {\"agent\": \"human-gate\", \"outputStyle\": \"human-communication\"}."},
+    {"criterion_id": "AC6", "command": "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md (qa T2 y auditor T3)", "output": ".claude/output-styles/human-communication.md:0\n.claude/skills/human-communication/SKILL.md:0"},
+    {"criterion_id": "AC1", "command": "Revisión del architect T1 contra design; git status --porcelain y git diff HEAD del auditor T3", "output": "Architect: findings [], S1 y S2 cumplen el design incluida la corrección del humano del turno 20261130-111445. Auditor: VEREDICTO DE ALCANCE: CUMPLE; sin cambios en tools/, docs/, feature.json, .claude/, .aquas-governance/ ni .product-governance/; solo es nueva la carpeta need117/."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": "tools/cmd/aquas/main_test.go", "line": 574, "rule": "AC4 (slice dueño main-session S1): decision block con la raíz en reason", "observed": "TestSessionRootGuardEndToEnd solo exige \"decision\":\"block\"; no comprueba que reason nombre la raíz. El binario real sí la nombra (verificado por qa y auditor).", "fix": "Agregar en el caso fuera de la raíz una comprobación de que la salida contiene la raíz."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "tools/internal/session/root.go", "rule": "Slice dueño main-session S1: aviso legible", "observed": "En Windows el cwd llega con barra invertida y la raíz con «/», así el aviso mezcla ambos estilos; la comparación funciona.", "fix": "Normalizar las barras del cwd en el texto del aviso."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC1-AC6 tiene comando y salida real de qa T2, reejecutados por el auditor T3; AC5 con el CLI real claude 2.1.332, no simulado."},
+    {"id": "P2", "holds": true, "answer": "Certificación: no hay prueba nueva ni rojo que confirmar; la qa adversarial probó casos que deben bloquear (4) y que no (4) más entrada inválida con rc=1."},
+    {"id": "P3", "holds": true, "answer": "No hubo hallazgos hard: architect findings [], qa y auditor solo judgement. Los hallazgos de architect y qa se reportan sin mezclar."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: la evidencia sale de result-T2 y result-T3 validados; no faltó ningún dato que bloquear."},
+    {"id": "P5", "holds": true, "answer": "No hago afirmaciones externas nuevas; el comportamiento de Claude Code se probó con el CLI real y el design ya cita las URL oficiales."},
+    {"id": "P6", "holds": true, "answer": "Leí el veredicto de alcance del auditor T3: CUMPLE."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, sin fallos; los judgement nombran feature main-session y slice S1."},
+    {"id": "P8", "holds": true, "answer": "No aplica: sin preguntas blocked."}
+  ]
+}

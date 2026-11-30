@@ -1,0 +1,73 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "auditor",
+  "task_id": "T3",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261130-111445/need117/result-T3.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-111445/need117/result-T1.json ; go run ./tools/cmd/aquas validate result product/work/turns/20261130-111445/need117/result-T2.json",
+      "output": "válido product/work/turns/20261130-111445/need117/result-T1.json (result) rc=0\nválido product/work/turns/20261130-111445/need117/result-T2.json (result) rc=0\nLos dos result de entrada son válidos. result-T1 (architect): status done, findings [] (ningún hallazgo hard, nada que asignar a un slice). result-T2 (qa): status done, sin fallos; dos findings judgement (F1 sobre tools/cmd/aquas/main_test.go, F2 sobre tools/internal/session/root.go), ambos de archivos del slice S1. Los hallazgos del architect y los de qa están en archivos separados y no se mezclan."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/...",
+      "output": "Reejecutado por el auditor. vet rc=0 (sin salida).\nok  \taquas-tools/tools/cmd/aquas\t3.536s\nok  \taquas-tools/tools/internal/adapter\t0.313s\nok  \taquas-tools/tools/internal/backlog\t1.564s\nok  \taquas-tools/tools/internal/canon\t1.866s\nok  \taquas-tools/tools/internal/closing\t2.223s\nok  \taquas-tools/tools/internal/contract\t0.444s\nok  \taquas-tools/tools/internal/docs\t0.952s\nok  \taquas-tools/tools/internal/session\t0.321s\ntest rc=0. Coincide con la evidencia de qa."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "Reejecutado por el auditor. rc=0. Últimas líneas: sin cambios     .claude/skills/human-communication/SKILL.md ... sin cambios     .claude/skills/verify/SKILL.md\nsin cambios     .product-governance/.claude/settings.json. Coincide con la evidencia de qa."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "Reejecutado por el auditor. 50 páginas revisadas, 0 hallazgos. rc=0. Coincide con la evidencia de qa."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestSessionRootGuardEndToEnd -v ./tools/cmd/aquas/",
+      "output": "Reejecutado por el auditor.\n=== RUN   TestSessionRootGuardEndToEnd\n--- PASS: TestSessionRootGuardEndToEnd (0.41s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.635s\nrc=0. Leí la prueba (tools/cmd/aquas/main_test.go:574-611): comprueba el único UserPromptSubmit, exit 0 en los dos casos, salida con \"decision\":\"block\" fuera de la raíz y ninguna salida en la raíz. No comprueba que reason nombre la raíz (ver finding F1); esa parte la cubre la evidencia siguiente."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "printf '{\"cwd\":\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance\",\"prompt\":\"hola\"}' | go run ./tools/cmd/aquas hook -harness claude-code session-root ; printf '{\"cwd\":\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\",\"prompt\":\"hola\"}' | go run ./tools/cmd/aquas hook -harness claude-code session-root",
+      "output": "Ejecutado por el auditor con el binario real. Primer caso, stdout: {\"decision\":\"block\",\"reason\":\"Sesión abierta en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json, el human-gate ni sus hooks. Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness.\"}. Segundo caso (cwd igual a la raíz): sin salida, rc=0. La raíz sí está en reason."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance\" && claude -p \"hola\"   (claude --version: 2.1.332 (Claude Code))",
+      "output": "Reejecutado por el auditor con el CLI real, no una simulación. stdout:\nUserPromptSubmit operation blocked by hook:\nSesión abierta en D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json, el human-gate ni sus hooks. Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness.\n\nOriginal prompt: hola\nrc=0. No hay respuesta del modelo. Diferencia menor con qa: qa anotó «stderr vacío»; en mi corrida stderr trae solo el aviso del CLI «Warning: no stdin data received in 3s, proceeding without it...», ajeno a la guarda."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cat .claude/settings.json   (mitad «abierto en la raíz, la sesión arranca como human-gate»)",
+      "output": "{\n  \"agent\": \"human-gate\",\n  \"outputStyle\": \"human-communication\"\n}\nLa raíz no trae hook UserPromptSubmit, así que la guarda no corre ahí (confirmado con el hook: cwd igual a la raíz, sin salida, rc=0). qa aporta la corrida real: cd <root> && claude -p \"Responde solo con el nombre del agente activo...\" -> exit=0, stdout: human-gate. Esa corrida de qa NO la reejecuté: abre una sesión real del human-gate en el repositorio, cuyos hooks pueden escribir archivos de turno, y la tarea me prohíbe modificar archivos. Esta mitad se sostiene en la evidencia de qa más el settings.json leído por mí."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md",
+      "output": "Reejecutado por el auditor.\n.claude/output-styles/human-communication.md:0\n.claude/skills/human-communication/SKILL.md:0\nCoincide con la evidencia de qa."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git status --porcelain ; git diff --stat HEAD ; git diff HEAD -- product/work/backlog.json ; git check-ignore -v product/.tmp   (veredicto de alcance; no corresponde a un criterio propio, va bajo AC1 porque el contrato exige un criterion_id)",
+      "output": "VEREDICTO DE ALCANCE: CUMPLE. git status --porcelain, antes y después de mis reejecuciones:\n M product/work/backlog.json\n M product/work/turns/20261129-213532/raw.json\n?? product/work/needs/117.json\n?? product/work/turns/20261130-111445/need117/\n?? tools/bin/\ngit diff --stat HEAD: solo product/work/backlog.json (2 líneas) y product/work/turns/20261129-213532/raw.json (4 líneas). Ningún cambio en tools/ (código), docs/, feature.json, .claude/, .aquas-governance/ ni .product-governance/. El diff de backlog.json es solo la fila 117 de pending a in_progress (cambio previo ajeno declarado en la tarea). raw.json no lo leí; solo consta su nombre en el stat. tools/bin/ sin seguimiento es previo y ajeno. product/.tmp/ está ignorado (.gitignore:1). Lo único nuevo de este need es product/work/turns/20261130-111445/need117/ (plan, task-T1..T3, result-T1..T3). Límite: git no distingue quién modificó un archivo ya modificado; que backlog.json, raw.json y tools/bin/ sean previos lo tomo de la tarea, y solo comprobé el contenido del diff de backlog.json."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 574,
+      "rule": "AC4",
+      "observed": "TestSessionRootGuardEndToEnd solo exige \"decision\":\"block\" en la salida; no comprueba que reason nombre la raíz, que es parte del texto del criterio. El comportamiento sí cumple (verificado por qa y por el auditor con el hook real), pero una regresión que quitara la raíz del aviso no haría fallar esta prueba. Slice dueño: S1. Coincide con el F1 de qa. Lo dejo en judgement porque el criterio se sostiene con evidencia real; si el orquestador lo considera un criterio roto, entra como bug de S1.",
+      "fix": "En el caso con salida, agregar la comprobación strings.Contains(out.String(), rootSlash)."
+    }
+  ]
+}

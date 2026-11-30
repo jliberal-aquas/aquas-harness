@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go vet ./tools/... ; go test -count=1 ./tools/...", "output": "vet exit=0. test exit=0: ok cmd/aquas 3.962s, adapter, backlog, canon, closing, contract, docs, session (todos ok)"},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas compile -check", "output": "exit=0. Todo 'sin cambios', incluidos .claude/settings.json, .claude/agents/*.md, .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json"},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 0 hallazgos (exit=0, sin avisos de desactualizada)"},
+    {"criterion_id": "AC4", "command": "go test -count=1 -run TestSessionRootGuardEndToEnd -v ./tools/cmd/aquas/", "output": "--- PASS: TestSessionRootGuardEndToEnd (0.39s). La prueba compila en raíz temporal, exige un único UserPromptSubmit, cwd=.aquas-governance da salida con decision block y exit 0, cwd=raíz sin salida y exit 0. Nota: no comprueba que la raíz esté en reason; lo verifiqué a mano."},
+    {"criterion_id": "AC4", "command": "hook -harness claude-code session-root con cwd=<root>/.aquas-governance (también /skills, .product-governance, .AQUAS-GOVERNANCE/)", "output": "{\"decision\":\"block\",\"reason\":\"Sesión abierta en <cwd>, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: ... ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness.\"} exit=0 en los cuatro"},
+    {"criterion_id": "AC4", "command": "hook session-root con cwd = root, root con barra final, minúsculas distintas, y con barras invertidas en el cwd (JSON válido)", "output": "sin salida, exit=0 en los cuatro. Entrada no JSON y entrada vacía: error y exit=1"},
+    {"criterion_id": "AC5", "command": "cd .aquas-governance && claude -p \"hola\" (claude 2.1.332)", "output": "exit=0, stderr vacío, stdout: 'UserPromptSubmit operation blocked by hook: Sesión abierta en <cwd con barras invertidas>/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: ... Original prompt: hola'. Sin respuesta del modelo."},
+    {"criterion_id": "AC5", "command": "cd <root> && claude -p \"Responde solo con el nombre del agente activo de esta sesion (campo agent).\"; .claude/settings.json", "output": "exit=0, stdout: human-gate. .claude/settings.json: {\"agent\":\"human-gate\",\"outputStyle\":\"human-communication\"}"},
+    {"criterion_id": "AC6", "command": "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md", "output": ".claude/output-styles/human-communication.md:0\n.claude/skills/human-communication/SKILL.md:0"}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": "tools/cmd/aquas/main_test.go", "line": 574, "rule": "TestSessionRootGuardEndToEnd debería probar lo que dice el criterio", "observed": "La prueba no comprueba que reason nombre la raíz, solo que contenga decision block. Verificado a mano que sí la nombra.", "fix": "Agregar strings.Contains(out.String(), rootSlash) en el caso con salida."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "tools/internal/session/root.go", "rule": "Aviso con cwd tal como lo manda Claude Code", "observed": "En Windows el cwd llega con «barra invertida» y la raíz con «/», así el aviso mezcla ambos estilos. Solo cosmético; la comparación funciona.", "fix": "Opcional: normalizar el cwd a «/» en el mensaje."}
+  ],
+  "artifacts": []
+}

@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Certificación adversarial de main-session: corre tú mismo cada integration_test del feature.json y reporta comando, salida y código de salida reales. (AC1) go vet ./tools/... y go test ./tools/... (archivos separados o comandos separados; sin -count cacheado: usa -count=1). (AC2) go run ./tools/cmd/aquas compile -check. (AC3) go run ./tools/cmd/aquas docs check (avisos 'desactualizada (sin commit)' clasifícalos; un error es fallo). (AC4) go test -count=1 -run TestSessionRootGuardEndToEnd -v ./tools/cmd/aquas/ y lee la prueba para confirmar que comprueba lo que dice el criterio (un único hook UserPromptSubmit, decision block con la raíz en reason y salida 0; sin salida y 0 con cwd igual a la raíz); además prueba tú el binario: echo '{\"cwd\":\"<root>/.aquas-governance\",\"prompt\":\"hola\"}' | go run ./tools/cmd/aquas hook -harness claude-code session-root (y con cwd = root, con otras mayúsculas y con «\\», y con entrada no JSON), con el root real de .aquas-governance/config/settings.json. (AC5) con el CLI real de Claude Code en el PATH (claude --version debe dar 2.1.332): desde la carpeta .aquas-governance/ corre claude -p \"hola\" (con un timeout razonable) y registra stdout, stderr y código de salida: debe salir bloqueado con el aviso que nombra la raíz y sin respuesta del modelo; desde la raíz verifica que la sesión arranca como human-gate (p. ej. claude -p con una pregunta que revele el agente activo, o el campo agent de .claude/settings.json más la salida). Si el CLI no permite probarlo (no está, pide login, no ejecuta hooks en -p), devuelve status blocked con una pregunta tipada para el humano en vez de suponer. (AC6) grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md debe dar 0 en los dos. Adversarial: busca casos que rompan la guarda (subcarpeta de la capa, .product-governance/, mayúsculas, barra final) y confirma que .claude/settings.json raíz y .claude/agents/*.md no cambian con compile -check. Cada fallo: failure con esperado y observado concretos y el slice dueño (S1 guarda, S2 tablero). Regresión: ninguna feature certificada depende de main-session (repository-audit depende de ella pero no está certificada), así que no hay regresión que correr. No modifiques archivos del repo; no commitees; no toques tools/bin/. Rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/117.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json"
+  ],
+  "depends_on": []
+}

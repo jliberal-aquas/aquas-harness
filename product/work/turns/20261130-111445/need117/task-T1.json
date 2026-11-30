@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Revisar la feature main-session completa (S1 guarda de la carpeta de arranque y S2 tablero sin repetición) contra su campo design en product/work/initiatives/efficiency/features/main-session/feature.json, incluida la CORRECCIÓN DEL HUMANO del turno 20261130-111445 que reemplaza la regla del tablero de Q4. Comprueba en el código y en los archivos reales: .aquas-governance/agents/atlas.json (outside_root_events), tools/internal/canon/compile.go y agents.go (events con UserPromptSubmit, hookCommand con {args}, settings.json por capa, root obligatorio, checkAtlas), tools/internal/session (CheckRoot, única comparación de rutas), tools/internal/adapter (ReadPrompt/WritePrompt, solo formato), tools/cmd/aquas/main.go (runHook despacha closing-check y session-root), .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json (un único hook UserPromptSubmit), y la sección 7 de .aquas-governance/skills/human-communication/SKILL.md con sus compilados (cuerpo más tablero al final, «(arriba)», ítems numerados, TERMINADO en sección 5). Por cada desvío del design devuelve un finding axis spec con file, line, rule (frase del design), observed y fix, severity hard si rompe el design o un criterio, judgement si es un olor; nombra el slice dueño (S1 o S2) en rule u observed. Mapea tu evidencia a los criterios del need. Solo lees: no modifiques código, docs, feature.json ni nada de .claude/; no commitees; no toques tools/bin/. Rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/117.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json"
+  ],
+  "depends_on": []
+}

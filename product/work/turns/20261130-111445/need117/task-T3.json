@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T3",
+  "role": "auditor",
+  "goal": "Auditar la certificación de main-session con los result de product/work/turns/20261130-111445/need117/ (result-T1 architect, result-T2 qa): cada criterio AC1-AC6 con evidencia real (comando y salida) que lo prueba; AC5 con el CLI real de Claude Code, no con una simulación; los findings hard del architect, si hay, separados de los fallos de qa y cada uno con su slice dueño. Reejecuta lo que dudes. Verifica el alcance: git status y git diff no muestran cambios en código, docs, feature.json, .claude/ ni tools/bin/ hechos por este need (cambios previos ajenos: product/work/backlog.json, product/work/turns/20261129-213532/raw.json, product/work/needs/117.json, tools/bin/; no leas ningún raw.json); solo product/work/turns/20261130-111445/need117/ y product/.tmp/ son nuevos. Emite un veredicto de alcance explícito. No modifiques archivos ni commitees.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/117.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261130-111445/need117/result-T1.json",
+    "product/work/turns/20261130-111445/need117/result-T2.json"
+  ],
+  "depends_on": [
+    "T1",
+    "T2"
+  ]
+}
