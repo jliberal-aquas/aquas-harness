@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id":"AC1","command":"copia en scratchpad con agents.go y compile.go de HEAD (git show) y las pruebas nuevas; go test ./tools/internal/canon","output":"--- FAIL: TestOutputStyleCarriesCommunicationRules ... open .../.claude/output-styles/human-communication.md: El sistema no puede encontrar la ruta especificada./n--- FAIL: TestOutputStyleDriftDetected ... idem/nFAIL/taquas-tools/tools/internal/canon 1.378s/n(rojo real: falla por falta del archivo del estilo, no por compilación; repo intacto)"},
+    {"criterion_id":"AC1","command":"echo x >> .claude/output-styles/human-communication.md; aquas compile -check | grep -v 'sin cambios'; (restaurado) aquas compile -check | grep -vc 'sin cambios'","output":"desactualizado  .claude/output-styles/human-communication.md\nel arnés está desactualizado: ejecuta aquas compile sin -check\nexit status 1\n--- tras restaurar: 0\nCuerpo del estilo (tras cabecera name/description/keep-coding-instructions) igual al cuerpo de .claude/skills/human-communication/SKILL.md salvo una línea en blanco tras la cabecera."},
+    {"criterion_id":"AC2","command":"claude -p \"Sin invocar ninguna skill ni leer archivos, cita textualmente ... la línea que empieza con \\\"Brevedad significa elegir\\\". Si no la tienes ... NO LA TENGO.\"  (raíz del repo, agent human-gate, con estilo)","output":"RESPUESTA: sí la tengo. ... > Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas."},
+    {"criterion_id":"AC2","command":"mismo prompt con --settings '{\"outputStyle\":\"default\"}' (sin mecanismo)","output":"NO LA TENGO"},
+    {"criterion_id":"AC3","command":"claude -p \"Lanza con la herramienta de subagentes el agente implementer con la misma pregunta ...\"; grep -c 'Brevedad significa' .claude/agents/*.md","output":"Subagente implementer: NO LA TENGO. grep: 0 en los 8 agentes (la única coincidencia es .claude/skills/human-communication/SKILL.md)."},
+    {"criterion_id":"AC4","command":"go vet ./tools/...; go test ./tools/...; aquas compile -check; aquas docs check","output":"vet exit 0; go test: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs); compile -check: sin desactualizados; docs check: 48 páginas, 15 hallazgos, todos 'desactualizada ... (sin commit: M tools/internal/canon/...)'."}
+  ],
+  "findings": [
+    {"id":"F1","axis":"spec","severity":"judgement","file":".claude/settings.json","rule":"AC3","observed":"outputStyle es de proyecto: si un trabajador se arranca como sesión principal (claude -p --agent implementer / qa) sí cita la línea; con outputStyle=default responde NO LA TENGO. Como subagente (uso del arnés) no la recibe.","fix":"Aceptable mientras los trabajadores se lancen como subagentes; si algún día se arrancan como sesión principal, el estilo les llegará."},
+    {"id":"F2","axis":"standards","severity":"judgement","file":"tools/bin/aquas.exe","rule":"higiene del repo","observed":"Apareció tools/bin/ sin seguimiento (aquas.exe, 22:10) durante go test; no lo creé a propósito.","fix":"Confirmar que es artefacto de prueba y que está ignorado o se borra."}
+  ]
+}

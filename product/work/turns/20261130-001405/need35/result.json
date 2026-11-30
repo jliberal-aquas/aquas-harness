@@ -1,0 +1,153 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents_test.go",
+    ".claude/output-styles/human-communication.md",
+    ".claude/settings.json",
+    "docs/canon-compilation/build-agents.md",
+    "docs/efficiency/README.md",
+    "product/work/turns/20261130-001405/need35/plan.json",
+    "product/work/turns/20261130-001405/need35/result-T1.json",
+    "product/work/turns/20261130-001405/need35/result-T2.json",
+    "product/work/turns/20261130-001405/need35/result-T3.json",
+    "product/work/turns/20261130-001405/need35/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "[T1] go test ./tools/internal/canon (antes del cambio, con las pruebas TestOutputStyleCarriesCommunicationRules y TestOutputStyleDriftDetected)",
+      "output": "--- FAIL: TestOutputStyleCarriesCommunicationRules (0.05s)\n    agents_test.go:265: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestOutputStyleCarriesCommunicationRules645026473\\001\\.claude\\output-styles\\human-communication.md: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestOutputStyleDriftDetected (0.05s)\n    agents_test.go:279: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestOutputStyleDriftDetected52453558\\001\\.claude\\output-styles\\human-communication.md: El sistema no puede encontrar la ruta especificada.\nFAIL\nFAIL\taquas-tools/tools/internal/canon\t1.288s\nFAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "[T1] go test ./tools/internal/canon; go run ./tools/cmd/aquas compile; go run ./tools/cmd/aquas compile -check | grep -vc 'sin cambios'",
+      "output": "ok  \taquas-tools/tools/internal/canon\nescrito         .claude/output-styles/human-communication.md  (skill: governance + product)\nescrito         .claude/settings.json  (atlas: governance)\ncompile -check: 0 archivos desactualizados. settings.json: agent human-gate + outputStyle human-communication. Formato verificado en https://code.claude.com/docs/en/output-styles.md (frontmatter name, description, keep-coding-instructions; carpeta .claude/output-styles; outputStyle en settings, sensible a mayúsculas) y https://code.claude.com/docs/en/settings.md (precedencia)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "[T1] claude -p --settings '{\"outputStyle\":\"default\"}' \"Sin invocar ninguna skill ni leer archivos, cita textualmente, desde las reglas de comunicación agente-humano que ya tienes en tu contexto, la línea que empieza con \"Brevedad significa elegir\". Si no la tienes en tu contexto, responde exactamente NO LA TENGO.\"  (raíz del repo, clave agent human-gate de .claude/settings.json, sin mecanismo)",
+      "output": "NO LA TENGO"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "[T1] claude -p \"Sin invocar ninguna skill ni leer archivos, cita textualmente, desde las reglas de comunicación agente-humano que ya tienes en tu contexto, la línea que empieza con \"Brevedad significa elegir\". Si no la tienes en tu contexto, responde exactamente NO LA TENGO.\"  (raíz del repo, clave agent human-gate de .claude/settings.json, con el estilo; claude 2.1.332)",
+      "output": "RESPUESTA: sí la tengo en mi contexto. Está en la sección «0 · Prioridad si dos reglas chocan» de las reglas de comunicación agente → humano (`human-communication`):\n\n> Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas.\n(La línea citada solo existe en SKILL.md; no está en las reglas globales caveman ni en .claude/rules.) Plan B no necesario: el estilo sí llega con la clave agent."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "[T1] for r in orchestrator architect implementer qa reviewer auditor reader; do grep -c 'human-communication\\|Brevedad significa' .claude/agents/$r.md; done",
+      "output": "orchestrator: 0\narchitect: 0\nimplementer: 0\nqa: 0\nreviewer: 0\nauditor: 0\nreader: 0\nDoc oficial (https://code.claude.com/docs/en/output-styles.md, 'How output styles work'): 'Output styles apply to the main conversation and to a fork ... Other subagents run their own system prompt, so styles don't change how they respond.' El estilo aplica a la sesión principal; los trabajadores no lo heredan (un fork sí, pero no se usa)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T1] go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "go vet: sin salida. go test ./tools/...: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs). compile -check: sin archivos desactualizados. docs check: 48 páginas revisadas, 15 hallazgos, todos 'desactualizada ... (sin commit: ...)'; ninguno de otro tipo."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "[T2] copia en scratchpad con agents.go y compile.go de HEAD (git show) y las pruebas nuevas; go test ./tools/internal/canon",
+      "output": "--- FAIL: TestOutputStyleCarriesCommunicationRules ... open .../.claude/output-styles/human-communication.md: El sistema no puede encontrar la ruta especificada./n--- FAIL: TestOutputStyleDriftDetected ... idem/nFAIL/taquas-tools/tools/internal/canon 1.378s/n(rojo real: falla por falta del archivo del estilo, no por compilación; repo intacto)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "[T2] echo x >> .claude/output-styles/human-communication.md; aquas compile -check | grep -v 'sin cambios'; (restaurado) aquas compile -check | grep -vc 'sin cambios'",
+      "output": "desactualizado  .claude/output-styles/human-communication.md\nel arnés está desactualizado: ejecuta aquas compile sin -check\nexit status 1\n--- tras restaurar: 0\nCuerpo del estilo (tras cabecera name/description/keep-coding-instructions) igual al cuerpo de .claude/skills/human-communication/SKILL.md salvo una línea en blanco tras la cabecera."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "[T2] claude -p \"Sin invocar ninguna skill ni leer archivos, cita textualmente ... la línea que empieza con \\\"Brevedad significa elegir\\\". Si no la tienes ... NO LA TENGO.\"  (raíz del repo, agent human-gate, con estilo)",
+      "output": "RESPUESTA: sí la tengo. ... > Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "[T2] mismo prompt con --settings '{\"outputStyle\":\"default\"}' (sin mecanismo)",
+      "output": "NO LA TENGO"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "[T2] claude -p \"Lanza con la herramienta de subagentes el agente implementer con la misma pregunta ...\"; grep -c 'Brevedad significa' .claude/agents/*.md",
+      "output": "Subagente implementer: NO LA TENGO. grep: 0 en los 8 agentes (la única coincidencia es .claude/skills/human-communication/SKILL.md)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T2] go vet ./tools/...; go test ./tools/...; aquas compile -check; aquas docs check",
+      "output": "vet exit 0; go test: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs); compile -check: sin desactualizados; docs check: 48 páginas, 15 hallazgos, todos 'desactualizada ... (sin commit: M tools/internal/canon/...)'."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "Temporales en product/.tmp/; nada fuera de pedido en el commit",
+      "observed": "go build -o bin/ ./cmd/... del reviewer (T3) dejó tools/bin/aquas.exe (~7 MB) sin seguimiento y no ignorado; el borrado fue denegado por permisos.",
+      "fix": "Borrar tools/bin/ o dejarlo fuera del commit (decisión del human-gate)."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "rule": "AC3: ningún trabajador recibe las reglas de comunicación",
+      "observed": "outputStyle vale para todo el proyecto: un trabajador arrancado como sesión principal (claude -p --agent implementer) sí cita la línea (T2). Como subagente, que es como los lanza el arnés, no la recibe (T2: NO LA TENGO).",
+      "fix": "Ninguno hoy; si algún trabajador se arranca como sesión principal, revisar el mecanismo."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 334,
+      "rule": "go-engineering: sin duplicación",
+      "observed": "outputStyleTarget decodifica el atlas de skills igual que skills.go:49-52 (T3 F1).",
+      "fix": "Extraer decodeSkillsAtlas y usarlo en ambos sitios."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "AC1: prueba Go roja/verde y compile -check con deriva (T1, T2); AC2: claude -p real con estilo cita la línea y con outputStyle default responde NO LA TENGO (T1, T2, reejecutado por T4); AC3: grep 0 en los 7 trabajadores y subagente implementer NO LA TENGO; AC4: vet, test, compile -check en 0 y docs check solo «sin commit»."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "T2 reconstruyó agents.go y compile.go de HEAD en una copia y las pruebas fallaron por falta del archivo del estilo, no por compilación."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "No hubo hallazgos hard; reviewer (T3) y auditor (T4) se listan por separado y sus judgement se conservan sin mezclar ejes."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Toda evidencia viene de comandos ejecutados por los trabajadores; no hubo datos faltantes que bloquear; plan B no aplicado porque la prueba real mostró que el estilo llega."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "Formato del estilo y alcance a la sesión principal citados de https://code.claude.com/docs/en/output-styles.md por T1 (WebFetch); el auditor no pudo reabrir la URL (curl denegado), pero el comportamiento quedó probado en la práctica."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Veredicto de alcance de T4: dentro del alcance; .aquas-governance sin cambios, .claude/ igual a lo generado, sin commits, con observación F1 sobre tools/bin."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, sin failure."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No aplica: no hay preguntas blocked."
+    }
+  ]
+}

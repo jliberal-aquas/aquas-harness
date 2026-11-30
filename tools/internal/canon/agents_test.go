@@ -245,3 +245,51 @@ func TestInvalidEventOrCheckFails(t *testing.T) {
 		})
 	}
 }
+
+// outputStyleFiles es un roster con la skill human-communication, que se carga como estilo de salida.
+func outputStyleFiles() map[string]string {
+	return roster(map[string]string{
+		".aquas-governance/skills/human-communication/SKILL.md": "# Reglas\r\nlínea única",
+		".aquas-governance/skills/atlas.json":                   `{"skills": {"grill": {"description": "d"}, "human-communication": {"description": "Reglas: al humano"}}}`,
+	})
+}
+
+// TestOutputStyleCarriesCommunicationRules comprueba que compile genera el estilo de
+// salida con frontmatter y el mismo cuerpo que la skill, y lo declara en settings.json.
+func TestOutputStyleCarriesCommunicationRules(t *testing.T) {
+	dir := tree(t, outputStyleFiles())
+	run(t, dir)
+	want := "---\nname: human-communication\ndescription: \"Reglas: al humano\"\nkeep-coding-instructions: true\n---\n\n" +
+		"<!-- Generado por aquas compile desde .aquas-governance/skills/human-communication/SKILL.md. No editar aquí: edita las fuentes. -->\n\n" +
+		"# Reglas\nlínea única\n"
+	if got := read(t, dir, ".claude/output-styles/human-communication.md"); got != want {
+		t.Errorf("estilo de salida:\n got  %q\n want %q", got, want)
+	}
+	if got, want := read(t, dir, ".claude/settings.json"), "{\n  \"agent\": \"gate\",\n  \"outputStyle\": \"human-communication\"\n}\n"; got != want {
+		t.Errorf("settings.json: got %q, want %q", got, want)
+	}
+}
+
+// TestOutputStyleDriftDetected comprueba que -check marca la deriva si el estilo cambia a mano.
+func TestOutputStyleDriftDetected(t *testing.T) {
+	dir := tree(t, outputStyleFiles())
+	run(t, dir)
+	p := filepath.Join(dir, ".claude", "output-styles", "human-communication.md")
+	if err := os.WriteFile(p, []byte("editado"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	stale, err := Run(dir, true, &out)
+	if err != nil || !stale || !strings.Contains(out.String(), "desactualizado  .claude/output-styles/human-communication.md") {
+		t.Errorf("Run(check) = %v, %v, want deriva en el estilo:\n%s", stale, err, out.String())
+	}
+}
+
+// TestNoOutputStyleWithoutSkill comprueba que sin la skill no hay estilo ni outputStyle.
+func TestNoOutputStyleWithoutSkill(t *testing.T) {
+	dir := tree(t, roster(nil))
+	run(t, dir)
+	if exists(dir, ".claude/output-styles/human-communication.md") || strings.Contains(read(t, dir, ".claude/settings.json"), "outputStyle") {
+		t.Error("sin la skill no debe haber estilo de salida")
+	}
+}

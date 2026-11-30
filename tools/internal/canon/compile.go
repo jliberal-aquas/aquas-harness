@@ -59,6 +59,8 @@ type harness struct {
 	dirs     map[kind]string
 	agents   string
 	settings string
+	// outputStyles es la carpeta de estilos de salida del arnés; vacía si no los soporta.
+	outputStyles string
 	// events traduce cada evento neutral del atlas al evento del arnés.
 	events map[string]string
 	// hookCommand es la plantilla del comando de hook; {root}, {harness}, {role} y
@@ -75,9 +77,10 @@ var harnesses = map[string]harness{
 			kindSkills: ".claude/skills",
 			kindConfig: ".claude/aquas",
 		},
-		agents:   ".claude/agents",
-		settings: ".claude/settings.json",
-		events:   map[string]string{"finish": "Stop"},
+		agents:       ".claude/agents",
+		settings:     ".claude/settings.json",
+		outputStyles: ".claude/output-styles",
+		events:       map[string]string{"finish": "Stop"},
 		// go run -C cambia a la raíz del repositorio antes de compilar y correr aquas; no usa
 		// ${CLAUDE_PROJECT_DIR} porque es la carpeta donde se abrió la sesión, que puede ser otra.
 		hookCommand: `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} -role {role} {check}`,
@@ -176,7 +179,11 @@ type file struct {
 // en ellas se avisan huérfanos.
 func (h harness) owned() []string {
 	dirs := slices.Collect(maps.Values(h.dirs))
-	return append(dirs, h.agents)
+	dirs = append(dirs, h.agents)
+	if h.outputStyles != "" {
+		dirs = append(dirs, h.outputStyles)
+	}
+	return dirs
 }
 
 // targets traduce lo compilado a los archivos de un arnés: reglas, configuración

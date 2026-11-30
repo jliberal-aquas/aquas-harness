@@ -91,6 +91,10 @@ aviso: .claude/rules/old.md no viene de ninguna capa; revísalo o bórralo
 código de salida: 0
 ```
 
+## Estilo de salida de la sesión principal
+
+Si existe la skill `human-communication`, `aquas compile` genera además `.claude/output-styles/human-communication.md` y escribe `outputStyle: human-communication` en `.claude/settings.json`. El estilo trae la cabecera `name`, `description` (del atlas de skills) y `keep-coding-instructions: true`, y el mismo cuerpo que la skill. Se diseñó así para que las reglas de comunicación lleguen siempre a la sesión del `human-gate` sin que nadie invoque la skill. Según la [documentación oficial](https://code.claude.com/docs/en/output-styles.md), un estilo aplica a la conversación principal; los demás subagentes corren su propio prompt de sistema, así que los [trabajadores](../../GLOSSARY.md) no lo reciben. Prueba real (`claude -p` desde la raíz, sin invocar skills): con el estilo la sesión cita la línea «Brevedad significa elegir qué decir…»; con `--settings '{"outputStyle":"default"}'` responde que no la tiene.
+
 ## Una sola fuente por dato
 
 El atlas es la **única fuente** del modelo, el esfuerzo, la descripción, los arneses, las skills y los contratos de cada rol; el `.md` solo trae las directrices. Se diseñó así para que el modelo de un rol no pueda decir una cosa en el atlas y otra en sus directrices. Antes de armar nada, `aquas compile` revisa el atlas completo:

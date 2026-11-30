@@ -1,3 +1,4 @@
 {
-  "agent": "human-gate"
+  "agent": "human-gate",
+  "outputStyle": "human-communication"
 }

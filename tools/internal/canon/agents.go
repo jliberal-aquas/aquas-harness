@@ -122,7 +122,16 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 	if !slices.Contains(a.Roles[a.DefaultAgent].Harness, name) {
 		return nil, fmt.Errorf("%s: el agente por defecto %q no declara el arnés %q", atlasKey, a.DefaultAgent, name)
 	}
-	settings, err := encodeObject(map[string]any{"agent": a.DefaultAgent})
+	cfg := map[string]any{"agent": a.DefaultAgent}
+	style, err := outputStyleTarget(h, outs, built)
+	if err != nil {
+		return nil, err
+	}
+	if style != nil {
+		files[path.Join(h.outputStyles, outputStyleName+".md")] = *style
+		cfg["outputStyle"] = outputStyleName
+	}
+	settings, err := encodeObject(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -304,4 +313,30 @@ func yamlString(s string) string {
 		panic(err)
 	}
 	return string(out)
+}
+
+// outputStyleName es la skill cuyo contenido se carga como estilo de salida de la sesión
+// principal, y el nombre de ese estilo. Los agentes trabajadores no lo heredan.
+const outputStyleName = "human-communication"
+
+// outputStyleTarget arma el estilo de salida desde la skill outputStyleName: cabecera con
+// name, description (del atlas de skills) y keep-coding-instructions, y el mismo cuerpo
+// que la skill. Sin skill o sin soporte del arnés devuelve nil.
+func outputStyleTarget(h harness, outs map[string]*output, built map[string][]byte) (*file, error) {
+	o, ok := outs[path.Join(string(kindSkills), outputStyleName, skillFile)]
+	if !ok || h.outputStyles == "" {
+		return nil, nil
+	}
+	body, err := o.build()
+	if err != nil {
+		return nil, err
+	}
+	var sa skillsAtlas
+	if err := json.Unmarshal(built[skillsAtlasKey], &sa, json.RejectUnknownMembers(true)); err != nil {
+		return nil, fmt.Errorf("%s: %w", skillsAtlasKey, err)
+	}
+	var b bytes.Buffer
+	fmt.Fprintf(&b, "---\nname: %s\ndescription: %s\nkeep-coding-instructions: true\n---\n\n", outputStyleName, yamlString(sa.Skills[outputStyleName].Description))
+	b.Write(body)
+	return &file{data: b.Bytes(), from: "skill: " + o.layerNames()}, nil
 }
