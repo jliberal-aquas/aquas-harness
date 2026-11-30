@@ -31,7 +31,7 @@
       "id": "AC3"
     },
     {
-      "criterion": "add agrega al final una fila slice o bug (bug exige -turn) y sale con 1 ante inbox o certification; done y cancel crean la certification al final sin priority.",
+      "criterion": "add agrega al final una fila slice, bug o inbox (bug e inbox exigen -turn) y sale con 1 ante certification; done y cancel crean la certification al final sin priority.",
       "id": "AC4"
     },
     {

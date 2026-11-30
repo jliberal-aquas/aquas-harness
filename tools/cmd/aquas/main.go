@@ -38,6 +38,7 @@ import (
 // usage es la ayuda que se muestra ante un subcomando desconocido.
 const usage = `uso:
   aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]
+  aquas backlog add [-root carpeta] -type inbox -turn id
   aquas backlog next [-root carpeta]
   aquas backlog start [-root carpeta] <id>
   aquas backlog pause [-root carpeta] <id>
@@ -228,11 +229,11 @@ func backlogCmd(action string, args []string, stdout, stderr io.Writer) int {
 	var it backlog.Item
 	switch action {
 	case "add":
-		fs.StringVar(&it.Type, "type", "", "tipo de fila: bug o slice")
+		fs.StringVar(&it.Type, "type", "", "tipo de fila: slice, bug o inbox")
 		fs.StringVar(&it.Initiative, "initiative", "", "id de la initiative")
 		fs.StringVar(&it.Feature, "feature", "", "id de la feature")
 		fs.StringVar(&it.Slice, "slice", "", "id del slice (S1, S2...)")
-		fs.StringVar(&it.Turn, "turn", "", "turn_id del turno donde se vio el error (solo bug)")
+		fs.StringVar(&it.Turn, "turn", "", "turn_id del turno donde se vio el error (bug e inbox)")
 	case "next", "start", "pause", "cancel", "done":
 	default:
 		fmt.Fprintf(stderr, "acción de backlog desconocida %q\n%s\n", action, usage)

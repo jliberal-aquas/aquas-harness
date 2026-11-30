@@ -238,7 +238,7 @@ func TestDoneCreatesCertification(t *testing.T) {
 func TestAddAppendsSliceAndBugOnly(t *testing.T) {
 	s := newState([]Item{row(3, typeInbox, "", statusPending)}, map[string][]string{"a": nil})
 	s.archive = []Item{row(7, typeSlice, "a", statusDone)}
-	for _, typ := range []string{typeCertification, typeInbox, "otro"} {
+	for _, typ := range []string{typeCertification, "otro"} {
 		if _, err := s.add(Item{Type: typ}); !errors.Is(err, errNotAddable) {
 			t.Errorf("add %s = %v, want errNotAddable", typ, err)
 		}
@@ -259,6 +259,21 @@ func TestAddAppendsSliceAndBugOnly(t *testing.T) {
 	}
 	if !slices.Equal(ids(s.open), []int{3, 8, 9}) {
 		t.Errorf("orden = %v, want [3 8 9]", ids(s.open))
+	}
+}
+
+// TestAddInbox comprueba que add agrega un inbox al final con su turn y que sin turn lo rechaza.
+func TestAddInbox(t *testing.T) {
+	s := newState([]Item{row(3, typeSlice, "a", statusPending)}, map[string][]string{"a": nil})
+	if _, err := s.add(Item{Type: typeInbox}); !errors.Is(err, errInboxNeedsTurn) {
+		t.Errorf("add inbox sin turn = %v, want errInboxNeedsTurn", err)
+	}
+	got, err := s.add(Item{Type: typeInbox, Turn: "20261129-000000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.ID != 4 || got.Status != statusPending || got.Turn != "20261129-000000" || !slices.Equal(ids(s.open), []int{3, 4}) {
+		t.Errorf("add inbox = %+v, orden %v, want id 4 pending al final", got, ids(s.open))
 	}
 }
 

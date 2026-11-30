@@ -6,7 +6,7 @@ sources:
   - .aquas-governance/config/contracts/backlog.schema.json
   - .aquas-governance/config/contracts/initiative.schema.json
   - .aquas-governance/config/contracts/feature.schema.json
-verified: 01a8aa0
+verified: cfae101
 ---
 
 # Backlog de AQUAS Driven Development
@@ -22,7 +22,7 @@ flowchart LR
   A[Agregar fila] --> B[Elegir siguiente] --> C[Arrancar o pausar] --> D[Cerrar fila]
 ```
 
-- [Agregar fila](add.md): escribe la fila nueva si la [feature](../../GLOSSARY.md) que nombra existe y es válida.
+- [Agregar fila](add.md): escribe la fila nueva ([slice](../../GLOSSARY.md), [bug](../../GLOSSARY.md) o [inbox](../../GLOSSARY.md)); un slice o un bug solo si la [feature](../../GLOSSARY.md) que nombra existe y es válida.
 - [Elegir siguiente](next.md): toma la primera fila pendiente o pausada por tipo y posición, y salta las que esperan a otra feature.
 - [Arrancar o pausar](start-and-pause.md): deja una sola fila en curso y pausa solo lo que se puede retomar.
 - [Cerrar fila](close.md): archiva la fila y crea la [certification](../../GLOSSARY.md) cuando termina la feature, ya sea por `done` o por `cancel`.
@@ -170,6 +170,7 @@ El agente nunca decide el orden: pide `aquas backlog next` y el código responde
 
 ```text
 aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]
+aquas backlog add [-root carpeta] -type inbox -turn id
 aquas backlog next [-root carpeta]
 aquas backlog start [-root carpeta] <id>
 aquas backlog pause [-root carpeta] <id>

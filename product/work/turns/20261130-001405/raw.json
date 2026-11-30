@@ -8,6 +8,22 @@
     {
       "at": "2026-11-30T00:23:28Z",
       "text": "Ya va. Dos cosas. Primero, ¿por qué no cargas eso de forma determinística? Hay 200 sitios donde puedes cargarlo. O sea, me parece impresentable lo que me estás diciendo y mucho más que no lo puedes registrar como error. O sea, tú no le puedes decir al Aquas Backlog, la cagué con esto y que él genere y guarde el backlog. O sea, no puede ser. Ay, ¿qué otra cosa tienes aquí? Acepto el orden en el que quedó, aunque no sea el que escribimos al diseñar. ¿Qué estás diciendo? Al diseñarlo, anotamos el orden de la cola como está en el momento. Pero ¿cuál es el problema? ¿Por qué te sobrecomplicas tanto? Cumple las directivas, no te compliques. Complicarse es de estúpidos. Tienes que hacerlo sencillo, coño. O sea, el orden tiene un comando para reclasificarlo. Si nosotros decidimos, tú y yo, que lo reclasificamos, tú nada más le dices ejecuta reclasificación y chao. Haz el commit y después vuelves con la revisión. Verga."
+    },
+    {
+      "at": "2026-11-30T00:28:42Z",
+      "text": "Ok, perfecto, pero tienes que investigar por qué carajo no la cargaste. O sea, no es un problema del arnés, es un problema tuyo. El arnés es determinista a la hora de cargar las cosas. Y el arnés dentro de la carpeta .claude tiene una forma específica para cargar las reglas de comunicación. Si investigaras lo que te he pedido que investigues desde el día 1, me dirías aquí, mira, en este archivo se carga y no lo estás haciendo. Entonces cuando yo sello, lo coloco ahí. A esto me refiero con que no estás sirviendo para nada. O sea, te estoy pidiendo cosas determinísticas. Te estoy diciendo, haz A y estás haciendo lo que te da la gana. Y después me dices, ay, que no me dio la gana de hacerlo. Necesito determinismo. Que tú estes obliogado a ejecutar directivas y controles porque de verdad la estás cagando apoteósicamente."
+    },
+    {
+      "at": "2026-11-30T00:32:14Z",
+      "text": "Claude tiene una configuración para cargar esta forma de comunicación solamente a un agente en una parametrización del arnés. Investígala y vienes conmigo."
+    },
+    {
+      "at": "2026-11-30T00:32:14Z",
+      "text": "En el caso de que no consigas nada, la vas a colocar dentro de los paths de los agentes para que cargue las reglas de comunicación ahí también y las compile como me las estás proponiendo. Solamente en el caso de que no consigas nada. Pero hace como un par de meses conseguí una nueva funcionalidad que te hacía eso solo."
+    },
+    {
+      "at": "2026-11-30T00:32:14Z",
+      "text": "Sí, esa es"
     }
   ]
 }

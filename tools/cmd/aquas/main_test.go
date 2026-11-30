@@ -102,6 +102,29 @@ func TestBacklogFlow(t *testing.T) {
 	}
 }
 
+// TestBacklogAddInbox comprueba que add -type inbox exige -turn y agrega la fila.
+func TestBacklogAddInbox(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	for _, c := range []struct {
+		args []string
+		want int
+		out  string
+	}{
+		{[]string{"add", "-type", "inbox"}, 1, ""},
+		{[]string{"add", "-type", "inbox", "-turn", "20261129-000000"}, 0, "fila 1 agregada (inbox)"},
+	} {
+		var out, errOut bytes.Buffer
+		args := append([]string{"backlog", c.args[0], "-root", root}, c.args[1:]...)
+		if got := run(args, strings.NewReader(""), &out, &errOut); got != c.want {
+			t.Fatalf("%v: got %d, want %d\nstdout: %s\nstderr: %s", c.args, got, c.want, out.String(), errOut.String())
+		}
+		if c.out != "" && !strings.Contains(out.String(), c.out) {
+			t.Errorf("%v: stdout %q no contiene %q", c.args, out.String(), c.out)
+		}
+	}
+}
+
 // TestBacklogCommandCancelCreatesCertification comprueba que done del S1 y cancel del S2
 // dejan una certification pendiente al final.
 func TestBacklogCommandCancelCreatesCertification(t *testing.T) {

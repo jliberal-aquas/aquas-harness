@@ -103,11 +103,11 @@ Un comportamiento que ningún slice prometía; vuelve a su feature, que actualiz
 _Avoid_: bug (un bug solo existe si falla un criterio ya escrito)
 
 **Backlog**:
-La lista ordenada de ítems por hacer; cada fila guarda las rutas de sus documentos, nunca su contenido.
+La lista de ítems por hacer, una fila por línea: el orden de las líneas es la prioridad y `next` impone el tipo (bug, inbox, certification, slice). Cada fila guarda ids y el turn_id, nunca rutas ni contenido; las rutas se deducen de la fila.
 _Avoid_: cola, tablero, lista de pendientes
 
 **Inbox**:
-Una fila del backlog con una necesidad que llegó mientras otro ítem estaba en curso y que aún no se refina.
+Una fila del backlog con una necesidad que llegó mientras otro ítem estaba en curso y que aún no se refina; guarda su turn y no se pausa.
 _Avoid_: on hold, pendiente, bandeja
 
 **Certification**:

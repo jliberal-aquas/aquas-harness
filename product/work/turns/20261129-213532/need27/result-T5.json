@@ -1,0 +1,60 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T5",
+  "role": "implementer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas (antes del cambio de add; pruebas nuevas TestAddInbox y TestBacklogAddInbox)",
+      "output": "--- FAIL: TestAddInbox (0.00s)\n    backlog_test.go:269: add inbox sin turn = rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature, want errInboxNeedsTurn\n    backlog_test.go:273: rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.524s\n--- FAIL: TestBacklogAddInbox (0.04s)\n    main_test.go:120: [add -type inbox -turn 20261129-000000]: got 1, want 0\n        stdout: \n        stderr: rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t1.930s\nFAIL"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "binario nuevo en raíz desechable product/.tmp/t5b: aquas backlog add certification / bug sin turn / inbox sin turn / inbox con turn",
+      "output": "> aquas backlog add -type slice -initiative users -feature users-read -slice S1\nfila 1 agregada (slice)\ncódigo de salida: 0\n\n> aquas backlog add -type slice -initiative users -feature users-broken -slice S1\nrechazado: feature.json no cumple el schema feature: product/work/initiatives/users/features/users-broken/feature.json: no cumple feature.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/feature.schema.json#'\n- at '': missing property 'integration_tests'\n- at '/slices': minItems: got 0, want 1\ncódigo de salida: 1\n\n> aquas backlog add -type certification -initiative users -feature users-read\nrechazado: add solo agrega slice, bug e inbox; la certification la crea aquas backlog al cerrar el último slice o bug de una feature\ncódigo de salida: 1\n\n> aquas backlog add -type bug -initiative users -feature users-read -slice S1\nrechazado: un bug exige -turn con el turno donde se vio el error\ncódigo de salida: 1\n\n> aquas backlog add -type inbox\nrechazado: un inbox exige -turn con el turno donde llegó la necesidad\ncódigo de salida: 1\n\n> aquas backlog add -type inbox -turn 20261129-100300\nfila 2 agregada (inbox)\ncódigo de salida: 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas (después del cambio)",
+      "output": "ok  \taquas-tools/tools/internal/backlog\nok  \taquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check (antes de revisar)",
+      "output": "docs/aquas-driven-development/README.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit cfae101)\ndocs/aquas-driven-development/add.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit cfae101)\ndocs/aquas-driven-development/close.md:1: desactualizada: las fuentes cambiaron después de a697795 (commit cfae101)\ndocs/aquas-driven-development/driving-case.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit cfae101)\ndocs/aquas-driven-development/next.md:1: desactualizada: las fuentes cambiaron después de a697795 (commit cfae101)\ndocs/aquas-driven-development/start-and-pause.md:1: desactualizada: las fuentes cambiaron después de a697795 (commit cfae101)\ndocs/canon-compilation/README.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/canon-compilation/driving-case.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/closing-check/README.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/contract-validation/README.md:1: desactualizada: las fuentes cambiaron después de 7fd0ef4 (commit cfae101)\ndocs/contract-validation/driving-case.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit cfae101)\ndocs/docs-review/README.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/docs-review/driving-case.md:1: desactualizada: las fuentes cambiaron después de 01a8aa0 (commit cfae101)\ndocs/request-cycle/README.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/request-cycle/driving-case.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/request-cycle/receive-message.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\ndocs/request-cycle/refinement.md:1: desactualizada: las fuentes cambiaron después de 2c9c751 (commit cfae101)\n48 páginas revisadas, 17 hallazgos\nexit status 1"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/... ; aquas compile ; aquas compile -check ; aquas docs check",
+      "output": "go vet: sin salida (rc 0)\nok  \taquas-tools/tools/cmd/aquas\t1.891s\nok  \taquas-tools/tools/internal/adapter\t0.240s\nok  \taquas-tools/tools/internal/backlog\t0.486s\nok  \taquas-tools/tools/internal/canon\t1.272s\nok  \taquas-tools/tools/internal/closing\t1.954s\nok  \taquas-tools/tools/internal/contract\t0.438s\nok  \taquas-tools/tools/internal/docs\t0.854s\ncompile -check rc=0 (human-gate agente y skill reescritos por compile, resto sin cambios)\ndocs check: 48 páginas revisadas, 22 hallazgos, todos 'desactualizada ... (sin commit: M <fuente>)' sobre tools/cmd/aquas/main.go, tools/internal/backlog/backlog.go y human-gate.md/SKILL.md; cero de otro tipo.\nPor página (17): \n- docs/aquas-driven-development/add.md: CAMBIÓ contenido (tipo inbox con -turn: en una frase, entrada, resultado con dos bloques nuevos y salida real, validación, diagrama de decisión, detalle de add) y vigencia.\n- docs/aquas-driven-development/driving-case.md: CAMBIÓ contenido (rechazo de inbox sin -turn y mensaje de certification con salida real rerun; cuatro add rechazados) y vigencia.\n- docs/aquas-driven-development/README.md: CAMBIÓ contenido (línea de add y comando add -type inbox -turn) y vigencia.\n- docs/aquas-driven-development/close.md, next.md, start-and-pause.md: solo vigencia (ya describían el código de cfae101; T5 no toca su comportamiento).\n- docs/canon-compilation/README.md y driving-case.md, docs/closing-check/README.md, docs/contract-validation/README.md y driving-case.md, docs/docs-review/README.md y driving-case.md: solo vigencia (cfae101 solo tocó en main.go el subcomando backlog; no describen backlog).\n- docs/request-cycle/README.md, driving-case.md, receive-message.md y refinement.md: solo vigencia (describen que la necesidad entra como fila inbox, sigue cierto; el cambio de cfae101 en human-gate afecta a priority/aquas turn, que no mencionan).\nGLOSSARY.md: revisado (Backlog e Inbox describen el formato de cfae101); sin cambios adicionales."
+    }
+  ],
+  "artifacts": [
+    "tools/internal/backlog/backlog.go",
+    "tools/internal/backlog/backlog_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/agents/human-gate.md",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".claude/agents/human-gate.md",
+    ".claude/skills/human-gate/SKILL.md",
+    "docs/aquas-driven-development/README.md",
+    "docs/aquas-driven-development/add.md",
+    "docs/aquas-driven-development/driving-case.md",
+    "docs/aquas-driven-development/close.md",
+    "docs/aquas-driven-development/next.md",
+    "docs/aquas-driven-development/start-and-pause.md",
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/closing-check/README.md",
+    "docs/contract-validation/README.md",
+    "docs/contract-validation/driving-case.md",
+    "docs/docs-review/README.md",
+    "docs/docs-review/driving-case.md",
+    "docs/request-cycle/README.md",
+    "docs/request-cycle/driving-case.md",
+    "docs/request-cycle/receive-message.md",
+    "docs/request-cycle/refinement.md"
+  ]
+}

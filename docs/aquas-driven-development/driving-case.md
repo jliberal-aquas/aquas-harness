@@ -3,7 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/backlog/backlog.go
   - tools/internal/backlog/io.go
-verified: 01a8aa0
+verified: cfae101
 ---
 
 # Caso conductor: dos features, la segunda depende de la primera
@@ -19,7 +19,7 @@ flowchart LR
   A[Agregar fila] --> B[Elegir siguiente] --> C[Arrancar o pausar] --> D[Cerrar fila]
 ```
 
-- [Agregar fila](add.md): los tres `add` del primer tramo.
+- [Agregar fila](add.md): los `add` del primer tramo.
 - [Elegir siguiente](next.md): cada `next`.
 - [Arrancar o pausar](start-and-pause.md): los `start` y `pause` del segundo tramo.
 - [Cerrar fila](close.md): los `done` y el `cancel`.
@@ -28,7 +28,7 @@ flowchart LR
 
 La [página principal](README.md) explica que `aquas backlog` es el único que escribe el backlog y que decide con código el siguiente ítem. Aquí se ve sobre dos features de la [initiative](../../GLOSSARY.md) `users`, cada una con un [slice](../../GLOSSARY.md), cuyo orden de líneas choca con su dependencia: `users-write` se agrega primero, pero necesita a `users-read`.
 
-Ejecución real: 2026-11-29, en `product/.tmp/aquas-driven-development/`, que hace de `-root` (los comandos se corrieron desde esa carpeta con el valor por defecto `.`). El binario se compiló del commit `3fe3038` más los cambios sin commit del [turno](../../GLOSSARY.md) `20261129-213532`. Los sellos del [chequeo de cierre](../../GLOSSARY.md) que exige `done` los escribió el comando real `aquas hook ... closing-check` sobre un turno de prueba. Los comandos corrieron en dos tandas seguidas sobre el mismo backlog; la segunda empieza donde terminó la primera. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
+Ejecución real: 2026-11-29, en `product/.tmp/aquas-driven-development/`, que hace de `-root` (los comandos se corrieron desde esa carpeta con el valor por defecto `.`). El binario se compiló del commit `3fe3038` más los cambios sin commit del [turno](../../GLOSSARY.md) `20261129-213532`; los dos `add` rechazados de certification e [inbox](../../GLOSSARY.md) se volvieron a correr el mismo día con el binario del commit `cfae101` más los cambios sin commit, porque su mensaje cambió al aceptar `add -type inbox -turn`. Los sellos del [chequeo de cierre](../../GLOSSARY.md) que exige `done` los escribió el comando real `aquas hook ... closing-check` sobre un turno de prueba. Los comandos corrieron en dos tandas seguidas sobre el mismo backlog; la segunda empieza donde terminó la primera. Se usa el binario y no `go run` porque `go run` cambia el código de salida 2 por 1.
 
 ## Entrada
 
@@ -57,7 +57,7 @@ Cada feature válida trae un slice `S1` con un criterio `AC1`. Los bugs de la se
 
 Salida real, sin editar. El texto que sigue a cada `>` es el comando; `aquas` es el binario compilado.
 
-**Tanda 1 · agregar, elegir, arrancar, pausar y cerrar `users-read`.** `add` de `users-write` y de `users-read` (la fila 1 queda antes que la 2), tres `add` rechazados (feature rota, certification o [inbox](../../GLOSSARY.md) a mano, bug sin `-turn`), `next` que salta la fila 1 porque espera a `users-read`, un `start` fuera de orden y uno con otra fila en curso que se rechazan, una pausa (sin motivo: el motivo vive en el turno), la reanudación de la fila pausada que `next` vuelve a devolver y el cierre de la fila 2 con su certification. Al final, el contenido de los dos archivos:
+**Tanda 1 · agregar, elegir, arrancar, pausar y cerrar `users-read`.** `add` de `users-write` y de `users-read` (la fila 1 queda antes que la 2), cuatro `add` rechazados (feature rota, certification a mano, [inbox](../../GLOSSARY.md) sin `-turn`, bug sin `-turn`), `next` que salta la fila 1 porque espera a `users-read`, un `start` fuera de orden y uno con otra fila en curso que se rechazan, una pausa (sin motivo: el motivo vive en el turno), la reanudación de la fila pausada que `next` vuelve a devolver y el cierre de la fila 2 con su certification. Al final, el contenido de los dos archivos:
 
 ```text
 > aquas backlog add -type slice -initiative users -feature users-write -slice S1
@@ -75,11 +75,11 @@ rechazado: feature.json no cumple el schema feature: product/work/initiatives/us
 código de salida: 1
 
 > aquas backlog add -type certification -initiative users -feature users-read
-rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
+rechazado: add solo agrega slice, bug e inbox; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
 código de salida: 1
 
 > aquas backlog add -type inbox
-rechazado: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
+rechazado: un inbox exige -turn con el turno donde llegó la necesidad
 código de salida: 1
 
 > aquas backlog add -type bug -initiative users -feature users-read -slice S1

@@ -1,0 +1,55 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T7",
+  "role": "reviewer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .",
+      "output": "cmd\\aquas\\main_test.go\ninternal\\adapter\\claudecode.go\ninternal\\adapter\\claudecode_test.go\ninternal\\backlog\\backlog_test.go\ninternal\\closing\\closing_test.go\ninternal\\docs\\check.go\ninternal\\docs\\check_test.go\ninternal\\docs\\io.go\n(solo finales de línea CRLF de la copia de trabajo: core.autocrlf=true, git ls-files --eol da i/lf w/crlf; incluye archivos que T5 no tocó)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; for f in cmd/aquas/main_test.go internal/backlog/backlog_test.go internal/backlog/backlog.go cmd/aquas/main.go; do tr -d '\\r' < $f | gofmt -l; done",
+      "output": "sin salida: el contenido normalizado a LF (el que guarda git) está formateado"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida (rc=0)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t1.683s\nok  \taquas-tools/tools/internal/adapter\t0.239s\nok  \taquas-tools/tools/internal/backlog\t0.527s\nok  \taquas-tools/tools/internal/canon\t1.220s\nok  \taquas-tools/tools/internal/closing\t1.757s\nok  \taquas-tools/tools/internal/contract\t0.390s\nok  \taquas-tools/tools/internal/docs\t0.906s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o product/.tmp/t7bin/ ./cmd/...",
+      "output": "sin errores (rc=0); go.mod y go.sum sin cambios, govulncheck y go fix no aplican"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/backlog_test.go",
+      "line": 237,
+      "rule": "Mysterious Name",
+      "observed": "TestAddAppendsSliceAndBugOnly y su comentario «agrega al final solo slice y bug» quedaron falsos: T5 sacó typeInbox de los tipos rechazados y add ahora agrega inbox.",
+      "fix": "Renombrar (p. ej. TestAddAppendsSliceAndBug o TestAddRejectsCertification) y corregir el comentario para que no diga «solo slice y bug»."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 236,
+      "rule": "Mysterious Name",
+      "observed": "Ayuda del flag -turn: «turn_id del turno donde se vio el error (bug e inbox)»; para inbox el turno es donde llegó la necesidad, no donde se vio un error.",
+      "fix": "Ayuda neutral, p. ej. «turn_id: donde se vio el error (bug) o llegó la necesidad (inbox)»."
+    }
+  ]
+}

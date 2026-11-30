@@ -67,8 +67,9 @@ var (
 	errOutOfOrder       = fmt.Errorf("%w: no es el siguiente ítem del backlog", ErrRejected)
 	errNotPausable      = fmt.Errorf("%w: un inbox o un bug no se pausa", ErrRejected)
 	errNotInProgress    = fmt.Errorf("%w: la fila no está en curso", ErrRejected)
-	errNotAddable       = fmt.Errorf("%w: add solo agrega slice y bug; la certification la crea aquas backlog al cerrar el último slice o bug de una feature", ErrRejected)
+	errNotAddable       = fmt.Errorf("%w: add solo agrega slice, bug e inbox; la certification la crea aquas backlog al cerrar el último slice o bug de una feature", ErrRejected)
 	errBugNeedsTurn     = fmt.Errorf("%w: un bug exige -turn con el turno donde se vio el error", ErrRejected)
+	errInboxNeedsTurn   = fmt.Errorf("%w: un inbox exige -turn con el turno donde llegó la necesidad", ErrRejected)
 	errUnknownFeature   = fmt.Errorf("%w: la feature no tiene feature.json", ErrRejected)
 	errDuplicateFeature = fmt.Errorf("%w: dos initiatives tienen una feature con el mismo id", ErrRejected)
 	errInvalidFeature   = fmt.Errorf("%w: feature.json no cumple el schema feature", ErrRejected)
@@ -231,11 +232,14 @@ func (s *state) done(id int) (*Item, error) {
 	return s.certifyIfLast(s.archiveRow(i, statusDone)), nil
 }
 
-// add agrega al final una fila pendiente; solo slice y bug (el bug exige turn).
+// add agrega al final una fila pendiente: slice, bug o inbox (bug e inbox exigen turn).
 // La certification la crean done y cancel.
 func (s *state) add(it Item) (Item, error) {
-	if it.Type != typeSlice && it.Type != typeBug {
+	if it.Type != typeSlice && it.Type != typeBug && it.Type != typeInbox {
 		return Item{}, errNotAddable
+	}
+	if it.Type == typeInbox && it.Turn == "" {
+		return Item{}, errInboxNeedsTurn
 	}
 	if it.Type == typeBug && it.Turn == "" {
 		return Item{}, errBugNeedsTurn
