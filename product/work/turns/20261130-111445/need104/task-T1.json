@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S7 de la feature efficiency (pieza 13 del design de feature.json). ORDEN OBLIGATORIO. (1) ROJO: en tools/internal/canon/agents_test.go escribe pruebas de checkAtlas: un rol que no es default_agent sin tools falla con un error que nombra el rol y dice que falta tools; uno con SendMessage falla nombrando rol y SendMessage; uno con Monitor falla nombrando rol y Monitor; el default_agent con SendMessage o Monitor (o sin tools) pasa; el atlas real .aquas-governance/agents/atlas.json compila sin cambios. Córrelas antes de tocar agents.go y muestra el fallo real por aserción (no por error de compilación). (2) VERDE: en checkAtlas (tools/internal/canon/agents.go) agrega la regla: un rol distinto de default_agent debe declarar tools y no puede traer SendMessage ni Monitor; mensaje en castellano con el formato bad(...) existente (rol %q: ...). Lo más simple (YAGNI); sin banderas nuevas; no cambies atlas.json. (3) Edita .aquas-governance/skills/orchestrate/SKILL.md pasos 4 y 5: devolver un result inválido o un hallazgo hard es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos (o el error exacto) en inputs, y esperar su result antes de seguir; el orquestador nunca termina a la espera de un trabajador. Texto breve. (4) Toma con WebFetch de https://code.claude.com/docs/en/sub-agents la cita textual de que SendMessage reanuda al subagente en segundo plano (o el texto oficial equivalente); si la página no lo dice, devuelve status blocked con la cita real que encontraste. (5) docs/efficiency/README.md: sección de S7 con la causa (los needs 2 y 17: el orquestador devolvió hallazgos con SendMessage, que reanuda en segundo plano, y terminó «waiting for its report»; 5 de 21 orquestadores, ninguno de los otros 16) con la cita y la URL, y el control (checkAtlas y la skill). Revisa docs/canon-compilation/ y, si describe las reglas de checkAtlas, agrega la nueva. Actualiza la vigencia de las páginas que toques como lo pide aquas docs check. (6) Corre go run ./tools/cmd/aquas compile (nunca edites .claude/ a mano) y muestra que .claude/skills/orchestrate/SKILL.md trae el texto nuevo (grep). (7) Corre y muestra con código de salida: go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check (avisos «desactualizada (sin commit)» no son hard; clasifícalos). Restricciones: fuentes solo en .aquas-governance/, tools/ y docs/; un comando por archivo, sin ciclos for; toda ruta con «D:/Sillicon Saint» entre comillas dobles; temporales solo en product/.tmp/; no commitear; no tocar tools/bin/ ni tools/internal/closing; no leer product/work/turns/*/raw.json. Escribe tu result en product/work/turns/20261130-111445/need104/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/104.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json"
+  ],
+  "depends_on": []
+}

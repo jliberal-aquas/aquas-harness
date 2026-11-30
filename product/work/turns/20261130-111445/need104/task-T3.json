@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió el implementador en el slice S7 de efficiency (tools/internal/canon/agents.go checkAtlas y tools/internal/canon/agents_test.go; ver git diff -- tools/) contra los estándares del arnés: lógica central en el binario aquas, simplicidad (YAGNI, sin banderas ni casos que nadie pidió), mensajes de error con rol y problema, nombres en inglés, pruebas que fallarían sin el cambio. Clasifica cada hallazgo como hard (rompe regla escrita o criterio, con la regla citada) o judgement. No modifiques archivos ni commitees; no toques tools/bin/. Result en product/work/turns/20261130-111445/need104/result-T3.json validado con aquas validate result.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/needs/104.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need104/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

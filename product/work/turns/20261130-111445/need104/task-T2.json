@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar el slice S7 de efficiency contra AC1-AC3 con result-T1. (AC1) Corre go test -run de las pruebas nuevas de checkAtlas en tools/internal/canon y revisa que cubran: rol no default sin tools, con SendMessage, con Monitor (error con rol y problema), default_agent que sí puede traerlos, atlas real que compila. Confirma que el rol fue real sin modificar el árbol: revisa que la salida de rojo de result-T1 sean esas pruebas fallando por aserción y no por compilación; con git diff -- tools/internal/canon/agents.go muestra que la regla no existía en HEAD. (AC2) grep en .aquas-governance/skills/orchestrate/SKILL.md y en .claude/skills/orchestrate/SKILL.md: pasos 4 y 5 dicen lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, esperar su result antes de seguir y nunca terminar a la espera de un trabajador. (AC3) Comprueba que docs/efficiency/README.md y result-T1 citan https://code.claude.com/docs/en/sub-agents con la frase sobre SendMessage que reanuda en segundo plano; corre tú mismo con código de salida go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (avisos «desactualizada (sin commit)» no son hard). Un comando por archivo; rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; no modifiques archivos del repo, no commitees, no toques tools/bin/, no leas raw.json. Result en product/work/turns/20261130-111445/need104/result-T2.json validado con aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/104.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need104/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

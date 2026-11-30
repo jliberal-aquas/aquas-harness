@@ -1,0 +1,40 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "goal": "Que el orquestador espere a cada trabajador: devolver un trabajo es lanzar un trabajador nuevo y esperar su result, y aquas compile rechaza un rol trabajador que pueda reanudar o esperar en segundo plano (sin tools declaradas, o con SendMessage o Monitor).",
+  "scope_in": [
+    "tools/internal/canon/agents.go (checkAtlas): un rol que no es default_agent debe declarar tools y no puede traer SendMessage ni Monitor",
+    ".aquas-governance/skills/orchestrate/SKILL.md, pasos 4 y 5: devolver un result inválido o un hallazgo hard es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, y esperar su result antes de seguir; nunca terminar a la espera de un trabajador",
+    "tools/internal/canon/agents_test.go",
+    "docs/efficiency/README.md con la causa y el control; docs/canon-compilation/ si describe las reglas de checkAtlas",
+    "aquas compile para regenerar .claude/"
+  ],
+  "scope_out": [
+    "Cambios al chequeo de cierre (tools/internal/closing)",
+    "SendMessage en la sesión principal: el human-gate la conserva (S6)",
+    "Partir el trabajo del implementer (S4)",
+    "Topes o bloqueos por consumo",
+    "Editar a mano cualquier archivo de .claude/"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "aquas compile falla, con el rol y el problema en el error, si un rol que no es default_agent no declara tools o trae SendMessage o Monitor; el default_agent puede traerlos; el atlas actual compila sin cambios.",
+      "id": "AC1"
+    },
+    {
+      "criterion": "Los pasos 4 y 5 de la skill orchestrate dicen que devolver un trabajo es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, que el orquestador espera ese result antes de seguir y que nunca termina a la espera de un trabajador; .claude/skills/orchestrate/SKILL.md trae el texto.",
+      "id": "AC2"
+    },
+    {
+      "criterion": "La evidencia y docs/efficiency/README.md citan de https://code.claude.com/docs/en/sub-agents que SendMessage reanuda al subagente en segundo plano; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+      "id": "AC3"
+    }
+  ],
+  "constraints": [
+    "Las fuentes se editan solo en .aquas-governance/ y tools/; .claude/ se regenera con aquas compile.",
+    "En la verificación, aquas docs check puede salir con 1 solo por avisos «desactualizada (sin commit)»: no es hard, se resuelve con el commit que autoriza el humano.",
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/efficiency/features/efficiency/feature.json",
+  "slice_id": "S7"
+}

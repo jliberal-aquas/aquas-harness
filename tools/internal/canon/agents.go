@@ -240,6 +240,17 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 				bad("%s sin checklist en %s", closingCheck, checklistKey)
 			}
 		}
+		if id != a.DefaultAgent {
+			// SendMessage y Monitor reanudan o esperan en segundo plano: un trabajador que los tenga puede dejar al orquestador esperando.
+			if len(r.Tools) == 0 {
+				bad("falta tools: un rol que no es default_agent debe declararlas")
+			}
+			for _, t := range []string{"SendMessage", "Monitor"} {
+				if slices.Contains(r.Tools, t) {
+					bad("tools no puede traer %s: reanuda o espera en segundo plano", t)
+				}
+			}
+		}
 		if _, ok := outs[mdKey(id)]; !ok {
 			bad("falta %s con sus directrices", mdKey(id))
 		}

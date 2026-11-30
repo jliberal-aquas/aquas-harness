@@ -1,0 +1,99 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    ".aquas-governance/skills/orchestrate/SKILL.md",
+    ".claude/skills/orchestrate/SKILL.md",
+    "docs/efficiency/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "product/work/turns/20261130-111445/need104/plan.json",
+    "product/work/turns/20261130-111445/need104/result-T1.json",
+    "product/work/turns/20261130-111445/need104/result-T2.json",
+    "product/work/turns/20261130-111445/need104/result-T3.json",
+    "product/work/turns/20261130-111445/need104/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/canon/ -run 'TestWorkerToolsRule|TestHumanGateToolsCompiled' -v",
+      "output": "--- PASS: TestWorkerToolsRule: worker_without_tools, worker_with_SendMessage, worker_with_Monitor (fallan con rol y problema en el error), default_with_SendMessage, default_without_tools (pasan); ok aquas-tools/tools/internal/canon. Rojo previo (result-T1): 3 casos de trabajador fallaron por aserción «got <nil>, want error containing ...», no por compilación (confirmado por qa en result-T2)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas compile -check; git status --short .aquas-governance/agents/atlas.json",
+      "output": "compile -check exit 0 (todo sin cambios); atlas.json sin cambios: el atlas actual compila con la regla nueva."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -n Nunca .claude/skills/orchestrate/SKILL.md",
+      "output": "15:4. **Validar cada vuelta.** ... Si es inválido, devolverlo es lanzar un trabajador nuevo con la misma `task`, su `result` anterior y el error exacto en `inputs`; espera su `result` antes de seguir. Nunca termines a la espera de un trabajador.\n19: Un hallazgo `hard` de cualquiera de las dos se devuelve lanzando un implementador nuevo con la misma `task`, su `result` anterior y los hallazgos en `inputs`; espera su `result` antes de seguir. Nunca termines a la espera de un trabajador."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "WebFetch https://code.claude.com/docs/en/sub-agents (result-T1); grep -n SendMessage docs/efficiency/README.md",
+      "output": "Cita oficial: «When Claude sends a completed subagent a message with the `SendMessage` tool, the subagent can resume in the background without a new `Agent` invocation.» docs/efficiency/README.md:159 la trae con la URL https://code.claude.com/docs/en/sub-agents."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet=0; test=0 (todos los paquetes ok); compile -check=0; docs check exit 1: «50 páginas revisadas, 11 hallazgos», los 11 «desactualizada (sin commit)», permitidos por el need (se resuelven con el commit del humano)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 431,
+      "rule": "Pruebas que fallarían sin el cambio (reviewer, result-T3)",
+      "observed": "Los atlas de prueba se arman con strings.Replace sin comprobar que el reemplazo ocurrió; si rosterAtlas cambia, el caso default_with_SendMessage podría dejar de probar lo que dice.",
+      "fix": "t.Fatalf si el reemplazo no cambió el texto, o escribir cada atlas literal."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC tiene evidencia que lo prueba directamente: pruebas de checkAtlas con los 5 casos y compile -check (AC1), texto compilado en .claude/skills/orchestrate/SKILL.md pasos 4 y 5 (AC2), cita textual en README con URL y los cuatro comandos con código de salida (AC3); reejecutados por mí, por qa y por el auditor."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "result-T1 muestra TestWorkerToolsRule fallando por aserción (got <nil>) en los 3 casos de trabajador antes de cambiar agents.go; qa lo confirmó con git diff (la regla no existía en HEAD). El reviewer no pudo reproducir el rojo por permiso denegado; queda como evidencia de T1 + qa."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "No hubo hallazgos hard ni del reviewer (result-T3) ni del auditor (result-T4); el único hallazgo es F1 judgement del reviewer, eje standards, reportado tal cual sin mezclar con el auditor."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado: todas las salidas vienen de comandos corridos; no faltó información para planificar, así que no hubo bloqueo."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "La única afirmación externa (SendMessage reanuda en segundo plano) se cita textual de https://code.claude.com/docs/en/sub-agents, tomada con WebFetch por el implementer. El auditor no pudo reabrir la página (permiso denegado); lo dejó NO CONFIRMADO en vivo."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí el veredicto de alcance de result-T4: dentro de alcance; los seis archivos cambiados están en scope_in, sin cambios en tools/internal/closing, feature.json, atlas.json ni tools/bin/, y .claude/ coincide con aquas compile."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, no failed y no es certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No aplica: no hay preguntas blocked."
+    }
+  ]
+}

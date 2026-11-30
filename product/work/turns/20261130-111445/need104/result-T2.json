@@ -1,0 +1,13 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cd tools && go test ./internal/canon -run 'TestWorkerToolsRule or TestHumanGateTools' -v", "output": "PASS TestHumanGateToolsCompiled (atlas real compila); PASS TestWorkerToolsRule: worker_without_tools, worker_with_SendMessage, worker_with_Monitor (error con rol reader y problema), default_with_SendMessage y default_without_tools (sin error). ok aquas-tools/tools/internal/canon"},
+    {"criterion_id": "AC1", "command": "git diff -- tools/internal/canon/agents.go", "output": "Agrega el bloque if id != a.DefaultAgent con bad(falta tools...) y bad(tools no puede traer SendMessage o Monitor): la regla no existía en HEAD. El rojo de result-T1 es got nil, want error containing rol reader: fallo de aserción, no de compilación."},
+    {"criterion_id": "AC2", "command": "grep -n paso 4 y 5 en .aquas-governance/skills/orchestrate/SKILL.md y .claude/skills/orchestrate/SKILL.md", "output": "Ambos (líneas 8 y 15): paso 4 dice devolverlo es lanzar un trabajador nuevo con la misma task, su result anterior y el error exacto en inputs; espera su result antes de seguir. Nunca termines a la espera de un trabajador. El paso 5 existe (líneas 9 y 16); no se revisó su texto completo."},
+    {"criterion_id": "AC3", "command": "grep -n sub-agents docs/efficiency/README.md", "output": "línea 159 cita https://code.claude.com/docs/en/sub-agents: When Claude sends a completed subagent a message with the SendMessage tool, the subagent can resume in the background without a new Agent invocation. result-T1 AC3 cita la misma URL."},
+    {"criterion_id": "AC3", "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check", "output": "vet exit 0; test exit 0 (8 paquetes ok); compile -check exit 0 (todo sin cambios); docs check exit 1: 50 páginas, 11 hallazgos, todos desactualizada (sin commit), avisos no hard."}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "artifacts": [
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "git diff HEAD -- tools/", "output": "agents.go: +11 líneas en checkAtlas (si id != a.DefaultAgent: len(r.Tools)==0 -> bad(\"falta tools: ...\"); SendMessage/Monitor en r.Tools -> bad(\"tools no puede traer %s: ...\")). agents_test.go: +35 líneas, TestWorkerToolsRule en tabla con 5 casos. El helper bad antepone 'rol %q: ', así que cada error lleva rol y problema. La lógica vive en tools/internal/canon (binario aquas); no hay copia por arnés."},
+    {"criterion_id": "AC1", "command": "cd tools; gofmt -l .", "output": "Lista 15 archivos, entre ellos internal/canon/agents.go, todos por CRLF del checkout (core.autocrlf=true; incluye archivos no tocados como cmd/aquas/main.go). Comprobación sin CR: tr -d '\r' < internal/canon/agents.go | gofmt -l -> sin salida; tr -d '\r' < internal/canon/agents_test.go | gofmt -l -> sin salida. El cambio está formateado."},
+    {"criterion_id": "AC1", "command": "cd tools; go vet ./...", "output": "sin salida; exit 0"},
+    {"criterion_id": "AC1", "command": "cd tools; go test ./...", "output": "ok cmd/aquas 4.130s; ok adapter, backlog, canon, closing, contract, docs, session; exit 0"},
+    {"criterion_id": "AC1", "command": "cd tools; go test ./internal/canon -run TestWorkerToolsRule -v", "output": "PASS worker_without_tools, worker_with_SendMessage, worker_with_Monitor, default_with_SendMessage, default_without_tools; ok aquas-tools/tools/internal/canon 0.401s"},
+    {"criterion_id": "AC1", "command": "cd tools; go build -o <scratchpad>/bin/ ./cmd/...", "output": "exit 0 (salida fuera de tools/bin/ para no tocarlo)"},
+    {"criterion_id": "AC1", "command": "go run ./tools/cmd/aquas compile -check", "output": "todos los archivos 'sin cambios'; exit 0 (el atlas real compila con la regla nueva)"},
+    {"criterion_id": "AC1", "command": "Prueba en rojo sin el cambio (copia del módulo con agents.go de HEAD)", "output": "NO CONFIRMADO en esta revisión: el permiso para copiar el módulo al scratchpad fue denegado. Por lectura: sin el bloque nuevo, checkAtlas no produce error para los tres casos worker_* y la prueba falla con 'got <nil>'; coincide con el rojo que reporta result-T1."}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 431,
+      "rule": "Olor: prueba que puede volverse vacía (fixture por strings.Replace sin comprobar el reemplazo)",
+      "observed": "{\"default with SendMessage\", strings.Replace(rosterAtlas, gateSkills, gateSkills+`, \"tools\": [\"SendMessage\", \"Monitor\"]`, 1), nil}: si rosterAtlas cambia y gateSkills deja de coincidir, el caso pasa igual (queda idéntico a 'default without tools') y deja de probar que el default_agent puede traer SendMessage y Monitor.",
+      "fix": "Antes de usar c.atlas, comprobar que difiere de rosterAtlas en los casos que lo modifican (t.Fatalf si strings.Replace no cambió nada), o escribir el atlas de cada caso de forma literal."
+    }
+  ]
+}

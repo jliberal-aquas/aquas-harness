@@ -5,11 +5,11 @@
    - **Slice o bug:** `implementer` (prueba en rojo comprobada y luego en verde), `qa` (reejecuta las pruebas y confirma que el rojo fue real), `reviewer` si cambió código Go, y `auditor` (evidencia por criterio y nada fuera de alcance). Sin `architect`: su diseño ya está en `feature.json`, que va en los `inputs` de cada tarea.
    - **Certification:** `architect` (revisa la feature completa contra `design`), `qa` en modo adversarial (corre las `integration_tests` de cada `feature.json` de `scope_in`: la propia y la de cada feature dependiente, que es la regresión) y `auditor`, que cierra.
 3. **Despachar.** Lanza a cada trabajador con su `task` como única entrada, respetando `depends_on`. Su `task` va en `task-T<n>.json` y su `result` en `result-T<n>.json`, en la misma carpeta del need.
-4. **Validar cada vuelta.** Todo `result` de un trabajador se valida con `aquas validate result`. Si es inválido, devuélveselo al trabajador con el error exacto.
+4. **Validar cada vuelta.** Todo `result` de un trabajador se valida con `aquas validate result`. Si es inválido, devolverlo es lanzar un trabajador nuevo con la misma `task`, su `result` anterior y el error exacto en `inputs`; espera su `result` antes de seguir. Nunca termines a la espera de un trabajador.
 5. **Revisar y auditar.** Antes de cerrar, dos tareas separadas, cada una con su propio contexto:
    - Si un `implementer` cambió código Go, una tarea al `reviewer` con el `result` de ese implementador.
    - Una tarea al `auditor` con todos los `result`.
-   Un hallazgo `hard` de cualquiera de las dos vuelve al implementador. No mezcles ni reordenes los hallazgos de ambas.
+   Un hallazgo `hard` de cualquiera de las dos se devuelve lanzando un implementador nuevo con la misma `task`, su `result` anterior y los hallazgos en `inputs`; espera su `result` antes de seguir. Nunca termines a la espera de un trabajador. No mezcles ni reordenes los hallazgos de ambas.
 6. **Devolver.** Tu `result` final: `done` con la evidencia por criterio, `blocked` con preguntas, o `failed` con lo esperado y lo observado. En una certification, cada fallo nombra la feature y el slice dueño del criterio roto, para que entre como `bug`.
 7. **Cerrar.** Antes de terminar, llena `self_check` en tu `result` (obligatorio en `done` y `failed`): una entrada `{id, holds, answer}` por cada pregunta de la sección «Checklist de cierre» de tu agente. Tu mensaje final nombra la ruta del `result` (`product/work/turns/<turn-id>/need<id>/result.json`); sin eso el chequeo de cierre no te deja terminar.
 8. **Retomar.** Si recibes un `answer`, continúa desde donde quedaste bloqueado.

@@ -9,6 +9,7 @@ sources:
   - tools/internal/canon/skills.go
   - .aquas-governance/agents/human-gate.md
   - .aquas-governance/skills/human-gate/SKILL.md
+  - .aquas-governance/skills/orchestrate/SKILL.md
 verified: 33aea54
 ---
 
@@ -152,6 +153,15 @@ Comando y salida, sin editar:
 $ cd .product-governance && go run -C "D:/Sillicon Saint/AQUAS/Projects/aquas-harness" ./tools/cmd/aquas hook -harness claude-code session-root < entrada.json
 {"decision":"block","reason":"Sesión abierta en D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json, el human-gate ni sus hooks. Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness."}
 ```
+
+## Esperar a cada trabajador
+
+En los needs 2 y 17 el orquestador devolvió hallazgos a un trabajador con `SendMessage` y terminó «waiting for its report». Le pasó a 5 de 21 orquestadores; a los otros 16 no. La causa es que `SendMessage` reanuda al subagente en segundo plano. La documentación oficial lo dice así (https://code.claude.com/docs/en/sub-agents): «When Claude sends a completed subagent a message with the `SendMessage` tool, the subagent can resume in the background without a new `Agent` invocation.»
+
+El control tiene dos partes:
+
+- `checkAtlas` rechaza, con el rol y el problema en el error, un rol que no es `default_agent` y no declara `tools`, o que trae `SendMessage` o `Monitor`. El `human-gate` (el `default_agent`) conserva `SendMessage`.
+- Los pasos 4 y 5 de la skill `orchestrate` dicen que devolver un trabajo es lanzar un trabajador nuevo con la misma `task`, su `result` anterior y los hallazgos en `inputs`, y esperar su `result` antes de seguir.
 
 ## Síntesis
 

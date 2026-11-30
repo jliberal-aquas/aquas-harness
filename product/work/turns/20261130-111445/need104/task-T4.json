@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar los result de este need en product/work/turns/20261130-111445/need104/ (result-T1 implementer, result-T2 qa, result-T3 reviewer): cada criterio AC1-AC3 con evidencia real que lo prueba (incluida la cita textual de https://code.claude.com/docs/en/sub-agents sobre SendMessage), y nada fuera del scope_in ni dentro del scope_out del need (git status y git diff: ningún .claude/ editado a mano, compile -check pasa, sin cambios en tools/internal/closing, sin tools/bin/, sin feature.json editado, atlas.json sin cambios). Cambios previos ajenos a este need en el árbol: product/work/backlog.json, product/work/turns/20261129-213532/raw.json (no lo leas), product/work/needs/104.json, tools/bin/, la carpeta need104/ y product/.tmp/. Emite un veredicto de alcance explícito. No leas raw.json; no modifiques archivos ni commitees. Result en product/work/turns/20261130-111445/need104/result-T4.json validado con aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/104.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need104/result-T1.json",
+    "product/work/turns/20261130-111445/need104/result-T2.json",
+    "product/work/turns/20261130-111445/need104/result-T3.json"
+  ],
+  "depends_on": [
+    "T2",
+    "T3"
+  ]
+}

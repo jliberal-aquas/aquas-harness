@@ -146,6 +146,7 @@ El atlas decide qué agentes existen y con qué modelo; las directrices, qué ha
 - El atlas se lee con `json.RejectUnknownMembers(true)`: un campo mal escrito (`"modelo"`) es error.
 - `modelID` exige `claude-<familia>-<versión>`; `roleID` exige inglés en minúsculas con guiones.
 - Esfuerzos válidos: `low`, `medium`, `high`, `xhigh`, `max`.
+- Un rol que no es el agente por defecto debe declarar `tools` y no puede traer `SendMessage` ni `Monitor`: reanudan o esperan en segundo plano y dejarían al [orquestador](../../GLOSSARY.md) esperando.
 - Solo se arma un agente si su rol declara el arnés en `harness`; el agente por defecto debe declararlo también.
 - `renderAgent` escribe `hooks:` en la cabecera, con el comando de la plantilla `hookCommand` de la fila del arnés (`{root}`, `{harness}` y `{args}` reemplazados; `{root}` sale del campo `root` de la configuración unida y su ausencia es un error si algún rol declara `events` o el atlas declara `outside_root_events`), y `renderChecklist` agrega «Checklist de cierre» al final de las directrices. Cada pregunta tiene `id` con forma `P<n>` y texto no vacío.
 - `checkOutsideRoot` valida `outside_root_events` del atlas (evento que el arnés traduce y chequeo `session-root`), y `layerSettingsTargets` escribe un `settings.json` con el hook `UserPromptSubmit` en la carpeta `.claude/` de cada capa (por ejemplo `.aquas-governance/.claude/settings.json`). Detalle en [Eficiencia del arranque](../efficiency/README.md).

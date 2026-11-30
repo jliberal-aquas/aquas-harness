@@ -415,3 +415,38 @@ func TestOutputStyleSkillNotEmittedAsSkill(t *testing.T) {
 		t.Errorf("sin carpeta de estilos: skill existe = %v, estilo existe = %v, want true y false", exists(dir, skill), exists(dir, ".claude/output-styles/human-communication.md"))
 	}
 }
+
+// TestWorkerToolsRule comprueba que un rol que no es default_agent declara tools
+// sin SendMessage ni Monitor, y que el default_agent queda libre de esa regla.
+func TestWorkerToolsRule(t *testing.T) {
+	readerTools := `"tools": ["Read", "Grep"]`
+	gateSkills := `"skills": ["grill"]`
+	cases := []struct {
+		name    string
+		atlas   string
+		wantErr []string
+	}{
+		{"worker without tools", strings.Replace(rosterAtlas, `, `+readerTools, ``, 1), []string{`rol "reader"`, "tools"}},
+		{"worker with SendMessage", strings.Replace(rosterAtlas, readerTools, `"tools": ["Read", "SendMessage"]`, 1), []string{`rol "reader"`, "SendMessage"}},
+		{"worker with Monitor", strings.Replace(rosterAtlas, readerTools, `"tools": ["Read", "Monitor"]`, 1), []string{`rol "reader"`, "Monitor"}},
+		{"default with SendMessage", strings.Replace(rosterAtlas, gateSkills, gateSkills+`, "tools": ["SendMessage", "Monitor"]`, 1), nil},
+		{"default without tools", rosterAtlas, nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := tree(t, roster(map[string]string{".aquas-governance/agents/atlas.json": c.atlas}))
+			_, err := Run(dir, false, &bytes.Buffer{})
+			if c.wantErr == nil {
+				if err != nil {
+					t.Fatalf("got %v, want no error", err)
+				}
+				return
+			}
+			for _, w := range c.wantErr {
+				if err == nil || !strings.Contains(err.Error(), w) {
+					t.Fatalf("got %v, want error containing %q", err, w)
+				}
+			}
+		})
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "artifacts": [
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    ".aquas-governance/skills/orchestrate/SKILL.md",
+    ".claude/skills/orchestrate/SKILL.md",
+    "docs/efficiency/README.md",
+    "docs/canon-compilation/build-agents.md"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test ./internal/canon -run 'TestWorkerToolsRule|TestHumanGateTools' (rojo, antes de tocar agents.go)", "output": "--- FAIL: TestWorkerToolsRule\n  worker_without_tools: got <nil>, want error containing \"rol \\\"reader\\\"\"\n  worker_with_SendMessage: got <nil>, want error containing \"rol \\\"reader\\\"\"\n  worker_with_Monitor: got <nil>, want error containing \"rol \\\"reader\\\"\"\nFAIL"},
+    {"criterion_id": "AC1", "command": "go test ./tools/... (verde; incluye TestWorkerToolsRule, default_agent con SendMessage/Monitor pasa y TestHumanGateToolsCompiled compila el atlas real sin cambios); exit 0", "output": "ok aquas-tools/tools/internal/canon 2.363s; ok cmd/aquas, adapter, backlog, closing, contract, docs, session"},
+    {"criterion_id": "AC2", "command": "aquas compile; grep -n \"trabajador nuevo\" .claude/skills/orchestrate/SKILL.md; grep -c \"implementador nuevo\" ...", "output": "escrito .claude/skills/orchestrate/SKILL.md (governance); 15:4. **Validar cada vuelta.** ... devolverlo es lanzar un trabajador nuevo con la misma `task`, su `result` anterior y el error exacto en `inputs`; espera su `result` antes de seguir. Nunca termines a la espera de un trabajador.; conteo implementador nuevo (paso 5): 1"},
+    {"criterion_id": "AC3", "command": "WebFetch https://code.claude.com/docs/en/sub-agents", "output": "\"When Claude sends a completed subagent a message with the `SendMessage` tool, the subagent can resume in the background without a new `Agent` invocation.\" (citada en docs/efficiency/README.md, sección «Esperar a cada trabajador»)"},
+    {"criterion_id": "AC3", "command": "go vet ./tools/...; go test ./tools/...; aquas compile -check; aquas docs check", "output": "vet exit 0; test exit 0; compile -check exit 0 (todo sin cambios); docs check exit 1: 50 páginas, 11 hallazgos, todos «desactualizada (sin commit)» (avisos, no hard; se resuelven con el commit del humano). Un hallazgo duro real (primera mención de Orquestador sin enlace) se corrigió y ya no aparece."}
+  ]
+}
