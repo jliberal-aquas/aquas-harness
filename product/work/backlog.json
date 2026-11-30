@@ -1,5 +1,4 @@
 [
-  {"id":48,"type":"slice","initiative":"efficiency","feature":"main-session","slice":"S1","turn":"","status":"in_progress"},
   {"id":82,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-115446","status":"pending"},
   {"id":83,"type":"slice","initiative":"deterministic-gate","feature":"turn-gate","slice":"S3","turn":"","status":"pending"},
   {"id":84,"type":"slice","initiative":"deterministic-gate","feature":"turn-gate","slice":"S4","turn":"","status":"pending"},
