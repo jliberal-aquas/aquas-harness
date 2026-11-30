@@ -203,6 +203,9 @@ func targets(name string, h harness, outs map[string]*output, built map[string][
 		if o.kind == kindAgents || k == skillsAtlasKey {
 			continue // salen del atlas de agentes; el atlas de skills ya está en cada cabecera
 		}
+		if h.outputStyles != "" && k == path.Join(string(kindSkills), outputStyleName, skillFile) {
+			continue // llega como estilo de salida; emitirla también como skill repite 8,7 KB en el historial
+		}
 		files[path.Join(h.dirs[o.kind], o.rel)] = file{data: built[k], from: o.layerNames()}
 	}
 	agentFiles, err := agentTargets(name, h, outs, built)

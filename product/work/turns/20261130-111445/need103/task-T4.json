@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar los result de este need en product/work/turns/20261130-111445/need103/ (result-T1 implementer, result-T2 qa, result-T3 reviewer): cada criterio AC1-AC5 con evidencia real que lo prueba (incluida la medición previa tomada antes de cualquier cambio y la cita de https://code.claude.com/docs/en/sub-agents), y nada fuera del scope_in ni dentro del scope_out del need (git status y git diff: ningún .claude/ editado a mano, compile -check pasa, sin permissions.deny, sin cambios en tools de trabajadores ni del orchestrator, sin tools/bin/, sin feature.json editado). Cambios previos ajenos a este need en el árbol: product/work/backlog.json, product/work/needs/103.json, tools/bin/, la carpeta need103/ y product/.tmp/. Comprueba que no existe una carpeta Saint/ en la raíz. Emite un veredicto de alcance explícito. No leas raw.json; no modifiques archivos ni commitees.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "inputs": [
+    "product/work/needs/103.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need103/result-T1.json",
+    "product/work/turns/20261130-111445/need103/result-T2.json",
+    "product/work/turns/20261130-111445/need103/result-T3.json"
+  ],
+  "depends_on": [
+    "T2",
+    "T3"
+  ]
+}

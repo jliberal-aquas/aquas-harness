@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió el implementador en el slice S6 de efficiency (tools/internal/canon/agents.go y las pruebas de tools/internal/canon; ver git diff -- tools/) contra los estándares del arnés: lógica central en el binario aquas sin copias por arnés, decisión por la tabla de arneses (carpeta de estilos) y no por nombre de arnés, simplicidad (YAGNI), nombres en inglés, pruebas que fallarían sin el cambio. Clasifica cada hallazgo como hard (rompe regla escrita o criterio, con la regla citada) o judgement. No modifiques archivos ni commitees; no toques tools/bin/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC5"
+  ],
+  "inputs": [
+    "product/work/needs/103.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need103/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

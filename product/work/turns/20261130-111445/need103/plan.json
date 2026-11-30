@@ -1,0 +1,58 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-111445/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S6 de la feature efficiency. ORDEN OBLIGATORIO. (1) MEDICIÓN PREVIA, antes de modificar cualquier archivo del repositorio: desde la raíz \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" corre claude -p con un mensaje de sondeo fijo y trivial (p. ej. «Responde solo: ok»); guarda el texto exacto del sondeo y el comando en product/.tmp/s6-probe.txt para repetirlo idéntico después. Ubica el transcript de esa sesión (JSONL en ~/.claude/projects/D--Sillicon-Saint-AQUAS-Projects-aquas-harness/, por session_id); si el transcript no trae las definiciones de herramientas de la petición, busca la fuente determinista disponible del CLI (p. ej. --output-format json o stream-json con --verbose) y documenta cuál usaste. Extrae: número de definiciones de herramientas de la petición y sus bytes, y input_tokens + cache_creation_input_tokens + cache_read_input_tokens de la primera respuesta. Si el CLI no permite medir, detente y devuelve status blocked con la salida real. (2) ROJO: en tools/internal/canon/agents_test.go escribe TestHumanGateToolsCompiled (la cabecera compilada de .claude/agents/human-gate.md trae tools: Agent, Bash, Write, Skill, SendMessage y skills grill-with-docs y human-gate, sin human-communication) y TestOutputStyleSkillNotEmittedAsSkill (con carpeta de estilos no se emite .claude/skills/human-communication/; con un arnés sin carpeta de estilos, sí); córrelas y muestra el fallo real por aserción. (3) VERDE: .aquas-governance/agents/atlas.json: human-gate con tools [Agent, Bash, Write, Skill, SendMessage] y skills [grill-with-docs, human-gate]; tools/internal/canon/agents.go: la skill outputStyleName se emite solo como estilo de salida si el arnés tiene carpeta de estilos, si no como skill igual que hoy; adapta las pruebas existentes de tools/internal/canon que esperan .claude/skills/human-communication/SKILL.md. Edita .aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md para que digan que lo que haya que leer del repositorio lo trae el reader y que el backlog se consulta con la salida de aquas backlog, no leyendo backlog.json. Corre go run ./tools/cmd/aquas compile (nunca edites .claude/ a mano; .claude/skills/human-communication/ debe desaparecer; .claude/output-styles/human-communication.md y outputStyle de .claude/settings.json no deben cambiar: muéstralo con git status y git diff). (4) MEDICIÓN POSTERIOR: el mismo sondeo idéntico con claude -p desde la raíz, mismas cifras del transcript. (5) AC3: cita textual de https://code.claude.com/docs/en/sub-agents (WebFetch) que dice que la lista tools restringe a la sesión principal abierta con el ajuste agent; luego con claude -p desde la raíz pide al human-gate que lance un reader, cargue la skill human-gate con Skill y envíe un SendMessage a un agente ya terminado; muestra la salida real y, del transcript, los tool_use y tool_result, sin error de herramienta faltante. Si SendMessage no queda usable, devuelve status blocked con la salida real. (6) Registra antes y después (número y bytes de herramientas, contexto de la primera respuesta, fecha y sondeo) en docs/efficiency/README.md y docs/canon-compilation/build-agents.md, sin fijar umbral; actualiza su vigencia. (7) Corre y muestra con código de salida: go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check (avisos «desactualizada (sin commit)» no son hard; clasifícalos). Reporta en el result que la prueba integral de main-session que hace grep sobre .claude/skills/human-communication/SKILL.md deja de aplicar, sin editar ningún feature.json. Restricciones: fuentes solo en .aquas-governance/, tools/ y docs/; un comando por archivo, sin ciclos for; toda ruta con «D:/Sillicon Saint» entre comillas dobles; temporales solo en product/.tmp/; no commitear; no tocar tools/bin/; no restringir Bash con permissions.deny; no tocar tools de trabajadores ni del orchestrator; no leer product/work/turns/*/raw.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5"],
+      "inputs": [
+        "product/work/needs/103.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-111445/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Verificar el slice S6 de efficiency contra AC1-AC5 con el result-T1. (AC1) cabecera de .claude/agents/human-gate.md: línea tools: Agent, Bash, Write, Skill, SendMessage y skills grill-with-docs y human-gate, sin human-communication. (AC2) .claude/skills/human-communication/ no existe; git diff de .claude/output-styles/human-communication.md y .claude/settings.json vacío; corre TestOutputStyleSkillNotEmittedAsSkill y TestHumanGateToolsCompiled. Confirma que el rojo fue real sin modificar el árbol: con git show HEAD:.claude/agents/human-gate.md y git show HEAD:.aquas-governance/agents/atlas.json muestra que antes no había tools y sí human-communication, y revisa que la salida de rojo del result-T1 sean esas pruebas fallando por aserción, no por compilación. (AC3) Revisa que la cita de la doc oficial esté y que la salida o transcript del sondeo de herramientas muestre reader, Skill human-gate y SendMessage sin error de herramienta faltante; ubica el transcript citado en ~/.claude/projects/D--Sillicon-Saint-AQUAS-Projects-aquas-harness/ y confírmalo con grep. No relances claude -p salvo que la evidencia de T1 no sea verificable. (AC4) Recalcula desde las fuentes antes y después citadas en result-T1 el número y bytes de herramientas y input + cache_write + cache_read de la primera respuesta, y compáralos con docs/efficiency/README.md; sin umbral. (AC5) grep en .aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md de reader y aquas backlog; corre tú mismo go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check con código de salida (avisos «desactualizada (sin commit)» no son hard). Un comando por archivo; rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; no modifiques archivos del repo, no commitees, no toques tools/bin/, no leas raw.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5"],
+      "inputs": [
+        "product/work/needs/103.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261130-111445/need103/result-T1.json"
+      ],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-111445/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementador en el slice S6 de efficiency (tools/internal/canon/agents.go y las pruebas de tools/internal/canon; ver git diff -- tools/) contra los estándares del arnés: lógica central en el binario aquas sin copias por arnés, decisión por la tabla de arneses (carpeta de estilos) y no por nombre de arnés, simplicidad (YAGNI), nombres en inglés, pruebas que fallarían sin el cambio. Clasifica cada hallazgo como hard (rompe regla escrita o criterio, con la regla citada) o judgement. No modifiques archivos ni commitees; no toques tools/bin/.",
+      "acceptance_criteria": ["AC1", "AC2", "AC5"],
+      "inputs": [
+        "product/work/needs/103.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261130-111445/need103/result-T1.json"
+      ],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-111445/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar los result de este need en product/work/turns/20261130-111445/need103/ (result-T1 implementer, result-T2 qa, result-T3 reviewer): cada criterio AC1-AC5 con evidencia real que lo prueba (incluida la medición previa tomada antes de cualquier cambio y la cita de https://code.claude.com/docs/en/sub-agents), y nada fuera del scope_in ni dentro del scope_out del need (git status y git diff: ningún .claude/ editado a mano, compile -check pasa, sin permissions.deny, sin cambios en tools de trabajadores ni del orchestrator, sin tools/bin/, sin feature.json editado). Cambios previos ajenos a este need en el árbol: product/work/backlog.json, product/work/needs/103.json, tools/bin/, la carpeta need103/ y product/.tmp/. Comprueba que no existe una carpeta Saint/ en la raíz. Emite un veredicto de alcance explícito. No leas raw.json; no modifiques archivos ni commitees.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5"],
+      "inputs": [
+        "product/work/needs/103.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261130-111445/need103/result-T1.json",
+        "product/work/turns/20261130-111445/need103/result-T2.json",
+        "product/work/turns/20261130-111445/need103/result-T3.json"
+      ],
+      "depends_on": ["T2", "T3"]
+    }
+  ]
+}

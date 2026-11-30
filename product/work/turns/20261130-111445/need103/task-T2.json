@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar el slice S6 de efficiency contra AC1-AC5 con el result-T1. (AC1) cabecera de .claude/agents/human-gate.md: línea tools: Agent, Bash, Write, Skill, SendMessage y skills grill-with-docs y human-gate, sin human-communication. (AC2) .claude/skills/human-communication/ no existe; git diff de .claude/output-styles/human-communication.md y .claude/settings.json vacío; corre TestOutputStyleSkillNotEmittedAsSkill y TestHumanGateToolsCompiled. Confirma que el rojo fue real sin modificar el árbol: con git show HEAD:.claude/agents/human-gate.md y git show HEAD:.aquas-governance/agents/atlas.json muestra que antes no había tools y sí human-communication, y revisa que la salida de rojo del result-T1 sean esas pruebas fallando por aserción, no por compilación. (AC3) Revisa que la cita de la doc oficial esté y que la salida o transcript del sondeo de herramientas muestre reader, Skill human-gate y SendMessage sin error de herramienta faltante; ubica el transcript citado en ~/.claude/projects/D--Sillicon-Saint-AQUAS-Projects-aquas-harness/ y confírmalo con grep. No relances claude -p salvo que la evidencia de T1 no sea verificable. (AC4) Recalcula desde las fuentes antes y después citadas en result-T1 el número y bytes de herramientas y input + cache_write + cache_read de la primera respuesta, y compáralos con docs/efficiency/README.md; sin umbral. (AC5) grep en .aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md de reader y aquas backlog; corre tú mismo go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check con código de salida (avisos «desactualizada (sin commit)» no son hard). Un comando por archivo; rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; no modifiques archivos del repo, no commitees, no toques tools/bin/, no leas raw.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "inputs": [
+    "product/work/needs/103.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261130-111445/need103/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

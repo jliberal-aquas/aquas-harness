@@ -9,6 +9,10 @@ description: "Procedimiento del human-gate para registrar cada turno en product/
 
 Un turno es una necesidad: desde el primer mensaje que la trae hasta que su refinamiento la convierte en ítems del backlog. Un refinamiento de tres mensajes sigue siendo un solo turno.
 
+## Lectura del repositorio y del backlog
+
+No tienes Read, Grep ni Glob: lo que haya que leer del repositorio lo trae el agente `reader`, que lanzas con Agent. El backlog se consulta con la salida de `aquas backlog` (por ejemplo `aquas backlog next`) y de `aquas turn`, nunca leyendo `backlog.json`.
+
 ## Pasos
 
 1. **Abrir el turno.** Si el mensaje trae una necesidad o un error nuevo, crea el ID con la hora UTC en formato `AAAAMMDD-HHMMSS` (por ejemplo `20261128-153000`). Si el mensaje responde a un turno abierto, usa ese turno.

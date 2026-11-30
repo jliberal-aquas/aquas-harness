@@ -7,7 +7,9 @@ sources:
   - .aquas-governance/skills/human-communication/SKILL.md
   - tools/internal/canon/compile.go
   - tools/internal/canon/skills.go
-verified: 2959460
+  - .aquas-governance/agents/human-gate.md
+  - .aquas-governance/skills/human-gate/SKILL.md
+verified: 490e1dc
 ---
 
 # Eficiencia del arranque
@@ -91,15 +93,15 @@ Se diseñó así para que cada rol cargue solo las definiciones de las herramien
 - `implementer`: Bash, Read, Write, Edit, Glob, Grep, WebFetch.
 - `qa`, `reviewer` y `auditor`: Bash, Read, Write, Glob, Grep.
 - `reader`: Read, Grep, Glob (sin cambio).
-- `human-gate`: sin lista `tools`.
+- `human-gate`: Agent, Bash, Write, Skill, SendMessage (ver [Sesión principal](#sesión-principal)).
 
-Además, `human-communication` pasó de regla de `.claude/rules/` a skill del `human-gate`: las reglas se cargan en todos los roles, una skill solo en quien la declara.
+Además, `human-communication` pasó de regla de `.claude/rules/` a skill; solo la sesión principal la recibe, como estilo de salida (ver [Compilar](#compilar)).
 
 ## Compilar
 
-`aquas compile` escribe la lista en la línea `tools` de la cabecera de cada agente y genera `.claude/skills/human-communication/SKILL.md`. Con `aquas compile -check` se comprueba que lo escrito coincide con las fuentes.
+`aquas compile` escribe la lista en la línea `tools` de la cabecera de cada agente y no genera `.claude/skills/human-communication/`. Con `aquas compile -check` se comprueba que lo escrito coincide con las fuentes.
 
-Las reglas de comunicación vuelven a cargarse de forma determinista solo en la sesión principal: `aquas compile` también genera `.claude/output-styles/human-communication.md` desde esa skill y declara `outputStyle` en `.claude/settings.json`. Los trabajadores no lo reciben, porque la [documentación oficial](https://code.claude.com/docs/en/output-styles.md) dice que el estilo aplica a la conversación principal y que los demás subagentes usan su propio prompt.
+Las reglas de comunicación se cargan de forma determinista solo en la sesión principal: `aquas compile` genera `.claude/output-styles/human-communication.md` desde la skill `human-communication` y declara `outputStyle` en `.claude/settings.json`. Solo emite la skill en `.claude/skills/` si el arnés no tiene carpeta de estilos de salida; con carpeta, llega una sola vez, como estilo, y el `human-gate` ya no la carga con `Skill` (8,7 KB repetidos en su historial). Los trabajadores no lo reciben, porque la [documentación oficial](https://code.claude.com/docs/en/output-styles.md) dice que el estilo aplica a la conversación principal y que los demás subagentes usan su propio prompt.
 
 El mensaje al humano es cuerpo más tablero de diez campos: primero el cuerpo explica con las reglas de comunicación; al final el tablero sale una sola vez, cada campo nombra en pocas palabras lo explicado con «(arriba)» y lleva ítems numerados, uno por línea.
 
@@ -108,6 +110,20 @@ El mensaje al humano es cuerpo más tablero de diez campos: primero el cuerpo ex
 El [orquestador](../../GLOSSARY.md) reinició la sesión para que el arnés tomara la lista compilada, y lanzó la misma tarea de sondeo a cada rol. En los siete sondeos el arnés entregó exactamente la lista `tools` compilada más `SubagentHandback`, y todos terminaron. El único error de herramienta de cada transcript fue «File does not exist» al buscar `README.md`, que no existe en la raíz.
 
 Un primer sondeo, hecho antes de reiniciar la sesión, recibió la lista completa de herramientas. Se descartó y no figura en la tabla.
+
+## Sesión principal
+
+El `human-gate` declara `tools: Agent, Bash, Write, Skill, SendMessage` y las skills `grill-with-docs` y `human-gate`. Sin Read, Edit, Grep ni Glob, lo que haya que leer del repositorio lo trae el `reader`, y el [backlog](../../GLOSSARY.md) se consulta con la salida de `aquas backlog`. Según la [documentación oficial](https://code.claude.com/docs/en/sub-agents), con `--agent` el hilo principal toma las restricciones de herramientas del subagente.
+
+Medición del 2026-11-30 con `claude -p "Responde solo: ok" --output-format json`, desde la raíz (con cambios sin commit). El número y los bytes de las definiciones de herramientas salen del registro `api-request-shape` del transcript de la sesión (JSON compacto de cada definición), y el contexto es `input + cache_write + cache_read` del primer `usage`. No se fija ningún umbral.
+
+| | Antes | Después |
+|---|---|---|
+| Definiciones de herramientas de la petición | 16 | 7 |
+| Bytes de esas definiciones | 73 818 | 18 333 |
+| Contexto de la primera respuesta (tokens) | 56 903 | 37 305 |
+
+`SendMessage` queda usable: una sesión `claude -p` con el `human-gate` lanzó un `reader`, cargó la skill `human-gate` con `Skill` y envió un `SendMessage` al `reader` ya terminado, sin error de herramienta faltante.
 
 ## Guarda de la carpeta de arranque
 
@@ -159,4 +175,4 @@ El arranque de cada rol depende de lo que el arnés le ofrece. Una consecuencia 
 
 ## Cómo se construyó
 
-La decisión de medir en vez de fijar topes está en [ADR 0020](../adr/0020-efficiency-by-measurement-and-split-closing-check.md). Esta medición corresponde a la tajada S3 de la [feature](../../GLOSSARY.md) `efficiency`.
+La decisión de medir en vez de fijar topes está en [ADR 0020](../adr/0020-efficiency-by-measurement-and-split-closing-check.md). Estas mediciones corresponden a las tajadas S3 y S6 de la [feature](../../GLOSSARY.md) `efficiency`.

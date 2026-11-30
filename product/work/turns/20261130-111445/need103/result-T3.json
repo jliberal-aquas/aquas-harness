@@ -1,0 +1,60 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/compile.go",
+      "line": 206,
+      "rule": "Olor: Duplicated Code",
+      "observed": "k == path.Join(string(kindSkills), outputStyleName, skillFile) repite la clave que agents.go:353 arma en outputStyleTarget (outs[path.Join(string(kindSkills), outputStyleName, skillFile)]).",
+      "fix": "Una constante o variable de paquete junto a outputStyleName en agents.go (p. ej. outputStyleKey) usada en ambos sitios."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 407,
+      "rule": "Olor: estado global mutado en prueba (go-engineering · Arquitectura: estado global solo configuración fija)",
+      "observed": "harnesses[\"claude-code\"] = noStyles con t.Cleanup para restaurarlo; la tabla de paquete se muta y la prueba se rompería si el paquete adopta t.Parallel.",
+      "fix": "Probar la rama sin estilos llamando a targets(name, noStyles, outs, built) con el harness como parámetro, que ya lo recibe, en vez de reescribir la tabla global."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l internal/canon/compile.go internal/canon/agents_test.go",
+      "output": "(sin salida, exit 0). Nota: gofmt -l . lista 14 archivos no tocados por este cambio (p. ej. internal/backlog/backlog.go, cmd/aquas/main.go), todos con fin de línea CRLF en la copia de trabajo de Windows; preexistente y fuera del alcance."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test ./... ; go test -count=1 ./internal/canon",
+      "output": "ok aquas-tools/tools/cmd/aquas 3.509s; ok adapter, backlog, canon, closing, contract, docs, session; test exit 0. Sin caché: ok aquas-tools/tools/internal/canon 2.033s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o <scratchpad>/bin/ ./cmd/... (fuera de tools/bin/ por la tarea)",
+      "output": "build exit 0. go.mod/go.sum sin cambios: govulncheck y go fix no aplican."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/internal/canon/agents_test.go",
+      "output": "TestHumanGateToolsCompiled compila el .aquas-governance real en t.TempDir y exige en la cabecera 'tools: Agent, Bash, Write, Skill, SendMessage', '- grill-with-docs', '- human-gate' y ausencia de human-communication. Depende del atlas real, no del código Go: falla si atlas.json vuelve atrás."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "git diff HEAD -- tools/internal/canon/compile.go tools/internal/canon/agents_test.go",
+      "output": "targets salta la skill outputStyleName solo si h.outputStyles != \"\": decide por el campo de la tabla de arneses, no por nombre de arnés; lógica única en el binario aquas. TestOutputStyleSkillNotEmittedAsSkill cubre ambas ramas (con carpeta: sin skill y con estilo; sin carpeta: skill y sin estilo); la primera rama fallaría sin el cambio de compile.go (la skill se emitía siempre). Comentarios en castellano, identificadores en inglés, sin parámetros ni tipos nuevos."
+    }
+  ]
+}

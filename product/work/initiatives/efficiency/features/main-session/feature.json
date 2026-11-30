@@ -8,7 +8,7 @@
     "go run ./tools/cmd/aquas docs check",
     "TestSessionRootGuardEndToEnd (tools/cmd/aquas/main_test.go): en una raíz temporal, aquas compile escribe .aquas-governance/.claude/settings.json con un único hook UserPromptSubmit; aquas hook -harness claude-code session-root con {\"cwd\": \"<raíz>/.aquas-governance\", \"prompt\": \"hola\"} imprime decision block con la raíz en reason y sale con 0; con cwd igual a la raíz no imprime nada y sale con 0",
     "Prueba en el equipo: abrir Claude Code en .aquas-governance/ y escribir «hola»: el mensaje queda bloqueado con el aviso que nombra la raíz y el modelo no responde; abierto en la raíz, la sesión arranca como human-gate",
-    "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md devuelve 0 en los dos archivos"
+    "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md devuelve 0"
   ],
   "slices": [
     {
@@ -144,7 +144,7 @@
           "id": "AC5"
         },
         {
-          "criterion": "Pasa grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md devuelve 0 en los dos archivos",
+          "criterion": "Pasa grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md devuelve 0",
           "id": "AC6"
         }
       ],
@@ -154,7 +154,7 @@
         "go run ./tools/cmd/aquas docs check",
         "TestSessionRootGuardEndToEnd (tools/cmd/aquas/main_test.go): en una raíz temporal, aquas compile escribe .aquas-governance/.claude/settings.json con un único hook UserPromptSubmit; aquas hook -harness claude-code session-root con {\"cwd\": \"<raíz>/.aquas-governance\", \"prompt\": \"hola\"} imprime decision block con la raíz en reason y sale con 0; con cwd igual a la raíz no imprime nada y sale con 0",
         "Prueba en el equipo: abrir Claude Code en .aquas-governance/ y escribir «hola»: el mensaje queda bloqueado con el aviso que nombra la raíz y el modelo no responde; abierto en la raíz, la sesión arranca como human-gate",
-        "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md devuelve 0 en los dos archivos"
+        "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md devuelve 0"
       ]
     }
   ]

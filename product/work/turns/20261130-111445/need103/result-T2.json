@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id":"AC1","command":"head -12 .claude/agents/human-gate.md","output":"tools: Agent, Bash, Write, Skill, SendMessage\nskills:\n  - grill-with-docs\n  - human-gate   (sin human-communication)"},
+    {"criterion_id":"AC1","command":"git show HEAD:.claude/agents/human-gate.md | head -12; git show HEAD:.aquas-governance/agents/atlas.json | grep -n skills","output":"HEAD: sin línea tools; skills: grill-with-docs, human-gate, human-communication (atlas.json:10). Rojo real: el estado previo coincide con las aserciones de agents_test.go:388 y :392 del result-T1 (falla por aserción, no por compilación)."},
+    {"criterion_id":"AC2","command":"ls .claude/skills/; ls .claude/skills/human-communication; git diff --stat -- .claude/output-styles .claude/settings.json","output":"human-communication no figura en .claude/skills; ls: No such file or directory; diff --stat vacío."},
+    {"criterion_id":"AC2","command":"cd tools && go test ./internal/canon -run 'TestOutputStyleSkillNotEmittedAsSkill|TestHumanGateToolsCompiled' -v -count=1","output":"--- PASS: TestHumanGateToolsCompiled\n--- PASS: TestOutputStyleSkillNotEmittedAsSkill\nok aquas-tools/tools/internal/canon 0.778s"},
+    {"criterion_id":"AC3","command":"grep sobre ~/.claude/projects/D--Sillicon-Saint-AQUAS-Projects-aquas-harness/f87422c7-4190-4589-bdd5-699e021d69a1.jsonl (name SendMessage, resumedAgentId, subagent_type, Launching skill, is_error:true)","output":"SendMessage x4 apariciones; \"resumedAgentId\":\"a8f1d406bf5c02029\"; \"subagent_type\":\"reader\"; \"Launching skill: human-gate\"; is_error:true = 0. La cita de https://code.claude.com/docs/en/sub-agents está en result-T1 (--agent / settings agent: la sesión principal toma las restricciones de tools); T1 admite que la página no lo dice en una sola frase y lo respalda con la medición (7 definiciones). No relancé claude -p."},
+    {"criterion_id":"AC4","command":"python product/.tmp/s6-measure.py <transcript> sobre edeef312-... (antes) y 155d5def-... (después); grep docs/efficiency/README.md","output":"antes: tools bytes 73818, usage 2+26469+30432=56903; después: 7 tools, bytes 18333, usage 2+37303+0=37305. README.md:123-124 trae 73 818 / 18 333 y 56 903 / 37 305. Coinciden; sin umbral."},
+    {"criterion_id":"AC5","command":"grep -n -i -E \"reader|aquas backlog\" .aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md","output":"human-gate.md:11 y SKILL.md:7: «lo que haya que leer lo trae el agente reader» y «el backlog se consulta con la salida de aquas backlog»."},
+    {"criterion_id":"AC5","command":"go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check","output":"vet=0; test=0 (todos ok); compile -check=0 (sin cambios); docs check exit 1 con 50 páginas y 27 hallazgos, todos «desactualizada ... (sin commit)» (filtrando esas líneas no queda ninguno): solo avisos soft."}
+  ]
+}

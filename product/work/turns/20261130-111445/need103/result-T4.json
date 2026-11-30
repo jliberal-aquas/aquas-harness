@@ -1,0 +1,48 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-111445/need103/result-T1.json (y result-T2.json, result-T3.json)",
+      "output": "válido ...result-T1.json (result) rc=0; válido ...result-T2.json (result) rc=0; válido ...result-T3.json (result) rc=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- .aquas-governance/agents/atlas.json .claude/agents/human-gate.md; head -14 .claude/agents/human-gate.md",
+      "output": "atlas.json, solo en human-gate: -\"skills\": [\"grill-with-docs\", \"human-gate\", \"human-communication\"] +\"skills\": [\"grill-with-docs\", \"human-gate\"] +\"tools\": [\"Agent\", \"Bash\", \"Write\", \"Skill\", \"SendMessage\"]. Cabecera compilada: tools: Agent, Bash, Write, Skill, SendMessage / skills: - grill-with-docs - human-gate, sin human-communication. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "ls .claude/skills/human-communication; ls .claude/output-styles; grep -n outputStyle .claude/settings.json; git diff HEAD --stat -- .claude/settings.json .claude/output-styles; go test -count=1 ./tools/...; git diff HEAD -- tools/internal/canon/compile.go",
+      "output": "ls: cannot access '.claude/skills/human-communication': No such file or directory; human-communication.md; 3: \"outputStyle\": \"human-communication\"; diff --stat vacío; ok aquas-tools/tools/internal/canon 2.424s. compile.go targets(): if h.outputStyles != \"\" && k == path.Join(string(kindSkills), outputStyleName, skillFile) { continue }: la skill se salta solo con carpeta de estilos; TestOutputStyleSkillNotEmittedAsSkill cubre las dos ramas. Se sostiene. Nota: la carpeta la borró T1 a mano porque aquas compile avisa del huérfano y no lo borra; está declarado en result-T1 y compile -check da 0."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "python (lectura de tool_use / tool_result) sobre ~/.claude/projects/D--Sillicon-Saint-AQUAS-Projects-aquas-harness/f87422c7-4190-4589-bdd5-699e021d69a1.jsonl",
+      "output": "cwd D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness, 2026-11-30T20:06:21.044Z. TOOL_USE Agent {subagent_type: reader} -> TOOL_RESULT err=None agentId a8f1d406bf5c02029. TOOL_USE Skill {skill: human-gate} -> TOOL_RESULT err=None \"Launching skill: human-gate\". TOOL_USE SendMessage {to: a8f1d406bf5c02029, message: ping} -> TOOL_RESULT err=None {\"success\":true,\"message\":\"Resuming agent a8f1d40\",\"resumedAgentId\":\"a8f1d406bf5c02029\"}. Sin error de herramienta faltante: SendMessage usable, no corresponde blocked. La cita de https://code.claude.com/docs/en/sub-agents está en result-T1 («the main thread itself takes on that subagent's tool restrictions and model»; «set `agent` in `.claude/settings.json`»). Límite: NO pude volver a leer la página, el permiso para curl fue denegado; la restricción sí queda probada por la petición del después, con 7 definiciones (Agent, Bash, Write, Skill, DeferredToolPlaceholder, SendMessage, advisor). Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "python product/.tmp/s6-measure.py <transcript> sobre edeef312-682f-44dc-9f4f-68d9eb65109d.jsonl (antes) y 155d5def-995e-437d-a0b1-2ed26b380df6.jsonl (después); ls -l --time-style=full-iso de transcripts y fuentes; git diff HEAD -- docs/efficiency/README.md",
+      "output": "Antes: n tools 16, tools bytes 73818, usage 2 26469 30432 sum 56903 msg_011ChZiBnQj7eyDAJwQTENN4; mensaje «Responde solo: ok», cwd raíz, 20:03:27Z. Después: n tools 7, tools bytes 18333, usage 2 37303 0 sum 37305 msg_011ChZiNWhEJAcHGACVTJPy7; mismo mensaje, cwd raíz, 20:05:52Z. Medición previa antes de cualquier cambio: transcript del antes cerrado 17:03:30 -0300; primera fuente modificada 17:04:27 (atlas.json, compile.go), human-gate.md 17:04:37, SKILL.md 17:04:44, agents_test.go 17:05:26, .claude/agents/human-gate.md 17:05:35. docs/efficiency/README.md, sección «Sesión principal»: 16/7, 73 818/18 333, 56 903/37 305 y «No se fija ningún umbral». Se sostiene."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check; git diff HEAD -- .aquas-governance/agents/human-gate.md .aquas-governance/skills/human-gate/SKILL.md",
+      "output": "vet=0; test=0 (cmd/aquas, adapter, backlog, canon, closing, contract, docs, session: ok); compile -check=0 (39 líneas, todas «sin cambios»); docs check=1 con «50 páginas revisadas, 27 hallazgos», los 27 «desactualizada» (filtrándolos solo quedan el resumen y exit status 1), permitido por la constraint del need. human-gate.md paso 3: «No tienes Read, Grep ni Glob: lo que haya que leer del repositorio lo trae el agente reader, que lanzas con Agent. El backlog lo consultas con la salida de aquas backlog (por ejemplo aquas backlog next), nunca leyendo backlog.json.» SKILL.md: sección «Lectura del repositorio y del backlog» con lo mismo. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -c \"puede ser todo el mensaje\" .claude/output-styles/human-communication.md .claude/skills/human-communication/SKILL.md; echo rc=$?; grep -n \"puede ser todo el mensaje\" product/work/initiatives/efficiency/features/main-session/feature.json; git diff HEAD --stat -- product/work/initiatives",
+      "output": "HALLAZGO F1 DE LA PRIMERA VUELTA: RESUELTO. result-T1.json trae ahora una entrada de evidence con ese comando y la misma salida que obtuve al reejecutarlo (.claude/output-styles/human-communication.md:0; grep: .claude/skills/human-communication/SKILL.md: No such file or directory; rc=2) y la nota «la prueba integral de main-session (product/work/initiatives/efficiency/features/main-session/feature.json, integral tests) ... deja de aplicar porque ese archivo ya no existe. No se editó ningún feature.json». La prueba vive en las líneas 11, 147 y 157 de ese feature.json. git diff --stat de product/work/initiatives: vacío. Constraint del need cumplida; queda para el humano decidir qué hacer con esa prueba integral."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git status --short; ls -d Saint; git diff HEAD --stat; git diff HEAD -- .aquas-governance tools .claude docs; grep -n -i \"deny\\|Agent(\" .claude/settings.json .aquas-governance/agents/atlas.json; ls -l --time-style=full-iso tools/bin",
+      "output": "VEREDICTO DE ALCANCE: limpio. Modificados por el need: atlas.json, human-gate.md y skills/human-gate/SKILL.md (fuentes), .claude/agents/human-gate.md y .claude/skills/human-gate/SKILL.md (iguales a lo compilado: compile -check=0, sin edición a mano), D .claude/skills/human-communication/SKILL.md, docs/canon-compilation/build-agents.md, docs/efficiency/README.md, tools/internal/canon/agents_test.go, tools/internal/canon/compile.go. Ajenos previos: product/work/backlog.json, needs/103.json, need103/, tools/bin/ (aquas.exe de las 15:16:33 -0300, anterior al need: no tocado). Saint/: «No such file or directory». grep de deny y Agent(: sin salida, no hay permissions.deny ni lista Agent(tipo). Sin comandos aquas nuevos, sin topes, sin cambios en tools de trabajadores ni del orchestrator (el diff de atlas.json toca solo human-gate), ningún feature.json en el diff. Observación sin hallazgo: el need nombra agents.go y el cambio vive en targets() de compile.go, donde se emiten las skills; el comportamiento es el pedido."
+    }
+  ]
+}

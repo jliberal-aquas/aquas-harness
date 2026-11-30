@@ -1,0 +1,121 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/agents/human-gate.md",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents_test.go",
+    "docs/efficiency/README.md",
+    "docs/canon-compilation/build-agents.md",
+    ".claude/agents/human-gate.md",
+    ".claude/skills/human-gate/SKILL.md",
+    "product/work/turns/20261130-111445/need103/plan.json",
+    "product/work/turns/20261130-111445/need103/result-T1.json",
+    "product/work/turns/20261130-111445/need103/result-T2.json",
+    "product/work/turns/20261130-111445/need103/result-T3.json",
+    "product/work/turns/20261130-111445/need103/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "git diff .claude/agents/human-gate.md (tras go run ./tools/cmd/aquas compile); go test ./internal/canon -run TestHumanGateToolsCompiled (rojo y verde, result-T1; reejecutado por qa en result-T2 y auditor en result-T4)",
+      "output": "+tools: Agent, Bash, Write, Skill, SendMessage / skills: - grill-with-docs - human-gate / -  - human-communication. Rojo previo: agents_test.go:388 falta \"tools: Agent, Bash, Write, Skill, SendMessage\"; agents_test.go:392 no debe listar human-communication. Verde: ok aquas-tools/tools/internal/canon."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "git status --short; git diff --stat -- .claude/settings.json .claude/output-styles; go test ./internal/canon -run TestOutputStyleSkillNotEmittedAsSkill (result-T1, T2, T4)",
+      "output": "D .claude/skills/human-communication/SKILL.md; diff de .claude/settings.json y .claude/output-styles vacío. Rojo previo: agents_test.go:403 con carpeta de estilos: skill existe = true, want false. Verde: ok; la rama sin carpeta de estilos emite la skill. La decisión usa h.outputStyles de la tabla de arneses en targets() de tools/internal/canon/compile.go:206 (no en agents.go, donde no vive esa lógica). grep -c sobre .claude/skills/human-communication/SKILL.md: No such file or directory, rc=2: la prueba integral de main-session que hacía grep sobre ese archivo deja de aplicar; ningún feature.json editado."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "WebFetch https://code.claude.com/docs/en/sub-agents (sección Invoke subagents explicitly); claude -p desde la raíz, sesión f87422c7-4190-4589-bdd5-699e021d69a1 (result-T1, confirmado con grep por qa y auditor)",
+      "output": "Cita: «Pass `--agent <name>` to start a session where the main thread itself takes on that subagent's tool restrictions and model» y «To make a subagent the default for sessions in a project, set `agent` in `.claude/settings.json`»; la petición del después lleva 7 definiciones. Sondeo: Agent reader -> agentId a8f1d406bf5c02029; Skill human-gate -> \"Launching skill: human-gate\"; SendMessage al reader terminado -> {\"success\":true,\"message\":\"Resuming agent a8f1d40\"}; is_error false, permission_denials []."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "claude -p \"Responde solo: ok\" --output-format json desde la raíz, antes (sesión edeef312-682f-44dc-9f4f-68d9eb65109d) y después (sesión 155d5def-995e-437d-a0b1-2ed26b380df6); python product/.tmp/s6-measure.py <transcript> (registro api-request-shape); recalculado por qa y auditor",
+      "output": "Antes: 16 definiciones, 73818 bytes, 56903 tokens (input + cache_write + cache_read). Después: 7 definiciones, 18333 bytes, 37305 tokens. Transcript previo cerrado 17:03:30, primera fuente modificada 17:04:27. docs/efficiency/README.md:123-124 registra ambas cifras, sin umbral."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep reader y aquas backlog en .aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md; go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (reejecutados por qa y auditor)",
+      "output": "human-gate.md:11 y SKILL.md:7: lo que haya que leer lo trae el reader; el backlog con la salida de aquas backlog, nunca leyendo backlog.json. vet exit 0; test exit 0; compile -check exit 0; docs check exit 1 con 27 hallazgos, todos «desactualizada (sin commit)», permitidos por la constraint del need."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/compile.go",
+      "line": 206,
+      "rule": "Duplicated Code (reviewer, result-T3 F1)",
+      "observed": "path.Join(string(kindSkills), outputStyleName, skillFile) repite la clave que arma outputStyleTarget en agents.go:353.",
+      "fix": "Una sola constante junto a outputStyleName usada en ambos sitios."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 407,
+      "rule": "Prueba que modifica una variable global (reviewer, result-T3 F2)",
+      "observed": "La prueba reescribe harnesses[\"claude-code\"] y la restaura con t.Cleanup; frágil ante t.Parallel.",
+      "fix": "Llamar a targets() pasando un arnés sin carpeta de estilos como parámetro."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/skills/human-communication/SKILL.md",
+      "rule": "scope_out: editar a mano cualquier archivo de .claude/",
+      "observed": "aquas compile avisa del huérfano pero no lo borra (compile.go:247); el implementer borró la carpeta a mano siguiendo el aviso, lo declaró y compile -check pasa.",
+      "fix": "Ninguno en este slice; si se quiere, que aquas compile borre huérfanos es un pedido aparte."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC1-AC5 tiene comando y salida real en result-T1, reejecutada por qa (result-T2) y por el auditor (result-T4, done en segunda vuelta)."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "result-T1 muestra TestHumanGateToolsCompiled y TestOutputStyleSkillNotEmittedAsSkill fallando por aserción (agents_test.go:388, 392, 403) antes del cambio; qa confirmó con git show HEAD que antes no había tools y sí human-communication."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "Único hard: F1 del auditor (faltaba reportar que la prueba integral de main-session deja de aplicar); volvió al implementer, se corrigió y la re-auditoría dio done. El reviewer no dio hard; sus dos judgement van en findings separados."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Las cifras salen de transcripts reales recalculados por qa y auditor; nada quedó sin origen, no hubo que bloquear."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "La restricción de tools en la sesión principal se cita de https://code.claude.com/docs/en/sub-agents (releída por mí con web-fetch: --agent toma las restricciones de tools y el ajuste agent lo hace default); la página no lo dice en una sola frase para el ajuste, y la medición del después (7 definiciones) lo confirma."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "result-T4: veredicto de alcance limpio; sin permissions.deny, sin Agent(tipo), sin cambios en tools de trabajadores ni orchestrator, sin feature.json editado, tools/bin/ intacto, sin carpeta Saint/."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: el status es done, no failed, y no es certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No aplica: no hay preguntas blocked."
+    }
+  ]
+}

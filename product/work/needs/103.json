@@ -1,0 +1,54 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "goal": "Bajar la carga de cada llamada de la sesión principal: el human-gate declara solo las herramientas que usa (Agent, Bash, Write, Skill, SendMessage), lo que haya que leer lo trae el reader, y las reglas de comunicación llegan una sola vez, como estilo de salida; se mide la primera llamada antes y después.",
+  "scope_in": [
+    "Medición previa: antes de cambiar nada, el mismo mensaje de sondeo con claude -p desde la raíz; del transcript de esa sesión se toman el número y los bytes de las definiciones de herramientas de la petición y input + cache_write + cache_read de la primera respuesta",
+    ".aquas-governance/agents/atlas.json: human-gate con tools [Agent, Bash, Write, Skill, SendMessage] y skills [grill-with-docs, human-gate]",
+    "tools/internal/canon/agents.go: la skill outputStyleName se emite solo como estilo de salida si el arnés tiene carpeta de estilos; si no, como skill, igual que hoy",
+    "Pruebas de tools/internal/canon que esperan .claude/skills/human-communication/SKILL.md, adaptadas",
+    ".aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md: lo que haya que leer del repositorio lo trae el reader y el backlog se consulta con la salida de aquas backlog, no leyendo backlog.json",
+    "docs/efficiency/README.md y docs/canon-compilation/build-agents.md con la medición antes y después",
+    "aquas compile para regenerar .claude/"
+  ],
+  "scope_out": [
+    "Comandos aquas nuevos para escribir need, answer, initiative o feature (resto de Q8 de 20261129-213532)",
+    "Restringir Bash con permissions.deny: alcanza también a los subagentes (https://code.claude.com/docs/en/sub-agents)",
+    "Lista Agent(tipo) para el human-gate",
+    "Skills, plugins, MCP y CLAUDE.md del usuario, fuera del repositorio",
+    "Tools de los trabajadores (S3) y del orchestrator",
+    "Topes o bloqueos por consumo",
+    "Editar a mano cualquier archivo de .claude/"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "aquas compile escribe en la cabecera de .claude/agents/human-gate.md la línea tools: Agent, Bash, Write, Skill, SendMessage y la lista skills con grill-with-docs y human-gate, sin human-communication.",
+      "id": "AC1"
+    },
+    {
+      "criterion": "Tras aquas compile, .claude/output-styles/human-communication.md y outputStyle en .claude/settings.json no cambian y .claude/skills/human-communication/ no existe; con un arnés sin carpeta de estilos, la skill se emite en su carpeta de skills como hoy.",
+      "id": "AC2"
+    },
+    {
+      "criterion": "La evidencia cita de https://code.claude.com/docs/en/sub-agents que la lista tools restringe a la sesión principal abierta con el ajuste agent; con claude -p desde la raíz tras el cambio, el human-gate lanza un reader, carga la skill human-gate con Skill y envía un SendMessage a un agente terminado sin error de herramienta faltante. Si SendMessage no queda usable, el slice devuelve blocked con la salida real.",
+      "id": "AC3"
+    },
+    {
+      "criterion": "La evidencia trae, con el mismo sondeo en claude -p desde la raíz antes y después, el número y los bytes de las definiciones de herramientas de la petición y el contexto de la primera respuesta (input + cache_write + cache_read), leídos del transcript; docs/efficiency/README.md registra ambas cifras; no se fija umbral.",
+      "id": "AC4"
+    },
+    {
+      "criterion": "human-gate.md y la skill human-gate dicen que lo que haya que leer lo trae el reader y que el backlog se consulta con la salida de aquas backlog; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+      "id": "AC5"
+    }
+  ],
+  "constraints": [
+    "Las fuentes se editan solo en .aquas-governance/ y tools/; .claude/ se regenera con aquas compile.",
+    "La medición previa (AC4) se toma antes de cambiar cualquier archivo; el sondeo usa el CLI real de Claude Code (claude -p) desde la raíz. Si el CLI no permite medir, devuelve blocked con la salida real.",
+    "Al dejar de existir .claude/skills/human-communication/, la prueba integral de main-session que hace grep sobre ese archivo deja de aplicar: repórtalo en el result, sin editar ningún feature.json.",
+    "En AC5, aquas docs check puede salir con 1 solo por avisos «desactualizada (sin commit)»: no es hard, se resuelve con el commit que autoriza el humano.",
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/efficiency/features/efficiency/feature.json",
+  "slice_id": "S6"
+}

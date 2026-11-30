@@ -371,3 +371,47 @@ func TestInvalidOutsideRootEventFails(t *testing.T) {
 		})
 	}
 }
+
+// TestHumanGateToolsCompiled comprueba, con el gobierno real del repositorio, que la
+// cabecera compilada del human-gate trae solo sus herramientas y sus dos skills.
+func TestHumanGateToolsCompiled(t *testing.T) {
+	dir := t.TempDir()
+	src := os.DirFS(filepath.Join("..", "..", "..", ".aquas-governance"))
+	if err := os.CopyFS(filepath.Join(dir, ".aquas-governance"), src); err != nil {
+		t.Fatal(err)
+	}
+	run(t, dir)
+	gate := read(t, dir, ".claude/agents/human-gate.md")
+	header, _, _ := strings.Cut(gate, "\n---\n\n")
+	header += "\n"
+	for _, want := range []string{"tools: Agent, Bash, Write, Skill, SendMessage\n", "  - grill-with-docs\n", "  - human-gate\n"} {
+		if !strings.Contains(header, want) {
+			t.Errorf("cabecera de human-gate: falta %q:\n%s", want, header)
+		}
+	}
+	if strings.Contains(header, "human-communication") {
+		t.Errorf("cabecera de human-gate: no debe listar human-communication:\n%s", header)
+	}
+}
+
+// TestOutputStyleSkillNotEmittedAsSkill comprueba que human-communication sale solo como
+// estilo de salida si el arnés tiene carpeta de estilos, y como skill si no la tiene.
+func TestOutputStyleSkillNotEmittedAsSkill(t *testing.T) {
+	skill := ".claude/skills/human-communication/SKILL.md"
+	dir := tree(t, outputStyleFiles())
+	run(t, dir)
+	if exists(dir, skill) || !exists(dir, ".claude/output-styles/human-communication.md") {
+		t.Errorf("con carpeta de estilos: skill existe = %v, estilo existe = %v, want false y true", exists(dir, skill), exists(dir, ".claude/output-styles/human-communication.md"))
+	}
+
+	h := harnesses["claude-code"]
+	t.Cleanup(func() { harnesses["claude-code"] = h })
+	noStyles := h
+	noStyles.outputStyles = ""
+	harnesses["claude-code"] = noStyles
+	dir = tree(t, outputStyleFiles())
+	run(t, dir)
+	if !exists(dir, skill) || exists(dir, ".claude/output-styles/human-communication.md") {
+		t.Errorf("sin carpeta de estilos: skill existe = %v, estilo existe = %v, want true y false", exists(dir, skill), exists(dir, ".claude/output-styles/human-communication.md"))
+	}
+}
