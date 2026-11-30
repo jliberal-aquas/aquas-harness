@@ -7,7 +7,7 @@ sources:
   - .aquas-governance/skills/human-communication/SKILL.md
   - tools/internal/canon/compile.go
   - tools/internal/canon/skills.go
-verified: 5622ce0
+verified: 7be4346
 ---
 
 # Eficiencia del arranque
