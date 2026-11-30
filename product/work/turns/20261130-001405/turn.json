@@ -1,6 +1,6 @@
 {
   "turn_id": "20261130-001405",
-  "status": "refining",
+  "status": "ready",
   "classification": [
     {
       "kind": "question",
@@ -33,6 +33,10 @@
     {
       "kind": "answer",
       "summary": "El mecanismo es el estilo de salida (output style) de Claude Code; plan B solo si no carga con la clave agent: compilar las reglas de comunicación dentro del archivo de cada agente."
+    },
+    {
+      "kind": "order",
+      "summary": "El humano autoriza una única edición a mano de backlog.json para mover la fila 34 al principio, porque no existe comando para reordenar inbox; fuera de pedido: el reorder de turn-gate S4 no cubre inbox."
     }
   ],
   "error_evidence": {
@@ -41,5 +45,8 @@
     "reproduce": "Abrir una sesión del human-gate y pedir «retoma el backlog»: nada obliga a cargar la skill antes de responder."
   },
   "refinement": [],
-  "response": "Causa VERIFICADA: hasta 23bc4e3 human-communication vivía en .claude/rules/human-communication/, que Claude Code carga siempre al iniciar (https://code.claude.com/docs/en/memory.md: reglas sin paths se cargan al lanzar). efficiency S3 la movió a skill y la dejó solo en skills: del agente human-gate; la precarga de skills está documentada para subagentes (https://code.claude.com/docs/en/sub-agents.md) y no consta para el hilo principal con la clave agent; en esta sesión no se precargó. Además, las reglas globales CAVEMAN v0.2 sí estaban cargadas y el human-gate las incumplió (ids sin descripción). Control propuesto (revisado): estilo de salida (output style) en .claude/output-styles/, generado por aquas compile desde la skill human-communication y activado con outputStyle en .claude/settings.json; según https://code.claude.com/docs/en/output-styles.md aplica al hilo principal y a forks, no a otros subagentes. Pendiente probar que convive con la clave agent."
+  "response": "Causa VERIFICADA: hasta 23bc4e3 human-communication vivía en .claude/rules/human-communication/, que Claude Code carga siempre al iniciar (https://code.claude.com/docs/en/memory.md: reglas sin paths se cargan al lanzar). efficiency S3 la movió a skill y la dejó solo en skills: del agente human-gate; la precarga de skills está documentada para subagentes (https://code.claude.com/docs/en/sub-agents.md) y no consta para el hilo principal con la clave agent; en esta sesión no se precargó. Además, las reglas globales CAVEMAN v0.2 sí estaban cargadas y el human-gate las incumplió (ids sin descripción). Control propuesto (revisado): estilo de salida (output style) en .claude/output-styles/, generado por aquas compile desde la skill human-communication y activado con outputStyle en .claude/settings.json; según https://code.claude.com/docs/en/output-styles.md aplica al hilo principal y a forks, no a otros subagentes. Pendiente probar que convive con la clave agent. Cargado como bug de efficiency S3 (movió la regla fuera de .claude/rules/ y el human-gate dejó de recibirla).",
+  "outputs": [
+    "product/work/initiatives/efficiency/features/efficiency/feature.json"
+  ]
 }
