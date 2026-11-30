@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T8",
+  "role": "implementer",
+  "goal": "Corregir el hallazgo hard F1 del auditor (result-T4): en tools/internal/adapter/claudecode.go, con PreToolUse el transcript del subagente se resuelve como fija la pieza 2 del design (bloque turno 20261130-170926) de feature.json: agent_transcript_path si viene; si no, transcript_path cuando su nombre ya es agent-<agent_id>.jsonl; si apunta al de la sesión principal, <transcript_path sin .jsonl>/subagents/agent-<agent_id>.jsonl (leer agent_id de la entrada). Pruebas primero en rojo por aserción y luego en verde: (1) resolución de la ruta en cada rama; (2) D6 en PreToolUse vía aquas hook o adapter+Check: git push solo en el transcript del subagente con result en done niega; git push solo en el transcript de la sesión principal no niega. El fixture pretooluse-handback.json no trae agent_transcript_path, así que ejercita la rama derivada. Ajusta docs/closing-check/README.md si describe la resolución. Qué trae un PreToolUse real sigue NO CONFIRMADO (lo cubre la prueba de integración de la feature): no lo afirmes. No toques nada más ni hagas commit; no toques los cambios sin commit de otra fila.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-170926/need128/result-T1.json",
+    "product/work/turns/20261130-170926/need128/result-T4.json"
+  ],
+  "depends_on": [
+    "T4"
+  ]
+}

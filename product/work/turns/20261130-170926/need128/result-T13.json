@@ -1,0 +1,11 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T13",
+  "evidence": [
+    {"criterion_id":"AC4","command":"go run ./tools/cmd/aquas docs check | grep -v desactualizada","output":"50 páginas revisadas, 45 hallazgos (los 45 son 'desactualizada' por cambios sin commit; cero de otro tipo)"},
+    {"criterion_id":"AC4","command":"go vet ./tools/... ; go test ./tools/...","output":"vet sin salida (exit 0); ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"},
+    {"criterion_id":"AC4","command":"go run ./tools/cmd/aquas compile -check","output":"exit 0; todas las líneas 'sin cambios', ninguna con diferencia"}
+  ]
+}

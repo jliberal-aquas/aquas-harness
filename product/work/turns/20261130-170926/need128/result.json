@@ -1,0 +1,35 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/canon/compile.go", "tools/internal/canon/agents.go", "tools/internal/canon/agents_test.go",
+    "tools/internal/adapter/adapter.go", "tools/internal/adapter/claudecode.go", "tools/internal/adapter/claudecode_test.go",
+    "tools/internal/adapter/testdata/pretooluse-handback.json",
+    "tools/internal/closing/closing.go", "tools/internal/closing/closing_test.go",
+    "tools/cmd/aquas/main.go", "tools/cmd/aquas/main_test.go",
+    ".claude/agents/orchestrator.md", "docs/closing-check/README.md",
+    "product/work/turns/20261130-170926/need128/plan.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "head -20 .claude/agents/orchestrator.md; git diff --stat .aquas-governance/agents/atlas.json; go run ./tools/cmd/aquas compile -check", "output": "hooks: Stop: [hooks: command go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check] PreToolUse: [matcher: SubagentHandback, mismo comando], una sola clave hooks; atlas.json sin diff; compile -check exit 0 con 'sin cambios .product-governance/.claude/settings.json' (hook UserPromptSubmit igual). Reejecutado por QA (result-T2) y auditor (result-T11)."},
+    {"criterion_id": "AC2", "command": "aquas hook -harness claude-code -role orchestrator closing-check con entradas PreToolUse (product/.tmp/qa-t2/qa.sh, product/.tmp/qa-t9/run.sh) y go test ./tools/... (TestClaudeCodeWritesDeny, TestHookPreToolUseD6SubagentTranscript, TestSubagentTranscript)", "output": "done sin self_check: {hookSpecificOutput:{hookEventName:PreToolUse,permissionDecision:deny,permissionDecisionReason}} con el mismo reason que Stop/SubagentStop, exit 0, sin closing-check.json; turno válido: sin salida, exit 0, sello escrito; git push en transcript del subagente con done: deny D6 con orden de devolver failed; con failed: sin salida, sin sello. Rojo por aserción comprobado con stub (result-T5, T6, T8, T9). Auditoría final result-T11 done."},
+    {"criterion_id": "AC3", "command": "aquas hook con agent_type implementer en PreToolUse y SubagentStop (result-T2) y go test ./tools/internal/closing (TestCheckSkipsOtherAgent)", "output": "agent_type implementer: sin salida, exit 0, sin sello en PreToolUse y SubagentStop; agent_type ausente u orchestrator: el chequeo corre; Stop y SubagentStop responden {decision: block, reason}. Rojo por aserción con stub: closing_test.go:521 bloqueaba al implementer (result-T6)."},
+    {"criterion_id": "AC4", "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check | grep -v desactualizada", "output": "vet sin salida; ok en los 8 paquetes (cmd/aquas, adapter, backlog, canon, closing, contract, docs, session); compile -check exit 0; docs check: '50 páginas revisadas, 45 hallazgos', todos 'desactualizada ... (sin commit)', cero de contenido. docs/closing-check/README.md:103 explica el PreToolUse sobre SubagentHandback."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "standards", "severity": "judgement", "file": "tools/internal/adapter/claudecode.go", "line": 16, "rule": "Olor Mysterious Name", "observed": "stopInput también decodifica PreToolUse y su nombre/comentario no lo dicen (result-T3, T7, T10).", "fix": "Renombrar a hookInput."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "product/work/initiatives/closing-check/features/closing-check/feature.json", "rule": "tests del slice S1", "observed": "Los nombres TestFinishCompilesToStopAndHandback y TestHookHandbackDeny no existen; el comportamiento lo cubren pruebas con otros nombres; PreToolUse con D6 y result en failed sin prueba automática (result-T11).", "fix": "Alinear los nombres de tests del slice o añadir la prueba en el slice siguiente."},
+    {"id": "F3", "axis": "spec", "severity": "judgement", "file": "tools/internal/adapter/claudecode.go", "rule": "NO CONFIRMADO del design (b)", "observed": "Qué transcript_path trae un PreToolUse real dentro de un subagente sigue sin captura real; si el archivo derivado no existe, aquas hook sale 1 y la entrega pasa sin chequeo en ese evento (result-T11).", "fix": "Capturar un PreToolUse real en la prueba de integración de la feature y fijarlo como fixture."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC tiene salida de comando real: QA (T2, T6, T9, T13) y el auditor (T11) reejecutaron; yo reejecuté vet, test, compile -check y docs check."},
+    {"id": "P2", "holds": true, "answer": "QA rechazó el primer rojo de AC2/AC3 por ser de compilación; T5 y T8 dieron rojo por aserción con stub y T6/T9 lo reprodujeron por su cuenta (overlay/copia)."},
+    {"id": "P3", "holds": true, "answer": "F1 hard del reviewer (T3) corregido en T5 y verificado en T7; F1 hard del auditor (T4) corregido en T8 y verificado en T9/T11; hallazgo de docs (T9) corregido en T12 y verificado en T13. Cada eje en su tarea, sin mezclar."},
+    {"id": "P4", "holds": true, "answer": "Lo no verificable (transcript real de PreToolUse en subagente) queda NO CONFIRMADO en el README y como F3; no se afirma."},
+    {"id": "P5", "holds": true, "answer": "El formato de PreToolUse y SubagentHandback se cita con https://code.claude.com/docs/en/hooks y https://code.claude.com/docs/en/sub-agents (result-architect.json y README)."},
+    {"id": "P6", "holds": true, "answer": "result-T11: nada en scope_out, nada del need fuera de scope_in; HEAD sigue en cc7ebea; .claude/ solo por compile."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, no es certification."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."}
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S1 de la feature closing-check según su design y el diseño de result-architect.json, dentro del scope_in del need 128: canon (events como lista de {evento, matcher}; finish -> Stop y PreToolUse con matcher SubagentHandback), adapter (entrada PreToolUse con tool_input.message, agent_type, transcript del subagente, Retry true; salida deny; Read devuelve el evento y Write lo recibe; fixture tools/internal/adapter/testdata/pretooluse-handback.json con el formato oficial de https://code.claude.com/docs/en/hooks), closing (Input.Agent y guarda de agente en Check), main.go (closingHook pasa el evento de Read a Write; solo eso), aquas compile, y docs/closing-check/README.md con la skill capability-docs. Pruebas primero en rojo comprobado y luego en verde. Nada de scope_out. No hagas commit. El árbol tiene cambios sin commit de otra fila (main.go, main_test.go, tools/internal/backlog/, human-gate, docs/request-cycle): no los toques ni los reviertas salvo el cambio de closingHook en main.go.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/result-architect.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas del slice S1 y los comandos de AC4; ejercitar aquas hook con entradas PreToolUse, Stop y SubagentStop (casos de AC2 y AC3) en carpetas temporales bajo product/.tmp/; confirmar que el rojo del implementador fue real y que cada criterio AC1-AC4 está cubierto. No modifiques código del producto.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/result-architect.json",
+        "product/work/turns/20261130-170926/need128/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementador en tools/internal/canon, tools/internal/adapter, tools/internal/closing y closingHook de tools/cmd/aquas/main.go contra los estándares del arnés. Hallazgos con eje standards o spec y severidad hard o judgement. Ignora los cambios sin commit de otra fila (tools/internal/backlog/, subcomando turn en main.go).",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/turns/20261130-170926/need128/result-T1.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Corregir lo que devolvieron QA y reviewer sobre T1, cada eje por separado. (a) QA (result-T2): el rojo de AC2 y AC3 fue un error de compilación, no una aserción; aporta un rojo por aserción para las pruebas de AC2 (salida deny de PreToolUse) y AC3 (guarda de agente): por ejemplo, revierte temporalmente la lógica a un stub que compile (Write ignora el evento; Check ignora Agent), corre las pruebas y registra la salida en rojo, y luego restaura y registra el verde. (b) Reviewer (result-T3) hallazgo hard F1 (standards): el comentario de readClaudeCode en tools/internal/adapter/claudecode.go pasa de 2 líneas; aplica el fix de F1. El judgement F2 (renombrar stopInput) es opcional. No toques nada más ni hagas commit; no toques los cambios sin commit de otra fila.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/need128/result-T1.json",
+        "product/work/turns/20261130-170926/need128/result-T2.json",
+        "product/work/turns/20261130-170926/need128/result-T3.json"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T6",
+      "role": "qa",
+      "goal": "Confirmar con result-T5 que el rojo de AC2 y AC3 ahora es por aserción (reejecutando tú el stub o equivalente en una copia, sin dejar el producto cambiado) y reejecutar go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check. No modifiques código del producto.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/need128/result-T2.json",
+        "product/work/turns/20261130-170926/need128/result-T5.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T7",
+      "role": "reviewer",
+      "goal": "Verificar que el hallazgo hard F1 de result-T3 quedó corregido en tools/internal/adapter/claudecode.go y que el cambio de T5 no introduce hallazgos nuevos. Ignora los cambios sin commit de otra fila.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/turns/20261130-170926/need128/result-T3.json",
+        "product/work/turns/20261130-170926/need128/result-T5.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar los result de T1, T2, T3, T5, T6 y T7: evidencia real por cada criterio AC1-AC4, que los hallazgos hard y el rojo falso de T2 quedaron resueltos, nada fuera de scope_in ni dentro de scope_out del need 128, y veredicto de alcance explícito.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/turns/20261130-170926/need128/result-T1.json",
+        "product/work/turns/20261130-170926/need128/result-T2.json",
+        "product/work/turns/20261130-170926/need128/result-T3.json",
+        "product/work/turns/20261130-170926/need128/result-T5.json",
+        "product/work/turns/20261130-170926/need128/result-T6.json",
+        "product/work/turns/20261130-170926/need128/result-T7.json"
+      ],
+      "depends_on": [
+        "T6",
+        "T7"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T8",
+      "role": "implementer",
+      "goal": "Corregir el hallazgo hard F1 del auditor (result-T4): en tools/internal/adapter/claudecode.go, con PreToolUse el transcript del subagente se resuelve como fija la pieza 2 del design (bloque turno 20261130-170926) de feature.json: agent_transcript_path si viene; si no, transcript_path cuando su nombre ya es agent-<agent_id>.jsonl; si apunta al de la sesión principal, <transcript_path sin .jsonl>/subagents/agent-<agent_id>.jsonl (leer agent_id de la entrada). Pruebas primero en rojo por aserción y luego en verde: (1) resolución de la ruta en cada rama; (2) D6 en PreToolUse vía aquas hook o adapter+Check: git push solo en el transcript del subagente con result en done niega; git push solo en el transcript de la sesión principal no niega. El fixture pretooluse-handback.json no trae agent_transcript_path, así que ejercita la rama derivada. Ajusta docs/closing-check/README.md si describe la resolución. Qué trae un PreToolUse real sigue NO CONFIRMADO (lo cubre la prueba de integración de la feature): no lo afirmes. No toques nada más ni hagas commit; no toques los cambios sin commit de otra fila.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/need128/result-T1.json",
+        "product/work/turns/20261130-170926/need128/result-T4.json"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T9",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas nuevas de T8 y confirmar su rojo por aserción (stub en una copia fuera del producto), ejercitar D6 en PreToolUse con aquas hook en carpetas temporales bajo product/.tmp/ (push solo en subagente niega; push solo en sesión principal no niega; ruta derivada con agent_id) y reejecutar go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check. No modifiques código del producto.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261130-170926/need128/result-T4.json",
+        "product/work/turns/20261130-170926/need128/result-T8.json"
+      ],
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T10",
+      "role": "reviewer",
+      "goal": "Revisar el cambio Go de T8 en tools/internal/adapter (claudecode.go y sus pruebas) contra los estándares del arnés. Ignora los cambios sin commit de otra fila. No construyas binarios dentro del repo (usa el scratchpad o go vet/go test).",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/turns/20261130-170926/need128/result-T8.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json"
+      ],
+      "depends_on": [
+        "T8"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T12",
+      "role": "implementer",
+      "goal": "Corregir el hallazgo de contenido que dio aquas docs check según result-T9: docs/closing-check/README.md:103 «primera mención de \"Feature\" sin enlace ni negrita». Aplica la convención de la skill capability-docs en esa mención y deja aquas docs check sin hallazgos de contenido. No toques nada más ni hagas commit.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/turns/20261130-170926/need128/result-T9.json"
+      ],
+      "depends_on": [
+        "T9"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T13",
+      "role": "qa",
+      "goal": "Reejecutar aquas docs check, go vet ./tools/..., go test ./tools/... y aquas compile -check tras T12 y confirmar cero hallazgos de contenido (los de vigencia por cambios sin commit se aceptan). No modifiques código del producto.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/turns/20261130-170926/need128/result-T9.json",
+        "product/work/turns/20261130-170926/need128/result-T12.json"
+      ],
+      "depends_on": [
+        "T12"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-170926/turn.json",
+      "id": "T11",
+      "role": "auditor",
+      "goal": "Auditar de nuevo el need 128 con todos los result (T1 a T13): evidencia real por cada criterio AC1-AC4, que el hallazgo hard F1 de result-T4 quedó resuelto, nada fuera de scope_in ni dentro de scope_out, y veredicto de alcance explícito. Nota: tools/bin/ ya estaba sin seguimiento antes de este need.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/128.json",
+        "product/work/turns/20261130-170926/need128/result-T1.json",
+        "product/work/turns/20261130-170926/need128/result-T2.json",
+        "product/work/turns/20261130-170926/need128/result-T3.json",
+        "product/work/turns/20261130-170926/need128/result-T4.json",
+        "product/work/turns/20261130-170926/need128/result-T5.json",
+        "product/work/turns/20261130-170926/need128/result-T6.json",
+        "product/work/turns/20261130-170926/need128/result-T7.json",
+        "product/work/turns/20261130-170926/need128/result-T8.json",
+        "product/work/turns/20261130-170926/need128/result-T9.json",
+        "product/work/turns/20261130-170926/need128/result-T10.json",
+        "product/work/turns/20261130-170926/need128/result-T12.json",
+        "product/work/turns/20261130-170926/need128/result-T13.json"
+      ],
+      "depends_on": [
+        "T10",
+        "T13"
+      ]
+    }
+  ]
+}

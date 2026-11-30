@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T5",
+  "role": "implementer",
+  "goal": "Corregir el hallazgo hard F1 de result-T3.json (axis standards, go-engineering · Arquitectura): dejar en tools/internal/backlog/turn.go una función pura que decide con datos en memoria y devuelve qué escribir, y mover a tools/internal/backlog/io.go las lecturas, escrituras, os.OpenRoot y Turn. Sin cambiar el comportamiento de AC1-AC5. Opcional, si es trivial y no amplía alcance: judgement F2, F3, F4. Reejecutar las pruebas del slice, go vet, go test, aquas compile -check y aquas docs check; si las docs de docs/deterministic-gate citan rutas o salidas que cambian, actualizarlas con salidas reales. No hagas commit.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T1.json",
+    "product/work/turns/20261129-213532/need100/result-T3.json"
+  ],
+  "depends_on": [
+    "T1",
+    "T3"
+  ]
+}

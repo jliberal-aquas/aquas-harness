@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas del slice S1 y los comandos de AC4; ejercitar aquas hook con entradas PreToolUse, Stop y SubagentStop (casos de AC2 y AC3) en carpetas temporales bajo product/.tmp/; confirmar que el rojo del implementador fue real y que cada criterio AC1-AC4 está cubierto. No modifiques código del producto.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-170926/result-architect.json",
+    "product/work/turns/20261130-170926/need128/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

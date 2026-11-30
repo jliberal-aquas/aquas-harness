@@ -29,12 +29,15 @@ func fixtureInput(t *testing.T, name string) string {
 // TestClaudeCodeReadsSubagentStop comprueba que el adaptador lea el SubagentStop real
 // capturado en este equipo: mensaje final, guarda Retry y llamadas del transcript del subagente.
 func TestClaudeCodeReadsSubagentStop(t *testing.T) {
-	in, err := Read(context.Background(), "claude-code", strings.NewReader(fixtureInput(t, "subagent-stop.json")))
+	in, ev, err := Read(context.Background(), "claude-code", strings.NewReader(fixtureInput(t, "subagent-stop.json")))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := "No existe `README.md` en la raíz del repositorio."; !strings.HasPrefix(in.Message, want) {
 		t.Errorf("Message = %q, want prefijo %q", in.Message, want)
+	}
+	if ev != "SubagentStop" {
+		t.Errorf("evento = %q, want SubagentStop", ev)
 	}
 	if in.Retry {
 		t.Error("Retry debe ser false: stop_hook_active es false en la captura")
@@ -74,14 +77,14 @@ func handbackStop(t *testing.T, transcript, resultPath string) string {
 // el texto final sea el message del último SubagentHandback, y que sin él no cambie nada.
 func TestClaudeCodeUsesHandbackMessage(t *testing.T) {
 	const path = "product/work/turns/20261129-000000/need1/result.json"
-	in, err := Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-handback-transcript.jsonl", path)))
+	in, _, err := Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-handback-transcript.jsonl", path)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(in.Message, path) {
 		t.Errorf("Message = %q, want que nombre %q", in.Message, path)
 	}
-	in, err = Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-nohandback-transcript.jsonl", path)))
+	in, _, err = Read(context.Background(), "claude-code", strings.NewReader(handbackStop(t, "subagent-nohandback-transcript.jsonl", path)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +95,7 @@ func TestClaudeCodeUsesHandbackMessage(t *testing.T) {
 
 // TestClaudeCodeReadsStopWithoutTranscript comprueba que un Stop sin transcript dé cero llamadas.
 func TestClaudeCodeReadsStopWithoutTranscript(t *testing.T) {
-	in, err := Read(context.Background(), "claude-code", strings.NewReader(`{"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"x"}`))
+	in, _, err := Read(context.Background(), "claude-code", strings.NewReader(`{"hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"x"}`))
 	if err != nil || in.Message != "x" || in.Retry || len(in.Calls) != 0 {
 		t.Errorf("Read = %+v, %v", in, err)
 	}
@@ -106,7 +109,7 @@ func TestReadErrors(t *testing.T) {
 		{"missing transcript", "claude-code", `{"transcript_path":"/no/existe.jsonl"}`},
 	}
 	for _, c := range cases {
-		if _, err := Read(context.Background(), c.harness, strings.NewReader(c.in)); err == nil {
+		if _, _, err := Read(context.Background(), c.harness, strings.NewReader(c.in)); err == nil {
 			t.Errorf("%s: debe devolver error", c.name)
 		}
 	}
@@ -117,7 +120,7 @@ func TestReadErrors(t *testing.T) {
 func TestClaudeCodeWritesBlock(t *testing.T) {
 	var out bytes.Buffer
 	v := closing.Verdict{Problems: []closing.Problem{{Text: "D1 plan.json: falta"}, {Text: "P8 sin respuesta"}}}
-	if err := Write("claude-code", &out, v); err != nil {
+	if err := Write("claude-code", "Stop", &out, v); err != nil {
 		t.Fatal(err)
 	}
 	want := `{"decision":"block","reason":"Chequeo de cierre: aún no puedes terminar.\n- D1 plan.json: falta\n- P8 sin respuesta"}` + "\n"
@@ -125,10 +128,10 @@ func TestClaudeCodeWritesBlock(t *testing.T) {
 		t.Errorf("Write = %q, want %q", out.String(), want)
 	}
 	out.Reset()
-	if err := Write("claude-code", &out, closing.Verdict{}); err != nil || out.Len() != 0 {
+	if err := Write("claude-code", "Stop", &out, closing.Verdict{}); err != nil || out.Len() != 0 {
 		t.Errorf("sin problemas no se escribe nada: %q, %v", out.String(), err)
 	}
-	if err := Write("pi", &out, v); err == nil {
+	if err := Write("pi", "Stop", &out, v); err == nil {
 		t.Error("arnés desconocido debe devolver error")
 	}
 }
@@ -164,5 +167,120 @@ func TestClaudeCodeWritesPromptBlock(t *testing.T) {
 	}
 	if err := WritePrompt("pi", &out, []string{"x"}); err == nil {
 		t.Error("arnés desconocido debe devolver error")
+	}
+}
+
+// TestClaudeCodeReadsPreToolUseHandback comprueba que el adaptador lea el PreToolUse sobre
+// SubagentHandback: mensaje de tool_input, agente, Retry true y llamadas del transcript.
+func TestClaudeCodeReadsPreToolUseHandback(t *testing.T) {
+	in, ev, err := Read(context.Background(), "claude-code", strings.NewReader(preToolUseFixture(t, "git status")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ev != "PreToolUse" {
+		t.Errorf("evento = %q, want PreToolUse", ev)
+	}
+	if want := "Listo. Mi result está en product/work/turns/20261129-000000/need1/result.json"; in.Message != want {
+		t.Errorf("Message = %q, want %q", in.Message, want)
+	}
+	if in.Agent != "orchestrator" {
+		t.Errorf("Agent = %q, want orchestrator", in.Agent)
+	}
+	if !in.Retry {
+		t.Error("Retry debe ser true: la entrega ya pasó por el bloqueo si lo hubo")
+	}
+	if len(in.Calls) == 0 {
+		t.Error("Calls debe traer las llamadas del transcript")
+	}
+}
+
+// TestClaudeCodeWritesDeny comprueba la salida exacta de PreToolUse: deny con el mismo
+// texto que Stop, y nada cuando no hay problemas.
+func TestClaudeCodeWritesDeny(t *testing.T) {
+	var out bytes.Buffer
+	v := closing.Verdict{Problems: []closing.Problem{{Text: "D1 plan.json: falta"}}}
+	if err := Write("claude-code", "PreToolUse", &out, v); err != nil {
+		t.Fatal(err)
+	}
+	want := `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Chequeo de cierre: aún no puedes terminar.\n- D1 plan.json: falta"}}` + "\n"
+	if out.String() != want {
+		t.Errorf("Write = %q, want %q", out.String(), want)
+	}
+	out.Reset()
+	if err := Write("claude-code", "PreToolUse", &out, closing.Verdict{}); err != nil || out.Len() != 0 {
+		t.Errorf("sin problemas no se escribe nada: %q, %v", out.String(), err)
+	}
+}
+
+// writeSubagentTranscript crea la sesión principal con main y el transcript derivado del
+// subagente agent-7f3e9a con sub; devuelve la ruta de la sesión principal, sin .jsonl.
+func writeSubagentTranscript(t *testing.T, main, sub string) string {
+	t.Helper()
+	line := func(cmd string) string {
+		return `{"message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"` + cmd + `"}}]}}` + "\n"
+	}
+	base := filepath.Join(t.TempDir(), "session")
+	if err := os.MkdirAll(filepath.Join(base, "subagents"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(base+".jsonl", []byte(line(main)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(base, "subagents", "agent-7f3e9a.jsonl"), []byte(line(sub)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return strings.ReplaceAll(base, `\`, "/")
+}
+
+// preToolUseFixture arma el PreToolUse del fixture con la sesión principal (push solo allí)
+// y un subagente con sub; sin agent_transcript_path, así que ejercita la rama derivada.
+func preToolUseFixture(t *testing.T, sub string) string {
+	t.Helper()
+	base := writeSubagentTranscript(t, "git push", sub)
+	b, err := os.ReadFile(filepath.Join("testdata", "pretooluse-handback.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.ReplaceAll(string(b), "TRANSCRIPT", base+".jsonl")
+}
+
+// TestPreToolUseUsesSubagentTranscript comprueba que PreToolUse lea las llamadas del
+// subagente derivado y no las de la sesión principal.
+func TestPreToolUseUsesSubagentTranscript(t *testing.T) {
+	in, _, err := Read(context.Background(), "claude-code", strings.NewReader(preToolUseFixture(t, "git push")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(in.Calls) != 1 || in.Calls[0].Command != "git push" {
+		t.Errorf("Calls = %v, want el git push del subagente", in.Calls)
+	}
+	in, _, err = Read(context.Background(), "claude-code", strings.NewReader(preToolUseFixture(t, "git status")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(in.Calls) != 1 || in.Calls[0].Command != "git status" {
+		t.Errorf("Calls = %v, want solo git status: el push de la sesión principal no cuenta", in.Calls)
+	}
+}
+
+// TestSubagentTranscript comprueba cada rama de la resolución de la ruta del transcript.
+func TestSubagentTranscript(t *testing.T) {
+	tests := []struct {
+		name string
+		in   stopInput
+		want string
+	}{
+		{"agent_transcript_path manda", stopInput{AgentTranscriptPath: "/a/x.jsonl", TranscriptPath: "/s.jsonl", AgentID: "z"}, "/a/x.jsonl"},
+		{"transcript_path ya es del subagente", stopInput{TranscriptPath: "/s/subagents/agent-z.jsonl", AgentID: "z"}, "/s/subagents/agent-z.jsonl"},
+		{"transcript_path ya es del subagente con prefijo", stopInput{TranscriptPath: "/s/subagents/agent-z.jsonl", AgentID: "agent-z"}, "/s/subagents/agent-z.jsonl"},
+		{"sesión principal se deriva", stopInput{TranscriptPath: "/s/main.jsonl", AgentID: "z"}, "/s/main/subagents/agent-z.jsonl"},
+		{"sesión principal con prefijo en el id", stopInput{TranscriptPath: "/s/main.jsonl", AgentID: "agent-z"}, "/s/main/subagents/agent-z.jsonl"},
+		{"sin agent_id queda transcript_path", stopInput{TranscriptPath: "/s/main.jsonl"}, "/s/main.jsonl"},
+		{"sin nada", stopInput{}, ""},
+	}
+	for _, tt := range tests {
+		if got := subagentTranscript(tt.in); got != tt.want {
+			t.Errorf("%s: subagentTranscript = %q, want %q", tt.name, got, tt.want)
+		}
 	}
 }

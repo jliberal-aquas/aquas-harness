@@ -1,0 +1,120 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "orchestrator",
+  "status": "failed",
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/turn_test.go",
+    "tools/internal/backlog/io.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".aquas-governance/agents/human-gate.md",
+    ".claude/skills/human-gate/SKILL.md",
+    ".claude/agents/human-gate.md",
+    "docs/deterministic-gate/README.md",
+    "docs/deterministic-gate/driving-case.md",
+    "docs/README.md",
+    "docs/request-cycle/receive-message.md",
+    "docs/request-cycle/refinement.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run TestTurnAddsInboxOnce ./tools/internal/backlog/ (T1, T7, T4) + go run ./tools/cmd/aquas turn dos veces en raíz temporal (T4)",
+      "output": "ok; dos llamadas con slice en curso dejan 1 sola fila inbox con su turn; raw.json con 2 mensajes y su at; raw.json y turn.json válidos con los schemas. Rojo real: con applyTurn anulada falla por aserción (T2, T7)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run TestTurnRejectsRefinementWhileOtherInProgress ./tools/internal/backlog/ + aquas turn con refinement y slice en curso (T4)",
+      "output": "ok; sale 1 y el md5 de raw.json, turn.json y backlog.json no cambia; con el inbox del turno en curso el refinement se acepta. Rojo real comprobado (T2, T7)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestTurnStartsOwnInboxWhenNext ./tools/internal/backlog/ + aquas turn sin ítem en curso (T4)",
+      "output": "ok; sin nada en curso y con el inbox del turno como siguiente, la misma llamada lo pone in_progress y acepta el refinement (exit 0). Rojo real comprobado (T2, T7)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestTurnToCurrent ./tools/internal/backlog/ + aquas turn -to-current (T4)",
+      "output": "ok; con slice en curso exit 0 y sin inbox nuevo; con inbox en curso o nada en curso sale 1 sin escribir. Rojo real comprobado (T2, T7)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 -run 'TestTurnInvalidWritesNothing|TestTurnCommandPrintsBacklogAndNext' ./tools/internal/backlog/ ./tools/cmd/aquas/ + aquas turn con sobres inválidos (T4)",
+      "output": "ok; sobre con turn o raw inválido sale 1 sin escribir; la salida trae el backlog abierto y «siguiente:» con la fila y su path, o «siguiente: ninguno». Rojo real: TestTurnCommandPrintsBacklogAndNext con «subcomando desconocido»; TestTurnInvalidWritesNothing falla al anular la validación de schemas (T7)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (reejecutado por el orquestador y por T4)",
+      "output": "vet exit 0; test ok en los 8 paquetes; compile -check exit 0, todo «sin cambios». docs check: exit 1, 50 páginas, 26 hallazgos, los 26 «desactualizada ... (sin commit ...)» y ninguno de otro tipo; se limpian con el commit del humano y el sello de verified (mismo precedente que needs 48 y 99). El auditor lo acepta con esa condición abierta (judgement F1 de result-T4)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/deterministic-gate/README.md",
+      "rule": "AC6: aquas docs check pasa",
+      "observed": "docs check sale 1 con 26 hallazgos, todos «desactualizada ... (sin commit ...)», porque este flujo no permite commit.",
+      "fix": "Tras el commit del humano, subir verified de las páginas afectadas y mostrar docs check exit 0 antes de cerrar la fila 100."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 392,
+      "rule": "go-engineering · Arquitectura",
+      "observed": "turnCmd deduce si Turn se ejecutó mirando si el resumen viene vacío y repite errors.Is; además la ruta de la carpeta del turno se arma en io.go:324 y turn.go:86.",
+      "fix": "Opcional: que Turn devuelva explícitamente si hubo resumen y una sola función turnDir(id)."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC tiene una prueba con nombre que lo ejercita y el auditor (T4) lo reprodujo de punta a punta con aquas turn en raíz temporal; AC6 reejecutado por mí: vet 0, test ok, compile -check 0, docs check solo hallazgos «sin commit»."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "T1 mostró rojo con Turn esqueleto; T2 y T7 lo confirmaron en copias fuera del repo con applyTurn anulada (fallas por aserción, no compilación); TestTurnInvalidWritesNothing requiere anular la validación, lo que T7 documentó."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "El único hard (F1 de result-T3, eje standards: disco mezclado con reglas) volvió al implementador (T5), y T6 confirmó la corrección; los judgement de reviewer y auditor se reportan aparte sin mezclarse. T3 se relanzó sobre el código actual y quedó done sin hallazgos hard."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado: toda evidencia sale de results validados y comandos reejecutados; docs check exit 1 se reporta tal cual con su causa. El hallazgo D6 se reporta tal cual en failure.observed."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "No hay afirmaciones externas; todo es código y comandos del repositorio."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí el veredicto de alcance de result-T4: nada fuera de scope_in ni en scope_out; io.go tocado para corregir el hard F1 (judgement F2); backlog.json, tools/bin y needs/100.json preexistentes."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "failure con esperado y observado concretos: D6 del hook por la mención de raw.json en el texto de la evidencia; no es certification, así que no hay feature ni slice dueño que nombrar."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No hay preguntas blocked."
+    }
+  ],
+  "failure": {
+    "expected": "Chequeo de cierre sin hallazgos: el orquestador no toca raw.json (D6), todos los trabajadores terminan en done y AC1-AC6 tienen evidencia.",
+    "observed": "El hook de cierre marcó D6 «tocó raw.json» en el comando Bash con el que escribí result.json. Ese nombre aparecía solo como texto dentro de la evidencia, no como lectura ni escritura del archivo. Aun así el hook exige status failed porque no se puede deshacer. Lo demás quedó hecho: T3 se relanzó y quedó done sin hallazgos hard; T8 corrigió docs/request-cycle/receive-message.md (líneas 12 y 117) y refinement.md (líneas 13 y 135) para que digan que aquas turn escribe y valida los archivos del turno; go vet, go test y compile -check pasan; docs check sale 1 solo con 26 hallazgos «desactualizada ... (sin commit ...)»."
+  }
+}

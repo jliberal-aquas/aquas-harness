@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "goal": "aquas turn registra raw.json y turn.json, valida, crea el inbox, solo deja guardar refinement con el inbox del turno en curso, enruta al slice en curso un error suyo y devuelve el backlog y el ítem a atacar en una llamada.",
+  "scope_in": [
+    "tools/internal/backlog/turn.go: Turn con las reglas del diseño (mensaje a raw.json, turn.json reemplazado, inbox con add la primera vez que trae need o error, arranque del inbox si es el siguiente y no hay nada en curso, guardia de refinement, -to-current)",
+    "tools/cmd/aquas/main.go: subcomando turn que lee el sobre de stdin e imprime el backlog abierto y la línea «siguiente:» con la fila y su path",
+    "tools/internal/backlog/turn_test.go y tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md: el human-gate registra cada mensaje con aquas turn, no escribe raw.json ni turn.json ni lee backlog.json, y lleva un error del slice en curso a su orquestador con -to-current; aquas compile",
+    "docs/deterministic-gate/README.md y driving-case.md según la skill capability-docs, con salidas reales; línea en docs/README.md"
+  ],
+  "scope_out": [
+    "Lectura del human-gate con un worker y comando para escribir initiative.json y feature.json (resto de Q8)",
+    "Memoria caliente, archivo de material, carga fija de la sesión y auditoría (bloques 2 a 4)",
+    "Despachar al orquestador desde aquas",
+    "Formato de la fila, fechas, priority y path (S5)"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "Con un slice en curso, aquas turn de un turno nuevo con need o error agrega una sola fila inbox con su turn (aunque se llame dos veces) y escribe raw.json con el mensaje y su at y turn.json, ambos válidos.",
+      "id": "AC1"
+    },
+    {
+      "criterion": "Un cambio en refinement respecto del turn.json guardado sale con 1 y no escribe raw.json, turn.json ni backlog.json si la fila en curso no es el inbox de ese turno; se acepta si lo es.",
+      "id": "AC2"
+    },
+    {
+      "criterion": "Sin ítem en curso, si el siguiente es el inbox del turno, aquas turn lo pone en curso y acepta el refinement en la misma llamada.",
+      "id": "AC3"
+    },
+    {
+      "criterion": "Con -to-current no se crea inbox; sale con 1 si lo en curso no es slice ni bug.",
+      "id": "AC4"
+    },
+    {
+      "criterion": "Un sobre que no cumple los schemas raw o turn sale con 1 sin escribir nada; la salida siempre trae el backlog abierto y la línea «siguiente:» con la fila en curso o la de next, que trae su path, o «ninguno».",
+      "id": "AC5"
+    },
+    {
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+      "id": "AC6"
+    }
+  ],
+  "feature_path": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+  "slice_id": "S3"
+}

@@ -1,0 +1,60 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "reviewer",
+  "task_id": "T10",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista 13 archivos, entre ellos claudecode.go, claudecode_test.go y main_test.go, y también archivos que no cambiaron (closing/transcript.go, docs/check.go). Causa VERIFICADA: core.autocrlf=true; git ls-files --eol muestra i/lf w/crlf. gofmt -l sobre copias de los tres artefactos con CR quitado (scratchpad) no imprime nada (exit 0): el contenido sí está formateado."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok cmd/aquas 2.846s; ok internal/adapter 0.316s; ok internal/backlog; ok internal/canon; ok internal/closing; ok internal/contract; ok internal/docs; ok internal/session"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o <scratchpad>/bin/ ./cmd/...",
+      "output": "sin errores (build-ok). Sin cambios en go.mod/go.sum: govulncheck no aplica."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 16,
+      "rule": "Olor: Mysterious Name",
+      "observed": "type stopInput con el comentario «los campos de Stop y SubagentStop» ahora también lee PreToolUse (hook_event_name, agent_id, tool_input) y lo usa subagentTranscript.",
+      "fix": "Renombrar a hookInput y decir en el comentario que también cubre PreToolUse sobre SubagentHandback."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 748,
+      "rule": "Olor: Duplicated Code",
+      "observed": "TestHookPreToolUseD6SubagentTranscript repite el closure line(cmd) y el armado session.jsonl + subagents/agent-<id>.jsonl de writeSubagentTranscript en claudecode_test.go.",
+      "fix": "Aceptable entre paquetes de prueba distintos; si crece, un fixture compartido en testdata con la sesión y el subagente."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 94,
+      "rule": "Olor: Primitive Obsession",
+      "observed": "La ruta derivada se arma con \"/subagents/\" a mano y el sufijo se compara con barra y barra invertida; el evento viaja como string libre (\"Stop\", \"PreToolUse\") entre Read y Write.",
+      "fix": "Derivar con filepath.Join(strings.TrimSuffix(tp, \".jsonl\"), \"subagents\", file) y comparar filepath.Base(tp) == file; opcional: type Event string con constantes."
+    }
+  ]
+}

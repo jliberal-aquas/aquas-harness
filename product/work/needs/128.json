@@ -1,0 +1,39 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "goal": "Que el chequeo de cierre del orchestrator corra también cuando intenta entregar su reporte con SubagentHandback (hook PreToolUse) y niegue la entrega con el motivo, para que el orchestrator vea el bloqueo antes de que el reporte salga.",
+  "scope_in": [
+    "aquas compile para regenerar .claude/",
+    "tools/internal/canon: events de la fila claude-code como lista de {evento, matcher}; finish se traduce a Stop y a PreToolUse con matcher SubagentHandback (turno 20261130-170926)",
+    "tools/internal/adapter: entrada PreToolUse (tool_input.message, agent_type, transcript del subagente, Retry true) y salida deny; Read devuelve el evento y Write lo recibe; fixture tools/internal/adapter/testdata/pretooluse-handback.json armado con el formato de entrada de PreToolUse de https://code.claude.com/docs/en/hooks",
+    "tools/internal/closing: Input.Agent y guarda de agente en Check",
+    "tools/cmd/aquas/main.go: closingHook pasa el evento de adapter.Read a adapter.Write",
+    "docs/closing-check/README.md: el chequeo en PreToolUse sobre SubagentHandback, con la skill capability-docs"
+  ],
+  "scope_out": [
+    "La detección D1 a D6 y sus reglas",
+    "El sello (io.go) y aquas backlog done",
+    "La feature closing-check-roles",
+    "Editar .claude/ a mano",
+    "Commits"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "aquas compile escribe en .claude/agents/orchestrator.md, bajo una sola clave hooks, el hook Stop y el hook PreToolUse con matcher SubagentHandback, ambos con el comando go run -C \"<root>\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check; .aquas-governance/agents/atlas.json no cambia y el hook UserPromptSubmit de la guarda de la carpeta de arranque sale igual que antes."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Debe bloquear: aquas hook -harness claude-code -role orchestrator closing-check con una entrada PreToolUse sobre SubagentHandback cuyo tool_input.message nombra un result.json en done sin self_check escribe {hookSpecificOutput: {hookEventName: PreToolUse, permissionDecision: deny, permissionDecisionReason}} con el mismo texto de reason que da Stop, sale con 0 y no escribe closing-check.json. Debe pasar: con el turno válido no escribe nada, sale con 0 y escribe el sello. Con un git push en el transcript del subagente y result.json en done niega con D6 y la orden de devolver failed; con result.json en failed no escribe nada y no escribe el sello."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Con agent_type distinto del rol del hook (implementer en un hook -role orchestrator), aquas hook no escribe nada, sale con 0 y no escribe el sello, en PreToolUse y en SubagentStop; con agent_type ausente o igual al rol el chequeo corre. Las entradas Stop y SubagentStop siguen respondiendo {decision: block, reason} como antes."
+    },
+    {
+      "id": "AC4",
+      "criterion": "docs/closing-check/README.md explica el chequeo en PreToolUse sobre SubagentHandback; go vet ./tools/..., go test ./tools/... y aquas compile -check pasan; aquas docs check no da hallazgos de contenido (los de vigencia por cambios sin commit se aceptan)."
+    }
+  ],
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S1"
+}

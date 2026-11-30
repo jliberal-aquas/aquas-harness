@@ -1,0 +1,29 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T8",
+  "artifacts": [
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "docs/closing-check/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run 'TestSubagentTranscript|TestPreToolUseUsesSubagentTranscript|TestHookPreToolUseD6' ./cmd/aquas ./internal/adapter (con resolución previa: transcript_path tal cual)",
+      "output": "--- FAIL: TestHookPreToolUseD6SubagentTranscript: push del subagente: exit 0, stdout \"\"; debe negar con D6 | push solo de la sesión principal: deny. --- FAIL: TestPreToolUseUsesSubagentTranscript: Calls = [{Bash  git push}], want solo git status. --- FAIL: TestSubagentTranscript: 3 ramas (agent_transcript_path, derivada, derivada con prefijo) fallan."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run 'TestSubagentTranscript|TestPreToolUseUsesSubagentTranscript|TestHookPreToolUseD6' ./cmd/aquas ./internal/adapter",
+      "output": "--- PASS: TestHookPreToolUseD6SubagentTranscript; --- PASS: TestPreToolUseUsesSubagentTranscript; --- PASS: TestSubagentTranscript; ok cmd/aquas, ok internal/adapter. El fixture pretooluse-handback.json (sin agent_transcript_path) ejercita la rama derivada."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...; go test -count=1 ./...",
+      "output": "vet sin salida; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session. README de closing-check actualizado con la resolución; qué trae un PreToolUse real sigue NO CONFIRMADO."
+    }
+  ]
+}

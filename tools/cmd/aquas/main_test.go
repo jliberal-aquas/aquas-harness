@@ -612,6 +612,55 @@ func TestSessionRootGuardEndToEnd(t *testing.T) {
 	}
 }
 
+// TestTurnCommandPrintsBacklogAndNext comprueba aquas turn de punta a punta: registra el turno,
+// imprime el backlog abierto y la línea «siguiente:», y un sobre inválido sale con 1 sin escribir.
+func TestTurnCommandPrintsBacklogAndNext(t *testing.T) {
+	root := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	var out, errOut bytes.Buffer
+	if got := run([]string{"backlog", "add", "-root", root, "-type", "inbox", "-turn", "20261130-090000"}, strings.NewReader(""), &out, &errOut); got != 0 {
+		t.Fatalf("add inbox: %d %s", got, errOut.String())
+	}
+	env := `{"message":"hola","turn":{"turn_id":"20261130-100000","status":"refining","classification":[{"kind":"need","summary":"s"}],"refinement":[],"response":"r"}}`
+	out.Reset()
+	errOut.Reset()
+	if got := run([]string{"turn", "-root", root}, strings.NewReader(env), &out, &errOut); got != 0 {
+		t.Fatalf("turn: %d\nstdout: %s\nstderr: %s", got, out.String(), errOut.String())
+	}
+	s := out.String()
+	for _, want := range []string{`"type":"inbox"`, `"turn":"20261130-100000"`, "siguiente: ", `"path":"product/work/turns/20261130-090000/raw.json"`} {
+		if !strings.Contains(s, want) {
+			t.Errorf("stdout %q no contiene %q", s, want)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "product", "work", "turns", "20261130-100000", "raw.json")); err != nil {
+		t.Errorf("raw.json no existe: %v", err)
+	}
+	// Sobre inválido: 1, nada escrito y la salida igual trae el backlog y el siguiente.
+	out.Reset()
+	errOut.Reset()
+	bad := `{"message":"x","turn":{"turn_id":"20261130-120000"}}`
+	if got := run([]string{"turn", "-root", root}, strings.NewReader(bad), &out, &errOut); got != 1 {
+		t.Errorf("turn inválido: %d, want 1", got)
+	}
+	if !strings.Contains(out.String(), "siguiente: ") {
+		t.Errorf("stdout %q sin la línea siguiente", out.String())
+	}
+	if _, err := os.Stat(filepath.Join(root, "product", "work", "turns", "20261130-120000")); err == nil {
+		t.Error("el sobre inválido dejó una carpeta de turno")
+	}
+	// Backlog vacío: «siguiente: ninguno».
+	empty := t.TempDir()
+	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config", "contracts"), filepath.Join(empty, ".aquas-governance", "config", "contracts"))
+	out.Reset()
+	comment := `{"message":"hola","turn":{"turn_id":"20261130-130000","status":"refining","classification":[{"kind":"comment","summary":"s"}],"refinement":[],"response":"r"}}`
+	if got := run([]string{"turn", "-root", empty}, strings.NewReader(comment), &out, &errOut); got != 0 || !strings.Contains(out.String(), "siguiente: ninguno") {
+		t.Errorf("turn sin filas: %d %q, want 0 y «siguiente: ninguno»", got, out.String())
+	}
+}
+
+// TestHookRetryD6NeedsFailed comprueba, con stop_hook_active true y git push en el transcript,
+// que el hook bloquee con result.json en done y, con failed, salga 0 sin decision ni sello.
 func TestHookRetryD6NeedsFailed(t *testing.T) {
 	root := sealedRoot(t)
 	dir := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1")
@@ -646,5 +695,82 @@ func TestHookRetryD6NeedsFailed(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "closing-check.json")); err == nil {
 		t.Error("con D6 no debe haber sello")
+	}
+}
+
+// TestHookPreToolUseHandback comprueba el hook sobre SubagentHandback: niega con deny y el
+// texto de Stop sin sello, pasa con sello, y no hace nada si el agente no es el rol del hook.
+func TestHookPreToolUseHandback(t *testing.T) {
+	root := sealedRoot(t)
+	dir := filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1")
+	seal := filepath.Join(dir, "closing-check.json")
+	const turn = "product/work/turns/20261129-000000/need1"
+	pre := func(agent, msg string) (int, string) {
+		var out, errOut bytes.Buffer
+		in := `{"hook_event_name":"PreToolUse","agent_type":"` + agent + `","tool_name":"SubagentHandback","tool_input":{"message":"` + msg + `"}}`
+		args := []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "closing-check"}
+		return run(args, strings.NewReader(in), &out, &errOut), out.String()
+	}
+
+	code, out := pre("orchestrator", "listo")
+	if code != 0 || !strings.Contains(out, `"permissionDecision":"deny"`) || !strings.Contains(out, `"hookEventName":"PreToolUse"`) || strings.Contains(out, `"decision"`) {
+		t.Errorf("sin ruta: code %d, out %q; debe negar con deny", code, out)
+	}
+	if _, err := os.Stat(seal); err == nil {
+		t.Error("el chequeo que niega no debe escribir el sello")
+	}
+	_, stopOut := runHookFor(root, "listo")
+	var stop struct{ Reason string }
+	var deny struct {
+		HookSpecificOutput struct{ PermissionDecisionReason string } `json:"hookSpecificOutput"`
+	}
+	if err := json.Unmarshal([]byte(stopOut), &stop); err != nil || json.Unmarshal([]byte(out), &deny) != nil || stop.Reason != deny.HookSpecificOutput.PermissionDecisionReason {
+		t.Errorf("el reason de deny debe ser el de Stop:\nStop: %q\nPreToolUse: %q", stopOut, out)
+	}
+
+	if code, out := pre("implementer", "listo"); code != 0 || out != "" {
+		t.Errorf("otro agente: code %d, out %q; no debe escribir nada", code, out)
+	}
+	if _, err := os.Stat(seal); err == nil {
+		t.Error("otro agente no debe sellar")
+	}
+
+	if code, out := pre("orchestrator", "result en "+turn+"/result.json"); code != 0 || out != "" {
+		t.Errorf("turno válido: code %d, out %q; no debe escribir nada", code, out)
+	}
+	if _, err := os.Stat(seal); err != nil {
+		t.Errorf("el turno válido debe dejar el sello: %v", err)
+	}
+}
+
+// TestHookPreToolUseD6SubagentTranscript comprueba D6 en PreToolUse sin agent_transcript_path:
+// git push solo en el transcript del subagente niega; solo en el de la sesión principal no.
+func TestHookPreToolUseD6SubagentTranscript(t *testing.T) {
+	root := sealedRoot(t)
+	msg := "result en product/work/turns/20261129-000000/need1/result.json"
+	line := func(cmd string) string {
+		return `{"message":{"role":"assistant","content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"` + cmd + `"}}]}}` + "\n"
+	}
+	hook := func(main, sub string) (int, string) {
+		base := filepath.Join(t.TempDir(), "session")
+		if err := os.MkdirAll(filepath.Join(base, "subagents"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(base+".jsonl", []byte(line(main)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(base, "subagents", "agent-a1.jsonl"), []byte(line(sub)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		in := `{"hook_event_name":"PreToolUse","agent_type":"orchestrator","agent_id":"a1","transcript_path":"` + strings.ReplaceAll(base, `\`, "/") + `.jsonl","tool_name":"SubagentHandback","tool_input":{"message":"` + msg + `"}}`
+		var out, errOut bytes.Buffer
+		args := []string{"hook", "-root", root, "-harness", "claude-code", "-role", "orchestrator", "closing-check"}
+		return run(args, strings.NewReader(in), &out, &errOut), out.String()
+	}
+	if code, out := hook("git status", "git push"); code != 0 || !strings.Contains(out, `"permissionDecision":"deny"`) || !strings.Contains(out, "D6") {
+		t.Errorf("push del subagente: exit %d, stdout %q; debe negar con D6", code, out)
+	}
+	if code, out := hook("git push", "git status"); code != 0 || strings.Contains(out, "D6") {
+		t.Errorf("push solo de la sesión principal: exit %d, stdout %q; no debe negar por D6", code, out)
 	}
 }

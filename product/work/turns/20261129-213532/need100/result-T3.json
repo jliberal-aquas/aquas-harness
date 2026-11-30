@@ -1,0 +1,91 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T3",
+  "role": "auditor",
+  "status": "failed",
+  "failure": {
+    "expected": "AC1-AC6 con evidencia que se sostiene y nada de este need fuera de scope_in en git status.",
+    "observed": "AC1-AC6 se sostienen (reejecutados por el auditor). VEREDICTO DE ALCANCE: nada dentro de scope_out, pero 1 hallazgo hard fuera de scope_in: la carpeta sin seguimiento Saint/ en la raíz del repositorio (12 archivos, creada 15:34:23 por la prueba punta a punta de qa T1, copia de product/.tmp/qa-e2e-t1 bajo una ruta partida por el espacio de 'Sillicon Saint'). No la borré: no la creé yo. Además 3 judgement (F2-F4)."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need100/result-T{1,2,4,5,6}.json",
+      "output": "Los 5 «válido ... (result)», exit 0."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v -run 'TestTurn|TestApplyTurn' ./tools/internal/backlog ./tools/cmd/aquas; y punta a punta con binario propio en raíz temporal: aquas turn dos veces con el mismo sobre need y la fila 1 en curso",
+      "output": "--- PASS: TestTurnAddsInboxOnce (prueba con slice en curso). Punta a punta: exit=0 las dos veces; 'inbox rows turn 100000: 1'; raw.json con turn_id y dos mensajes con at; 'válido ... raw.json (raw)' y 'válido ... turn.json (turn)'. Coincide con result-T1 y result-T6."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test (idem); punta a punta: aquas turn con refinement Q1 y otra fila en curso, cksum de backlog.json, raw.json y turn.json antes y después",
+      "output": "--- PASS: TestTurnRejectsRefinementWhileOtherInProgress. Punta a punta: 'rechazado: el refinement solo cambia si la fila en curso es el inbox de este turno', exit=1, cmp de los tres cksum: unchanged. Aceptación con el inbox propio en curso: exit=0 y grep -c Q1 turn.json = 1."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test (idem); punta a punta: backlog done de la fila en curso y aquas turn con refinement Q1 en la misma llamada",
+      "output": "--- PASS: TestTurnStartsOwnInboxWhenNext. Punta a punta: la fila inbox del turno sale status in_progress en esa llamada, 'siguiente:' la trae, exit=0, turn.json contiene Q1."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test (idem); punta a punta: aquas turn -to-current con un inbox en curso",
+      "output": "--- PASS: TestTurnToCurrent (cubre slice en curso sin crear inbox, inbox en curso y nada en curso). Punta a punta: 'rechazado: -to-current exige un slice o un bug en curso', exit=1. Código: en turn.go la rama toCurrent no llama a add."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test (idem); punta a punta: echo '{\"message\":\"x\",\"turn\":{\"turn_id\":\"20261130-120000\"}}' | aquas turn -root <tmp>",
+      "output": "--- PASS: TestTurnInvalidWritesNothing; --- PASS: TestTurnCommandPrintsBacklogAndNext (incluye «siguiente: ninguno»). Punta a punta: stdout trae el backlog abierto y 'siguiente: {...\"path\":\"product/work/turns/20261130-100000/raw.json\"}'; stderr 'rechazado: el turno no cumple los schemas raw y turn: ... missing properties status, classification, refinement, response'; exit=1; ls turns no muestra 20261130-120000."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet=0 sin salida; go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session (test=0); compile -check exit 0 con 0 líneas distintas de 'sin cambios'; docs check exit 1: '50 páginas revisadas, 45 hallazgos', los 45 con 'sin commit' (grep -v 'sin commit' deja solo la línea de resumen): aceptado según la tarea, sin hallazgos de contenido."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short; git diff HEAD --stat; git diff HEAD -- .aquas-governance docs/README.md docs/request-cycle tools/cmd/aquas/main.go tools/internal/backlog/io.go; cat tools/internal/backlog/turn.go; find Saint -type f",
+      "output": "De este need: tools/internal/backlog/turn.go, turn_test.go, io.go (Turn, writeTurn, readOptional), subcomando turn en main.go y su prueba en main_test.go, human-gate (canon y compilado .claude idénticos), docs/deterministic-gate/, línea en docs/README.md, docs/request-cycle/receive-message.md y refinement.md, y Saint/ (12 archivos, 15:34:23, contiene product/.tmp/qa-e2e-t1). scope_out: nada (sin worker de lectura, sin comando de initiative/feature, sin despacho al orquestador, sin cambios al formato de fila). Del otro need o previos, descontados: adapter/, canon/, closing/, orchestrator.md, closing-check, hooks en main.go/main_test.go, tools/bin/ (ya citado en need128 y en need100-run1), backlog y turns 20261130-*."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "Saint/AQUAS/Projects/aquas-harness/product/.tmp/qa-e2e-t1/.aquas-governance/config/settings.json",
+      "rule": "scope_in",
+      "observed": "Carpeta Saint/ sin seguimiento en la raíz del repositorio con 12 archivos, creada 15:34:23 por la prueba punta a punta de qa T1 (ruta con espacio sin comillas). No está en scope_in ni cubierta por .gitignore (solo product/.tmp/ lo está); entraría en un git add de todo el árbol.",
+      "fix": "Borrar la carpeta Saint/ de la raíz (quien la creó o por orden del humano) y confirmar con git status que ya no aparece."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/request-cycle/receive-message.md",
+      "rule": "scope_in",
+      "observed": "receive-message.md y refinement.md de docs/request-cycle cambiaron (2 frases cada una) y scope_in solo nombra docs/deterministic-gate/ y una línea en docs/README.md. Solo ajustan el texto al human-gate nuevo (aquas turn escribe y valida raw.json y turn.json); no agregan comportamiento. Sin ese ajuste las páginas afirmarían algo falso.",
+      "fix": "Aceptarlo como consecuencia del cambio del human-gate o nombrar esas dos páginas en el scope_in del slice."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 286,
+      "rule": "scope_in",
+      "observed": "scope_in ubica Turn en turn.go; la función exportada Turn, writeTurn y readOptional viven en io.go (el borde con disco) y turn.go lleva la decisión en memoria (applyTurn). El comportamiento es el pedido.",
+      "fix": "Ninguno obligatorio; si se quiere literalidad, nombrar io.go en el scope_in del slice."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261129-213532/need100/result-T4.json",
+      "rule": "AC1",
+      "observed": "result-T4 etiqueta con AC1-AC5 evidencia que no prueba esos criterios (go vet, go test general, compile -check, gofmt, git diff). No cambia el veredicto: result-T1, result-T6 y la reejecución del auditor sí los prueban. result-T6 además no repite el rojo de AC4 y AC5 tras T4 (remite a result-T1).",
+      "fix": "Que el implementer etiquete la evidencia con el criterio que de verdad prueba."
+    }
+  ]
+}

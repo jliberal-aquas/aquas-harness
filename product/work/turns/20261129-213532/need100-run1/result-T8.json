@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T8",
+  "artifacts": ["docs/request-cycle/receive-message.md", "docs/request-cycle/refinement.md"],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "git diff -U0 -- docs/request-cycle | grep '^-[^-]'  (estado antes del cambio)",
+      "output": "receive-message.md línea 12: 'guarda tu mensaje sin cambiar una letra en raw.json y clasifica ... en turn.json'; línea 117: 'Solo el human gate escribe raw.json.'; refinement.md línea 13 'guarda tus respuestas en turn.json'; línea 135 'el human gate valida los dos archivos:'"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -n 'aquas turn' docs/request-cycle/receive-message.md docs/request-cycle/refinement.md",
+      "output": "receive-message.md:12 y :117 y refinement.md:13 y :135 dicen ahora que aquas turn guarda y valida raw.json y turn.json; el human gate no los escribe ni valida a mano. Enlace a ../deterministic-gate/README.md agregado en línea 12."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 26 hallazgos, exit 1. Los 26 son 'desactualizada: las fuentes cambiaron después de <hash> (sin commit: ...)': 0 enlaces rotos, 0 cajas sin enlace, 0 menciones sin definir, 0 páginas sin vigencia. Clasificación: son esperados mientras las fuentes (tools/cmd/aquas/main.go, tools/internal/backlog/io.go, turn.go, human-gate.md, human-gate/SKILL.md) estén modificadas sin commit; se resuelven al commitear y actualizar verified. Páginas afectadas: aquas-driven-development (3), canon-compilation (2), closing-check (1), contract-validation (2), deterministic-gate (7), docs-review (2), request-cycle (README, driving-case, receive-message x2, refinement x2). Ningún hallazgo es causado por mis ediciones salvo el de vigencia de receive-message/refinement, ya presente por human-gate.md/SKILL.md sin commit."
+    }
+  ]
+}

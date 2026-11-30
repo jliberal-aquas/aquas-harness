@@ -1,0 +1,169 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T1",
+      "role": "qa",
+      "goal": "El código del slice S3 ya está en el árbol de trabajo sin commit, hecho por una corrida anterior (tools/internal/backlog/turn.go, turn_test.go, io.go, tools/cmd/aquas/main.go, main_test.go, human-gate en .aquas-governance y .claude, docs/deterministic-gate/, docs/README.md, docs/request-cycle/). Verifícalo contra AC1-AC6: corre las pruebas del slice (tests de S3 en feature.json) y los comandos de AC6 (go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check); confirma que el rojo es real anulando la lógica de decisión en una copia fuera del repo (product/.tmp/) y viendo fallar las pruebas por aserción; reproduce AC1-AC5 de punta a punta con aquas turn en una raíz temporal. Para AC6, docs check marca 'desactualizada (sin commit)' las páginas cuyas fuentes cambiaron sin commit: eso se resuelve con el commit del humano, fuera de alcance; cuenta como cumplido si no hay hallazgos de otro tipo, y clasifícalos en la evidencia. No modifiques código ni product/work/backlog.json. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T2",
+      "role": "reviewer",
+      "goal": "Revisar contra los estándares del arnés el código Go del slice S3 que está sin commit en el árbol: tools/internal/backlog/turn.go, io.go (la parte de Turn, writeTurn, readOptional), turn_test.go, y en tools/cmd/aquas/main.go y main_test.go solo el subcomando turn y sus pruebas. Hallazgos con eje standards o spec y severidad hard o judgement. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T3",
+      "role": "auditor",
+      "goal": "Auditar los result de este need (result-T1.json y result-T6.json de qa, result-T2.json y result-T5.json de reviewer, result-T4.json del implementer que corrigió los hard de T2, en product/work/turns/20261129-213532/need100/): cada criterio AC1-AC6 con evidencia real que lo prueba, y nada fuera del scope_in del need (git status/diff contra scope_in y scope_out, descontando los cambios del otro need ya cerrado). Para AC6 acepta los avisos 'desactualizada (sin commit)' de docs check si no hay hallazgos de contenido. Emitir veredicto de alcance explícito. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T1.json",
+        "product/work/turns/20261129-213532/need100/result-T2.json",
+        "product/work/turns/20261129-213532/need100/result-T4.json",
+        "product/work/turns/20261129-213532/need100/result-T5.json",
+        "product/work/turns/20261129-213532/need100/result-T6.json"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T4",
+        "T5",
+        "T6"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T4",
+      "role": "implementer",
+      "goal": "Corregir solo los hallazgos hard F1 (tools/internal/backlog/turn.go:113-115) y F2 (tools/internal/backlog/io.go:310-312) de product/work/turns/20261129-213532/need100/result-T2.json, regla go-engineering · Errores (manejar el error primero y salir temprano, sin else tras return): asignar el resultado de next() antes, if err != nil { return }, y luego el if sin else. Sin cambiar comportamiento. Los judgement F3-F5 no se tocan. Reejecutar go vet ./tools/..., go test -count=1 ./tools/... (incluidas las pruebas de S3) y go run ./tools/cmd/aquas compile -check; mostrar salidas. No hagas commit. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T2.json"
+      ],
+      "depends_on": [
+        "T2"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T5",
+      "role": "reviewer",
+      "goal": "Rerrevisar tools/internal/backlog/turn.go e io.go tras la corrección de T4: confirmar si los hard F1 y F2 de product/work/turns/20261129-213532/need100/result-T2.json quedaron corregidos y reportar hallazgos nuevos en el código del slice S3 (turn.go, io.go en Turn/writeTurn/readOptional, turn_test.go, subcomando turn en tools/cmd/aquas/main.go y main_test.go). El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T2.json",
+        "product/work/turns/20261129-213532/need100/result-T4.json"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T6",
+      "role": "qa",
+      "goal": "Reejecutar tras T4 las pruebas del slice S3 (tests de S3 en feature.json) y los comandos de AC6 (go vet ./tools/..., go test -count=1 ./tools/..., aquas compile -check, aquas docs check); confirmar que el rojo sigue siendo real anulando la lógica de decisión en una copia en product/.tmp/. En docs check, los avisos 'desactualizada (sin commit)' se resuelven con el commit del humano: cuenta como cumplido si no hay hallazgos de otro tipo; clasifícalos. No modifiques código ni product/work/backlog.json. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T1.json",
+        "product/work/turns/20261129-213532/need100/result-T4.json"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T7",
+      "role": "implementer",
+      "goal": "Corregir el hallazgo hard F1 de product/work/turns/20261129-213532/need100/result-T3.json: borrar la carpeta sin seguimiento Saint/ en la raíz del repositorio (copia de product/.tmp/qa-e2e-t1 creada a las 15:34:23 de hoy por la prueba punta a punta de qa T1 de este need, con la ruta partida por el espacio de 'Sillicon Saint'). Antes de borrar, confirma que solo contiene Saint/AQUAS/Projects/aquas-harness/product/.tmp/qa-e2e-t1/; si contiene otra cosa, no borres y devuelve failed. Muestra git status --porcelain Saint antes y después (debe quedar vacío). No toques nada más.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-213532/need100/result-T3.json"
+      ],
+      "depends_on": [
+        "T3"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T8",
+      "role": "auditor",
+      "goal": "Reauditar tras T7: confirmar que el hard F1 de product/work/turns/20261129-213532/need100/result-T3.json (carpeta Saint/ en la raíz) quedó corregido con git status, y emitir el veredicto de alcance final del need 100 contra scope_in y scope_out, descontando los cambios del otro need ya cerrado (tools/internal/adapter/, canon/, closing/, .claude/agents/orchestrator.md, docs/closing-check/, partes de main.go y main_test.go). La evidencia de AC1-AC6 ya la validaste en result-T3.json: repítela solo si algo cambió en el código desde entonces.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T3.json",
+        "product/work/turns/20261129-213532/need100/result-T7.json"
+      ],
+      "depends_on": [
+        "T7"
+      ]
+    }
+  ]
+}

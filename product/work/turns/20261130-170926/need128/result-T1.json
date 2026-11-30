@@ -1,0 +1,63 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test ./internal/canon -run TestAtlasEventsCompileToStopHook (antes del cambio)",
+      "output": "--- FAIL: TestAtlasEventsCompileToStopHook (0.06s)\n    agents_test.go:186: reader.md: falta la cabecera de hooks:\n        want \"hooks:\\n  Stop:\\n    - hooks:\\n        - type: command\\n          command: \\\"go run -C \\\\\\\"/repo con espacio\\\\\\\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check\\\"\\n  PreToolUse:\\n    \n        ---\n        name: reader\n        description: \"lee\"\n        model: claude-haiku-5-5\n        effort: low\n        tools: Read, Grep\n        hooks:\n          Stop:\n            - hooks:\n                - type: command\n                  command: \"go run -C \\\"/repo con espacio\\\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check\"\n        ---"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test ./internal/canon -run TestAtlasEventsCompileToStopHook (despues)",
+      "output": "ok  \taquas-tools/tools/internal/canon\n--- PASS: TestAtlasEventsCompileToStopHook. Ademas: go run ./tools/cmd/aquas compile escribio .claude/agents/orchestrator.md con hooks > Stop y hooks > PreToolUse (matcher SubagentHandback) con el mismo comando; atlas.json y .product-governance/.claude/settings.json sin cambios; aquas compile -check sale 0."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./internal/adapter ./internal/closing (antes del cambio)",
+      "output": "# aquas-tools/tools/internal/adapter [aquas-tools/tools/internal/adapter.test]\ninternal\\adapter\\claudecode_test.go:32:17: assignment mismatch: 3 variables but Read returns 2 values\ninternal\\adapter\\claudecode_test.go:80:16: assignment mismatch: 3 variables but Read returns 2 values\ninternal\\adapter\\claudecode_test.go:87:15: assignment mismatch: 3 variables but Read returns 2 values\ninternal\\adapter\\claudecode_test.go:98:16: assignment mismatch: 3 variables but Read returns 2 values\ninternal\\adapter\\claudecode_test.go:112:19: assignment mismatch: 3 variables but Read returns 2 values\ninternal\\adapter\\claudecode_test.go:123:47: too many arguments in call to Write\ninternal\\adapter\\claudecode_test.go:131:47: too many arguments in call to Write\n"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./internal/adapter ./cmd/aquas -run 'PreToolUse|WritesDeny|RetryD6' -v (despues)",
+      "output": "--- PASS: TestClaudeCodeReadsPreToolUseHandback\n--- PASS: TestClaudeCodeWritesDeny\n--- PASS: TestHookPreToolUseHandback (deny con el mismo reason que Stop, exit 0, sin sello; turno valido sin salida y con sello)\n--- PASS: TestHookRetryD6NeedsFailed\nok adapter, ok cmd/aquas"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test ./internal/closing -run TestCheckSkipsOtherAgent (antes del cambio)",
+      "output": "internal\\closing\\closing_test.go:516:49: unknown field Agent in struct literal of type Input\nFAIL\taquas-tools/tools/internal/closing [build failed]"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test ./internal/closing ./cmd/aquas -run 'TestCheckSkipsOtherAgent|TestHookPreToolUseHandback' -v (despues)",
+      "output": "--- PASS: TestCheckSkipsOtherAgent\n--- PASS: TestHookPreToolUseHandback (agent_type implementer: sin salida, exit 0, sin sello; ausente o igual al rol: corre). Las pruebas de Stop y SubagentStop existentes siguen en verde."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./... ; go test ./...",
+      "output": "go vet sin salida; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "compile -check: sin cambios en todos los archivos, exit 0. docs check: 50 paginas revisadas, 45 hallazgos, todos 'desactualizada: ... (sin commit ...)' (vigencia por cambios sin commit, aceptados); cero hallazgos de contenido (grep -v desactualizada solo deja el resumen)."
+    }
+  ],
+  "artifacts": [
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/internal/adapter/adapter.go",
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/internal/adapter/testdata/pretooluse-handback.json",
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".claude/agents/orchestrator.md",
+    "docs/closing-check/README.md"
+  ]
+}

@@ -229,7 +229,7 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 		}
 		for _, ev := range slices.Sorted(maps.Keys(r.Events)) {
 			for _, h := range r.Harness {
-				if hr, known := harnesses[h]; known && hr.events[ev] == "" {
+				if hr, known := harnesses[h]; known && len(hr.events[ev]) == 0 {
 					bad("el arnés %q no traduce el evento %q", h, ev)
 				}
 			}
@@ -282,9 +282,20 @@ func renderAgent(id, harnessName, hookRoot string, h harness, r role, body []byt
 			fmt.Fprintf(&b, "  - %s\n", s)
 		}
 	}
+	if len(r.Events) > 0 {
+		b.WriteString("hooks:\n")
+	}
 	for _, ev := range slices.Sorted(maps.Keys(r.Events)) {
 		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", harnessName, "{args}", "-role "+id+" "+r.Events[ev]).Replace(h.hookCommand)
-		fmt.Fprintf(&b, "hooks:\n  %s:\n    - hooks:\n        - type: command\n          command: %s\n", h.events[ev], yamlString(cmd))
+		for _, he := range h.events[ev] {
+			fmt.Fprintf(&b, "  %s:\n", he.name)
+			lead := "    - "
+			if he.matcher != "" {
+				fmt.Fprintf(&b, "    - matcher: %s\n", he.matcher)
+				lead = "      "
+			}
+			fmt.Fprintf(&b, "%shooks:\n        - type: command\n          command: %s\n", lead, yamlString(cmd))
+		}
 	}
 	b.WriteString("---\n\n")
 	b.Write(body)
@@ -369,7 +380,7 @@ func checkOutsideRoot(a atlas) []error {
 	}
 	for _, ev := range slices.Sorted(maps.Keys(a.OutsideRootEvents)) {
 		for _, h := range slices.Sorted(maps.Keys(declared)) {
-			if hr, known := harnesses[h]; known && hr.events[ev] == "" {
+			if hr, known := harnesses[h]; known && len(hr.events[ev]) == 0 {
 				errs = append(errs, fmt.Errorf("outside_root_events: el arnés %q no traduce el evento %q", h, ev))
 			}
 		}
@@ -391,7 +402,13 @@ func layerSettingsTargets(name string, h harness, a atlas, hookRoot string, outs
 	hooks := map[string]any{}
 	for ev, check := range a.OutsideRootEvents {
 		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", name, "{args}", check).Replace(h.hookCommand)
-		hooks[h.events[ev]] = []any{map[string]any{"hooks": []any{map[string]any{"type": "command", "command": cmd}}}}
+		for _, he := range h.events[ev] {
+			entry := map[string]any{"hooks": []any{map[string]any{"type": "command", "command": cmd}}}
+			if he.matcher != "" {
+				entry["matcher"] = he.matcher
+			}
+			hooks[he.name] = []any{entry}
+		}
 	}
 	data, err := encodeObject(map[string]any{"hooks": hooks})
 	if err != nil {

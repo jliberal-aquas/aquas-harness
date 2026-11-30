@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T6",
+  "artifacts": ["product/.tmp/red-T6/"],
+  "evidence": [
+    {"criterion_id":"AC1","command":"go test -count=1 -v -run TestTurn ./tools/internal/backlog (verde); misma prueba en copia product/.tmp/red-T6 con la creación del inbox anulada (if false &&) (rojo)","output":"verde: --- PASS: TestTurnAddsInboxOnce. rojo: --- FAIL: TestTurnAddsInboxOnce: turn_test.go:92: filas inbox del turno = 0, want 1"},
+    {"criterion_id":"AC2","command":"idem, con la guardia de refinement anulada (return errRefinementLocked -> _ =)","output":"verde: --- PASS: TestTurnRejectsRefinementWhileOtherInProgress. rojo: --- FAIL ... turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected"},
+    {"criterion_id":"AC3","command":"idem, con el inbox anulado (el inbox no existe, no arranca)","output":"verde: --- PASS: TestTurnStartsOwnInboxWhenNext. rojo: --- FAIL ... turn_test.go:157: siguiente = {ID:1 Type:slice ...}, want el inbox del turno en curso; turn_test.go:166: filas en curso = [], want solo el inbox"},
+    {"criterion_id":"AC4","command":"go test -count=1 -v -run TestTurn ./tools/internal/backlog","output":"--- PASS: TestTurnToCurrent (0.24s). El rojo propio de AC4 y AC5 no se reprodujo con esta anulación (no la afecta); su rojo original queda en result-T1.json"},
+    {"criterion_id":"AC5","command":"go test -count=1 -v -run TestTurn ./tools/internal/backlog ./tools/cmd/aquas","output":"--- PASS: TestTurnInvalidWritesNothing; --- PASS: TestTurnCommandPrintsBacklogAndNext; ok aquas-tools/tools/cmd/aquas 0.443s"},
+    {"criterion_id":"AC6","command":"go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check","output":"vet sin salida (exit 0); ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check: todas las líneas 'sin cambios' (exit 0)"},
+    {"criterion_id":"AC6","command":"go run ./tools/cmd/aquas docs check | grep -v 'sin commit'","output":"50 páginas revisadas, 45 hallazgos. Los 45 son 'desactualizada: ... (sin commit: ...)'; ninguno de otro tipo (el filtro solo deja la línea resumen). Se resuelven con el commit del humano."}
+  ]
+}

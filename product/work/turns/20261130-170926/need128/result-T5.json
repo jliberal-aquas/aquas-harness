@@ -1,0 +1,14 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T5",
+  "evidence": [
+    {"criterion_id": "AC2", "command": "stub temporal (en writeClaudeCode: if false && event == preToolUse); cd tools; go test ./internal/adapter -run TestClaudeCodeWritesDeny", "output": "--- FAIL: TestClaudeCodeWritesDeny\n claudecode_test.go:207: Write = \"{\\\"decision\\\":\\\"block\\\",\\\"reason\\\":\\\"Chequeo de cierre: ...\\\"}\" want \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",...}}\"\nFAIL aquas-tools/tools/internal/adapter (rojo por aserción)"},
+    {"criterion_id": "AC2", "command": "restaurado el código; cd tools; go test ./...", "output": "ok aquas-tools/tools/internal/adapter 0.343s (y ok en cmd/aquas, backlog, canon, closing, contract, docs, session)"},
+    {"criterion_id": "AC3", "command": "stub temporal (en Check: if false && in.Agent != \"\" && in.Agent != in.Role); cd tools; go test ./internal/closing -run TestCheckSkipsOtherAgent", "output": "--- FAIL: TestCheckSkipsOtherAgent\n closing_test.go:518: Agent \"implementer\": bloquea = true, want false: D1 result.json: no cumple result.schema.json ...\nFAIL aquas-tools/tools/internal/closing (rojo por aserción)"},
+    {"criterion_id": "AC3", "command": "restaurado el código; cd tools; go test ./...", "output": "ok aquas-tools/tools/internal/closing (todo ok)"},
+    {"criterion_id": "AC4", "command": "cd tools; go vet ./...; go test ./...; tr -d '\r' < internal/adapter/claudecode.go | gofmt -l; (raíz) go run ./tools/cmd/aquas compile -check", "output": "vet sin salida; go test: todo ok; gofmt sin salida; compile -check sin cambios. F1: comentario de readClaudeCode ahora de 2 líneas; el porqué quedó en comentarios junto al if de preToolUse y al if del handback."}
+  ],
+  "artifacts": ["tools/internal/adapter/claudecode.go"]
+}

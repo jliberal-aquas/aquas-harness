@@ -1,0 +1,10 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "borrada",
+      "note": "El humano borró Saint/ a mano; git status ya no la muestra."
+    }
+  ]
+}

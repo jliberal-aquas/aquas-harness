@@ -1,0 +1,175 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S3 de la feature turn-gate según su diseño (punto 9 de design) y su scope_in: tools/internal/backlog/turn.go con Turn, subcomando turn en tools/cmd/aquas/main.go, pruebas listadas en tests del slice (primero en rojo comprobado, luego en verde), human-gate (skill y agente en .aquas-governance) registrando cada mensaje con aquas turn y -to-current, aquas compile, y docs/deterministic-gate/README.md y driving-case.md según la skill capability-docs con salidas reales y línea en docs/README.md. Nada de scope_out. No hagas commit. El backlog real (product/work/backlog.json) no se modifica: las pruebas usan carpetas temporales.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas del slice S3 (tests del slice en feature.json) y los comandos de AC6; confirmar que el rojo del implementador fue real (por ejemplo, revirtiendo temporalmente la lógica en una copia o comprobando que las pruebas fallan sin turn.go) y que cada criterio AC1-AC5 está cubierto por una prueba que lo ejercita. No modifiques código del producto ni product/work/backlog.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementador (tools/internal/backlog/turn.go, turn_test.go, tools/cmd/aquas/main.go, main_test.go) contra los estándares del arnés. Hallazgos con eje standards o spec y severidad hard o judgement.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-213532/need100/result-T1.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T5.json"
+      ],
+      "depends_on": [
+        "T1",
+        "T5"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar todos los result del need 100: cada criterio AC1-AC6 con evidencia real que lo prueba, y nada fuera del scope_in del need (git status/diff contra scope_in y scope_out). Emitir veredicto de alcance explícito.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T1.json",
+        "product/work/turns/20261129-213532/need100/result-T2.json",
+        "product/work/turns/20261129-213532/need100/result-T3.json",
+        "product/work/turns/20261129-213532/need100/result-T5.json",
+        "product/work/turns/20261129-213532/need100/result-T6.json",
+        "product/work/turns/20261129-213532/need100/result-T7.json"
+      ],
+      "depends_on": [
+        "T2",
+        "T3",
+        "T5",
+        "T6",
+        "T7"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Corregir el hallazgo hard F1 de result-T3.json (axis standards, go-engineering · Arquitectura): dejar en tools/internal/backlog/turn.go una función pura que decide con datos en memoria y devuelve qué escribir, y mover a tools/internal/backlog/io.go las lecturas, escrituras, os.OpenRoot y Turn. Sin cambiar el comportamiento de AC1-AC5. Opcional, si es trivial y no amplía alcance: judgement F2, F3, F4. Reejecutar las pruebas del slice, go vet, go test, aquas compile -check y aquas docs check; si las docs de docs/deterministic-gate citan rutas o salidas que cambian, actualizarlas con salidas reales. No hagas commit.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T1.json",
+        "product/work/turns/20261129-213532/need100/result-T3.json"
+      ],
+      "depends_on": [
+        "T1",
+        "T3"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T6",
+      "role": "reviewer",
+      "goal": "Rerrevisar el código Go tras la corrección de T5 (tools/internal/backlog/turn.go, io.go, turn_test.go, tools/cmd/aquas/main.go, main_test.go) contra los estándares del arnés; confirmar si F1 de result-T3.json quedó corregido y reportar hallazgos nuevos.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-213532/need100/result-T3.json",
+        "product/work/turns/20261129-213532/need100/result-T5.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T7",
+      "role": "qa",
+      "goal": "Reejecutar tras T5 las pruebas del slice S3 y los comandos de AC6, y confirmar que el rojo sigue siendo real (lógica de decisión anulada en una copia fuera del repo hace fallar las 6 pruebas por aserción). No modifiques código ni product/work/backlog.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need100/result-T5.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T8",
+      "role": "implementer",
+      "goal": "Corregir docs/request-cycle/receive-message.md (líneas 12 y 117) y docs/request-cycle/refinement.md (línea 138) según la skill capability-docs: hoy dicen que el human-gate escribe y valida a mano los archivos del turno; deben decir que los escribe y valida aquas turn (ver .aquas-governance/skills/human-gate/SKILL.md y docs/deterministic-gate/README.md). Revisar si otras líneas de esas dos páginas repiten lo mismo y corregirlas. Correr go run ./tools/cmd/aquas docs check y clasificar hallazgos. No toques código ni hagas commit.",
+      "acceptance_criteria": [
+        "AC6"
+      ],
+      "inputs": [
+        "product/work/needs/100.json",
+        "product/work/turns/20261129-213532/need100/result-T4.json",
+        ".aquas-governance/skills/human-gate/SKILL.md"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    }
+  ]
+}

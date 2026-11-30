@@ -1,0 +1,140 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/turn_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".aquas-governance/agents/human-gate.md",
+    ".claude/skills/human-gate/SKILL.md",
+    ".claude/agents/human-gate.md",
+    "docs/deterministic-gate/README.md",
+    "docs/deterministic-gate/driving-case.md",
+    "docs/README.md",
+    "docs/request-cycle/receive-message.md",
+    "docs/request-cycle/refinement.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run TestTurnAddsInboxOnce ./tools/internal/backlog/ (T1, T6, T3) + aquas turn dos veces en raiz temporal (T1, T3)",
+      "output": "PASS; dos llamadas dejan una sola fila inbox con su turn; los archivos del turno validan. Rojo real: con el alta del inbox anulada en una copia en product/.tmp falla por asercion 'filas inbox del turno = 0, want 1' (T1, T6)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run TestTurnRejectsRefinementWhileOtherInProgress ./tools/internal/backlog/ + aquas turn con refinement y slice en curso (T1)",
+      "output": "PASS; sale 1 y cmp muestra los tres archivos sin cambio; con el inbox propio en curso se acepta. Rojo real: con la guardia anulada devuelve nil en vez de ErrRejected (T1, T6)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestTurnStartsOwnInboxWhenNext ./tools/internal/backlog/ (T1, T6, T3)",
+      "output": "PASS; sin nada en curso, la misma llamada pone en curso el inbox del turno y acepta el refinement. Rojo real comprobado (T1, T6)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestTurnToCurrent ./tools/internal/backlog/ + aquas turn -to-current (T1, T3)",
+      "output": "PASS; con slice en curso exit 0 sin inbox nuevo; con inbox en curso exit 1. Rojo real con el chequeo anulado (T1)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 -run 'TestTurnInvalidWritesNothing|TestTurnCommandPrintsBacklogAndNext' ./tools/internal/backlog/ ./tools/cmd/aquas/ + aquas turn con sobre invalido (T1, T3)",
+      "output": "PASS; sobre invalido exit 1 sin carpeta del turno; la salida trae el backlog abierto y 'siguiente:' con la fila y su path, o 'ninguno'. Rojo real con la validacion de schemas anulada (T1)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (T6 y T3, tras la correccion de T4)",
+      "output": "vet sin salida; test ok en los 8 paquetes; compile -check todo 'sin cambios'; docs check exit 1 con 50 paginas y 45 hallazgos, los 45 'desactualizada (sin commit)' y ninguno de contenido: cumplido segun la condicion del need, se resuelve con el commit del humano."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --porcelain Saint; echo rc=$?; test -e Saint && echo exists || echo absent; git status --porcelain (T8)",
+      "output": "git status --porcelain Saint: sin salida, rc=0; 'absent'. El git status completo ya no lista Saint/. El hard F1 de result-T3.json queda corregido. Lo borró el humano a mano (answer.json Q1 'borrada'); ningún agente lo borró."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check | grep -v 'sin cambios'; go run ./tools/cmd/aquas docs check (T8)",
+      "output": "Reejecutado en T8. vet=0 sin salida. go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; test=0. compile -check: exit 0 y ninguna línea distinta de 'sin cambios'. docs check: exit 1, '50 páginas revisadas, 45 hallazgos'; los 45 son 'desactualizada ... (sin commit: ...)' (grep -c 'sin commit' = 45; grep -v deja solo el resumen). Mismo resultado que en T3; aceptado con la regla que fijó la tarea T3 (ver F1)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --porcelain; git status --porcelain --ignored | grep '^!!' (T8)",
+      "output": "VEREDICTO DE ALCANCE FINAL DEL NEED 100: CUMPLE. scope_in: lo de este need en el árbol es tools/internal/backlog/turn.go, turn_test.go e io.go, el subcomando turn en tools/cmd/aquas/main.go y su prueba en main_test.go, .aquas-governance/agents/human-gate.md y skills/human-gate/SKILL.md con sus compilados en .claude/, docs/deterministic-gate/ (README.md y driving-case.md), la línea en docs/README.md, docs/request-cycle/receive-message.md y refinement.md (F2) y los registros del turno (needs/100.json, need100/, need100-run1/). scope_out: nada (sin worker de lectura ni comando para initiative.json/feature.json, sin memoria caliente ni auditoría, sin despacho al orquestador desde aquas, sin cambios al formato de fila). Fuera de scope_in con severidad hard: nada; Saint/ ya no existe. Descontado por ser del otro need ya cerrado o previo: tools/internal/adapter/ (incl. testdata/pretooluse-handback.json), canon/, closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md, feature.json de closing-check, hooks en main.go/main_test.go, tools/bin/, needs/128.json, backlog.json, backlog-archive.json y turns/20261130-*. Ignorado por git: solo product/.tmp/."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/aquas-driven-development/README.md",
+      "line": 1,
+      "rule": "AC6",
+      "observed": "AC6 dice que aquas docs check pasa y el comando sale con 1 (45 avisos 'desactualizada (sin commit)', ninguno de contenido). La tarea T3 mandó aceptar esos avisos; la tarea T8 no repite esa regla y la apliqué igual. Los avisos nacen de que el trabajo aún no tiene commit, no del contenido de las páginas.",
+      "fix": "Tras el commit, actualizar la vigencia de las páginas y volver a correr aquas docs check para verlo salir con 0."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/request-cycle/receive-message.md",
+      "rule": "scope_in",
+      "observed": "Sigue en pie el F2 de result-T3.json: receive-message.md y refinement.md de docs/request-cycle cambiaron y scope_in no las nombra. Solo ajustan el texto al human-gate nuevo; no agregan comportamiento.",
+      "fix": "Aceptarlo como consecuencia del cambio del human-gate o nombrar esas dos páginas en el scope_in del slice."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "rule": "scope_in",
+      "observed": "Sigue en pie el F3 de result-T3.json: scope_in ubica Turn en turn.go y la función exportada Turn vive en io.go; turn.go lleva la decisión en memoria. El comportamiento es el pedido.",
+      "fix": "Ninguno obligatorio; si se quiere literalidad, nombrar io.go en el scope_in del slice."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC1-AC6 tiene prueba nombrada en PASS y punta a punta (T1, T6, T3); AC6 reejecutado en T8 (vet 0, test ok 8 paquetes, compile -check sin cambios, docs check solo avisos 'sin commit')."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "QA T1 y T6 anularon la lógica de decisión en copias en product/.tmp y vieron fallar las pruebas por aserción; T3 lo verificó."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "Hard F1/F2 del reviewer T2 corregidos en T4 y confirmados por T5; hard F1 del auditor T3 (Saint/) resuelto por el humano y confirmado en T8. Hallazgos de reviewer y auditor se trataron por separado, sin mezclarlos."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado: el borrado de Saint/ que el agente no pudo hacer se bloqueó con Q1 y el humano respondió 'borrada'; result-T7 registra que lo hizo el humano."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "No hubo afirmaciones externas; todo se apoya en comandos del repositorio."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leído result-T8.json: veredicto de alcance final CUMPLE, nada en scope_out, nada hard fuera de scope_in; F1-F3 judgement."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, no failed, y el need es de slice, no de certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No quedan preguntas; la única (Q1, borrar Saint/) requería al humano por permisos y ya se respondió."
+    }
+  ]
+}

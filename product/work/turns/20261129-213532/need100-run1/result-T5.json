@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T5",
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/turn_test.go",
+    "docs/deterministic-gate/README.md"
+  ],
+  "evidence": [
+    {"criterion_id": "AC6", "command": "cd tools; gofmt -l internal/backlog; go vet ./...", "output": "gofmt lista solo io.go e io_test.go (CRLF preexistente por autocrlf, igual que antes); go vet sin salida"},
+    {"criterion_id": "AC1", "command": "cd tools; go test ./...", "output": "ok aquas-tools/tools/cmd/aquas 2.466s; ok adapter; ok backlog 1.496s; ok canon; ok closing; ok contract; ok docs; ok session. Las pruebas AC1-AC5 existentes pasan sin cambios de comportamiento"},
+    {"criterion_id": "AC5", "command": "go test ./tools/internal/backlog (TestApplyTurnInMemory, TestTurnInvalidWritesNothing)", "output": "ok. applyTurn (pura, en turn.go) se prueba con un state en memoria sin disco; el rechazo sigue sin escribir nada"},
+    {"criterion_id": "AC6", "command": "go run ./tools/cmd/aquas compile -check", "output": "todas las líneas 'sin cambios'; exit 0"},
+    {"criterion_id": "AC6", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 25 hallazgos; todos 'desactualizada ... (sin commit ...)', ninguno de otro tipo; exit 1 esperado sin commit"}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "F1 corregido: turn.go solo tiene tipos, parseTurn, applyTurn (pura, devuelve turnPlan) y ayudantes; Turn, writeTurn, readOptional y os.OpenRoot viven en io.go. F3 y F4 corregidos; F2 no (judgement, fuera de alcance trivial: toca main.go)."}
+  ]
+}

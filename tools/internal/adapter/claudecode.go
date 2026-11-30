@@ -20,7 +20,16 @@ type stopInput struct {
 	AgentTranscriptPath  string `json:"agent_transcript_path"`
 	StopHookActive       bool   `json:"stop_hook_active"`
 	LastAssistantMessage string `json:"last_assistant_message"`
+	HookEventName        string `json:"hook_event_name"`
+	AgentType            string `json:"agent_type"`
+	AgentID              string `json:"agent_id"`
+	ToolInput            struct {
+		Message string `json:"message"`
+	} `json:"tool_input"`
 }
+
+// preToolUse es el evento que se dispara antes de que SubagentHandback entregue el reporte.
+const preToolUse = "PreToolUse"
 
 // transcriptLine es una línea del transcript JSONL; el contenido de un mensaje
 // puede ser texto o una lista de bloques.
@@ -43,32 +52,46 @@ type block struct {
 	} `json:"input"`
 }
 
-// readClaudeCode lee el JSON de Stop o SubagentStop. El texto final sale de
-// last_assistant_message porque el transcript puede ir rezagado; si ese texto no
-// nombra un result, el subagente entregó su informe con SubagentHandback y el texto
-// final es el message de esa llamada. El transcript también aporta las llamadas a herramientas.
-func readClaudeCode(ctx context.Context, r io.Reader) (closing.Input, error) {
+// readClaudeCode lee Stop, SubagentStop o PreToolUse sobre SubagentHandback y devuelve la entrada neutral
+// y el nombre del evento.
+func readClaudeCode(ctx context.Context, r io.Reader) (closing.Input, string, error) {
 	var s stopInput
 	if err := json.NewDecoder(r).Decode(&s); err != nil {
-		return closing.Input{}, fmt.Errorf("la entrada de Claude Code no es un JSON legible: %w", err)
+		return closing.Input{}, "", fmt.Errorf("la entrada de Claude Code no es un JSON legible: %w", err)
 	}
-	in := closing.Input{Message: s.LastAssistantMessage, Retry: s.StopHookActive}
-	tp := s.AgentTranscriptPath
-	if tp == "" {
-		tp = s.TranscriptPath
+	in := closing.Input{Message: s.LastAssistantMessage, Retry: s.StopHookActive, Agent: s.AgentType}
+	if s.HookEventName == preToolUse {
+		// el reporte ya pasó por el bloqueo de Stop si lo hubo: es un reintento
+		in.Message, in.Retry = s.ToolInput.Message, true
 	}
+	tp := subagentTranscript(s)
 	if tp == "" {
-		return in, nil
+		return in, s.HookEventName, nil
 	}
 	calls, handback, err := readTranscript(ctx, tp)
 	if err != nil {
-		return closing.Input{}, err
+		return closing.Input{}, "", err
 	}
 	in.Calls = calls
-	if handback != "" && !strings.Contains(in.Message, "result.json") {
+	// last_assistant_message manda porque el transcript puede ir rezagado; sin result en él, el reporte es el handback
+	if s.HookEventName != preToolUse && handback != "" && !strings.Contains(in.Message, "result.json") {
 		in.Message = handback
 	}
-	return in, nil
+	return in, s.HookEventName, nil
+}
+
+// subagentTranscript elige el transcript del subagente: agent_transcript_path si viene; si no,
+// transcript_path cuando ya es agent-<id>.jsonl; si no, el derivado <transcript_path sin .jsonl>/subagents/agent-<id>.jsonl.
+func subagentTranscript(s stopInput) string {
+	if s.AgentTranscriptPath != "" {
+		return s.AgentTranscriptPath
+	}
+	id := strings.TrimPrefix(s.AgentID, "agent-")
+	file := "agent-" + id + ".jsonl"
+	if id == "" || s.TranscriptPath == "" || strings.HasSuffix(s.TranscriptPath, "/"+file) || strings.HasSuffix(s.TranscriptPath, `\`+file) {
+		return s.TranscriptPath
+	}
+	return strings.TrimSuffix(s.TranscriptPath, ".jsonl") + "/subagents/" + file
 }
 
 // readTranscript convierte un transcript JSONL en las llamadas a herramientas que contiene
@@ -128,8 +151,18 @@ type blockOutput struct {
 	Reason   string `json:"reason"`
 }
 
-// writeClaudeCode escribe {decision: block, reason} con cada problema, o nada si no hay.
-func writeClaudeCode(w io.Writer, v closing.Verdict) error {
+// denyOutput es la respuesta de PreToolUse que niega la llamada a la herramienta.
+type denyOutput struct {
+	HookSpecificOutput struct {
+		HookEventName            string `json:"hookEventName"`
+		PermissionDecision       string `json:"permissionDecision"`
+		PermissionDecisionReason string `json:"permissionDecisionReason"`
+	} `json:"hookSpecificOutput"`
+}
+
+// writeClaudeCode escribe con cada problema {decision: block, reason} (Stop y SubagentStop)
+// o, en PreToolUse, el deny con el mismo reason; sin problemas no escribe nada.
+func writeClaudeCode(w io.Writer, event string, v closing.Verdict) error {
 	if len(v.Problems) == 0 {
 		return nil
 	}
@@ -140,6 +173,13 @@ func writeClaudeCode(w io.Writer, v closing.Verdict) error {
 	}
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
+	if event == preToolUse {
+		var d denyOutput
+		d.HookSpecificOutput.HookEventName = preToolUse
+		d.HookSpecificOutput.PermissionDecision = "deny"
+		d.HookSpecificOutput.PermissionDecisionReason = b.String()
+		return enc.Encode(d)
+	}
 	return enc.Encode(blockOutput{Decision: "block", Reason: b.String()})
 }
 

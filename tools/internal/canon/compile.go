@@ -61,11 +61,17 @@ type harness struct {
 	settings string
 	// outputStyles es la carpeta de estilos de salida del arnés; vacía si no los soporta.
 	outputStyles string
-	// events traduce cada evento neutral del atlas al evento del arnés.
-	events map[string]string
+	// events traduce cada evento neutral del atlas a los eventos del arnés, cada uno con su matcher.
+	events map[string][]hookEvent
 	// hookCommand es la plantilla del comando de hook; {root}, {harness} y {args}
 	// se reemplazan al compilar. {root} sale del campo root de la configuración.
 	hookCommand string
+}
+
+// hookEvent es un evento del arnés; matcher, si no está vacío, limita el hook a esa herramienta.
+type hookEvent struct {
+	name    string
+	matcher string
 }
 
 // harnesses es la tabla de arneses soportados. Soportar otro arnés es agregar
@@ -80,7 +86,10 @@ var harnesses = map[string]harness{
 		agents:       ".claude/agents",
 		settings:     ".claude/settings.json",
 		outputStyles: ".claude/output-styles",
-		events:       map[string]string{"finish": "Stop", "prompt": "UserPromptSubmit"},
+		events: map[string][]hookEvent{
+			"finish": {{name: "Stop"}, {name: "PreToolUse", matcher: "SubagentHandback"}},
+			"prompt": {{name: "UserPromptSubmit"}},
+		},
 		// go run -C cambia a la raíz del repositorio antes de compilar y correr aquas; no usa
 		// ${CLAUDE_PROJECT_DIR} porque es la carpeta donde se abrió la sesión, que puede ser otra.
 		hookCommand: `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} {args}`,

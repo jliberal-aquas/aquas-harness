@@ -1,0 +1,77 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T5",
+  "role": "reviewer",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/turn_test.go",
+    "tools/internal/backlog/io.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "cat tools/internal/backlog/turn.go (líneas 112-122)",
+      "output": "F1 corregido: nx, ok, err := s.next(); if err != nil { return plan, err }; if ok && nx.Type == typeInbox && nx.Turn == nt.TurnID { ... } sin else."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD -- tools/internal/backlog/io.go (func Turn)",
+      "output": "F2 corregido: if cur, ok := fresh.inProgress(); ok { sum.Next, sum.HasNext = cur, true; return sum, ruleErr }; nx, ok, err := fresh.next(); if err != nil { return sum, err }; sum.Next, sum.HasNext = nx, ok; return sum, ruleErr. Sin else tras return."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; for f in internal/backlog/io.go internal/backlog/turn.go internal/backlog/turn_test.go cmd/aquas/main.go cmd/aquas/main_test.go; do tr -d '\r' < $f | gofmt -l; done",
+      "output": "sin salida (CR quitado porque la copia de trabajo usa CRLF por core.autocrlf; el índice guarda LF)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida (vet-ok)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 3.394s\nok aquas-tools/tools/internal/adapter 0.304s\nok aquas-tools/tools/internal/backlog 1.656s\nok aquas-tools/tools/internal/canon 2.050s\nok aquas-tools/tools/internal/closing 2.471s\nok aquas-tools/tools/internal/contract 0.472s\nok aquas-tools/tools/internal/docs 1.032s\nok aquas-tools/tools/internal/session 0.300s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go build -o $TEMP/aqbin5/ ./cmd/...",
+      "output": "sin errores (build-ok)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 326,
+      "rule": "Olor: Duplicated Code / Primitive Obsession (persiste F3 de T2)",
+      "observed": "dir := \"product/work/turns/\" + nt.TurnID + \"/\" repite la ruta que applyTurn arma en turn.go:86 (plan.Dir).",
+      "fix": "Una función turnDir(turnID string) string usada por add, applyTurn y writeTurn."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 392,
+      "rule": "Olor: Mysterious Name (condición opaca) (persiste F4 de T2)",
+      "observed": "if err != nil && sum.Open == nil && !sum.HasNext && !errors.Is(err, backlog.ErrRejected) usa el Summary vacío como señal de fallo de infraestructura.",
+      "fix": "Que Turn distinga de forma explícita el fallo sin Summary (bool o error centinela) y turnCmd decida solo por errors.Is."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/turn.go",
+      "line": 106,
+      "rule": "Olor: Primitive Obsession (persiste F5 de T2)",
+      "observed": "hasKind(nt, \"need\", \"error\") usa literales para los kinds, mientras los tipos de fila tienen constantes.",
+      "fix": "Constantes kindNeed y kindError junto a typeInbox y typeSlice."
+    }
+  ]
+}

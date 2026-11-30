@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas del slice S3 (tests del slice en feature.json) y los comandos de AC6; confirmar que el rojo del implementador fue real (por ejemplo, revirtiendo temporalmente la lógica en una copia o comprobando que las pruebas fallan sin turn.go) y que cada criterio AC1-AC5 está cubierto por una prueba que lo ejercita. No modifiques código del producto ni product/work/backlog.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

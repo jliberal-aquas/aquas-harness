@@ -1,0 +1,83 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T8",
+  "role": "auditor",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "git status --porcelain Saint; echo rc=$?; test -e Saint && echo exists || echo absent; git status --porcelain",
+      "output": "git status --porcelain Saint: sin salida, rc=0; 'absent'. El git status completo ya no lista Saint/. El hard F1 de result-T3.json queda corregido. Lo borró el humano a mano (answer.json Q1 'borrada'); ningún agente lo borró."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need100/result-T3.json; idem result-T7.json",
+      "output": "'válido ... result-T3.json (result)' rc=0; 'válido ... result-T7.json (result)' rc=0."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "find . -newer product/work/turns/20261129-213532/need100/result-T3.json -type f -not -path './.git/*'",
+      "output": "Solo 8 archivos, todos de registro del turno: need100/answer.json, closing-check.json, plan.json, result-T7.json, result.json, task-T7.json, task-T8.json y turns/20261129-213532/raw.json (no leído). Ningún archivo de tools/, .aquas-governance/, .claude/ ni docs/ cambió desde result-T3.json: la evidencia de AC1 reejecutada en T3 sigue vigente y no se repite, según la tarea."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "find . -newer product/work/turns/20261129-213532/need100/result-T3.json -type f -not -path './.git/*'",
+      "output": "Sin cambios de código desde result-T3.json (misma salida que en AC1): vale la evidencia de AC2 reejecutada en T3 (TestTurnRejectsRefinementWhileOtherInProgress PASS; punta a punta exit=1 con los tres cksum sin cambio; aceptación con el inbox propio exit=0)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "find . -newer product/work/turns/20261129-213532/need100/result-T3.json -type f -not -path './.git/*'",
+      "output": "Sin cambios de código desde result-T3.json: vale la evidencia de AC3 reejecutada en T3 (TestTurnStartsOwnInboxWhenNext PASS; punta a punta la fila inbox pasa a in_progress y turn.json contiene Q1 en la misma llamada)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "find . -newer product/work/turns/20261129-213532/need100/result-T3.json -type f -not -path './.git/*'",
+      "output": "Sin cambios de código desde result-T3.json: vale la evidencia de AC4 reejecutada en T3 (TestTurnToCurrent PASS; punta a punta 'rechazado: -to-current exige un slice o un bug en curso', exit=1)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "find . -newer product/work/turns/20261129-213532/need100/result-T3.json -type f -not -path './.git/*'",
+      "output": "Sin cambios de código desde result-T3.json: vale la evidencia de AC5 reejecutada en T3 (TestTurnInvalidWritesNothing y TestTurnCommandPrintsBacklogAndNext PASS; punta a punta exit=1 sin escribir la carpeta del turno, stdout con el backlog abierto y la línea 'siguiente:' con su path)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check | grep -v 'sin cambios'; go run ./tools/cmd/aquas docs check",
+      "output": "Reejecutado en T8. vet=0 sin salida. go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; test=0. compile -check: exit 0 y ninguna línea distinta de 'sin cambios'. docs check: exit 1, '50 páginas revisadas, 45 hallazgos'; los 45 son 'desactualizada ... (sin commit: ...)' (grep -c 'sin commit' = 45; grep -v deja solo el resumen). Mismo resultado que en T3; aceptado con la regla que fijó la tarea T3 (ver F1)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --porcelain; git status --porcelain --ignored | grep '^!!'",
+      "output": "VEREDICTO DE ALCANCE FINAL DEL NEED 100: CUMPLE. scope_in: lo de este need en el árbol es tools/internal/backlog/turn.go, turn_test.go e io.go, el subcomando turn en tools/cmd/aquas/main.go y su prueba en main_test.go, .aquas-governance/agents/human-gate.md y skills/human-gate/SKILL.md con sus compilados en .claude/, docs/deterministic-gate/ (README.md y driving-case.md), la línea en docs/README.md, docs/request-cycle/receive-message.md y refinement.md (F2) y los registros del turno (needs/100.json, need100/, need100-run1/). scope_out: nada (sin worker de lectura ni comando para initiative.json/feature.json, sin memoria caliente ni auditoría, sin despacho al orquestador desde aquas, sin cambios al formato de fila). Fuera de scope_in con severidad hard: nada; Saint/ ya no existe. Descontado por ser del otro need ya cerrado o previo: tools/internal/adapter/ (incl. testdata/pretooluse-handback.json), canon/, closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md, feature.json de closing-check, hooks en main.go/main_test.go, tools/bin/, needs/128.json, backlog.json, backlog-archive.json y turns/20261130-*. Ignorado por git: solo product/.tmp/."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/aquas-driven-development/README.md",
+      "line": 1,
+      "rule": "AC6",
+      "observed": "AC6 dice que aquas docs check pasa y el comando sale con 1 (45 avisos 'desactualizada (sin commit)', ninguno de contenido). La tarea T3 mandó aceptar esos avisos; la tarea T8 no repite esa regla y la apliqué igual. Los avisos nacen de que el trabajo aún no tiene commit, no del contenido de las páginas.",
+      "fix": "Tras el commit, actualizar la vigencia de las páginas y volver a correr aquas docs check para verlo salir con 0."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/request-cycle/receive-message.md",
+      "rule": "scope_in",
+      "observed": "Sigue en pie el F2 de result-T3.json: receive-message.md y refinement.md de docs/request-cycle cambiaron y scope_in no las nombra. Solo ajustan el texto al human-gate nuevo; no agregan comportamiento.",
+      "fix": "Aceptarlo como consecuencia del cambio del human-gate o nombrar esas dos páginas en el scope_in del slice."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "rule": "scope_in",
+      "observed": "Sigue en pie el F3 de result-T3.json: scope_in ubica Turn en turn.go y la función exportada Turn vive en io.go; turn.go lleva la decisión en memoria. El comportamiento es el pedido.",
+      "fix": "Ninguno obligatorio; si se quiere literalidad, nombrar io.go en el scope_in del slice."
+    }
+  ]
+}

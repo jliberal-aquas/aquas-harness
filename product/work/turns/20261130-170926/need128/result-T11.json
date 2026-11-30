@@ -1,0 +1,69 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T11",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "sed -n 1,22p .claude/agents/orchestrator.md; git diff HEAD -- .claude/agents/orchestrator.md; git status --short; go run ./tools/cmd/aquas compile -check; go test -count=1 -v -run TestAtlasEventsCompileToStopHook ./tools/internal/canon",
+      "output": "Cabecera: una sola clave hooks con Stop y PreToolUse (matcher: SubagentHandback), los dos con command \"go run -C \\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\\\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check\". El diff de orchestrator.md solo agrega las 5 líneas de PreToolUse. .aquas-governance/agents/atlas.json, .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json no aparecen en git status (el hook UserPromptSubmit sale igual). compile -check: 40 archivos «sin cambios», compile=0. --- PASS: TestAtlasEventsCompileToStopHook. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run 'TestHookPreToolUse|TestHookRetryD6NeedsFailed|TestClaudeCode|TestSubagentTranscript|TestPreToolUseUsesSubagentTranscript' ./tools/...",
+      "output": "--- PASS: TestHookRetryD6NeedsFailed (0.17s)\n--- PASS: TestHookPreToolUseHandback (0.16s)\n--- PASS: TestHookPreToolUseD6SubagentTranscript (0.17s)\n--- PASS: TestClaudeCodeReadsPreToolUseHandback (0.01s)\n--- PASS: TestClaudeCodeWritesDeny (0.00s)\n--- PASS: TestPreToolUseUsesSubagentTranscript (0.01s)\n--- PASS: TestSubagentTranscript (0.00s)\nok cmd/aquas, ok internal/adapter"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -overlay <scratchpad>/t11/overlay.json -run TestAuditT11 ./tools/cmd/aquas (prueba propia de la auditoría agregada por overlay desde el scratchpad; corre run() con aquas hook -role orchestrator closing-check sobre sealedRoot; el repositorio no se toca)",
+      "output": "TestAuditT11DoneWithoutSelfCheck: PreToolUse con result.json en done sin self_check: exit=0 out={\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Chequeo de cierre: aún no puedes terminar.\\n- D1 result.json: no cumple result.schema.json ... missing property 'self_check'\\n- self_check: faltan estas preguntas del checklist: P1 ... P8 ...\"}}, sin closing-check.json; Stop exit=0 claves=2 decision=block reason igual al deny=true; SubagentStop exit=0 claves=2 decision=block reason igual al deny=true. TestAuditT11PreToolUseD6Failed (git push solo en <sesión>/subagents/agent-a1.jsonl, sin agent_transcript_path): done: exit=0 deny «D6 el transcript muestra: corrió git push o git tag (Bash git push). Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed.»; failed: exit=0 out=\"\" sello=false. TestAuditT11OtherAgent: PreToolUse orchestrator (result válido): exit=0 out=\"\" sello=true. --- PASS las tres; ok aquas-tools/tools/cmd/aquas 2.398s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "sh product/.tmp/qa-t9/run.sh (reejecución de la evidencia de result-T9: go run ./tools/cmd/aquas hook con entrada PreToolUse, agent_id a1 y transcript_path de la sesión principal)",
+      "output": "--- push solo en subagente (main=git status, sub=git push)\n{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Chequeo de cierre: aún no puedes terminar.\\n- D6 el transcript muestra: corrió git push o git tag (Bash git push). Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed.\"}}\nexit=0\n--- push solo en sesion principal (main=git push, sub=git status)\nexit=0\n--- sello:\nclosing-check.json\nCoincide con lo que reportó T9. El hallazgo hard F1 de result-T4 quedó resuelto: subagentTranscript (tools/internal/adapter/claudecode.go) lee agent_id y resuelve agent_transcript_path, luego transcript_path si ya es agent-<id>.jsonl, luego <transcript_path sin .jsonl>/subagents/agent-<id>.jsonl; D6 en PreToolUse tiene prueba automática en los dos sentidos (TestHookPreToolUseD6SubagentTranscript) y rojo por aserción reproducido por T9."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run 'TestCheckSkipsOtherAgent|TestHookPreToolUseHandback|TestHookCommand$|TestClaudeCodeWritesBlock' ./tools/... ; go test -count=1 -v -overlay <scratchpad>/t11/overlay.json -run TestAuditT11OtherAgent ./tools/cmd/aquas",
+      "output": "--- PASS: TestCheckSkipsOtherAgent (0.08s)\n--- PASS: TestHookPreToolUseHandback (0.16s)\n--- PASS: TestHookCommand (8 subcasos)\n--- PASS: TestClaudeCodeWritesBlock\nTestAuditT11OtherAgent: PreToolUse implementer (result inválido): exit=0 out=\"\" sello=false | PreToolUse agent_type ausente: exit=0 bloquea=true | PreToolUse agent_type orchestrator: exit=0 bloquea=true | PreToolUse implementer (result válido): exit=0 out=\"\" sello=false | SubagentStop implementer (result inválido): exit=0 out=\"\" sello=false | SubagentStop agent_type ausente: exit=0 bloquea=true | SubagentStop agent_type orchestrator: exit=0 bloquea=true | SubagentStop implementer (result válido): exit=0 out=\"\" sello=false | SubagentStop orchestrator (result válido): exit=0 out=\"\" sello=true. --- PASS. Stop y SubagentStop responden {decision: block, reason} con 2 claves (TestAuditT11DoneWithoutSelfCheck). Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check | grep -v desactualizada",
+      "output": "vet=0 sin salida. ok cmd/aquas 3.171s, adapter 0.301s, backlog 1.495s, canon 1.816s, closing 2.120s, contract 0.490s, docs 0.902s, session 0.324s; test=0. compile -check: todo «sin cambios», compile=0. docs check: «50 páginas revisadas, 45 hallazgos» es la única línea que no es «desactualizada» (los 45 son de vigencia por cambios sin commit, aceptados; exit 1 por ellos); cero de contenido: el hallazgo de «Feature» de result-T9 quedó resuelto por T12. docs/closing-check/README.md, secciones «Compilar hook» y «Adaptar arnés», explica el chequeo en PreToolUse sobre SubagentHandback (mensaje, Retry, deny, resolución del transcript y guarda de agent_type). Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-170926/need128/result-T{1,2,3,4,5,6,7,8,9,10,12,13}.json",
+      "output": "Los doce: «válido ... (result)». Fallos anteriores resueltos: rojo falso de T2 (T5, T6), F1 hard de T3 (T5, T7; comentario de readClaudeCode de 2 líneas en el diff), F1 hard de T4 (T8, T9), hallazgo de contenido de docs de T9 (T12, T13). T10 (reviewer) sin hallazgos hard."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git status --short; git diff HEAD --stat; git diff HEAD -- tools/internal/adapter tools/internal/closing tools/internal/canon tools/cmd/aquas/main.go docs/closing-check/README.md .claude/agents/orchestrator.md; git log -1 --oneline",
+      "output": "Veredicto de alcance: nada dentro de scope_out y nada del need 128 fuera de scope_in. scope_out: tools/internal/closing/closing.go solo gana Input.Agent y la guarda al inicio de Check (D1 a D6 y sus reglas intactas); tools/internal/closing/io.go (sello) y transcript.go sin cambios; aquas backlog done sin cambios de este need; feature closing-check-roles sin cambios; .claude/ solo cambia por aquas compile (compile -check sin diferencias); sin commits (HEAD sigue en cc7ebea). scope_in: los seis puntos están implementados (canon con []hookEvent, adapter con PreToolUse/deny/evento en Read y Write y el fixture, closing con Agent, closingHook, compile, README). Los demás cambios del árbol (aquas turn en main.go y main_test.go, tools/internal/backlog/, human-gate, docs/request-cycle, docs/deterministic-gate, docs/README.md) son de otra fila, y tools/bin/ ya estaba sin seguimiento antes de este need, según la tarea. Límites: no consulté https://code.claude.com/docs/en/hooks, así que no verifiqué el formato del fixture contra la documentación; qué trae un PreToolUse real dentro de un subagente sigue NO CONFIRMADO (el README lo declara y lo deja a la prueba de integración de la feature). Un intento de armar raíces temporales con un binario propio en product/.tmp/ fue denegado por permisos; lo sustituí por la prueba por overlay, que no escribe en el repositorio."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "rule": "feature_path y slice_id del need 128 (campo tests del slice S1)",
+      "observed": "El slice S1 nombra las pruebas TestFinishCompilesToStopAndHandback y TestHookHandbackDeny, que no existen en tools/ (grep sin coincidencias). El comportamiento lo cubren TestAtlasEventsCompileToStopHook, TestHookPreToolUseHandback y TestHookPreToolUseD6SubagentTranscript. Además, el caso «PreToolUse con git push y result.json en failed: no escribe nada ni sella», que el slice asignaba a TestHookHandbackDeny, no tiene prueba automática en el repositorio: TestHookRetryD6NeedsFailed lo prueba por SubagentStop. Lo comprobé con una prueba propia por overlay y pasa.",
+      "fix": "Alinear los nombres del campo tests del slice S1 con las pruebas reales, o renombrarlas, y agregar a TestHookPreToolUseD6SubagentTranscript el caso con result.json en failed."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 94,
+      "rule": "AC2 · scope_in «transcript del subagente»",
+      "observed": "Si un PreToolUse real trae transcript_path de la sesión principal y el archivo derivado <sesión>/subagents/agent-<id>.jsonl no existe, readTranscript devuelve error y aquas hook sale con 1: Claude Code no lo trata como bloqueo y la entrega pasa sin chequeo en ese evento. Depende de lo que el README declara NO CONFIRMADO; no rompe ningún criterio del need.",
+      "fix": "Decidirlo en la prueba de integración de la feature con una captura real de PreToolUse sobre SubagentHandback dentro de un subagente."
+    }
+  ]
+}

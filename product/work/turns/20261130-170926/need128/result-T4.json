@@ -1,0 +1,63 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "auditor",
+  "status": "failed",
+  "task_id": "T4",
+  "failure": {
+    "expected": "AC2 y scope_in del need 128: en PreToolUse el adaptador toma las llamadas del transcript del subagente, de modo que un git push del orchestrator niegue la entrega con D6, con evidencia que lo sostenga. El design de la feature lo dejó como NO CONFIRMADO «que el slice verifica antes de depender de ello» y fijó la regla: agent_transcript_path si viene; si transcript_path apunta a la sesión principal, <transcript_path sin .jsonl>/subagents/agent-<agent_id>.jsonl.",
+    "observed": "AC1, AC3 y AC4 se sostienen (reejecutados, ver evidence). AC2 se sostiene en formato deny, reason igual al de Stop, exit 0 y sello, pero su cláusula D6 no: readClaudeCode usa agent_transcript_path y, si falta, transcript_path tal cual; no decodifica agent_id ni resuelve subagents/agent-<agent_id>.jsonl. La única captura real del repo (tools/internal/adapter/testdata/subagent-stop.json) trae en transcript_path el transcript de la sesión principal y el del subagente aparte en agent_transcript_path, campo que el fixture armado de PreToolUse no trae. Si PreToolUse dentro de un subagente trae lo mismo (NO CONFIRMADO; docs/closing-check/README.md lo declara así), D6 en PreToolUse lee las llamadas del human-gate y no las del orchestrator: no ve su git push y puede negar su entrega por acciones de la sesión principal. La evidencia D6 de T2 pasa porque su entrada sintética pone agent_transcript_path, que la documentación citada por el architect solo da para SubagentStop; ninguna prueba automática cubre D6 en PreToolUse (TestHookRetryD6NeedsFailed entra por SubagentStop). Hallazgo hard F1 de T3 y rojo falso de T2: resueltos (T5, T6, T7). Veredicto de alcance: nada dentro de scope_out (D1 a D6, sello, closing-check-roles, .claude/ a mano y commits sin cambios; HEAD sigue en cc7ebea) y un solo extra fuera de scope_in (F2). Límites de esta auditoría: no pude consultar https://code.claude.com/docs/en/hooks (permiso denegado a curl) ni reejecutar aquas hook con un binario propio en product/.tmp/ (permiso denegado); AC2 y AC3 los reejecuté con go test."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 66,
+      "rule": "AC2 · scope_in «tools/internal/adapter: entrada PreToolUse (tool_input.message, agent_type, transcript del subagente, Retry true)»",
+      "observed": "Parece hecho, pero no está probado que lo esté: «tp := s.AgentTranscriptPath; if tp == \"\" { tp = s.TranscriptPath }». agent_id no se lee. Con una entrada PreToolUse cuyo transcript_path sea el de la sesión principal (como en la captura real de SubagentStop de este equipo), Calls sale del transcript del human-gate, no del orchestrator. El fixture pretooluse-handback.json es armado y su transcript_path es el marcador TRANSCRIPT, que la prueba sustituye por un transcript de subagente; la prueba no decide la cuestión.",
+      "fix": "Capturar un PreToolUse real sobre SubagentHandback dentro de un subagente (hook temporal que vuelque stdin, como se hizo con subagent-stop.json) y usarlo como fixture. Si transcript_path apunta a la sesión principal, leer agent_id y resolver <transcript_path sin .jsonl>/subagents/agent-<agent_id>.jsonl como fija el design, con una prueba de D6 en PreToolUse: push solo en el transcript del subagente niega; push solo en el de la sesión principal no niega. Si ya apunta al del subagente, basta el fixture real y quitar el NO CONFIRMADO del README."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in del need 128",
+      "observed": "tools/bin/aquas.exe (sin seguimiento de git, no ignorado, fechado 2026-11-30 15:16:33) lo dejó «go build -o bin/ ./cmd/...» de la revisión T7; no está en scope_in ni en los artifacts.",
+      "fix": "Borrarlo o ignorar tools/bin/ antes del commit; lo decide quien arma el commit."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "sed -n 1,20p .claude/agents/orchestrator.md; git status --short .aquas-governance/agents/atlas.json .product-governance .claude; go run ./tools/cmd/aquas compile -check",
+      "output": "Una sola clave hooks con Stop y PreToolUse (matcher: SubagentHandback), ambos con go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check. atlas.json y .product-governance sin diff; .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json «sin cambios» en compile -check (el hook UserPromptSubmit sale igual). compile=0. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run 'TestHookPreToolUseHandback|TestHookRetryD6NeedsFailed|TestClaudeCodeReadsPreToolUseHandback|TestClaudeCodeWritesDeny' ./tools/...",
+      "output": "--- PASS: TestHookRetryD6NeedsFailed (0.19s)\n--- PASS: TestHookPreToolUseHandback (0.16s)\n--- PASS: TestClaudeCodeReadsPreToolUseHandback (0.00s)\n--- PASS: TestClaudeCodeWritesDeny (0.00s)\nok cmd/aquas, ok internal/adapter. Sostiene deny con el reason de Stop, exit 0, sin sello al negar y sello con el turno válido. No sostiene la cláusula D6 en PreToolUse: TestHookRetryD6NeedsFailed entra por SubagentStop con agent_transcript_path (ver F1)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "python: json.load de tools/internal/adapter/testdata/subagent-stop.json (captura real); cat tools/internal/adapter/testdata/pretooluse-handback.json; grep -n -i transcript docs/closing-check/README.md",
+      "output": "Captura real de SubagentStop: transcript_path = C:\\Users\\...\\4d63c423-f079-463c-86f8-00b7c3acc733.jsonl (sesión principal), agent_id a9775d3fc2210bfb4, agent_transcript_path aparte. Fixture PreToolUse armado: transcript_path «TRANSCRIPT», agent_id «agent-7f3e9a», sin agent_transcript_path. README línea 103: «NO CONFIRMADO: que el transcript_path de un PreToolUse dentro de un subagente apunte al transcript del subagente; esa página no lo dice.»"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run 'TestCheckSkipsOtherAgent|TestHookPreToolUseHandback|TestHookCommand|TestClaudeCodeWritesBlock' ./tools/...",
+      "output": "--- PASS: TestCheckSkipsOtherAgent (0.08s)\n--- PASS: TestHookPreToolUseHandback (0.16s)\n--- PASS: TestHookCommand (0.11s, 8 subcasos)\n--- PASS: TestClaudeCodeWritesBlock (0.00s)\nLa guarda está en closing.Check antes de leer el turno (closing.go:101), así que vale igual para PreToolUse y SubagentStop; Stop y SubagentStop siguen con {decision: block, reason}. El caso implementer en SubagentStop de punta a punta lo aporta T2 (caso e). Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check | grep -v desactualizada",
+      "output": "vet=0 sin salida. ok cmd/aquas 3.005s, adapter 0.285s, backlog 1.598s, canon 1.951s, closing 2.210s, contract 0.468s, docs 0.930s, session 0.295s; test=0. compile -check: todo «sin cambios», compile=0. docs check: «50 páginas revisadas, 45 hallazgos», todos «desactualizada» (vigencia por cambios sin commit, aceptados); cero de contenido. README líneas 101 a 105 explican el chequeo en PreToolUse sobre SubagentHandback. Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-170926/need128/result-T{1,2,3,5,6,7}.json; git diff HEAD -- tools/internal/adapter/claudecode.go",
+      "output": "Los seis: «válido ... (result)», exit 0. F1 hard de T3 resuelto: el comentario de readClaudeCode tiene 2 líneas (lo confirma T7 y mi lectura del diff). Rojo falso de T2 resuelto: T5 y T6 muestran rojo por aserción en TestClaudeCodeWritesDeny (AC2) y TestCheckSkipsOtherAgent (AC3) con un stub que compila; no lo reejecuté para no tocar el producto."
+    }
+  ]
+}

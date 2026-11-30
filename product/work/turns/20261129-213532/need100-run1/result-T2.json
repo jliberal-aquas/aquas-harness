@@ -1,0 +1,69 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnAddsInboxOnce] con Turn anulado (rojo)",
+      "output": "Copia en scratchpad con applyTurn anulado (Turn sin lógica): go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn\n--- FAIL: TestTurnAddsInboxOnce\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress\n--- FAIL: TestTurnStartsOwnInboxWhenNext\n--- FAIL: TestTurnToCurrent\n--- FAIL: TestTurnInvalidWritesNothing\n--- FAIL: TestTurnCommandPrintsBacklogAndNext\n(fallan por aserciones, compila bien)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnAddsInboxOnce] con la lógica real (verde)",
+      "output": "=== RUN TestTurnAddsInboxOnce PASS; TestTurnRejectsRefinementWhileOtherInProgress PASS; TestTurnStartsOwnInboxWhenNext PASS; TestTurnToCurrent PASS; TestTurnInvalidWritesNothing PASS; TestTurnCommandPrintsBacklogAndNext PASS"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnRejectsRefinementWhileOtherInProgress (rechaza con slice en curso, snapshot sin cambios; acepta con inbox en curso)] con Turn anulado (rojo)",
+      "output": "Copia en scratchpad con applyTurn anulado (Turn sin lógica): go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn\n--- FAIL: TestTurnAddsInboxOnce\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress\n--- FAIL: TestTurnStartsOwnInboxWhenNext\n--- FAIL: TestTurnToCurrent\n--- FAIL: TestTurnInvalidWritesNothing\n--- FAIL: TestTurnCommandPrintsBacklogAndNext\n(fallan por aserciones, compila bien)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnRejectsRefinementWhileOtherInProgress (rechaza con slice en curso, snapshot sin cambios; acepta con inbox en curso)] con la lógica real (verde)",
+      "output": "=== RUN TestTurnAddsInboxOnce PASS; TestTurnRejectsRefinementWhileOtherInProgress PASS; TestTurnStartsOwnInboxWhenNext PASS; TestTurnToCurrent PASS; TestTurnInvalidWritesNothing PASS; TestTurnCommandPrintsBacklogAndNext PASS"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnStartsOwnInboxWhenNext] con Turn anulado (rojo)",
+      "output": "Copia en scratchpad con applyTurn anulado (Turn sin lógica): go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn\n--- FAIL: TestTurnAddsInboxOnce\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress\n--- FAIL: TestTurnStartsOwnInboxWhenNext\n--- FAIL: TestTurnToCurrent\n--- FAIL: TestTurnInvalidWritesNothing\n--- FAIL: TestTurnCommandPrintsBacklogAndNext\n(fallan por aserciones, compila bien)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnStartsOwnInboxWhenNext] con la lógica real (verde)",
+      "output": "=== RUN TestTurnAddsInboxOnce PASS; TestTurnRejectsRefinementWhileOtherInProgress PASS; TestTurnStartsOwnInboxWhenNext PASS; TestTurnToCurrent PASS; TestTurnInvalidWritesNothing PASS; TestTurnCommandPrintsBacklogAndNext PASS"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnToCurrent] con Turn anulado (rojo)",
+      "output": "Copia en scratchpad con applyTurn anulado (Turn sin lógica): go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn\n--- FAIL: TestTurnAddsInboxOnce\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress\n--- FAIL: TestTurnStartsOwnInboxWhenNext\n--- FAIL: TestTurnToCurrent\n--- FAIL: TestTurnInvalidWritesNothing\n--- FAIL: TestTurnCommandPrintsBacklogAndNext\n(fallan por aserciones, compila bien)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnToCurrent] con la lógica real (verde)",
+      "output": "=== RUN TestTurnAddsInboxOnce PASS; TestTurnRejectsRefinementWhileOtherInProgress PASS; TestTurnStartsOwnInboxWhenNext PASS; TestTurnToCurrent PASS; TestTurnInvalidWritesNothing PASS; TestTurnCommandPrintsBacklogAndNext PASS"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnInvalidWritesNothing + TestTurnCommandPrintsBacklogAndNext (siguiente: con path y «ninguno»)] con Turn anulado (rojo)",
+      "output": "Copia en scratchpad con applyTurn anulado (Turn sin lógica): go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn\n--- FAIL: TestTurnAddsInboxOnce\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress\n--- FAIL: TestTurnStartsOwnInboxWhenNext\n--- FAIL: TestTurnToCurrent\n--- FAIL: TestTurnInvalidWritesNothing\n--- FAIL: TestTurnCommandPrintsBacklogAndNext\n(fallan por aserciones, compila bien)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run TestTurn -v [TestTurnInvalidWritesNothing + TestTurnCommandPrintsBacklogAndNext (siguiente: con path y «ninguno»)] con la lógica real (verde)",
+      "output": "=== RUN TestTurnAddsInboxOnce PASS; TestTurnRejectsRefinementWhileOtherInProgress PASS; TestTurnStartsOwnInboxWhenNext PASS; TestTurnToCurrent PASS; TestTurnInvalidWritesNothing PASS; TestTurnCommandPrintsBacklogAndNext PASS"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet exit 0; go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check exit 0, todas las líneas «sin cambios»"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 22 hallazgos, exit 1. Los 22 son «desactualizada: las fuentes cambiaron después de <commit> (sin commit: M|?? <archivo>)» (fuentes sin commitear: main.go, turn.go, human-gate SKILL/agent). Ninguno de otro tipo. Esperado en este flujo sin commit; se resuelve al commitear y re-sellar."
+    }
+  ],
+  "artifacts": []
+}

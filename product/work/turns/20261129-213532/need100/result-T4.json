@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T4",
+  "artifacts": ["tools/internal/backlog/turn.go", "tools/internal/backlog/io.go"],
+  "evidence": [
+    {"criterion_id":"AC1","command":"go vet ./... (en tools/)","output":"sin salida"},
+    {"criterion_id":"AC2","command":"go test -count=1 ./... (en tools/)","output":"ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"},
+    {"criterion_id":"AC3","command":"go run ./tools/cmd/aquas compile -check","output":"todas las líneas 'sin cambios'"},
+    {"criterion_id":"AC4","command":"gofmt -l tools","output":"turn.go e io.go de backlog no aparecen; los archivos listados son de otros needs, no tocados"},
+    {"criterion_id":"AC5","command":"git diff tools/internal/backlog/turn.go","output":"F1: next() asignado antes, if err return, luego if sin else; comportamiento igual"},
+    {"criterion_id":"AC6","command":"git diff tools/internal/backlog/io.go","output":"F2: rama inProgress retorna temprano; next() con if err return y sin else; F3-F5 intactos"}
+  ]
+}

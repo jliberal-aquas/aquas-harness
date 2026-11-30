@@ -1,0 +1,11 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T12",
+  "artifacts": ["docs/closing-check/README.md"],
+  "evidence": [
+    {"criterion_id":"AC4","command":"go run ./tools/cmd/aquas docs check (antes)","output":"docs/closing-check/README.md:103: primera mención de \"Feature\" sin enlace ni negrita\n50 páginas revisadas, 46 hallazgos"},
+    {"criterion_id":"AC4","command":"go run ./tools/cmd/aquas docs check | grep -v desactualizada (después de enlazar «feature» al glosario en la línea 103)","output":"50 páginas revisadas, 45 hallazgos (todos de vigencia por cambios sin commit; ninguno de contenido)"}
+  ]
+}

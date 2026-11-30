@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T7",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test ./tools/internal/backlog -run TestTurnAddsInboxOnce -v -count=1", "output": "--- PASS: TestTurnAddsInboxOnce. Rojo en copia (scratchpad, bloque de decisión de applyTurn anulado): turn_test.go:92: filas inbox del turno = 0, want 1 --- FAIL (aserción)"},
+    {"criterion_id": "AC2", "command": "go test ./tools/internal/backlog -run TestTurnRejectsRefinementWhileOtherInProgress -v -count=1", "output": "--- PASS. Rojo en copia: turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected --- FAIL (aserción)"},
+    {"criterion_id": "AC3", "command": "go test ./tools/internal/backlog -run TestTurnStartsOwnInboxWhenNext -v -count=1", "output": "--- PASS. Rojo en copia: turn_test.go:157 y :166 (siguiente = slice, want el inbox; filas en curso = []) --- FAIL (aserción)"},
+    {"criterion_id": "AC4", "command": "go test ./tools/internal/backlog -run TestTurnToCurrent -v -count=1", "output": "--- PASS. Rojo en copia: turn_test.go:189 y :194: Turn -to-current = <nil>, want ErrRejected --- FAIL (aserción)"},
+    {"criterion_id": "AC5", "command": "go test ./tools/internal/backlog ./tools/cmd/aquas -run 'TestTurnInvalidWritesNothing|TestTurnCommandPrintsBacklogAndNext' -v -count=1", "output": "ambas PASS. Rojo en copia: TestTurnCommandPrintsBacklogAndNext falla en main_test.go:633 (stdout no contiene \"turn\":\"20261130-100000\"). TestTurnInvalidWritesNothing sigue PASS con solo la decisión anulada porque prueba la validación de schemas (parseTurn y Validate de raw), no la decisión; al anular también esas dos validaciones falla: turn_test.go:214 (turn_id mal, response vacía, sin mensaje: Turn = <nil>, want ErrRejected) y :223 (turn.json y raw.json cambiaron) --- FAIL (aserción)"},
+    {"criterion_id": "AC6", "command": "go vet ./tools/... ; go test ./tools/... -count=1 ; go run ./tools/cmd/aquas compile -check", "output": "vet exit 0; go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check exit 0, todas 'sin cambios'"},
+    {"criterion_id": "AC6", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 26 hallazgos, exit 1. Clasificación: 26 de 26 son 'desactualizada: las fuentes cambiaron después de e362015 (sin commit: M ...)'; 0 de otro tipo (la única línea restante es el resumen). Esperado sin commit"},
+    {"criterion_id": "AC6", "command": "md5sum product/work/backlog.json (antes y después)", "output": "7f875b148aadff68256027f1c45f94ed antes y después; sin cambios en el repo por QA"}
+  ],
+  "artifacts": []
+}

@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S3 de la feature turn-gate según su diseño (punto 9 de design) y su scope_in: tools/internal/backlog/turn.go con Turn, subcomando turn en tools/cmd/aquas/main.go, pruebas listadas en tests del slice (primero en rojo comprobado, luego en verde), human-gate (skill y agente en .aquas-governance) registrando cada mensaje con aquas turn y -to-current, aquas compile, y docs/deterministic-gate/README.md y driving-case.md según la skill capability-docs con salidas reales y línea en docs/README.md. Nada de scope_out. No hagas commit. El backlog real (product/work/backlog.json) no se modifica: las pruebas usan carpetas temporales.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
+  "depends_on": []
+}

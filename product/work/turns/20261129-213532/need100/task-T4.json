@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T4",
+  "role": "implementer",
+  "goal": "Corregir solo los hallazgos hard F1 (tools/internal/backlog/turn.go:113-115) y F2 (tools/internal/backlog/io.go:310-312) de product/work/turns/20261129-213532/need100/result-T2.json, regla go-engineering · Errores (manejar el error primero y salir temprano, sin else tras return): asignar el resultado de next() antes, if err != nil { return }, y luego el if sin else. Sin cambiar comportamiento. Los judgement F3-F5 no se tocan. Reejecutar go vet ./tools/..., go test -count=1 ./tools/... (incluidas las pruebas de S3) y go run ./tools/cmd/aquas compile -check; mostrar salidas. No hagas commit. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T2.json"
+  ],
+  "depends_on": [
+    "T2"
+  ]
+}

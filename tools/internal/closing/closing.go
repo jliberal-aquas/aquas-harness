@@ -21,7 +21,9 @@ type Call struct {
 
 // Input es lo que el adaptador de un arnés entrega, ya en formato neutral.
 type Input struct {
-	Role    string
+	Role string
+	// Agent es el agente que disparó el hook; vacío si el arnés no lo informa.
+	Agent   string
 	Message string
 	Calls   []Call
 	Retry   bool
@@ -96,6 +98,10 @@ var resultRef = regexp.MustCompile(`product/work/turns/[0-9]{8}-[0-9]{6}/need[0-
 // Check corre el chequeo de cierre del rol de in; root es la raíz del repositorio.
 // Devuelve error solo si no puede ejecutarse: rol sin chequeo, sin checklist o raíz ilegible.
 func Check(ctx context.Context, root string, in Input, cfg Config) (Verdict, error) {
+	if in.Agent != "" && in.Agent != in.Role {
+		// El hook de un rol también se dispara con las llamadas de otros agentes: no son suyas.
+		return Verdict{}, nil
+	}
 	layer, ok := roleChecks[in.Role]
 	if !ok {
 		return Verdict{}, fmt.Errorf("el rol %q no tiene chequeo de cierre", in.Role)

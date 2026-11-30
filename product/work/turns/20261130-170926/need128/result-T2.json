@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "qa",
+  "status": "failed",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "sed -n 1,20p .claude/agents/orchestrator.md; go run ./tools/cmd/aquas compile -check; git status --short .aquas-governance/agents/atlas.json", "output": "hooks: Stop y PreToolUse (matcher SubagentHandback) bajo una sola clave hooks, ambos con go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check. compile -check: 'sin cambios' en todos (incluye .product-governance/.claude/settings.json), exit 0. atlas.json sin diff."},
+    {"criterion_id": "AC2", "command": "aquas.exe hook -root product/.tmp/qa-t2/{a,d,g} -harness claude-code -role orchestrator closing-check con entrada PreToolUse SubagentHandback (script product/.tmp/qa-t2/qa.sh)", "output": "d (result done sin self_check): {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Chequeo de cierre: aún no puedes terminar.\n- D1 ... missing property 'self_check' ...\"}} exit=0, sin closing-check.json; el reason es idéntico al de SubagentStop ('decision':'block'). a (turno válido): sin salida, exit=0, closing-check.json escrito. g (git push en transcript, result done): deny con 'D6 ... devuelve status failed y nómbralo en failure.observed', exit=0, sin sello. g con result failed: sin salida, exit=0, sin sello."},
+    {"criterion_id": "AC3", "command": "aquas.exe hook ... con agent_type implementer / ausente, en PreToolUse y SubagentStop; y entrada Stop", "output": "b (implementer, PreToolUse): sin salida, exit=0, sin sello. e (implementer, SubagentStop): sin salida, exit=0, sin sello. c (sin agent_type, PreToolUse): corre y sella. f (orchestrator, SubagentStop válido): sella. d SubagentStop inválido y Stop 'listo': {\"decision\":\"block\",\"reason\":...} como antes."},
+    {"criterion_id": "AC4", "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check | grep -v desactualizada", "output": "vet sin salida; go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session; compile -check exit 0; docs check: 50 páginas revisadas, 45 hallazgos, todos 'desactualizada' (aceptados); cero hallazgos de contenido. docs/closing-check/README.md modificado por T1."}
+  ],
+  "failure": {
+    "expected": "Rojo real por criterio (skill verify, paso 2): una salida en rojo que falle por el criterio, no por error de compilación.",
+    "observed": "El rojo de T1 para AC2 ('assignment mismatch ... Read returns 2 values', 'too many arguments in call to Write') y AC3 ('unknown field Agent in struct literal') es un error de compilación, no una aserción que falle por el criterio. Solo AC1 tiene rojo real (TestAtlasEventsCompileToStopHook falla por falta de la cabecera hooks). AC4 no aporta rojo. El comportamiento de AC1 a AC4 sí funciona según mis reejecuciones; falta que T1 aporte un rojo por aserción para AC2 y AC3 (p. ej. stub que compile y falle en el test)."
+  },
+  "artifacts": ["product/.tmp/qa-t2/qa.sh"]
+}

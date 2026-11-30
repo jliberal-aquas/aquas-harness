@@ -499,3 +499,26 @@ func TestD6GitPublishOutsideQuotes(t *testing.T) {
 		}
 	}
 }
+
+// TestCheckSkipsOtherAgent comprueba que un agente distinto del rol del hook no se revisa
+// (ni bloquea ni sella), y que con el agente ausente o igual al rol el chequeo corre.
+func TestCheckSkipsOtherAgent(t *testing.T) {
+	root := turnRoot(t, map[string]string{"result.json": orchResult("done", "[]")})
+	cases := []struct {
+		agent     string
+		wantBlock bool
+	}{
+		{"implementer", false},
+		{"", true},
+		{"orchestrator", true},
+	}
+	for _, c := range cases {
+		v := check(t, root, Input{Message: resultMsg, Agent: c.agent})
+		if got := len(v.Problems) > 0; got != c.wantBlock {
+			t.Errorf("Agent %q: bloquea = %v, want %v:\n%s", c.agent, got, c.wantBlock, texts(v))
+		}
+		if !c.wantBlock && (len(v.Problems) != 0 || v.Dir != "") {
+			t.Errorf("Agent %q: no debe haber problemas ni sello: %+v", c.agent, v)
+		}
+	}
+}

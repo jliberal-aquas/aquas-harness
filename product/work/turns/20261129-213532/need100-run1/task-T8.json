@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T8",
+  "role": "implementer",
+  "goal": "Corregir docs/request-cycle/receive-message.md (líneas 12 y 117) y docs/request-cycle/refinement.md (línea 138) según la skill capability-docs: hoy dicen que el human-gate escribe y valida a mano los archivos del turno; deben decir que los escribe y valida aquas turn (ver .aquas-governance/skills/human-gate/SKILL.md y docs/deterministic-gate/README.md). Revisar si otras líneas de esas dos páginas repiten lo mismo y corregirlas. Correr go run ./tools/cmd/aquas docs check y clasificar hallazgos. No toques código ni hagas commit.",
+  "acceptance_criteria": [
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/turns/20261129-213532/need100/result-T4.json",
+    ".aquas-governance/skills/human-gate/SKILL.md"
+  ],
+  "depends_on": [
+    "T4"
+  ]
+}

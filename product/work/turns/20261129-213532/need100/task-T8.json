@@ -1,0 +1,23 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T8",
+  "role": "auditor",
+  "goal": "Reauditar tras T7: confirmar que el hard F1 de product/work/turns/20261129-213532/need100/result-T3.json (carpeta Saint/ en la raíz) quedó corregido con git status, y emitir el veredicto de alcance final del need 100 contra scope_in y scope_out, descontando los cambios del otro need ya cerrado (tools/internal/adapter/, canon/, closing/, .claude/agents/orchestrator.md, docs/closing-check/, partes de main.go y main_test.go). La evidencia de AC1-AC6 ya la validaste en result-T3.json: repítela solo si algo cambió en el código desde entonces.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T3.json",
+    "product/work/turns/20261129-213532/need100/result-T7.json"
+  ],
+  "depends_on": [
+    "T7"
+  ]
+}

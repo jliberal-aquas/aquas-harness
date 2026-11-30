@@ -1,0 +1,14 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T2",
+  "role": "reviewer",
+  "goal": "Revisar contra los estándares del arnés el código Go del slice S3 que está sin commit en el árbol: tools/internal/backlog/turn.go, io.go (la parte de Turn, writeTurn, readOptional), turn_test.go, y en tools/cmd/aquas/main.go y main_test.go solo el subcomando turn y sus pruebas. Hallazgos con eje standards o spec y severidad hard o judgement. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+  "acceptance_criteria": [
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+  ],
+  "depends_on": []
+}

@@ -1,0 +1,79 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v -run 'TestTurn|TestApplyTurn' ./tools/internal/backlog ./tools/cmd/aquas; y en una raíz temporal fuera del repo (slice 1 en curso): dos llamadas a `go run ./tools/cmd/aquas turn -root <tmp>` con el turno 20261130-100000 y kind need, luego `aquas validate raw` y `aquas validate turn` de sus archivos",
+      "output": "--- PASS: TestTurnAddsInboxOnce. Raíz temporal: primera llamada exit 0, imprime la fila inbox 2 (turn 20261130-100000, pending, path product/work/turns/20261130-100000/raw.json) y «siguiente:» con el slice 1 en curso; tras la segunda llamada backlog.json tiene 1 fila inbox; raw.json trae los mensajes «uno» y «dos», cada uno con su at (2026-11-30T13:16:23Z); «válido .../raw.json (raw)» y «válido .../turn.json (turn)». Rojo real del criterio en result-T1 (turn_test.go:92: filas inbox del turno = 0, want 1) y repetido por QA en result-T2 y result-T7."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run TestTurnRejectsRefinementWhileOtherInProgress ./tools/internal/backlog; y en la raíz temporal, con el slice 1 en curso: md5 de backlog.json y turns/*/*.json antes y después de `aquas turn` con refinement Q1",
+      "output": "--- PASS. Raíz temporal: «rechazado: el refinement solo cambia si la fila en curso es el inbox de este turno», exit status 1, md5 del disco igual antes y después (ni raw.json ni turn.json ni backlog.json cambiaron); la salida igual trae «siguiente:» con el slice 1. Con el inbox del turno en curso el mismo sobre sale 0 (ver AC3)."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run TestTurnStartsOwnInboxWhenNext ./tools/internal/backlog; y en la raíz temporal: `aquas backlog pause 1` y luego `aquas turn` del turno 20261130-100000 con refinement Q1",
+      "output": "--- PASS. Raíz temporal: «fila 1 en pausa»; aquas turn sale 0 e imprime la fila 2 inbox con status in_progress (updated_at 13:16:27Z), la fila 1 paused y «siguiente:» con el inbox 2 en curso: arranque y refinement aceptados en la misma llamada."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v -run TestTurnToCurrent ./tools/internal/backlog; y en la raíz temporal: `aquas turn -to-current` con kind error (a) con el slice 1 en curso, turno 20261130-110000, y (b) con el inbox 2 en curso, turno 20261130-120000",
+      "output": "--- PASS. (a) exit 0, backlog.json sigue con 1 fila inbox (no se creó otra) y se escribió turns/20261130-110000. (b) «rechazado: -to-current exige un slice o un bug en curso», exit status 1, md5 del disco sin cambios y sin carpeta 20261130-120000. El caso «nada en curso» lo cubre la prueba (turn_test.go, root2)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 -v -run 'TestTurnInvalidWritesNothing|TestTurnCommandPrintsBacklogAndNext' ./tools/internal/backlog ./tools/cmd/aquas; y en la raíz temporal: `aquas turn` con {\"message\":\"x\",\"turn\":{\"turn_id\":\"mal\"}} y con un turno nuevo válido sin mensaje",
+      "output": "Ambas PASS (la segunda comprueba también «siguiente: ninguno» con el backlog vacío y el path en la fila de next). Raíz temporal: turn inválido → «rechazado: ... turn: no cumple turn.schema.json ... missing properties 'status', 'classification', 'refinement', 'response' ... '/turn_id': 'mal' does not match pattern», exit status 1; raw inválido → «raw: no cumple raw.schema.json ... '/messages': minItems: got 0, want 1», exit status 1. En los dos, md5 del disco sin cambios, sin carpeta nueva en turns/ y la salida trae el backlog y «siguiente:» con la fila en curso y su path."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet: sin salida, exit 0. test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs y session, exit 0. compile -check: 40 líneas, todas «sin cambios», exit 0 (las copias .claude/agents/human-gate.md y .claude/skills/human-gate/SKILL.md coinciden con sus fuentes)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check (salida clasificada con grep)",
+      "output": "exit 1: «50 páginas revisadas, 26 hallazgos». Los 26 son «desactualizada ... (sin commit: ...)» y 0 de otro tipo (ni enlaces, ni diagramas, ni términos, ni código sin página). Los 26 citan solo 5 fuentes de este need sin commit: tools/cmd/aquas/main.go (11), .aquas-governance/skills/human-gate/SKILL.md (5), .aquas-governance/agents/human-gate.md (4), tools/internal/backlog/io.go (4) y tools/internal/backlog/turn.go (2). JUICIO DEL AUDITOR: leído al pie de la letra, «aquas docs check pasa» NO está observado (exit 1). Lo acepto como cumplido en todo lo que se puede comprobar antes del commit, por dos razones: el único tipo de hallazgo es el que este flujo produce por fuerza (prohíbe commit y la vigencia se mide contra un commit), y es el mismo precedente con que cerraron los needs 48 y 99 (product/work/turns/20261130-115446/need99/result.json, F1). Queda una condición abierta, hallazgo F1: exit 0 solo se podrá mostrar después del commit del humano y de subir verified."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "for f in product/work/turns/20261129-213532/need100/result-T{1,2,3,5,6,7}.json; do go run ./tools/cmd/aquas validate result \"$f\"; done; git status --short; git diff HEAD --stat; md5sum product/work/backlog.json",
+      "output": "Los 6 result «válido», exit 0. result-T3 (reviewer) failed por F1 hard de estándares; result-T5 lo corrigió y result-T6 (done, solo 2 judgement) lo confirma: turn.go no importa os ni toca disco. VEREDICTO DE ALCANCE: sin nada fuera de scope_in ni dentro de scope_out. Dentro de scope_in: tools/internal/backlog/turn.go y turn_test.go (nuevos), tools/cmd/aquas/main.go (+55, solo el subcomando turn y printSummary) y main_test.go (+47), .aquas-governance/agents/human-gate.md y skills/human-gate/SKILL.md con sus copias compiladas en .claude/, docs/deterministic-gate/README.md y driving-case.md (nuevos) y 1 línea en docs/README.md. tools/internal/backlog/io.go (+71, solo agrega Turn, writeTurn y readOptional) no figura con ese nombre en scope_in: ver F2. Preexistentes y ajenos al trabajo de los agentes: product/work/backlog.json (única diferencia: fila 100 pending → in_progress, el arranque del ítem; md5 7f875b148aadff68256027f1c45f94ed, igual al que registró result-T7 y sin cambio tras mi reejecución), tools/bin/aquas.exe (fechado 08:58, antes de needs/100.json a las 10:02) y product/work/needs/100.json. product/work/turns/20261129-213532/need100/ es el registro del need. scope_out: el diff no trae lectura con worker, comando para initiative.json o feature.json, despacho al orquestador ni cambios al formato de la fila (Item y los schemas no cambian)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/deterministic-gate/README.md",
+      "rule": "AC6: aquas docs check pasa",
+      "observed": "docs check sale 1 con 26 hallazgos, todos «desactualizada ... (sin commit ...)», porque las 5 fuentes del need no están en un commit. El exit 0 literal del criterio no se ha observado.",
+      "fix": "Tras el commit del humano, subir verified en las páginas afectadas, reejecutar go run ./tools/cmd/aquas docs check y mostrar exit 0 antes de cerrar la fila 100."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 286,
+      "rule": "scope_in: tools/internal/backlog/turn.go: Turn con las reglas del diseño",
+      "observed": "Turn, writeTurn y readOptional viven en io.go, archivo que scope_in no nombra; scope_in ubica Turn en turn.go. T5 lo movió para corregir el hallazgo hard F1 de result-T3 (núcleo sin disco). Es el mismo paquete que fija el diseño, el diff solo agrega y el comportamiento de AC1 a AC5 no cambia; las reglas siguen en turn.go (applyTurn).",
+      "fix": "Ninguna acción en el código. Si el humano quiere el need al día, que scope_in nombre también tools/internal/backlog/io.go."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/request-cycle/receive-message.md",
+      "line": 117,
+      "rule": "scope_in: docs/deterministic-gate/README.md y driving-case.md según la skill capability-docs; línea en docs/README.md",
+      "observed": "Fuera de pedido: páginas que scope_in no incluye siguen describiendo el paso viejo que este need cambió. receive-message.md:12 y :117 dicen que el human gate guarda y es el único que escribe raw.json; refinement.md:138 manda validar raw.json a mano. La skill human-gate ahora dice que no los escribe y que aquas turn los valida. docs check las marca solo como desactualizadas por commit, no por contenido.",
+      "fix": "Decisión del humano: corregir esas páginas en otro need, antes de subirles verified, para no sellar como vigente un texto que contradice a la skill."
+    }
+  ]
+}

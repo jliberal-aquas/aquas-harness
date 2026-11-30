@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T5",
+  "role": "implementer",
+  "goal": "Corregir lo que devolvieron QA y reviewer sobre T1, cada eje por separado. (a) QA (result-T2): el rojo de AC2 y AC3 fue un error de compilación, no una aserción; aporta un rojo por aserción para las pruebas de AC2 (salida deny de PreToolUse) y AC3 (guarda de agente): por ejemplo, revierte temporalmente la lógica a un stub que compile (Write ignora el evento; Check ignora Agent), corre las pruebas y registra la salida en rojo, y luego restaura y registra el verde. (b) Reviewer (result-T3) hallazgo hard F1 (standards): el comentario de readClaudeCode en tools/internal/adapter/claudecode.go pasa de 2 líneas; aplica el fix de F1. El judgement F2 (renombrar stopInput) es opcional. No toques nada más ni hagas commit; no toques los cambios sin commit de otra fila.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-170926/need128/result-T1.json",
+    "product/work/turns/20261130-170926/need128/result-T2.json",
+    "product/work/turns/20261130-170926/need128/result-T3.json"
+  ],
+  "depends_on": [
+    "T2",
+    "T3"
+  ]
+}

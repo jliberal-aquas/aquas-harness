@@ -15,8 +15,8 @@ import (
 
 // harnessAdapter es el par de funciones de un arnés: leer su entrada y escribir su respuesta.
 type harnessAdapter struct {
-	read  func(ctx context.Context, r io.Reader) (closing.Input, error)
-	write func(w io.Writer, v closing.Verdict) error
+	read  func(ctx context.Context, r io.Reader) (closing.Input, string, error)
+	write func(w io.Writer, event string, v closing.Verdict) error
 	// readPrompt lee el cwd de una sesión que recibe un mensaje; writePrompt bloquea ese mensaje con los problemas.
 	readPrompt  func(r io.Reader) (string, error)
 	writePrompt func(w io.Writer, problems []string) error
@@ -37,22 +37,23 @@ func lookup(harness string) (harnessAdapter, error) {
 	return a, nil
 }
 
-// Read lee la entrada del evento de cierre del arnés y la devuelve en formato neutral.
-func Read(ctx context.Context, harness string, r io.Reader) (closing.Input, error) {
+// Read lee la entrada del evento de cierre del arnés y la devuelve en formato neutral,
+// junto con el nombre del evento del arnés que Write necesita para responder.
+func Read(ctx context.Context, harness string, r io.Reader) (closing.Input, string, error) {
 	a, err := lookup(harness)
 	if err != nil {
-		return closing.Input{}, err
+		return closing.Input{}, "", err
 	}
 	return a.read(ctx, r)
 }
 
-// Write escribe la respuesta del arnés: un bloqueo si hay problemas y nada si no.
-func Write(harness string, w io.Writer, v closing.Verdict) error {
+// Write escribe la respuesta del arnés al evento dado: un bloqueo si hay problemas y nada si no.
+func Write(harness, event string, w io.Writer, v closing.Verdict) error {
 	a, err := lookup(harness)
 	if err != nil {
 		return err
 	}
-	return a.write(w, v)
+	return a.write(w, event, v)
 }
 
 // ReadPrompt lee la carpeta de trabajo (cwd) de la sesión que recibe un mensaje del humano.

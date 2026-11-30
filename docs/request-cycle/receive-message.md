@@ -9,7 +9,7 @@ verified: e362015
 
 # Recibir mensaje
 
-> **En una frase.** El [human gate](../../GLOSSARY.md) abre un [turno](../../GLOSSARY.md), guarda tu mensaje sin cambiar una letra en `raw.json` y clasifica cada parte del mensaje en `turn.json`, para decidir qué resuelve él y qué hay que refinar.
+> **En una frase.** El [human gate](../../GLOSSARY.md) abre un [turno](../../GLOSSARY.md), clasifica cada parte de tu mensaje y llama a `aquas turn` ([compuerta determinista](../deterministic-gate/README.md)), que guarda el mensaje sin cambiar una letra en `raw.json`, escribe la clasificación en `turn.json` y valida ambos, para decidir qué resuelve él y qué hay que refinar.
 
 ## Estás aquí
 
@@ -114,7 +114,7 @@ Tus palabras se guardan una sola vez y no se tocan; lo que circula después es l
 **Reglas que se ven en las instrucciones**
 - Cada respuesta del human gate empieza con una línea de clasificación, por ejemplo «1 comentario · 1 necesidad → refinando». La orden «reclasificar» la corrige.
 - Un mensaje que responde a un turno abierto no abre otro: se agrega a ese `raw.json`.
-- Solo el human gate escribe `raw.json`.
+- Solo `aquas turn` escribe `raw.json` y `turn.json`; el human gate no los escribe ni los valida a mano.
 
 </details>
 

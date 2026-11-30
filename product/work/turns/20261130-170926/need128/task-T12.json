@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T12",
+  "role": "implementer",
+  "goal": "Corregir el hallazgo de contenido que dio aquas docs check según result-T9: docs/closing-check/README.md:103 «primera mención de \"Feature\" sin enlace ni negrita». Aplica la convención de la skill capability-docs en esa mención y deja aquas docs check sin hallazgos de contenido. No toques nada más ni hagas commit.",
+  "acceptance_criteria": [
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/turns/20261130-170926/need128/result-T9.json"
+  ],
+  "depends_on": [
+    "T9"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T6",
+  "role": "qa",
+  "goal": "Reejecutar tras T4 las pruebas del slice S3 (tests de S3 en feature.json) y los comandos de AC6 (go vet ./tools/..., go test -count=1 ./tools/..., aquas compile -check, aquas docs check); confirmar que el rojo sigue siendo real anulando la lógica de decisión en una copia en product/.tmp/. En docs check, los avisos 'desactualizada (sin commit)' se resuelven con el commit del humano: cuenta como cumplido si no hay hallazgos de otro tipo; clasifícalos. No modifiques código ni product/work/backlog.json. El árbol tiene cambios sin commit de otro need ya cerrado (tools/internal/adapter/, tools/internal/canon/, tools/internal/closing/, .claude/agents/orchestrator.md, docs/closing-check/README.md y partes de main.go y main_test.go): no son de este need, no se tocan ni se revierten.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T1.json",
+    "product/work/turns/20261129-213532/need100/result-T4.json"
+  ],
+  "depends_on": [
+    "T4"
+  ]
+}

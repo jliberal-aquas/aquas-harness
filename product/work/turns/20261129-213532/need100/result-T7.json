@@ -1,0 +1,13 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "task_id": "T7",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "git status --porcelain Saint; test -e Saint && echo exists || echo absent",
+      "output": "git status --porcelain Saint sin salida (rc=0); absent. T7 resuelta por el humano: borró Saint/ a mano (answer.json Q1 'borrada'); ningún agente ejecutó el borrado."
+    }
+  ]
+}

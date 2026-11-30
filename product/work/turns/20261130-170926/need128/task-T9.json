@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T9",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas nuevas de T8 y confirmar su rojo por aserción (stub en una copia fuera del producto), ejercitar D6 en PreToolUse con aquas hook en carpetas temporales bajo product/.tmp/ (push solo en subagente niega; push solo en sesión principal no niega; ruta derivada con agent_id) y reejecutar go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check. No modifiques código del producto.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-170926/need128/result-T4.json",
+    "product/work/turns/20261130-170926/need128/result-T8.json"
+  ],
+  "depends_on": [
+    "T8"
+  ]
+}

@@ -179,6 +179,8 @@ func TestAtlasEventsCompileToStopHook(t *testing.T) {
 	run(t, dir)
 	reader := read(t, dir, ".claude/agents/reader.md")
 	want := "hooks:\n  Stop:\n    - hooks:\n        - type: command\n          command: " +
+		`"go run -C \"/repo con espacio\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check"` + "\n" +
+		"  PreToolUse:\n    - matcher: SubagentHandback\n      hooks:\n        - type: command\n          command: " +
 		`"go run -C \"/repo con espacio\" ./tools/cmd/aquas hook -harness claude-code -role reader closing-check"` + "\n---\n"
 	if !strings.Contains(reader, want) {
 		t.Errorf("reader.md: falta la cabecera de hooks:\nwant %q\n%s", want, reader)

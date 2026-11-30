@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T7",
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 16,
+      "rule": "Olor Mysterious Name (posible)",
+      "observed": "Sigue abierto el F2 de result-T3: stopInput ahora decodifica también PreToolUse (hook_event_name, agent_type, tool_input), pero su nombre y su comentario solo nombran Stop y SubagentStop.",
+      "fix": "Renombrar a hookInput y actualizar el comentario para incluir PreToolUse sobre SubagentHandback."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD -- tools/internal/adapter/claudecode.go (comentario de readClaudeCode)",
+      "output": "F1 de result-T3 corregido: el comentario de readClaudeCode tiene 2 líneas («lee Stop, SubagentStop o PreToolUse sobre SubagentHandback y devuelve la entrada neutral / y el nombre del evento»). El porqué quedó en comentarios de una línea junto al if de preToolUse y al if del handback. Comentario de writeClaudeCode: 2 líneas. Sin hallazgos hard nuevos en el cambio de T5."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .; tr -d '\r' < internal/adapter/claudecode.go | gofmt -l; git ls-files --eol internal/adapter/claudecode.go",
+      "output": "gofmt -l . lista 13 archivos por finales CRLF en la copia de trabajo (i/lf w/crlf). Normalizado a LF, claudecode.go: sin salida, exit 0. Sin problema de formato real."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida, exit 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./...",
+      "output": "ok cmd/aquas, internal/adapter, internal/backlog, internal/canon, internal/closing, internal/contract, internal/docs, internal/session; exit 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores, exit 0. go.mod/go.sum sin cambios: govulncheck y go fix no aplican."
+    }
+  ]
+}

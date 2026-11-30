@@ -1,0 +1,96 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/backlog -run TestTurn (con Turn como esqueleto sin lógica)",
+      "output": "--- FAIL: TestTurnAddsInboxOnce (0.05s)\n    turn_test.go:92: filas inbox del turno = 0, want 1\n    turn_test.go:97: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestTurnAddsInboxOnce191943971\\001\\product\\work\\turns\\20261130-100000\\raw.json: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)\n    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)\n    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso\n    turn_test.go:166: filas en curso = [], want solo el inbox\n--- FAIL: TestTurnToCurrent (0.08s)\n    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected\n    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnInvalidWritesNothing (0.04s)\n    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.487s\nFAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/backlog -run TestTurn -v",
+      "output": "=== RUN   TestTurnAddsInboxOnce\n--- PASS: TestTurnAddsInboxOnce (0.14s)\n=== RUN   TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress (0.16s)\n=== RUN   TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnStartsOwnInboxWhenNext (0.07s)\n=== RUN   TestTurnToCurrent\n--- PASS: TestTurnToCurrent (0.17s)\n=== RUN   TestTurnInvalidWritesNothing\n--- PASS: TestTurnInvalidWritesNothing (0.10s)\nPASS\nok  \taquas-tools/tools/internal/backlog\t0.903s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/backlog -run TestTurn (con Turn como esqueleto sin lógica)",
+      "output": "--- FAIL: TestTurnAddsInboxOnce (0.05s)\n    turn_test.go:92: filas inbox del turno = 0, want 1\n    turn_test.go:97: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestTurnAddsInboxOnce191943971\\001\\product\\work\\turns\\20261130-100000\\raw.json: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)\n    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)\n    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso\n    turn_test.go:166: filas en curso = [], want solo el inbox\n--- FAIL: TestTurnToCurrent (0.08s)\n    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected\n    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnInvalidWritesNothing (0.04s)\n    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.487s\nFAIL"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/backlog -run TestTurn -v",
+      "output": "=== RUN   TestTurnAddsInboxOnce\n--- PASS: TestTurnAddsInboxOnce (0.14s)\n=== RUN   TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress (0.16s)\n=== RUN   TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnStartsOwnInboxWhenNext (0.07s)\n=== RUN   TestTurnToCurrent\n--- PASS: TestTurnToCurrent (0.17s)\n=== RUN   TestTurnInvalidWritesNothing\n--- PASS: TestTurnInvalidWritesNothing (0.10s)\nPASS\nok  \taquas-tools/tools/internal/backlog\t0.903s"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/backlog -run TestTurn (con Turn como esqueleto sin lógica)",
+      "output": "--- FAIL: TestTurnAddsInboxOnce (0.05s)\n    turn_test.go:92: filas inbox del turno = 0, want 1\n    turn_test.go:97: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestTurnAddsInboxOnce191943971\\001\\product\\work\\turns\\20261130-100000\\raw.json: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)\n    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)\n    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso\n    turn_test.go:166: filas en curso = [], want solo el inbox\n--- FAIL: TestTurnToCurrent (0.08s)\n    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected\n    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnInvalidWritesNothing (0.04s)\n    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.487s\nFAIL"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/backlog -run TestTurn -v",
+      "output": "=== RUN   TestTurnAddsInboxOnce\n--- PASS: TestTurnAddsInboxOnce (0.14s)\n=== RUN   TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress (0.16s)\n=== RUN   TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnStartsOwnInboxWhenNext (0.07s)\n=== RUN   TestTurnToCurrent\n--- PASS: TestTurnToCurrent (0.17s)\n=== RUN   TestTurnInvalidWritesNothing\n--- PASS: TestTurnInvalidWritesNothing (0.10s)\nPASS\nok  \taquas-tools/tools/internal/backlog\t0.903s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/backlog -run TestTurn (con Turn como esqueleto sin lógica)",
+      "output": "--- FAIL: TestTurnAddsInboxOnce (0.05s)\n    turn_test.go:92: filas inbox del turno = 0, want 1\n    turn_test.go:97: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestTurnAddsInboxOnce191943971\\001\\product\\work\\turns\\20261130-100000\\raw.json: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)\n    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)\n    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso\n    turn_test.go:166: filas en curso = [], want solo el inbox\n--- FAIL: TestTurnToCurrent (0.08s)\n    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected\n    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnInvalidWritesNothing (0.04s)\n    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.487s\nFAIL"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/backlog -run TestTurn -v",
+      "output": "=== RUN   TestTurnAddsInboxOnce\n--- PASS: TestTurnAddsInboxOnce (0.14s)\n=== RUN   TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress (0.16s)\n=== RUN   TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnStartsOwnInboxWhenNext (0.07s)\n=== RUN   TestTurnToCurrent\n--- PASS: TestTurnToCurrent (0.17s)\n=== RUN   TestTurnInvalidWritesNothing\n--- PASS: TestTurnInvalidWritesNothing (0.10s)\nPASS\nok  \taquas-tools/tools/internal/backlog\t0.903s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/internal/backlog -run TestTurn (con Turn como esqueleto sin lógica)",
+      "output": "--- FAIL: TestTurnAddsInboxOnce (0.05s)\n    turn_test.go:92: filas inbox del turno = 0, want 1\n    turn_test.go:97: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestTurnAddsInboxOnce191943971\\001\\product\\work\\turns\\20261130-100000\\raw.json: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)\n    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)\n    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso\n    turn_test.go:166: filas en curso = [], want solo el inbox\n--- FAIL: TestTurnToCurrent (0.08s)\n    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected\n    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected\n--- FAIL: TestTurnInvalidWritesNothing (0.04s)\n    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\n    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected\n    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso\nFAIL\nFAIL\taquas-tools/tools/internal/backlog\t0.487s\nFAIL"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/cmd/aquas -run TestTurnCommand (antes del subcomando turn)",
+      "output": "--- FAIL: TestTurnCommandPrintsBacklogAndNext (0.05s)\n    main_test.go:628: turn: 2\n        stdout: \n        stderr: subcomando desconocido \"turn -root C:\\\\Users\\\\jlibe\\\\AppData\\\\Local\\\\Temp\\\\TestTurnCommandPrintsBacklogAndNext3751608076\\\\001\"\n        uso:\n          aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]\n          aquas backlog add [-root carpeta] -type inbox -turn id\n          aquas backlog next [-root carpeta]\n          aquas backlog start [-root carpeta] <id>\n          aquas backlog pause [-root carpeta] <id>\n          aquas backlog cancel [-root carpeta] <id>\n          aquas backlog done [-root carpeta] <id>\n          aquas compile [-root carpeta] [-check]\n          aquas docs check [-root carpeta]\n          aquas validate [-root carpeta] <tipo> <archivo>\n          aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.312s\nFAIL"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/internal/backlog -run TestTurn -v",
+      "output": "=== RUN   TestTurnAddsInboxOnce\n--- PASS: TestTurnAddsInboxOnce (0.14s)\n=== RUN   TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress (0.16s)\n=== RUN   TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnStartsOwnInboxWhenNext (0.07s)\n=== RUN   TestTurnToCurrent\n--- PASS: TestTurnToCurrent (0.17s)\n=== RUN   TestTurnInvalidWritesNothing\n--- PASS: TestTurnInvalidWritesNothing (0.10s)\nPASS\nok  \taquas-tools/tools/internal/backlog\t0.903s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/cmd/aquas -run TestTurnCommand -v",
+      "output": "=== RUN   TestTurnCommandPrintsBacklogAndNext\n--- PASS: TestTurnCommandPrintsBacklogAndNext (0.18s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t(cached)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test ./tools/cmd/aquas -run TestTurnCommand (antes del subcomando turn)",
+      "output": "--- FAIL: TestTurnCommandPrintsBacklogAndNext (0.05s)\n    main_test.go:628: turn: 2\n        stdout: \n        stderr: subcomando desconocido \"turn -root C:\\\\Users\\\\jlibe\\\\AppData\\\\Local\\\\Temp\\\\TestTurnCommandPrintsBacklogAndNext3751608076\\\\001\"\n        uso:\n          aquas backlog add [-root carpeta] -type <bug|slice> -initiative id -feature id -slice id [-turn id]\n          aquas backlog add [-root carpeta] -type inbox -turn id\n          aquas backlog next [-root carpeta]\n          aquas backlog start [-root carpeta] <id>\n          aquas backlog pause [-root carpeta] <id>\n          aquas backlog cancel [-root carpeta] <id>\n          aquas backlog done [-root carpeta] <id>\n          aquas compile [-root carpeta] [-check]\n          aquas docs check [-root carpeta]\n          aquas validate [-root carpeta] <tipo> <archivo>\n          aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t0.312s\nFAIL"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/... ; go test ./tools/... ; aquas compile -check",
+      "output": "VET_OK\nok  \taquas-tools/tools/cmd/aquas\t2.377s\nok  \taquas-tools/tools/internal/adapter\t(cached)\nok  \taquas-tools/tools/internal/backlog\t(cached)\nok  \taquas-tools/tools/internal/canon\t(cached)\nok  \taquas-tools/tools/internal/closing\t(cached)\nok  \taquas-tools/tools/internal/contract\t(cached)\nok  \taquas-tools/tools/internal/docs\t(cached)\nok  \taquas-tools/tools/internal/session\t(cached)\ncompile -check: 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 22 hallazgos\nexit status 1\n(22 hallazgos, todos «desactualizada» por fuentes sin commit; no hay enlaces, términos ni páginas faltantes. Se cierran con el commit de vigencia)"
+    }
+  ],
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/turn_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/skills/human-gate/SKILL.md",
+    ".aquas-governance/agents/human-gate.md",
+    ".claude/skills/human-gate/SKILL.md",
+    ".claude/agents/human-gate.md",
+    "docs/deterministic-gate/README.md",
+    "docs/deterministic-gate/driving-case.md",
+    "docs/README.md"
+  ]
+}

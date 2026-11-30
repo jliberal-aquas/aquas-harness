@@ -1,0 +1,55 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T6",
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; gofmt -l . ; (copia sin CR de turn.go, turn_test.go, io.go, main.go, main_test.go en el scratchpad) gofmt -l <scratchpad>/fmt",
+      "output": "gofmt -l . lista main.go, main_test.go, io.go y otros 9 archivos no tocados (CRLF por core.autocrlf, preexistente). Sin CR: sin salida, exit 0. turn.go y turn_test.go pasan directo."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) exit 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok  aquas-tools/tools/cmd/aquas 2.741s\nok  aquas-tools/tools/internal/adapter 0.271s\nok  aquas-tools/tools/internal/backlog 1.588s\nok  aquas-tools/tools/internal/canon 1.925s\nok  aquas-tools/tools/internal/closing 2.036s\nok  aquas-tools/tools/internal/contract 0.465s\nok  aquas-tools/tools/internal/docs 1.064s\nok  aquas-tools/tools/internal/session 0.294s\nexit 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go build -o <scratchpad>/bin/ ./cmd/...",
+      "output": "exit 0, sin errores. govulncheck y go fix no aplican: git diff HEAD -- go.mod go.sum vacío."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD -- tools/internal/backlog/io.go ; cat tools/internal/backlog/turn.go",
+      "output": "F1 de result-T3 corregido: turn.go ya no importa os ni toca disco (imports: bytes, encoding/json, fmt, reflect, slices, contract); applyTurn recibe rawPrev/turnPrev en bytes y devuelve turnPlan. Turn, writeTurn, readOptional y os.OpenRoot viven en io.go. TestApplyTurnInMemory prueba applyTurn con newState(nil, nil) sin disco. F3 (type classification) y F4 (tabla con name) corregidos."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 392,
+      "rule": "go-engineering · Estructura: main no contiene lógica (posible lógica de decisión en main; F2 de result-T3 sigue abierto)",
+      "observed": "`if err != nil && sum.Open == nil && !sum.HasNext && !errors.Is(err, backlog.ErrRejected)` infiere si hubo resumen por campos vacíos y luego repite la rama errors.Is.",
+      "fix": "Imprimir el resumen siempre y decidir con una sola comprobación (ErrRejected → 1, otro → 2), o que Turn devuelva explícitamente si el resumen es válido."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 324,
+      "rule": "Olor Duplicated Code / Primitive Obsession",
+      "observed": "La carpeta del turno se arma igual en dos sitios: io.go:324 `dir := \"product/work/turns/\" + nt.TurnID + \"/\"` y turn.go:86 `turnPlan{Dir: \"product/work/turns/\" + nt.TurnID + \"/\"}`.",
+      "fix": "Una sola función (p. ej. turnDir(id string) string) en turn.go, usada por writeTurn y applyTurn."
+    }
+  ]
+}

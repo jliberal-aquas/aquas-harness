@@ -282,3 +282,76 @@ func marshalRows(rows []Item) ([]byte, error) {
 	b.WriteString("]\n")
 	return b.Bytes(), nil
 }
+
+// Turn registra un mensaje y el turn.json de un turno, aplica las reglas del inbox
+// y devuelve el estado del backlog. No escribe nada si alguna regla o schema falla.
+func Turn(ctx context.Context, rootPath string, schemas map[string][]byte, in []byte, toCurrent bool) (Summary, error) {
+	if err := ctx.Err(); err != nil {
+		return Summary{}, err
+	}
+	root, err := os.OpenRoot(rootPath)
+	if err != nil {
+		return Summary{}, err
+	}
+	defer root.Close()
+	s, err := load(root, schemas)
+	if err != nil {
+		return Summary{}, err
+	}
+	ruleErr := writeTurn(root, s, schemas, in, toCurrent)
+	// Se relee el disco: tras un rechazo el estado en memoria puede traer cambios sin guardar.
+	fresh, err := load(root, schemas)
+	if err != nil {
+		return Summary{}, err
+	}
+	sum := Summary{Open: fresh.open}
+	if cur, ok := fresh.inProgress(); ok {
+		sum.Next, sum.HasNext = cur, true
+		return sum, ruleErr
+	}
+	nx, ok, err := fresh.next()
+	if err != nil {
+		return sum, err
+	}
+	sum.Next, sum.HasNext = nx, ok
+	return sum, ruleErr
+}
+
+// writeTurn lee los archivos previos, deja decidir a applyTurn y escribe: backlog si cambió, raw.json y turn.json.
+func writeTurn(root *os.Root, s *state, schemas map[string][]byte, in []byte, toCurrent bool) error {
+	env, nt, err := parseTurn(schemas, in)
+	if err != nil {
+		return err
+	}
+	dir := "product/work/turns/" + nt.TurnID + "/"
+	rawPrev, err := readOptional(root, dir+"raw.json")
+	if err != nil {
+		return err
+	}
+	turnPrev, err := readOptional(root, dir+"turn.json")
+	if err != nil {
+		return err
+	}
+	plan, err := s.applyTurn(schemas, env, nt, toCurrent, rawPrev, turnPrev)
+	if err != nil {
+		return err
+	}
+	if plan.BacklogChanged {
+		if err := s.save(root, schemas); err != nil {
+			return err
+		}
+	}
+	if err := writeFileAtomic(root, plan.Dir+"raw.json", plan.Raw); err != nil {
+		return err
+	}
+	return writeFileAtomic(root, plan.Dir+"turn.json", plan.Turn)
+}
+
+// readOptional lee un archivo; si no existe devuelve nil sin error.
+func readOptional(root *os.Root, name string) ([]byte, error) {
+	data, err := root.ReadFile(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	return data, err
+}

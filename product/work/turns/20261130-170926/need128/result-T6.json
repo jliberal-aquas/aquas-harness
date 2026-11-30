@@ -1,0 +1,14 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T6",
+  "evidence": [
+    {"criterion_id": "AC2", "command": "copia de tools/ en scratchpad con stub (claudecode.go:164 'if false && event == preToolUse'); go test ./tools/internal/adapter -run TestClaudeCodeWritesDeny", "output": "--- FAIL: TestClaudeCodeWritesDeny (0.00s)\n claudecode_test.go:207: Write = \"{\\\"decision\\\":\\\"block\\\",\\\"reason\\\":...}\" want \"{\\\"hookSpecificOutput\\\":{\\\"hookEventName\\\":\\\"PreToolUse\\\",\\\"permissionDecision\\\":\\\"deny\\\",...}}\"\nFAIL aquas-tools/tools/internal/adapter (rojo por aserción, no por compilación)"},
+    {"criterion_id": "AC3", "command": "misma copia con stub (closing.go:101 'if false && in.Agent != \"\" && ...'); go test ./tools/internal/closing -run TestCheckSkipsOtherAgent", "output": "--- FAIL: TestCheckSkipsOtherAgent\n closing_test.go:521: Agent \"implementer\": no debe haber problemas ni sello: {Problems:[{Text:D1 result.json: no cumple result.schema.json ... '/self_check': minItems: got 0, want 1} ...]}\nFAIL aquas-tools/tools/internal/closing (rojo por aserción)"},
+    {"criterion_id": "AC4", "command": "go vet ./tools/... ; go test ./tools/... (repo real)", "output": "VET_OK; ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"},
+    {"criterion_id": "AC4", "command": "go run ./tools/cmd/aquas compile -check; echo $?", "output": "todos los archivos 'sin cambios'; compile=0"},
+    {"criterion_id": "AC4", "command": "go run ./tools/cmd/aquas docs check", "output": "50 páginas revisadas, 45 hallazgos; todos 'desactualizada: las fuentes cambiaron después de <commit> (sin commit: ...)', es decir solo vigencia por cambios sin commit (aceptado); ningún hallazgo de contenido"}
+  ],
+  "artifacts": []
+}

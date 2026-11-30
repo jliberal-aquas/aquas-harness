@@ -1,0 +1,55 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; gofmt -l . ; (copia sin CR de turn.go, turn_test.go, io.go, main.go, main_test.go en el scratchpad) gofmt -l <scratchpad>/fmt",
+      "output": "gofmt -l . lista cmd/aquas/main.go, main_test.go, internal/backlog/io.go, io_test.go y 8 archivos que el cambio no tocó (adapter/claudecode.go, docs/check.go...): CRLF de la copia de trabajo por core.autocrlf, preexistente. Copia sin CR: sin salida, exit 0. turn.go y turn_test.go no aparecen en la lista."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) exit 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok  aquas-tools/tools/cmd/aquas 3.131s\nok  aquas-tools/tools/internal/adapter 0.310s\nok  aquas-tools/tools/internal/backlog 1.615s\nok  aquas-tools/tools/internal/canon 1.922s\nok  aquas-tools/tools/internal/closing 2.018s\nok  aquas-tools/tools/internal/contract 0.491s\nok  aquas-tools/tools/internal/docs 1.041s\nok  aquas-tools/tools/internal/session 0.301s\nexit 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go build -o <scratchpad>/bin/ ./cmd/... ; git diff HEAD --stat -- go.mod go.sum",
+      "output": "build exit 0, sin errores. go.mod y go.sum sin cambios: govulncheck y go fix no aplican."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD -- tools/internal/backlog/io.go tools/cmd/aquas/main.go tools/cmd/aquas/main_test.go ; cat tools/internal/backlog/turn.go tools/internal/backlog/turn_test.go",
+      "output": "F1 hard de la revisión anterior corregido: turn.go no importa os ni toca disco (imports bytes, encoding/json, fmt, reflect, slices, contract); applyTurn recibe rawPrev/turnPrev en bytes y devuelve turnPlan; Turn, writeTurn, readOptional y os.OpenRoot viven en io.go; TestApplyTurnInMemory prueba applyTurn con newState(nil, nil). Errores con contexto y sin «failed to», centinelas envuelven ErrRejected, ctx primer parámetro de Turn, comentarios en toda función, pruebas en castellano con got/want e identificadores en inglés. Sin reglas de go-engineering rotas."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 392,
+      "rule": "go-engineering · Estructura: main no contiene lógica (posible lógica de decisión en main)",
+      "observed": "`if err != nil && sum.Open == nil && !sum.HasNext && !errors.Is(err, backlog.ErrRejected)` deduce si hubo resumen por campos vacíos (un backlog vacío válido también los tiene) y después repite la rama errors.Is.",
+      "fix": "Imprimir el resumen siempre que Turn lo devuelva y decidir el código con una sola comprobación (ErrRejected → 1, otro → 2), o que Turn indique explícitamente si el resumen es válido."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 324,
+      "rule": "Olor Duplicated Code / Primitive Obsession",
+      "observed": "La carpeta del turno se arma igual en io.go:324 `dir := \"product/work/turns/\" + nt.TurnID + \"/\"` y turn.go:86 `turnPlan{Dir: \"product/work/turns/\" + nt.TurnID + \"/\"}`; backlog.go:258-260 repite el mismo prefijo.",
+      "fix": "Una sola función turnDir(id string) string en turn.go, usada por writeTurn, applyTurn y el cálculo de Path."
+    }
+  ]
+}

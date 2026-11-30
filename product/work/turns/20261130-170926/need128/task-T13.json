@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T13",
+  "role": "qa",
+  "goal": "Reejecutar aquas docs check, go vet ./tools/..., go test ./tools/... y aquas compile -check tras T12 y confirmar cero hallazgos de contenido (los de vigencia por cambios sin commit se aceptan). No modifiques código del producto.",
+  "acceptance_criteria": [
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/turns/20261130-170926/need128/result-T9.json",
+    "product/work/turns/20261130-170926/need128/result-T12.json"
+  ],
+  "depends_on": [
+    "T12"
+  ]
+}

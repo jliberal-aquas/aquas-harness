@@ -1,0 +1,37 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "qa",
+  "status": "failed",
+  "task_id": "T9",
+  "failure": {
+    "expected": "AC4: aquas docs check sin hallazgos de contenido (solo se aceptan los de vigencia «desactualizada»).",
+    "observed": "aquas docs check: 50 páginas revisadas, 46 hallazgos; 45 son «desactualizada» (aceptados) y 1 es de contenido: «docs/closing-check/README.md:103: primera mención de \"Feature\" sin enlace ni negrita», exit status 1. La frase nueva de T8 termina en «la prueba de integración de la feature» sin enlace ni negrita. AC2 se sostiene (rojo por aserción y D6 real en PreToolUse); vet, test y compile -check pasan."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -overlay <scratchpad>/ov/overlay.json -run 'TestSubagentTranscript|TestPreToolUseUsesSubagentTranscript|TestHookPreToolUseD6' ./cmd/aquas ./internal/adapter (overlay reemplaza claudecode.go por un stub con la resolución vieja: agent_transcript_path o transcript_path tal cual; el producto no se toca; la copia a scratchpad fue denegada)",
+      "output": "--- FAIL: TestHookPreToolUseD6SubagentTranscript: main_test.go:771 push del subagente: exit 0, stdout \"\"; debe negar con D6 | main_test.go:774 push solo de la sesión principal: ... deny D6; no debe negar por D6. --- FAIL: TestPreToolUseUsesSubagentTranscript: Calls = [{Bash  git push}], want solo git status. --- FAIL: TestSubagentTranscript: 'sesión principal se deriva' y 'con prefijo en el id' dan \"/s/main.jsonl\", want \"/s/main/subagents/agent-z.jsonl\". Rojo por aserción, compila."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -count=1 -v -run 'TestSubagentTranscript|TestPreToolUseUsesSubagentTranscript|TestHookPreToolUseD6' ./cmd/aquas ./internal/adapter",
+      "output": "--- PASS: TestHookPreToolUseD6SubagentTranscript; ok cmd/aquas; --- PASS: TestPreToolUseUsesSubagentTranscript; --- PASS: TestSubagentTranscript; ok internal/adapter. Con el código real pasan."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "sh product/.tmp/qa-t9/run.sh (raíz temporal product/.tmp/qa-t9/root con turno válido y backlog; go run ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check; entrada PreToolUse con agent_id a1 y transcript_path = sesión principal, sin agent_transcript_path)",
+      "output": "push solo en subagente (principal=git status, subagent-a1.jsonl=git push): {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Chequeo de cierre: aún no puedes terminar.\n- D6 el transcript muestra: corrió git push o git tag (Bash git push). Ya no puedes deshacerlo: devuelve status failed y nómbralo en failure.observed.\"}} exit=0. push solo en sesión principal (subagente=git status): sin salida, exit=0, y queda closing-check.json (sello) al pasar."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet=0 sin salida. ok cmd/aquas 3.166s, adapter, backlog, canon, closing, contract, docs, session. compile -check: todo «sin cambios», compile=0."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas docs check | grep -v desactualizada",
+      "output": "docs/closing-check/README.md:103: primera mención de \"Feature\" sin enlace ni negrita\n50 páginas revisadas, 46 hallazgos\nexit status 1 (45 desactualizada + 1 de contenido)"
+    }
+  ]
+}

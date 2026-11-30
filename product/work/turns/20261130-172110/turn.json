@@ -13,5 +13,5 @@
     "reproduce": "Prueba de closing con un transcript cuyo comando Bash es bash -c \"git push\": hoy no da problema D6."
   },
   "refinement": [],
-  "response": "Registrado como inbox detrás del bloqueo tardío (fila 126)."
+  "response": "Cancelada por orden del humano (turno 20261130-170926): caso sin efecto real, porque git push lo corre siempre el humano y backlog done exige el sello."
 }

@@ -5,6 +5,7 @@
 //
 //	aquas compile [-root carpeta] [-check]   compila el canon en cada arnés declarado
 //	aquas backlog <acción> [-root carpeta]   opera el backlog: add, next, start, pause, cancel, done
+//	aquas turn [-root carpeta] [-to-current] registra un turno (sobre por stdin) y devuelve el backlog y el siguiente ítem
 //	aquas docs check [-root carpeta]         revisa la documentación de capacidades en docs/
 //	aquas validate [-root carpeta] <tipo> <archivo>
 //	                                         valida un contrato JSON contra su schema
@@ -45,6 +46,7 @@ const usage = `uso:
   aquas backlog pause [-root carpeta] <id>
   aquas backlog cancel [-root carpeta] <id>
   aquas backlog done [-root carpeta] <id>
+  aquas turn [-root carpeta] [-to-current]   (el sobre {"message", "turn"} entra por stdin)
   aquas compile [-root carpeta] [-check]
   aquas docs check [-root carpeta]
   aquas validate [-root carpeta] <tipo> <archivo>
@@ -64,6 +66,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	switch {
 	case args[0] == "backlog" && len(args) > 1:
 		return backlogCmd(args[1], args[2:], stdout, stderr)
+	case args[0] == "turn":
+		return turnCmd(args[1:], stdin, stdout, stderr)
 	case args[0] == "compile":
 		return compile(args[1:], stdout, stderr)
 	case args[0] == "docs" && len(args) > 1 && args[1] == "check":
@@ -212,7 +216,7 @@ func sessionRootHook(root, harnessName string, stdin io.Reader, stdout io.Writer
 
 // closingHook encadena adaptador, closing.Check y adaptador, y deja el sello si el cierre pasa.
 func closingHook(ctx context.Context, root, harnessName, role string, stdin io.Reader, stdout io.Writer) error {
-	in, err := adapter.Read(ctx, harnessName, stdin)
+	in, event, err := adapter.Read(ctx, harnessName, stdin)
 	if err != nil {
 		return err
 	}
@@ -235,7 +239,7 @@ func closingHook(ctx context.Context, root, harnessName, role string, stdin io.R
 			return err
 		}
 	}
-	return adapter.Write(harnessName, stdout, v)
+	return adapter.Write(harnessName, event, stdout, v)
 }
 
 // loadSchemas lee los schemas ya unidos de las capas, por nombre de archivo.
@@ -362,4 +366,55 @@ func runBacklog(ctx context.Context, action, root string, schemas map[string][]b
 		fmt.Fprintf(stdout, "fila %d terminada y archivada\n", id)
 	}
 	return nil
+}
+
+// turnCmd lee el sobre de stdin, registra el turno e imprime el backlog abierto y el siguiente ítem.
+// Sale 1 si una regla o un schema lo rechaza (la salida igual trae el estado) y 2 si no pudo ejecutarse.
+func turnCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("aquas turn", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	root := fs.String("root", ".", "carpeta raíz del repositorio (de ahí salen los schemas y product/work/)")
+	toCurrent := fs.Bool("to-current", false, "el mensaje trae un error del slice o bug en curso: no crea inbox")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	in, err := io.ReadAll(stdin)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	schemas, err := loadSchemas(*root)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	sum, err := backlog.Turn(context.Background(), *root, schemas, in, *toCurrent)
+	if err != nil && sum.Open == nil && !sum.HasNext && !errors.Is(err, backlog.ErrRejected) {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	printSummary(stdout, sum)
+	if err != nil {
+		if errors.Is(err, backlog.ErrRejected) {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	return 0
+}
+
+// printSummary escribe una fila abierta por línea y luego «siguiente:» con la fila a atacar o «ninguno».
+func printSummary(w io.Writer, sum backlog.Summary) {
+	for _, it := range sum.Open {
+		line, _ := json.Marshal(it) // Item solo tiene campos simples: no falla
+		fmt.Fprintln(w, string(line))
+	}
+	if !sum.HasNext {
+		fmt.Fprintln(w, "siguiente: ninguno")
+		return
+	}
+	line, _ := json.Marshal(sum.Next) // Item solo tiene campos simples: no falla
+	fmt.Fprintln(w, "siguiente: "+string(line))
 }

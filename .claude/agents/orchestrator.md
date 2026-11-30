@@ -11,6 +11,11 @@ hooks:
     - hooks:
         - type: command
           command: "go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check"
+  PreToolUse:
+    - matcher: SubagentHandback
+      hooks:
+        - type: command
+          command: "go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check"
 ---
 
 <!-- Generado por aquas compile desde .aquas-governance/agents/orchestrator.md. No editar aquí: edita las fuentes. -->

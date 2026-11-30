@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió el implementador en tools/internal/canon, tools/internal/adapter, tools/internal/closing y closingHook de tools/cmd/aquas/main.go contra los estándares del arnés. Hallazgos con eje standards o spec y severidad hard o judgement. Ignora los cambios sin commit de otra fila (tools/internal/backlog/, subcomando turn en main.go).",
+  "acceptance_criteria": [
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/turns/20261130-170926/need128/result-T1.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

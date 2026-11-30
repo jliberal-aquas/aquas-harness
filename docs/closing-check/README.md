@@ -13,7 +13,7 @@ sources:
   - .aquas-governance/agents/orchestrator.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/config/closing-check.json
-verified: da2202b
+verified: cc7ebea
 ---
 
 # Chequeo de cierre
@@ -94,11 +94,15 @@ En el atlas, un rol gana el campo `events`. Para un rol, `finish` y `closing-che
 
 ### Compilar hook
 
-`aquas compile` traduce `finish` a `Stop` en la fila `claude-code` de la tabla de arneses. En `.claude/agents/orchestrator.md` escribe `hooks > Stop` con el comando `go run -C "<root>" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check`, donde `<root>` es el campo `root` de `.aquas-governance/config/settings.json`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. No usa `${CLAUDE_PROJECT_DIR}` porque es la carpeta donde se abrió la sesión, que puede ser una subcarpeta como `.aquas-governance`, donde `go run` no encuentra el binario. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si falta `root` y algún rol declara eventos, si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
+`aquas compile` traduce `finish` a dos eventos de la fila `claude-code` de la tabla de arneses: `Stop` y `PreToolUse` con el matcher `SubagentHandback`. Cada evento de esa fila es un par evento y matcher. En `.claude/agents/orchestrator.md` escribe, bajo una sola clave `hooks`, el hook `Stop` y el hook `PreToolUse` con ese matcher, los dos con el comando `go run -C "<root>" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check`, donde `<root>` es el campo `root` de `.aquas-governance/config/settings.json`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. No usa `${CLAUDE_PROJECT_DIR}` porque es la carpeta donde se abrió la sesión, que puede ser una subcarpeta como `.aquas-governance`, donde `go run` no encuentra el binario. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si falta `root` y algún rol declara eventos, si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
 
 ### Adaptar arnés
 
-El adaptador de `claude-code` lee el JSON de `Stop` o `SubagentStop` y entrega a la lógica central el mensaje final, las llamadas a herramientas del transcript y `stop_hook_active`. El mensaje final sale de `last_assistant_message`; si ese texto no nombra un `result.json`, el subagente entregó su informe con la herramienta `SubagentHandback` y el mensaje final es el `message` de la última de esas llamadas en el transcript. Responde `{decision: block, reason}` con un problema por línea, o no escribe nada si todo pasa. Arnés, rol o chequeo desconocidos dan error en stderr y salida 1, nunca 2, porque Claude Code interpreta 2 como bloqueo.
+El adaptador de `claude-code` lee el JSON de `Stop`, `SubagentStop` o `PreToolUse` y entrega a la lógica central el mensaje final, las llamadas a herramientas del transcript y `stop_hook_active`. El mensaje final sale de `last_assistant_message`; si ese texto no nombra un `result.json`, el subagente entregó su informe con la herramienta `SubagentHandback` y el mensaje final es el `message` de la última de esas llamadas en el transcript. Responde `{decision: block, reason}` con un problema por línea, o no escribe nada si todo pasa.
+
+El hook `PreToolUse` sobre `SubagentHandback` corre el mismo chequeo antes de que el reporte salga: el mensaje a revisar es `tool_input.message`, el transcript aporta las llamadas a herramientas y `Retry` es `true`, porque el reporte ya pasó por el bloqueo de `Stop` si lo hubo. Si hay problemas, responde `{hookSpecificOutput: {hookEventName: PreToolUse, permissionDecision: deny, permissionDecisionReason}}` con el mismo texto que `Stop` y sale con 0; Claude Code niega la entrega y el orchestrator ve el motivo antes de que el reporte salga. El adaptador devuelve el nombre del evento al leer y lo recibe al escribir, así la lógica central no sabe en qué formato responde. El formato de entrada sale de https://code.claude.com/docs/en/hooks y el fixture es `tools/internal/adapter/testdata/pretooluse-handback.json`. El transcript del subagente se resuelve así: `agent_transcript_path` si viene; si no, `transcript_path` cuando su nombre ya es `agent-<agent_id>.jsonl`; si no, se deriva `<transcript_path sin .jsonl>/subagents/agent-<agent_id>.jsonl` (un `agent_id` que ya empieza por `agent-` no se repite). NO CONFIRMADO: qué trae un `PreToolUse` real dentro de un subagente; esa página no lo dice y lo cubre la prueba de integración de la [feature](../../GLOSSARY.md).
+
+Los hooks de un agente corren también con las llamadas de otros agentes. Si `agent_type` es distinto del rol del hook (un `implementer` en un hook `-role orchestrator`), `aquas hook` no escribe nada, sale con 0 y no escribe el sello, en `PreToolUse` y en `SubagentStop`. Con `agent_type` ausente o igual al rol el chequeo corre. Arnés, rol o chequeo desconocidos dan error en stderr y salida 1, nunca 2, porque Claude Code interpreta 2 como bloqueo.
 
 ### Chequear código
 

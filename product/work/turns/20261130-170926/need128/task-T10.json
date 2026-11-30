@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T10",
+  "role": "reviewer",
+  "goal": "Revisar el cambio Go de T8 en tools/internal/adapter (claudecode.go y sus pruebas) contra los estándares del arnés. Ignora los cambios sin commit de otra fila. No construyas binarios dentro del repo (usa el scratchpad o go vet/go test).",
+  "acceptance_criteria": [
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/turns/20261130-170926/need128/result-T8.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json"
+  ],
+  "depends_on": [
+    "T8"
+  ]
+}

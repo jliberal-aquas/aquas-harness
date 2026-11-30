@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S1 de la feature closing-check según su design y el diseño de result-architect.json, dentro del scope_in del need 128: canon (events como lista de {evento, matcher}; finish -> Stop y PreToolUse con matcher SubagentHandback), adapter (entrada PreToolUse con tool_input.message, agent_type, transcript del subagente, Retry true; salida deny; Read devuelve el evento y Write lo recibe; fixture tools/internal/adapter/testdata/pretooluse-handback.json con el formato oficial de https://code.claude.com/docs/en/hooks), closing (Input.Agent y guarda de agente en Check), main.go (closingHook pasa el evento de Read a Write; solo eso), aquas compile, y docs/closing-check/README.md con la skill capability-docs. Pruebas primero en rojo comprobado y luego en verde. Nada de scope_out. No hagas commit. El árbol tiene cambios sin commit de otra fila (main.go, main_test.go, tools/internal/backlog/, human-gate, docs/request-cycle): no los toques ni los reviertas salvo el cambio de closingHook en main.go.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/128.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-170926/result-architect.json"
+  ],
+  "depends_on": []
+}

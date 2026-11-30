@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T7",
+  "role": "qa",
+  "goal": "Reejecutar tras T5 las pruebas del slice S3 y los comandos de AC6, y confirmar que el rojo sigue siendo real (lógica de decisión anulada en una copia fuera del repo hace fallar las 6 pruebas por aserción). No modifiques código ni product/work/backlog.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/needs/100.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need100/result-T5.json"
+  ],
+  "depends_on": [
+    "T5"
+  ]
+}

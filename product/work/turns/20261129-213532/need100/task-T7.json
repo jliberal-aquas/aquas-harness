@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T7",
+  "role": "implementer",
+  "goal": "Corregir el hallazgo hard F1 de product/work/turns/20261129-213532/need100/result-T3.json: borrar la carpeta sin seguimiento Saint/ en la raíz del repositorio (copia de product/.tmp/qa-e2e-t1 creada a las 15:34:23 de hoy por la prueba punta a punta de qa T1 de este need, con la ruta partida por el espacio de 'Sillicon Saint'). Antes de borrar, confirma que solo contiene Saint/AQUAS/Projects/aquas-harness/product/.tmp/qa-e2e-t1/; si contiene otra cosa, no borres y devuelve failed. Muestra git status --porcelain Saint antes y después (debe quedar vacío). No toques nada más.",
+  "acceptance_criteria": [
+    "AC6"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-213532/need100/result-T3.json"
+  ],
+  "depends_on": [
+    "T3"
+  ]
+}

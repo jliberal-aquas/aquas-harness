@@ -1,0 +1,106 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T2",
+  "role": "reviewer",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "2 hallazgos hard: F1 y F2 (else tras return en turn.go:115 e io.go:310-312). Además 3 judgement: F3, F4, F5. La comprobación final de go-engineering pasa."
+  },
+  "artifacts": [
+    "tools/internal/backlog/turn.go",
+    "tools/internal/backlog/turn_test.go",
+    "tools/internal/backlog/io.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "for f in tools/internal/backlog/io.go tools/internal/backlog/turn.go tools/internal/backlog/turn_test.go tools/cmd/aquas/main.go tools/cmd/aquas/main_test.go; do tr -d '\r' < $f | gofmt -l; done",
+      "output": "sin salida en los 5 archivos. Nota: 'gofmt -l .' en tools/ lista io.go, main.go, main_test.go y otros solo por CRLF de la copia de trabajo (core.autocrlf=true; git ls-files --eol: i/lf w/crlf); el índice guarda LF y el contenido sin CR está formateado."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...",
+      "output": "sin salida (vet-ok)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 3.177s\nok aquas-tools/tools/internal/adapter 0.289s\nok aquas-tools/tools/internal/backlog 1.498s\nok aquas-tools/tools/internal/canon 1.865s\nok aquas-tools/tools/internal/closing 2.126s\nok aquas-tools/tools/internal/contract 0.475s\nok aquas-tools/tools/internal/docs 0.959s\nok aquas-tools/tools/internal/session 0.275s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 -run Turn -v ./internal/backlog/ ./cmd/aquas/",
+      "output": "--- PASS: TestTurnAddsInboxOnce\n--- PASS: TestTurnRejectsRefinementWhileOtherInProgress\n--- PASS: TestTurnStartsOwnInboxWhenNext\n--- PASS: TestTurnToCurrent\n--- PASS: TestTurnInvalidWritesNothing\n--- PASS: TestApplyTurnInMemory\nok aquas-tools/tools/internal/backlog\n--- PASS: TestTurnCommandPrintsBacklogAndNext\nok aquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go build -o $TEMP/aqbin/ ./cmd/...",
+      "output": "sin errores, rc=0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todas las líneas 'sin cambios', exit 0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "50 páginas revisadas, 45 hallazgos, exit 1; los 45 son 'desactualizada: ... (sin commit: ...)' (grep -v de ese patrón deja solo la línea de resumen). Se resuelven con el commit del humano."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/turn.go",
+      "line": 115,
+      "rule": "go-engineering · Errores: manejar el error primero y salir temprano, sin else tras return",
+      "observed": "if nx, ok, err := s.next(); err != nil { return plan, err } else if ok && nx.Type == typeInbox && nx.Turn == nt.TurnID { ... }",
+      "fix": "nx, ok, err := s.next(); if err != nil { return plan, err }; luego if ok && nx.Type == typeInbox && nx.Turn == nt.TurnID { ... } sin else."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/io.go",
+      "line": 310,
+      "rule": "go-engineering · Errores: manejar el error primero y salir temprano, sin else tras return",
+      "observed": "} else if nx, ok, err := fresh.next(); err != nil { return sum, err } else { sum.Next, sum.HasNext = nx, ok }",
+      "fix": "Si hay fila en curso, asignarla y devolver sum, ruleErr; si no, nx, ok, err := fresh.next(); if err != nil { return sum, err }; sum.Next, sum.HasNext = nx, ok."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 324,
+      "rule": "Olor: Duplicated Code / Primitive Obsession",
+      "observed": "dir := \"product/work/turns/\" + nt.TurnID + \"/\" repite la ruta que applyTurn arma en turn.go:86 (plan.Dir) y que add arma en backlog.go:258-260.",
+      "fix": "Una función turnDir(turnID string) string en el paquete, usada por add, applyTurn y writeTurn."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 392,
+      "rule": "Olor: Mysterious Name (condición opaca); cercano a go-engineering · Errores: señalar el fallo con un valor extra, no con un valor especial",
+      "observed": "if err != nil && sum.Open == nil && !sum.HasNext && !errors.Is(err, backlog.ErrRejected) usa el Summary vacío como señal de 'no pudo ejecutarse'.",
+      "fix": "Que Turn distinga el fallo de infraestructura de forma explícita (por ejemplo, devolver el Summary solo cuando se pudo leer el backlog y un bool o error centinela), y en turnCmd decidir solo por errors.Is."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/turn.go",
+      "line": 106,
+      "rule": "Olor: Primitive Obsession",
+      "observed": "hasKind(nt, \"need\", \"error\") usa literales de string para los kinds de classification, mientras los tipos de fila tienen constantes (typeInbox, typeSlice).",
+      "fix": "Constantes kindNeed y kindError junto a las de tipo de fila."
+    }
+  ]
+}

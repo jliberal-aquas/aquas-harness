@@ -1,0 +1,59 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard (F1: comentario de readClaudeCode de 6 lineas, el maximo es 2) y 1 judgement (F2)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 54,
+      "rule": "go-engineering · Documentación: toda función tiene encima un comentario de máximo 2 líneas que dice qué hace",
+      "observed": "El comentario de readClaudeCode pasó de 4 a 6 líneas (54-59): «// readClaudeCode lee el JSON de Stop, SubagentStop o PreToolUse sobre SubagentHandback; en este / último el texto final es tool_input.message y Retry es true, ... / ... El transcript también aporta las llamadas a herramientas.»",
+      "fix": "Dejar 2 líneas que digan qué hace (p. ej. «lee Stop, SubagentStop o PreToolUse sobre SubagentHandback y devuelve la entrada neutral y el evento»). Mover el porqué (Retry true en PreToolUse; last_assistant_message frente al transcript rezagado) a comentarios cortos junto a las líneas que lo aplican (el if de preToolUse y el if de handback)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 16,
+      "rule": "Olor Mysterious Name (posible)",
+      "observed": "«// stopInput son los campos de Stop y SubagentStop que el adaptador usa»: el struct ahora también decodifica PreToolUse (hook_event_name, agent_type, tool_input), y el nombre y su comentario ya no lo dicen.",
+      "fix": "Renombrar a hookInput (o closingInput) y actualizar el comentario para incluir PreToolUse sobre SubagentHandback."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista 13 archivos (cmd/aquas/main.go, main_test.go, internal/adapter/claudecode.go, claudecode_test.go, internal/canon/agents_test.go, internal/closing/closing_test.go, y otros fuera del cambio como closing/transcript.go, docs/*.go, backlog/io.go). Causa VERIFICADA: finales de línea CRLF en la copia de trabajo (core.autocrlf=true; git ls-files --eol da i/lf w/crlf para claudecode.go). Comprobación: `tr -d '\r' < f | gofmt -l` da 0 líneas en los 11 archivos Go del cambio; agents.go, compile.go, closing.go y adapter.go (w/lf) no aparecen. Sin problema de formato en el código; no se reporta como hallazgo."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida, exit 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 2.999s\nok internal/adapter (cached)\nok internal/backlog (cached)\nok internal/canon (cached)\nok internal/closing (cached)\nok internal/contract (cached)\nok internal/docs (cached)\nok internal/session (cached)\nexit 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores, exit 0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD -- tools/internal/canon tools/internal/adapter tools/internal/closing tools/cmd/aquas/main.go tools/cmd/aquas/main_test.go (excluido turnCmd/printSummary/TestTurnCommandPrintsBacklogAndNext, de otra fila)",
+      "output": "Revisadas las líneas cambiadas de compile.go (hookEvent, tabla events), agents.go (renderAgent con una sola clave hooks y matcher; layerSettingsTargets; checkAtlas/checkOutsideRoot con len), adapter.go (Read/Write con event), claudecode.go (stopInput, preToolUse, readClaudeCode, denyOutput, writeClaudeCode), closing.go (Input.Agent y guarda en Check), closingHook en main.go, y sus pruebas y fixture. go.mod sin cambios: govulncheck y go fix no aplican. Único incumplimiento de regla escrita: F1."
+    }
+  ]
+}

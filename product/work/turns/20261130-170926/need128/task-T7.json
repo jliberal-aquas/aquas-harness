@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T7",
+  "role": "reviewer",
+  "goal": "Verificar que el hallazgo hard F1 de result-T3 quedó corregido en tools/internal/adapter/claudecode.go y que el cambio de T5 no introduce hallazgos nuevos. Ignora los cambios sin commit de otra fila.",
+  "acceptance_criteria": [
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/turns/20261130-170926/need128/result-T3.json",
+    "product/work/turns/20261130-170926/need128/result-T5.json"
+  ],
+  "depends_on": [
+    "T5"
+  ]
+}

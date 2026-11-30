@@ -10,7 +10,7 @@ verified: e362015
 
 # Refinar necesidad
 
-> **En una frase.** El [human gate](../../GLOSSARY.md) te hace las preguntas que faltan, cada una con contexto, porqué y recomendación, guarda tus respuestas en `turn.json` y, cuando no queda ninguna abierta, escribe el [contrato](../../GLOSSARY.md) `need` con criterios de aceptación comprobables.
+> **En una frase.** El [human gate](../../GLOSSARY.md) te hace las preguntas que faltan, cada una con contexto, porqué y recomendación, guarda tus respuestas en `turn.json` mediante `aquas turn` y, cuando no queda ninguna abierta, escribe el [contrato](../../GLOSSARY.md) `need` con criterios de aceptación comprobables.
 
 ## Estás aquí
 
@@ -132,7 +132,7 @@ El refinamiento termina cuando el `need` dice qué hacer, qué no hacer y cómo 
 
 **Campos de cada pregunta en `refinement`:** `id` (`Q<n>`), `question`, `context`, `why`, `recommendation` y, cuando respondes, `answer`.
 
-**Antes de responderte**, el human gate valida los dos archivos:
+**Antes de responderte**, `aquas turn` ya validó los dos archivos al guardarlos (el human gate no los valida a mano). El comando equivale a:
 
 ```text
 go run ./tools/cmd/aquas validate raw product/work/turns/<turn-id>/raw.json

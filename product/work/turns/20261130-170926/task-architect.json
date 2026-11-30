@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-170926/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Diseñar, con la skill design, el arreglo del bloqueo tardío del chequeo de cierre del orchestrator (feature closing-check, product/work/initiatives/closing-check/features/closing-check/feature.json), aprobado en el turno 20261130-170926 (Q1 y error_evidence en turn.json). Hechos verificados en https://code.claude.com/docs/en/hooks (instalada 2.1.332): desde v2.1.271 un subagente con la herramienta SubagentHandback entrega su reporte con ella antes de detenerse; el reporte es tool_input.message de esa llamada; un hook PreToolUse con matcher SubagentHandback que devuelve deny hace que Claude Code le diga al subagente, hasta tres veces, que su reporte no se entregó y que la llame de nuevo; si sigue negando, termina sin reporte y el padre recibe una nota. Hoy el chequeo corre solo en el hook Stop del frontmatter de .claude/agents/orchestrator.md (compilado desde .aquas-governance/), y bloquea cuando el reporte ya salió. Objetivo: que el mismo chequeo (la lógica ya existente de tools/internal/closing, sin duplicarla) corra también en PreToolUse sobre SubagentHandback y niegue la entrega con el motivo, conservando Stop para el reporte como texto. Respeta las directrices de arquitectura: el canon declara el evento de forma neutral, aquas compile lo traduce y el adaptador de claude-code traduce entrada y salida. Verifica en la documentación oficial (cita URL y texto literal) el formato de salida de deny en PreToolUse y si el motivo (permissionDecisionReason) llega al subagente; si no puedes verificarlo, dilo. Define qué pasa con el reintento (stop_hook_active no existe en PreToolUse) y con el sello. La solución más simple; si una pieza no se explica en una frase, sobra. Devuelve en proposal el feature.json completo de closing-check con el cambio (un slice nuevo o la ampliación de S1, lo que sea más simple), con scope_in, scope_out, acceptance_criteria (un caso que debe bloquear y uno que debe pasar) y tests. No escribas feature.json. Result en product/work/turns/20261130-170926/result-architect.json.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/turns/20261130-170926/turn.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "tools/internal/closing/",
+    "tools/cmd/aquas/main.go",
+    "tools/internal/adapter/",
+    ".aquas-governance/agents/orchestrator.md",
+    ".claude/agents/orchestrator.md",
+    "docs/closing-check/README.md"
+  ]
+}
