@@ -86,6 +86,56 @@
         "T2",
         "T3"
       ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Revisión de contenido de 9 páginas de docs que se sellaron con verified: 5622ce0 sin revisar (commit eed096c): docs/canon-compilation/README.md, docs/canon-compilation/choose-harnesses.md, docs/canon-compilation/collect-layers.md, docs/canon-compilation/compile-files.md, docs/canon-compilation/driving-case.md, docs/canon-compilation/join-text.md, docs/canon-compilation/merge-json.md, docs/canon-compilation/sync-harness.md, docs/closing-check/README.md. Para cada una, léela contra el diff git diff 9ee6dd1..5622ce0 (el compilado ahora genera .claude/output-styles/human-communication.md desde la skill human-communication y escribe outputStyle en .claude/settings.json; carpeta outputStyles en la tabla de arneses y en las carpetas administradas). Corrige el texto solo donde no describa el comportamiento actual; no cambies el campo verified ni reescribas lo que ya es correcto. Evidencia por página: comando (p. ej. grep o diff de la página) y salida, con veredicto «cambió contenido: <qué>» o «no hacía falta: <por qué>». Al final corre go run ./tools/cmd/aquas docs check y muestra su salida. Sin commits, sin tocar código ni .claude/. Result en product/work/turns/20261130-001405/need35/result-T5.json, validado con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "docs/canon-compilation/README.md",
+        "docs/canon-compilation/choose-harnesses.md",
+        "docs/canon-compilation/collect-layers.md",
+        "docs/canon-compilation/compile-files.md",
+        "docs/canon-compilation/driving-case.md",
+        "docs/canon-compilation/join-text.md",
+        "docs/canon-compilation/merge-json.md",
+        "docs/canon-compilation/sync-harness.md",
+        "docs/closing-check/README.md",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T1.json"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T6",
+      "role": "auditor",
+      "goal": "Audita result-T5.json: que las 9 páginas tengan veredicto con evidencia real contra el diff 9ee6dd1..5622ce0, que los cambios describan el comportamiento actual del compilado (output-styles y outputStyle), que no se tocó código, .claude/ ni campos verified, y que docs check se reejecutó. Veredicto de alcance explícito. Result en product/work/turns/20261130-001405/need35/result-T6.json, validado.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "docs/canon-compilation/README.md",
+        "docs/canon-compilation/choose-harnesses.md",
+        "docs/canon-compilation/collect-layers.md",
+        "docs/canon-compilation/compile-files.md",
+        "docs/canon-compilation/driving-case.md",
+        "docs/canon-compilation/join-text.md",
+        "docs/canon-compilation/merge-json.md",
+        "docs/canon-compilation/sync-harness.md",
+        "docs/closing-check/README.md",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T5.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
     }
   ]
 }

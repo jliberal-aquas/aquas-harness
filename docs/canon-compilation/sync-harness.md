@@ -148,7 +148,7 @@ Sincronizar escribe solo lo que cambió y nunca borra. Una consecuencia directa:
 - `sync` recorre los archivos en orden alfabético de clave e imprime una línea por archivo.
 - Un error de lectura que no sea «no existe» se acumula y termina en código 2.
 - `writeFileAtomic` crea las carpetas que faltan con `MkdirAll` antes de escribir.
-- `orphans` solo revisa las carpetas que maneja el compilador (`.claude/rules`, `.claude/skills`, `.claude/aquas`, `.claude/agents`); el resto de `.claude/`, como `.claude/settings.local.json`, no se mira. `.claude/settings.json` sí se escribe, pero es un archivo suelto y no una carpeta, así que no se revisan huérfanos a su alrededor. No ignora archivos que empiezan con punto.
+- `orphans` solo revisa las carpetas que maneja el compilador (`.claude/rules`, `.claude/skills`, `.claude/aquas`, `.claude/agents`, `.claude/output-styles`); el resto de `.claude/`, como `.claude/settings.local.json`, no se mira. `.claude/settings.json` sí se escribe, pero es un archivo suelto y no una carpeta, así que no se revisan huérfanos a su alrededor. No ignora archivos que empiezan con punto.
 - `main` traduce el estado: con `-check` y algún archivo distinto, código 1 y el mensaje «el arnés está desactualizado»; sin `-check`, código 0 tras escribir.
 
 </details>

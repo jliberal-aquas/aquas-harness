@@ -14,7 +14,11 @@
     "product/work/turns/20261130-001405/need35/result-T1.json",
     "product/work/turns/20261130-001405/need35/result-T2.json",
     "product/work/turns/20261130-001405/need35/result-T3.json",
-    "product/work/turns/20261130-001405/need35/result-T4.json"
+    "product/work/turns/20261130-001405/need35/result-T4.json",
+    "docs/canon-compilation/choose-harnesses.md",
+    "docs/canon-compilation/sync-harness.md",
+    "product/work/turns/20261130-001405/need35/result-T5.json",
+    "product/work/turns/20261130-001405/need35/result-T6.json"
   ],
   "evidence": [
     {
@@ -76,6 +80,56 @@
       "criterion_id": "AC4",
       "command": "[T2] go vet ./tools/...; go test ./tools/...; aquas compile -check; aquas docs check",
       "output": "vet exit 0; go test: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs); compile -check: sin desactualizados; docs check: 48 páginas, 15 hallazgos, todos 'desactualizada ... (sin commit: M tools/internal/canon/...)'."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/README.md",
+      "output": "docs/canon-compilation/README.md: no hacía falta: describe el mapa y la historia; menciona .claude/agents y settings.json sin enumerar carpetas administradas ni campos de settings, nada contradice el estilo de salida"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] grep -n 'outputStyles\\|solo con lo que Claude Code necesita' docs/canon-compilation/choose-harnesses.md",
+      "output": "docs/canon-compilation/choose-harnesses.md:72 y :76: cambió contenido: la tabla de arneses ahora incluye outputStyles (.claude/output-styles) y settings.json lleva también outputStyle, no solo el agente por defecto"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/collect-layers.md",
+      "output": "docs/canon-compilation/collect-layers.md: no hacía falta: solo trata secciones y orden de capas; no cambió"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/compile-files.md",
+      "output": "docs/canon-compilation/compile-files.md: no hacía falta: trata el grupo de archivos y los errores; el estilo se arma en agentTargets, fuera de esta etapa"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/driving-case.md",
+      "output": "docs/canon-compilation/driving-case.md: no hacía falta: caso conductor con greeting; sin referencias a carpetas administradas ni a settings de agentes (grep sin coincidencias relevantes)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/join-text.md",
+      "output": "docs/canon-compilation/join-text.md: no hacía falta: describe la unión de texto; no cambió"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/canon-compilation/merge-json.md",
+      "output": "docs/canon-compilation/merge-json.md: no hacía falta: describe la fusión de config/settings.json de capas, distinto de .claude/settings.json; no cambió"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] grep -n 'orphans' docs/canon-compilation/sync-harness.md",
+      "output": "docs/canon-compilation/sync-harness.md:151: cambió contenido: la lista de carpetas administradas (owned) ahora incluye .claude/output-styles"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] git diff 9ee6dd1..5622ce0 -- tools; grep -n -i -E 'agents|settings|owned|huérfan|outputStyle' docs/closing-check/README.md",
+      "output": "docs/closing-check/README.md: no hacía falta: trata hooks Stop, adaptador y sello; el estilo de salida no interviene y la tabla de arneses sigue descrita igual (events y hookCommand)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T5] go run ./tools/cmd/aquas docs check",
+      "output": "48 páginas revisadas, 0 hallazgos"
     }
   ],
   "findings": [
@@ -106,13 +160,22 @@
       "rule": "go-engineering: sin duplicación",
       "observed": "outputStyleTarget decodifica el atlas de skills igual que skills.go:49-52 (T3 F1).",
       "fix": "Extraer decodeSkillsAtlas y usarlo en ambos sitios."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-001405/need35/result-T5.json",
+      "rule": "La evidencia trae la salida literal del comando",
+      "observed": "T6: las 9 evidencias por página traen el veredicto redactado, no la salida literal; en driving-case.md dice «grep sin coincidencias relevantes» aunque el grep devuelve más de 25 líneas. Al reejecutar, T6 confirmó los 9 veredictos.",
+      "fix": "Ninguno para este need; en próximas revisiones de docs, pegar la salida literal."
     }
   ],
   "self_check": [
     {
       "id": "P1",
       "holds": true,
-      "answer": "AC1: prueba Go roja/verde y compile -check con deriva (T1, T2); AC2: claude -p real con estilo cita la línea y con outputStyle default responde NO LA TENGO (T1, T2, reejecutado por T4); AC3: grep 0 en los 7 trabajadores y subagente implementer NO LA TENGO; AC4: vet, test, compile -check en 0 y docs check solo «sin commit»."
+      "answer": "AC1: prueba Go roja/verde y compile -check con deriva (T1, T2); AC2: claude -p real con estilo cita la línea y con outputStyle default responde NO LA TENGO (T1, T2, reejecutado por T4); AC3: grep 0 en los 7 trabajadores y subagente implementer NO LA TENGO; AC4: vet, test, compile -check en 0 y docs check solo «sin commit». Revisión de las 9 páginas selladas sin revisar (T5): cambiaron choose-harnesses.md y sync-harness.md (outputStyles/outputStyle); 7 sin cambio necesario; docs check: 48 páginas, 0 hallazgos (reejecutado por T6)."
     },
     {
       "id": "P2",
@@ -137,7 +200,7 @@
     {
       "id": "P6",
       "holds": true,
-      "answer": "Veredicto de alcance de T4: dentro del alcance; .aquas-governance sin cambios, .claude/ igual a lo generado, sin commits, con observación F1 sobre tools/bin."
+      "answer": "Veredicto de alcance de T4: dentro del alcance; .aquas-governance sin cambios, .claude/ igual a lo generado, sin commits, con observación F1 sobre tools/bin. T6 (docs): solo 2 páginas de docs, sin tocar .claude/, tools/ ni campos verified, sin commits."
     },
     {
       "id": "P7",
