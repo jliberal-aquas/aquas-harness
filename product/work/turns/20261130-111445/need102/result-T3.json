@@ -1,0 +1,55 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "task_id": "T3",
+  "role": "auditor",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "grep -c -F de «El mensaje es cuerpo más tablero», «una sola vez» y «(arriba)» en .aquas-governance/skills/human-communication/SKILL.md, .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md; git diff HEAD -- .aquas-governance .claude",
+      "output": "Los tres archivos: cuerpo=1, unavez=1, arriba=2. El diff muestra en la sección 7 de los tres: «El mensaje es cuerpo más tablero. Primero el cuerpo, que explica con las reglas de las secciones 1 a 6. Al final, el tablero de diez campos, una sola vez.» y «Ningún campo repite la explicación del cuerpo: la nombra en pocas palabras con «(arriba)».» Coincide con la evidencia de T1 y T2."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "grep -c -F 'puede ser todo el mensaje', 'máximo 3 viñetas' y 'Cada campo lleva los ítems numerados que haga falta' en los tres archivos; git show HEAD:.aquas-governance/skills/human-communication/SKILL.md | grep -c -F -e 'puede ser todo el mensaje' -e 'máximo 3 viñetas'",
+      "output": "Los tres archivos: todo=0, max3=0, items=1. HEAD: 2 líneas con las frases quitadas y 0 con «(arriba)» (rojo previo confirmado). Coincide con T1 y T2."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "grep -c -F 'número y nombre de cada decisión planteada en el cuerpo, con «(arriba)»' y 'TERMINADO: pedido · hecho · comprobado y sin comprobar · pendientes · qué puedes usar ya.' en los tres archivos; grep -n -E '^## ' y grep -n TERMINADO en la fuente",
+      "output": "Los tres archivos: dec=1, term=1. En la fuente la plantilla TERMINADO está en la línea 71, dentro de «## 5 - Plantillas» (líneas 66 a 74). El campo dice: «Decisión pendiente: número y nombre de cada decisión planteada en el cuerpo, con «(arriba)». Ej.: «1. Corregir la fila 49 (arriba)». Vacío: «—».»"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas compile -check; echo rc=$?; go run ./tools/cmd/aquas docs check; echo rc=$?",
+      "output": "compile -check: rc=0, 0 líneas distintas de «sin cambios», incluidas .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md. docs check: rc=1, «50 páginas revisadas, 2 hallazgos», ambos «desactualizada ... (sin commit: M .aquas-governance/skills/human-communication/SKILL.md)» en docs/efficiency/README.md y docs/request-cycle/README.md. Es la única excepción que admite el constraint del need: se cierra con el commit del humano. No hay otro tipo de hallazgo."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate result result-T1.json; go run ./tools/cmd/aquas validate result result-T2.json; git status --short --ignored; git diff HEAD --stat -- .claude tools; ls -d Saint; ls -l ~/.claude/rules/caveman/",
+      "output": "Veredicto de alcance: DENTRO DEL ALCANCE. Ambos result válidos (rc=0). Modificados: solo la skill fuente, sus dos compilados y docs/efficiency/README.md, más los previos ajenos que declara la tarea (product/work/backlog.json, needs/102.json, need102/, tools/bin/ sin seguimiento). Sin cambios con seguimiento en tools/. El diff de la skill toca solo líneas de la sección 7 (hunk en la línea 82 en adelante); secciones 1 a 6 intactas. No existe Saint/ en la raíz. ~/.claude/rules/caveman/: fechas de modificación 2026-11-25 y 2026-10-21, anteriores a este turno. Sin control determinista de repeticiones agregado."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/skills/human-communication/SKILL.md",
+      "line": 93,
+      "rule": "scope_in",
+      "observed": "El campo «Datos clave» conserva «1–3 hechos por impacto», un tope de tres dentro de la sección 7 que convive con «Cada campo lleva los ítems numerados que haga falta». El need solo mandó quitar la línea «máximo 3 viñetas», y eso se cumplió.",
+      "fix": "Que el humano decida si «Datos clave» conserva su tope de 1–3 o pasa a «los hechos que haga falta»."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/request-cycle/README.md",
+      "line": 1,
+      "rule": "scope_in",
+      "observed": "La página nombra la skill en sus sources y aquas docs check la marca desactualizada (sin commit); su vigencia no puede cerrarse antes del commit.",
+      "fix": "Tras el commit que autorice el humano, actualizar la vigencia de docs/efficiency/README.md y docs/request-cycle/README.md y volver a correr aquas docs check hasta rc=0."
+    }
+  ]
+}

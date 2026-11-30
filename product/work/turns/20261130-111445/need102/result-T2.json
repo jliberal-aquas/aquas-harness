@@ -1,0 +1,13 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "evidence": [
+    {"criterion_id":"AC1","command":"sed -n 83,99p .aquas-governance/skills/human-communication/SKILL.md","output":"Sección 7: «El mensaje es cuerpo más tablero. Primero el cuerpo... Al final, el tablero de diez campos, una sola vez.» y «Ningún campo repite la explicación del cuerpo: la nombra en pocas palabras con «(arriba)».» Los compilados traen las mismas líneas (grep -n en .claude/skills y .claude/output-styles). Sin texto contradictorio: grep de «una línea|viñetas» en los tres archivos devuelve rc=1 (sin coincidencias)."},
+    {"criterion_id":"AC2","command":"grep -c 'el cierre puede ser todo el mensaje' y grep -c 'máximo 3 viñetas' en los 3 archivos; git show HEAD:.aquas-governance/skills/human-communication/SKILL.md | grep -c","output":"Los tres archivos (fuente, .claude/skills, .claude/output-styles): 0 y 0. HEAD (rojo previo): 1 y 1, y «(arriba)» 0. Línea nueva en los tres: «Cada campo lleva los ítems numerados que haga falta, uno por línea. Orden fijo.»"},
+    {"criterion_id":"AC3","command":"grep -c '(arriba)' en los 3 archivos; sed -n 66,74p fuente","output":"«(arriba)» aparece 2 veces en cada archivo. Campo: «⁉️ Decisión pendiente: número y nombre de cada decisión planteada en el cuerpo, con «(arriba)». Ej.: «1. Corregir la fila 49 (arriba)». Vacío: «—».» Sección 5 conserva «TERMINADO: pedido · hecho · comprobado y sin comprobar · pendientes · qué puedes usar ya.» (también en los compilados)."},
+    {"criterion_id":"AC4","command":"go run ./tools/cmd/aquas compile -check; echo $?; go run ./tools/cmd/aquas docs check; echo $?","output":"compile -check: todos «sin cambios», incluidos .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md; exit 0. docs check: «50 páginas revisadas, 2 hallazgos», ambos «desactualizada ... (sin commit: M .aquas-governance/skills/human-communication/SKILL.md)» (docs/efficiency y docs/request-cycle), exit 1; solo avisos permitidos de 'sin commit', no hard."}
+  ],
+  "artifacts": []
+}

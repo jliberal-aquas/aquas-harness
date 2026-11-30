@@ -101,6 +101,8 @@ Además, `human-communication` pasó de regla de `.claude/rules/` a skill del `h
 
 Las reglas de comunicación vuelven a cargarse de forma determinista solo en la sesión principal: `aquas compile` también genera `.claude/output-styles/human-communication.md` desde esa skill y declara `outputStyle` en `.claude/settings.json`. Los trabajadores no lo reciben, porque la [documentación oficial](https://code.claude.com/docs/en/output-styles.md) dice que el estilo aplica a la conversación principal y que los demás subagentes usan su propio prompt.
 
+El mensaje al humano es cuerpo más tablero de diez campos: primero el cuerpo explica con las reglas de comunicación; al final el tablero sale una sola vez, cada campo nombra en pocas palabras lo explicado con «(arriba)» y lleva ítems numerados, uno por línea.
+
 ## Medir después
 
 El [orquestador](../../GLOSSARY.md) reinició la sesión para que el arnés tomara la lista compilada, y lanzó la misma tarea de sondeo a cada rol. En los siete sondeos el arnés entregó exactamente la lista `tools` compilada más `SubagentHandback`, y todos terminaron. El único error de herramienta de cada transcript fue «File does not exist» al buscar `README.md`, que no existe en la raíz.

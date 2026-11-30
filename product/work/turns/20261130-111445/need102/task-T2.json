@@ -1,0 +1,20 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar el slice S2 de main-session contra AC1-AC4 leyendo la sección 7 de .aquas-governance/skills/human-communication/SKILL.md y de sus compilados .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md: (AC1) dice cuerpo más tablero, tablero una sola vez al final, ningún campo repite la explicación y la nombra con «(arriba)»; (AC2) grep -c de «el cierre puede ser todo el mensaje» y «máximo 3 viñetas» devuelve 0 en los tres archivos y dicen que cada campo lleva los ítems numerados que haga falta; (AC3) el campo Decisión pendiente pide número y nombre con «(arriba)» y la sección 5 conserva TERMINADO; (AC4) corre tú mismo go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check con su código de salida (avisos 'desactualizada (sin commit)' no son hard). Confirma que el rojo fue real: con git diff o git show HEAD:.aquas-governance/skills/human-communication/SKILL.md muestra que antes las frases prohibidas estaban (grep -c > 0) y «(arriba)» no. Comprueba que no hay texto contradictorio en la sección 7 (p. ej. «una línea por campo»). Un comando por archivo; rutas con 'D:/Sillicon Saint' entre comillas dobles; temporales en product/.tmp/; no modifiques archivos, no commitees, no toques tools/bin/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/102.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261130-111445/need102/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

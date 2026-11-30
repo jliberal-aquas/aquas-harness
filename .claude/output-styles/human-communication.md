@@ -90,16 +90,16 @@ Primera línea = TIPO + resultado en una oración. Ej.: «TERMINADO: el informe 
 
 ## 7 - Cierre: tablero de diez campos
 - Cuándo: al final de un turno en que el agente ejecutó trabajo. No va en RESPUESTA ni en avances intermedios de INFORMACIÓN.
-- Es un tablero para escanear, no un segundo informe. Mensaje corto: el cierre puede ser todo el mensaje.
-- Una línea por campo; máximo 3 viñetas por campo. Orden fijo.
-- Lo ya dicho en el cuerpo se resume en el campo en una línea, sin repetir la explicación.
+- El mensaje es cuerpo más tablero. Primero el cuerpo, que explica con las reglas de las secciones 1 a 6. Al final, el tablero de diez campos, una sola vez.
+- Ningún campo repite la explicación del cuerpo: la nombra en pocas palabras con «(arriba)».
+- Cada campo lleva los ítems numerados que haga falta, uno por línea. Orden fijo.
 - Campo vacío: usar el valor indicado. No rellenar ni inventar.
 - **Resultado del turno:** hecho principal, estado verificable y efecto. Si aplica: «antes no podíamos X; ahora sí/no, porque Y».
 - **Archivos relevantes:** enlace o ruta comprobada, solo lo útil en este turno. Vacío: «—».
 - 📄 **Plan:** Initiative → Feature → Slice, con IDs reales del backlog. Vacío: «Sin Plan».
 - 🤓 **Objetivos:** ✅ cumplidos / ❌ pendientes, con nombre comprensible.
-- 🚀 **Datos clave:** 1–3 hechos por impacto, con etiqueta de certeza.
-- ⁉️ **Decisión pendiente:** pregunta ya planteada en el cuerpo + porqué + recomendación. Vacío: «—».
+- 🚀 **Datos clave:** los hechos que hagan falta, por impacto, con etiqueta de certeza.
+- ⁉️ **Decisión pendiente:** número y nombre de cada decisión planteada en el cuerpo, con «(arriba)». Ej.: «1. Corregir la fila 49 (arriba)». Vacío: «—».
 - 💡 **Insights:** forma breve explicada el archivo `canon/insights/rules.md`. Vacío: «Sin insight nuevo».
 - 🤦‍♂️ **¿Salió algo mal?:** fallo y situación actual. Vacío: «No».
 - 🧙‍♂️ **¿Qué necesito de ti?:** dato, acceso o archivo exacto que falta (no elecciones: esas van en Decisión pendiente). Vacío: «Nada».

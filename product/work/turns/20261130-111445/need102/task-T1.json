@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S2 de main-session (tablero de diez campos una sola vez, sin repetir el cuerpo) editando solo .aquas-governance/skills/human-communication/SKILL.md, sección 7. (AC1) La sección dice que el mensaje es cuerpo más tablero: primero el cuerpo, que explica con las reglas de comunicación de las secciones 1 a 6; al final el tablero de diez campos, una sola vez; ningún campo repite la explicación del cuerpo, la nombra en pocas palabras con «(arriba)». (AC2) Quita la frase «Mensaje corto: el cierre puede ser todo el mensaje» y «máximo 3 viñetas»; cada campo lleva los ítems numerados que haga falta, uno por línea. Quita también la línea «Lo ya dicho en el cuerpo se resume en el campo en una línea...» que contradice la nueva regla. (AC3) El campo ⁉️ Decisión pendiente lleva el número y el nombre de cada decisión planteada en el cuerpo con «(arriba)», ej. «1. Corregir la fila 49 (arriba)»; vacío «—». No toques las secciones 1 a 6: la plantilla TERMINADO de la sección 5 se queda. Luego corre go run ./tools/cmd/aquas compile para regenerar .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md (nunca los edites a mano). (AC4) Actualiza la vigencia de docs/efficiency/README.md y de toda página de docs/ que nombre la skill en sources hasta que go run ./tools/cmd/aquas docs check pase; muestra la salida de go run ./tools/cmd/aquas compile -check y de go run ./tools/cmd/aquas docs check con su código de salida (avisos 'desactualizada (sin commit)' no son hard: clasifícalos). Evidencia: grep -c de «puede ser todo el mensaje», «máximo 3 viñetas» y «(arriba)» en los tres archivos, y grep de «TERMINADO» en la sección 5. Restricciones: un comando por archivo, sin ciclos for; toda ruta con 'D:/Sillicon Saint' entre comillas dobles; temporales solo en product/.tmp/; no commitear; no tocar tools/ ni tools/bin/; no editar ~/.claude/rules/caveman/.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/102.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json"
+  ],
+  "depends_on": []
+}

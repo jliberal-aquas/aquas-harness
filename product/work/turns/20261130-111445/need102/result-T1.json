@@ -1,0 +1,13 @@
+{
+ "turn_path":"product/work/turns/20261130-111445/turn.json",
+ "role":"implementer","status":"done","task_id":"T1",
+ "artifacts":[".aquas-governance/skills/human-communication/SKILL.md",".claude/skills/human-communication/SKILL.md",".claude/output-styles/human-communication.md","docs/efficiency/README.md"],
+ "evidence":[
+ {"criterion_id":"AC1","command":"grep -c \"(arriba)\" en los 3 archivos, antes del cambio (fuente)","output":"0 (fuente, antes del cambio; exit 1)"},
+ {"criterion_id":"AC1","command":"grep -c -F \"(arriba)\" fuente, skill compilada y output-style","output":"2, 2, 2"},
+ {"criterion_id":"AC2","command":"grep -c \"puede ser todo el mensaje\" y \"máximo 3 viñetas\" en la fuente, antes del cambio","output":"1 y 1"},
+ {"criterion_id":"AC2","command":"grep -c -F de ambas frases en los 3 archivos, después","output":"0 en los 6 conteos"},
+ {"criterion_id":"AC3","command":"grep -n TERMINADO .claude/skills/human-communication/SKILL.md","output":"64, 69 y 78: «TERMINADO: pedido · hecho · comprobado y sin comprobar · pendientes · qué puedes usar ya.» (sección 5 intacta); Decisión pendiente lleva «Ej.: 1. Corregir la fila 49 (arriba)»"},
+ {"criterion_id":"AC4","command":"aquas compile -check; aquas docs check","output":"compile -check: c=0 (todo «sin cambios»). docs check: c=1, 50 páginas, 2 hallazgos, ambos «desactualizada (sin commit: M .aquas-governance/skills/human-communication/SKILL.md)» en docs/efficiency/README.md y docs/request-cycle/README.md. No son hard: se cierran con el commit que autoriza el humano. Agregué un párrafo en docs/efficiency/README.md."}
+ ]
+}

@@ -1,0 +1,42 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "goal": "El mensaje al humano explica primero con las reglas de comunicación y termina con el tablero de diez campos una sola vez: el tablero resume sin repetir la explicación y cada campo lleva los ítems numerados que haga falta.",
+  "scope_in": [
+    ".aquas-governance/skills/human-communication/SKILL.md, sección 7: el mensaje es cuerpo más tablero; el tablero sale una sola vez, al final; ningún campo repite la explicación del cuerpo, la nombra en pocas palabras con «(arriba)»; cada campo lleva los ítems numerados que haga falta, uno por línea, sin tope de tres viñetas; la línea «Mensaje corto: el cierre puede ser todo el mensaje» y «máximo 3 viñetas» se quitan",
+    ".aquas-governance/skills/human-communication/SKILL.md, sección 7, campo Decisión pendiente: el número y el nombre de cada decisión planteada en el cuerpo, con «(arriba)»; vacío «—»",
+    "go run ./tools/cmd/aquas compile para regenerar .claude/skills/human-communication/SKILL.md y .claude/output-styles/human-communication.md",
+    "Vigencia de docs/efficiency/README.md y de toda página que nombre la skill en sources, hasta que aquas docs check pase"
+  ],
+  "scope_out": [
+    "Control determinista de explicaciones repetidas (necesita la capa de código del cierre del human-gate, closing-check-roles S3)",
+    "~/.claude/rules/caveman/, que es del humano y vive fuera del repositorio",
+    "Cambios en tools/",
+    "Secciones 1 a 6 de la skill: el cuerpo sigue sus reglas actuales, con la plantilla TERMINADO incluida"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "La sección 7 de la skill fuente y de sus dos compilados dice que el mensaje es cuerpo más tablero, que el tablero sale una sola vez al final y que ningún campo repite la explicación del cuerpo sino que la nombra con «(arriba)»."
+    },
+    {
+      "id": "AC2",
+      "criterion": "La skill fuente y sus dos compilados no traen «el cierre puede ser todo el mensaje» ni «máximo 3 viñetas», y dicen que cada campo lleva los ítems numerados que haga falta."
+    },
+    {
+      "id": "AC3",
+      "criterion": "El campo Decisión pendiente lleva el número y el nombre de cada decisión del cuerpo con «(arriba)», y la sección 5 conserva la plantilla TERMINADO."
+    },
+    {
+      "id": "AC4",
+      "criterion": "aquas compile -check y aquas docs check salen con 0."
+    }
+  ],
+  "constraints": [
+    "Las fuentes se editan solo en .aquas-governance/; .claude/ se regenera con aquas compile.",
+    "En AC4, aquas docs check puede salir con 1 solo por avisos «desactualizada (sin commit)»: no es hard, se resuelve con el commit que autoriza el humano.",
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/efficiency/features/main-session/feature.json",
+  "slice_id": "S2"
+}
