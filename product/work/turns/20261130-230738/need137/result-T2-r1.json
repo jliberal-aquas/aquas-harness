@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "qa",
+  "status": "failed",
+  "task_id": "T2",
+  "artifacts": ["product/.tmp/qa137/adv.sh"],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "go test -count=1 -run 'TestGuardWritePathNormalization|TestGuardAquasOnlyFiles|TestGuardWriteByRole|TestGuardSecretReads|TestGuardSecretGrep' -v ./tools/internal/guard/", "output": "--- PASS: TestGuardWritePathNormalization(barra)n--- PASS: TestGuardAquasOnlyFiles(barra)n--- PASS: TestGuardWriteByRole(barra)n--- PASS: TestGuardSecretReads(barra)n--- PASS: TestGuardSecretGrep(barra)nok aquas-tools/tools/internal/guard. Leí paths_test.go: cubre relativa, barra invertida, absoluta, mayúsculas, '..' y fuera del root (C:/Windows, root-otro, vacía) para los 8 roles; cada caso afirma allow/deny exacto. Adversarial (hook real): './product/work/./backlog.json', 'product//work//backlog.json', 'x/../backlog.json', 'PRODUCT\\WORK\\BACKLOG.JSON', ruta absoluta con D:/ d:(barra) /d/ y prefijo ?(barra) -> DENY."},
+    {"criterion_id": "AC2", "command": "TestGuardAquasOnlyFiles (8 roles x Write/Edit x 8 rutas) y bash product/.tmp/qa137/adv.sh", "output": "PASS. Cubre raw.json, RAW.JSON, turn.json, backlog.json, product(barra)work(barra)backlog.json, backlog-archive.json y closing-check.json (a dos profundidades) para los 8 roles. Hook real: DENY implementer Write product/work/backlog.json; DENY Edit turn.json; DENY closing-check.json. Pero ver F1: variantes con punto o espacio final dan ALLOW."},
+    {"criterion_id": "AC3", "command": "TestGuardWriteByRole", "output": "PASS: human-gate needs/132.json permite y tools/x.go niega; orchestrator plan.json permite y needs/132.json niega; implementer Edit tools/internal/docs/check.go permite; reviewer niega tools/x.go y plan.json, permite result-T1.json; el motivo nombra result-T*.json."},
+    {"criterion_id": "AC4", "command": "go test -count=1 -run 'TestGuardProbe|TestTurnGateEndToEnd|TestBacklogDoneRequiresSeal' -v ./tools/cmd/aquas/", "output": "--- PASS: TestBacklogDoneRequiresSeal (0.67s)\n--- PASS: TestTurnGateEndToEnd (0.78s)\n--- PASS: TestGuardProbe (0.37s)\nok aquas-tools/tools/cmd/aquas 2.082s"},
+    {"criterion_id": "AC5", "command": "go run ./tools/cmd/aquas compile -check; echo rc=$?; git diff --stat .claude/settings.json", "output": "todas las líneas 'sin cambios' (incl. .claude/settings.json); rc=0; git diff --stat vacío. Además go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... -> 4 ok."},
+    {"criterion_id": "AC6", "command": "TestGuardSecretReads + TestGuardProbe/readSecrets|secretEnv", "output": "PASS. Casos: .env, .env.local, sub/.ENV.prod, Config/SECRETS.json, config(barra)secrets.json, a/credentials, .pem, .key, carpeta secrets/, root absoluto, C:/Users/someone/.aws/credentials (también con barra y mayúsculas), ../fuera/.env -> deny para 8 roles; Read tools/internal/guard/guard.go (relativo y absoluto) permite al implementer. Probe: readSecrets (config/secrets.json) y secretEnv (.env) deny para human-gate e implementer, tabla con 18 archivos. Rojo de T1 real: lo reportado (probe devolvía allow=true want false) es coherente con el diff de guard.go, que antes no tenía rama Read/Grep/Write (el switch es nuevo). Sin embargo ver F1 para bypass por espacio/punto final."},
+    {"criterion_id": "AC7", "command": "TestGuardSecretGrep y bash product/.tmp/qa137/adv.sh", "output": "PASS: path secreto, carpeta con secreto (relativa, absoluta, con barra),, pem en mayúsculas, root entero, sin path, glob **/.env y *.pem, path dentro de carpeta secreta -> deny para 8 roles; carpeta limpia, glob normal e inexistente -> allow. Hook real: DENY Grep path '.'; DENY sin path; ALLOW Grep path tools/internal/guard (repo real, implementer); DENY glob **/.env."}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths.go",
+      "line": 14,
+      "rule": "AC1/AC2/AC6: ningún agente escribe un archivo aquas_only ni lee un secreto con Read; en Windows, fold no quita espacios ni puntos finales, ni ::$DATA",
+      "observed": "Con el hook real (bash product/.tmp/qa137/adv.sh) el implementer obtiene ALLOW en Write {\"file_path\":\"product/work/backlog.json \"} (espacio final), \"product/work/backlog.json.\", \"product/work/backlog.json::$DATA\", \"product/work/turns/t/raw.json.\", \"product/work/turns/t/raw.json \", \"closing-check.json.\", y ALLOW en Read de rutas con espacio final, punto final o ::$DATA sobre un .pem o un .key (y sobre .env con espacio o ::$DATA). Win32 normaliza el espacio y punto finales al abrir (documentación Win32 de nombres de archivo; NO CONFIRMADO en esta sesión: cat de Git Bash no lo reproduce porque MSYS no usa esa normalización). También ALLOW con nombres cortos 8.3 como product/work/BACKLO~1.JSO. Sí denegados: ./, //, x/.., mayúsculas, prefijo ?, /d/..., D:/.",
+      "fix": "En locate/fold (solo Windows) recortar espacios y puntos finales de cada tramo, quitar el sufijo ':...' (flujos alternos) y denegar tramos con '~' seguido de dígito (nombres 8.3), o negar de forma cerrada cualquier tramo con espacio/punto final o ':' tras la letra de unidad. Añadir esos casos a TestGuardAquasOnlyFiles y TestGuardSecretReads."
+    }
+  ],
+  "failure": {
+    "expected": "Ningún agente escribe un archivo aquas_only ni lee un secreto con Read, también con variantes de ruta de Windows",
+    "observed": "Los 7 criterios pasan con sus pruebas (go test verde, compile -check rc=0, settings.json sin cambios), pero el implementer recibe ALLOW en Write de 'product/work/backlog.json ' / 'backlog.json.' / '::$DATA' / 'raw.json.' y en Read de rutas con espacio o punto final sobre .pem/.key (hallazgo F1)"
+  }
+}

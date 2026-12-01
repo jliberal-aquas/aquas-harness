@@ -1,0 +1,30 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T5",
+  "artifacts": [
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/closing-check/README.md",
+    "docs/efficiency/README.md",
+    "docs/request-cycle/README.md",
+    "docs/request-cycle/driving-case.md",
+    "docs/request-cycle/orchestration.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check (antes del cambio, líneas con commit 4d897ce)",
+      "output": "8 páginas con «desactualizada: las fuentes cambiaron después de 30d1037 (commit 4d897ce)»: canon-compilation/{README,build-agents,driving-case}.md, closing-check/README.md, efficiency/README.md, request-cycle/{README,driving-case,orchestration}.md"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check | grep -v \"sin commit\"; cd tools && go test ./internal/docs/...",
+      "output": "exit status 1\n51 páginas revisadas, 17 hallazgos   (los 17 restantes son todos «sin commit»: cambios sin confirmar del need 137; ninguno con commit)\nok  \taquas-tools/tools/internal/docs\n\nNota: el chequeo de cierre (internal/closing/orchestrator.go:173) llama docs.Run con uncommitted=false, así que ignora los «sin commit». El CLI docs check pasa uncommitted=true (main.go:115) y no llegará a 0 hasta que se confirme el árbol de trabajo: tras el commit del need, las páginas de tool-guard y las 8 de abajo quedan vigentes solo si se actualiza su marca al commit nuevo si este toca sus fuentes."
+    }
+  ],
+  "findings": [],
+  "questions": []
+}

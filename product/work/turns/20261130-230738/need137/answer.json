@@ -1,0 +1,10 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "answers": [
+    {"question_id": "Q1", "decision": "Sí: agents.go acepta el campo secrets y el adaptador claude-code lee path y glob de Grep. Ya están en scope_in del need 137."},
+    {"question_id": "Q2", "decision": "Sin límite conocido: Grep se niega también si su path es una carpeta que contiene, a cualquier profundidad, un archivo que coincide con la lista secrets (recorrido determinista del disco). Nuevo AC7 en el need 137."},
+    {"question_id": "Q3", "decision": "Sí: el design de feature.json ya está corregido (párrafo «Lectura prohibida»); la lista acepta archivos y carpetas."},
+    {"question_id": "Q4", "decision": "Era la barra invertida (backslash); AC6 corregido."},
+    {"question_id": "Q5", "decision": "Sí: la misma lista se aplica a rutas fuera del root (absolutas). Incluido en AC6."}
+  ]
+}

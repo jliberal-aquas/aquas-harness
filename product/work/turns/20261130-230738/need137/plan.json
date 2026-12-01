@@ -1,0 +1,59 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar S3 de central-guard: rutas de Write y Edit contra el root, aquas_only, write por rol, secrets para Read y Grep (con recorrido de carpetas), tabla de TestGuardProbe y página de la capacidad; rojo comprobado y luego verde. Detalle en task-T1.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6", "AC7"],
+      "inputs": ["product/work/needs/137.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need137/answer.json"],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas de S3, confirmar que el rojo fue real y buscar en modo adversarial un caso que rompa la promesa de escritura o de lectura de secretos. Detalle en task-T2.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6", "AC7"],
+      "inputs": ["product/work/needs/137.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need137/result-T1.json"],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go de T1 contra los estándares del arnés. Detalle en task-T3.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC6", "AC7"],
+      "inputs": ["product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need137/result-T1.json"],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar evidencia por criterio y alcance del need 137. Detalle en task-T4.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6", "AC7"],
+      "inputs": ["product/work/needs/137.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need137/result-T1.json", "product/work/turns/20261130-230738/need137/result-T2.json", "product/work/turns/20261130-230738/need137/result-T3.json"],
+      "depends_on": ["T2", "T3"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Dejar aquas docs check en 0 hallazgos (8 páginas desactualizadas desde 4d897ce), que exige el chequeo de cierre. Detalle en task-T5.json.",
+      "acceptance_criteria": ["AC5"],
+      "inputs": ["product/work/needs/137.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need137/result-T1.json"],
+      "depends_on": ["T4"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T6",
+      "role": "auditor",
+      "goal": "Auditar T5: solo la marca verified de 8 páginas y docs check sin hallazgos con commit. Detalle en task-T6.json.",
+      "acceptance_criteria": ["AC5"],
+      "inputs": ["product/work/turns/20261130-230738/need137/task-T5.json", "product/work/turns/20261130-230738/need137/result-T5.json"],
+      "depends_on": ["T5"]
+    }
+  ]
+}

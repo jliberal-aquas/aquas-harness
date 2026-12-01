@@ -1,0 +1,122 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/guard/guard.go",
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/io.go",
+    "tools/internal/guard/paths_test.go",
+    "tools/internal/guard/guard_test.go",
+    "tools/internal/guard/testdata/probe/readSecrets.jsonl",
+    "tools/internal/canon/agents.go",
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/agents/atlas.json",
+    "docs/tool-guard/README.md",
+    "product/work/turns/20261130-230738/need137/plan.json",
+    "product/work/turns/20261130-230738/need137/result-T1.json",
+    "product/work/turns/20261130-230738/need137/result-T2.json",
+    "product/work/turns/20261130-230738/need137/result-T3.json",
+    "product/work/turns/20261130-230738/need137/result-T4.json",
+    "product/work/turns/20261130-230738/need137/result-T5.json",
+    "product/work/turns/20261130-230738/need137/result-T6.json",
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/closing-check/README.md",
+    "docs/efficiency/README.md",
+    "docs/request-cycle/README.md",
+    "docs/request-cycle/driving-case.md",
+    "docs/request-cycle/orchestration.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run TestGuardWritePathNormalization -v ./tools/internal/guard (rojo previo en result-T1.json: --- FAIL: TestGuardWritePathNormalization paths_test.go:43)",
+      "output": "--- PASS: TestGuardWritePathNormalization. Casos: relativa, «\\», absoluta, mayúsculas, «..» dentro; fuera del root (por «..», C:/Windows/x.go, root+\"-otro\", vacía) deny para los 8 roles con Write y Edit. El root sale de config/settings.json del canon unido. Hook real: DENY implementer Write C:/Windows/x.go (result-T4.json)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run TestGuardAquasOnlyFiles -v ./tools/internal/guard (rojo previo: --- FAIL: TestGuardAquasOnlyFiles paths_test.go:68 y :76)",
+      "output": "--- PASS: TestGuardAquasOnlyFiles. 8 roles x Write/Edit sobre raw.json, RAW.JSON, turn.json, backlog.json, product\\work\\backlog.json, backlog-archive.json, closing-check.json, más variantes de Windows (espacio o punto final, ::$DATA, nombre 8.3 BACKLO~1.JSO) que qa encontró en la vuelta 1: todas deny, incluido el implementer con write **. Hook real: DENY implementer Write product/work/backlog.json."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestGuardWriteByRole -v ./tools/internal/guard ; hook real con los casos literales (result-T4.json)",
+      "output": "--- PASS: TestGuardWriteByRole. Hook real: ALLOW human-gate Write product/work/needs/132.json; DENY human-gate Write tools/x.go; ALLOW orchestrator Write product/work/turns/t/need132/plan.json; DENY orchestrator Write product/work/needs/132.json; ALLOW implementer Edit tools/internal/docs/check.go; DENY reviewer Write product/work/turns/t/need1/plan.json; ALLOW reviewer Write .../result-T3.json."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run 'TestGuardProbe$|TestTurnGateEndToEnd|TestBacklogDoneRequiresSeal' -v ./tools/cmd/aquas",
+      "output": "--- PASS: TestBacklogDoneRequiresSeal (0.70s)\n--- PASS: TestTurnGateEndToEnd (0.70s)\n--- PASS: TestGuardProbe (0.32s)\nPASS\nok  aquas-tools/tools/cmd/aquas 1.976s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check; git diff HEAD --stat -- .claude/",
+      "output": "compile=0, todo «sin cambios», incluido «sin cambios .claude/settings.json»; git diff de .claude/ vacío (result-T4.json, result-T2.json)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check (tras T5) ; lectura de tools/internal/closing/orchestrator.go:173",
+      "output": "51 páginas revisadas, 17 hallazgos, todos «sin commit» (árbol sin confirmar del need 137); ninguno «desactualizada ... (commit ...)». T5 cambió solo verified: 30d1037 -> 4d897ce en 8 páginas (canon-compilation x3, closing-check, efficiency, request-cycle x3); el auditor T6 confirmó que ninguna contradice el diff de sus fuentes y que el chequeo de cierre llama docs.Run con uncommitted=false."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 -run TestGuardSecretReads -v ./tools/internal/guard ; go test -count=1 -run 'TestGuardProbe$' -v ./tools/cmd/aquas (rojo previo: --- FAIL: TestGuardSecretReads, lecturas de secretos permitidas con el atlas sin secrets)",
+      "output": "--- PASS: TestGuardSecretReads; --- PASS: TestGuardProbe. 28 rutas deny para los 8 roles: las 8 entradas de secrets, carpeta que coincide, C:/Users/someone/.aws/credentials con «/», «\\» y mayúsculas, fuera del root, y variantes de Windows; Read tools/internal/guard/guard.go allow para el implementer. Tabla de TestGuardProbe: secretEnv {false,false}, readSecrets {false,false} (human-gate, implementer). qa vuelta 2: 49 casos fuera del root bajo C:/Users/<u>/.aws/ con punto o espacio final, ::$DATA, CREDEN~1, UNC, /c/ y /mnt/c/: todos DENY."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test -count=1 -run TestGuardSecretGrep -v ./tools/internal/guard ; go test -count=1 -run TestReadClaudeCodeGrep -v ./tools/internal/adapter",
+      "output": "--- PASS: TestGuardSecretGrep (0.02s); --- PASS: TestReadClaudeCodeGrep. Sobre un t.TempDir con config/secrets.json y secretos a varias profundidades: Grep con path config, una carpeta padre, el root, sin path (usa cwd del hook, documentado en https://code.claude.com/docs/en/hooks «Common input fields»), glob **/.env y *.pem: deny para los 8 roles; Grep con path tools/internal/guard sobre el repositorio real: allow para el implementer. Hook real: ALLOW implementer Grep tools/internal/guard; DENY implementer Grep tools glob **/*.key."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go vet ./...; go test -count=1 ./...; gofmt sin CR sobre los 9 .go del cambio",
+      "output": "vet=0; ok en los 9 paquetes (cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard, session); gofmt limpio en los 9 archivos. Hard de las vueltas corregidos: qa F1 (variantes de ruta de Windows), reviewer F1 (WalkDir movido a io.go), reviewer F1 vuelta 2 (gofmt de paths_test.go). result-T2.json, result-T3.json y result-T4.json finales en done."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/.tmp/audit-20261130/probe/secretSecrets.jsonl",
+      "rule": "AC7: Grep se niega si su path es una carpeta que contiene un archivo que coincide con secrets",
+      "observed": "Ese temporal, ajeno a este need, coincide con **/secrets* sin distinguir mayúsculas; con el guardián activo (S4), todo Grep sobre el root o sin path saldrá negado mientras exista.",
+      "fix": "Que el humano decida si borra o renombra ese temporal antes de S4; no lo creó este need."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+      "rule": "Un commit por fila del backlog",
+      "observed": "El diff sin confirmar de feature.json mezcla el refinamiento de S3 con cambios de S4 (aquas need build, turn_id automático) que no son de este need; tools/bin/ queda sin seguimiento y no está en .gitignore.",
+      "fix": "Confirmar el cambio de S4 de feature.json aparte y dejar tools/bin/ fuera del commit de la fila 137. Tras el commit, actualizar verified de las páginas cuyas fuentes toca (atlas.json, agents.go, claudecode.go, guard/) para que docs check quede en 0."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 190,
+      "rule": "go-engineering: el núcleo decide con datos en memoria",
+      "observed": "checkGrep llama directo a secretUnder (io.go); Check sigue tocando el disco en Grep. También ambiguousReason usa rest ...string y el comentario de Check no nombra las ramas nuevas (result-T3.json F2-F4).",
+      "fix": "Opcional: pasar el recorrido como fs.FS desde el borde; parámetro explícito en ambiguousReason; completar el comentario de Check."
+    }
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC1-AC7 tiene comando y salida reales en result-T1.json y result-T2.json, reejecutados por el auditor (result-T4.json) y, para AC6 y AC7, por el hook real con los casos literales; leí que las pruebas afirman los casos del criterio, no casos triviales."},
+    {"id": "P2", "holds": true, "answer": "result-T1.json trae las salidas --- FAIL de TestGuardWritePathNormalization, TestGuardAquasOnlyFiles, TestGuardWriteByRole, TestGuardSecretReads y de los casos de Windows de la vuelta 2, vistos antes del código; qa y auditor confirmaron por el diff que en HEAD no hay ramas Write, Read ni Grep, así que esas pruebas no podían pasar."},
+    {"id": "P3", "holds": true, "answer": "Tres hard: qa F1 vuelta 1 (variantes de Windows), reviewer F1 vuelta 1 (WalkDir en el núcleo) y reviewer F1 vuelta 2 (gofmt). Cada uno volvió a un implementador nuevo con los dos result por separado; los result finales de qa y reviewer salen done sin hard y el auditor confirmó cada corrección."},
+    {"id": "P4", "holds": true, "answer": "No supuse nada de producto: Q1-Q5 ya estaban resueltas en answer.json; Grep sin path se resolvió con el cwd documentado del hook; lo que no es de este need (temporal ajeno, diff de S4, tools/bin) va como hallazgo judgement para el humano, sin tocarlo."},
+    {"id": "P5", "holds": true, "answer": "Afirmaciones externas citadas: cwd en la entrada del hook, https://code.claude.com/docs/en/hooks; nombres de Windows con espacio o punto final, 8.3 y «:», https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file. Que Windows recorte espacios y puntos al abrir y el path por omisión de Grep quedan NO CONFIRMADO; la regla niega sin depender de ello."},
+    {"id": "P6", "holds": true, "answer": "Leí el veredicto del auditor: alcance CONFORME; main_test.go solo la tabla pedida por AC6; renombre de secretSecrets.jsonl a readSecrets.jsonl dentro de tools/internal/guard aceptado; nada de scope_out; .claude/settings.json sin cambios. Y el de T6: T5 dentro de lo pedido, solo la línea verified de 8 páginas."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, no hay failure; es un slice, no una certification."},
+    {"id": "P8", "holds": true, "answer": "No aplica: status done, sin preguntas blocked."},
+    {"id": "P9", "holds": true, "answer": "docs/tool-guard/README.md (+27 -4 líneas) explica rutas de escritura contra el root, aquas_only, write por rol, secrets para Read y Grep, recorrido de carpetas, nombres ambiguos de Windows y declara io.go y paths.go en sources. Las 8 páginas que estaban vencidas desde 4d897ce quedaron al día (T5, auditado en T6); docs check ya solo marca «sin commit», que el chequeo de cierre no cuenta."}
+  ]
+}

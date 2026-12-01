@@ -1,6 +1,8 @@
 {
   "default_agent": "human-gate",
   "outside_root_events": { "prompt": "session-root" },
+  "aquas_only": ["product/work/turns/*/raw.json", "product/work/turns/*/turn.json", "product/work/backlog.json", "product/work/backlog-archive.json", "**/closing-check.json"],
+  "secrets": [".env", ".env.*", "**/.env", "**/.env.*", "**/secrets*", "**/credentials*", "**/*.pem", "**/*.key"],
   "roles": {
     "human-gate": {
       "description": "Único agente que habla con el humano y agente por defecto. Clasifica cada mensaje, refina necesidades y errores con grill-with-docs y entrega al orquestador el contrato need.",
@@ -10,6 +12,7 @@
       "skills": ["grill-with-docs", "human-gate"],
       "tools": ["Agent", "Bash", "Write", "Skill", "SendMessage"],
       "bash": ["go run ./tools/cmd/aquas turn", "go run ./tools/cmd/aquas backlog", "go run ./tools/cmd/aquas validate", "git status", "git log", "git diff", "git add", "git commit"],
+      "write": ["product/work/needs/*.json", "product/work/initiatives/*/initiative.json", "product/work/initiatives/*/features/*/feature.json", "product/work/turns/*/need*/answer*.json", "product/.tmp/**"],
       "contracts": ["raw", "turn", "need", "answer"],
       "agents": ["reader", "architect", "orchestrator"]
     },
@@ -21,6 +24,7 @@
       "skills": ["orchestrate"],
       "tools": ["Agent", "Bash", "Read", "Write", "Edit", "Glob", "Grep"],
       "bash": ["go run ./tools/cmd/aquas validate", "go run ./tools/cmd/aquas docs check", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/*.json"],
       "contracts": ["plan", "task", "result"],
       "agents": ["architect", "implementer", "qa", "reviewer", "auditor", "reader"],
       "events": { "finish": "closing-check" }
@@ -33,6 +37,7 @@
       "skills": ["design"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep", "WebFetch"],
       "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
       "contracts": ["result"]
     },
     "auditor": {
@@ -43,6 +48,7 @@
       "skills": ["audit"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
       "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
       "contracts": ["result"]
     },
     "implementer": {
@@ -53,6 +59,7 @@
       "skills": ["implement", "go-engineering"],
       "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch"],
       "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
+      "write": ["**"],
       "contracts": ["result"]
     },
     "qa": {
@@ -63,6 +70,7 @@
       "skills": ["verify"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
       "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/result-T*.json", "product/.tmp/**"],
       "contracts": ["result"]
     },
     "reviewer": {
@@ -73,6 +81,7 @@
       "skills": ["review", "go-engineering"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
       "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
       "contracts": ["result"]
     },
     "reader": {

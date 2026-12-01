@@ -320,3 +320,22 @@ func TestReadClaudeCodeTool(t *testing.T) {
 		}
 	}
 }
+
+// TestReadClaudeCodeGrep comprueba que el adaptador lea path y glob de Grep, y use cwd como path cuando Grep no trae uno.
+func TestReadClaudeCodeGrep(t *testing.T) {
+	cases := []struct {
+		in   string
+		want guard.Call
+	}{
+		{`{"tool_name":"Grep","cwd":"D:/x","tool_input":{"pattern":"a","path":"src","glob":"*.go"}}`, guard.Call{Tool: "Grep", Path: "src", Glob: "*.go"}},
+		{`{"tool_name":"Grep","cwd":"D:/x","tool_input":{"pattern":"a"}}`, guard.Call{Tool: "Grep", Path: "D:/x"}},
+		{`{"tool_name":"Grep","tool_input":{"pattern":"a"}}`, guard.Call{Tool: "Grep"}},
+		{`{"tool_name":"Read","cwd":"D:/x","tool_input":{"file_path":"a.go"}}`, guard.Call{Tool: "Read", Path: "a.go"}},
+	}
+	for _, c := range cases {
+		got, err := ReadTool("claude-code", strings.NewReader(c.in))
+		if err != nil || got != c.want {
+			t.Errorf("ReadTool(%s) = %+v, %v, want %+v", c.in, got, err, c.want)
+		}
+	}
+}

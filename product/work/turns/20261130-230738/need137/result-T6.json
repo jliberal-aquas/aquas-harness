@@ -1,0 +1,58 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T6",
+  "artifacts": [
+    "product/work/turns/20261130-230738/need137/result-T6.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need137/result-T5.json",
+      "output": "válido product/work/turns/20261130-230738/need137/result-T5.json (result)\nexit=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff -- docs/ | grep -E '^[+-]' ; git diff --stat -- docs/",
+      "output": "Las 8 páginas de T5 (canon-compilation/README.md, canon-compilation/build-agents.md, canon-compilation/driving-case.md, closing-check/README.md, efficiency/README.md, request-cycle/README.md, request-cycle/driving-case.md, request-cycle/orchestration.md) muestran cada una «2 +-» y un solo par de líneas: «-verified: 30d1037» / «+verified: 4d897ce». La novena página modificada, docs/tool-guard/README.md (31 líneas), no es artefacto de T5: está en scope_in del need y es de otra tarea."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff 30d1037 4d897ce -- .aquas-governance/agents/atlas.json tools/internal/canon/agents.go ; grep -n -i -E \"bash|aquas_only|secrets|write|python|atlas\" <las 8 páginas>",
+      "output": "De las fuentes que declaran las 8 páginas, entre 30d1037 y 4d897ce solo cambiaron atlas.json (+7: campo bash por rol) y agents.go (+16: checkAtlas rechaza Python en bash; pythonCommands y firstWord). Ninguna página afirma algo que eso contradiga: las listas de tools por rol de efficiency/README.md (líneas 92-97, 117) no cambiaron en el diff; build-agents.md (líneas 146-153) y efficiency/README.md (línea 163) describen validaciones de checkAtlas que siguen vigentes y no dicen ser la lista completa; ninguna página menciona el campo bash ni Python. Tampoco contradicen el árbol sin confirmar del need 137 (git diff: aquas_only, secrets y write en el atlas; Secrets en agents.go; path, glob y cwd de Grep en claudecode.go)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check > dc.txt 2>&1; grep -v \"sin commit\" dc.txt; grep -c \"sin commit\" dc.txt",
+      "output": "exit=1\n51 páginas revisadas, 17 hallazgos\nexit status 1\n17\nLas 17 líneas de hallazgo traen todas «sin commit»; ninguna nombra un commit. Coincide con la salida que declara result-T5.json."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep -n \"docs.Run\" -r tools/ ; grep -n \"uncommitted\" tools/internal/docs/*.go",
+      "output": "tools/cmd/aquas/main.go:115:\tn, err := docs.Run(context.Background(), *root, true, stdout)\ntools/internal/closing/orchestrator.go:173:\tn, err := docs.Run(ctx, t.rootDir, false, &buf)\ntools/internal/docs/io.go:33:// Con uncommitted false, los cambios sin commit no cuentan como desactualización.\ntools/internal/docs/io.go:131:\tif uncommitted {\ntools/internal/docs/check_test.go:258:\t\tt.Fatalf(\"Run(uncommitted false) = %d, err %v, want 0 hallazgos:\\n%s\", n, err, out.String())\nEl chequeo de cierre (D7) llama docs.Run con uncommitted=false, así que no cuenta los 17 «sin commit»."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools && go test ./internal/docs/... ./internal/closing/...",
+      "output": "ok  \taquas-tools/tools/internal/docs\t(cached)\nok  \taquas-tools/tools/internal/closing\t(cached)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check | tail -3; echo exit=${PIPESTATUS[0]}; git status --short -- .claude/",
+      "output": "sin cambios     .claude/skills/review/SKILL.md\nsin cambios     .claude/skills/verify/SKILL.md\nsin cambios     .product-governance/.claude/settings.json\nexit=0\n(git status --short -- .claude/ no imprime nada: .claude/settings.json no cambió)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-230738/need137/result-T5.json",
+      "rule": "AC5",
+      "observed": "La meta de T5 pedía «docs check con 0 hallazgos (salida real)». El comando del CLI sigue saliendo 1 con 17 hallazgos «sin commit», y la evidencia de T5 es un resumen, no la salida literal. El resumen es fiel: lo reejecuté y coincide. El chequeo de cierre no cuenta esos 17 (uncommitted=false).",
+      "fix": "Ninguno ahora. Cuando el árbol del need 137 se confirme, las páginas con verified 4d897ce cuyas fuentes toca ese commit (atlas.json, agents.go, claudecode.go) volverán a salir desactualizadas con el commit nuevo; habrá que actualizar su marca en ese momento, como T5 ya anota."
+    }
+  ],
+  "questions": []
+}

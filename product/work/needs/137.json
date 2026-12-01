@@ -1,0 +1,49 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Cerrar las escrituras y la lectura de secretos: Write y Edit solo tocan las rutas de la lista write del rol; ningún agente escribe los archivos que solo escribe aquas (raw.json, turn.json, backlog.json, backlog-archive.json y los sellos closing-check.json); y ningún agente lee un secreto con Read o Grep.",
+  "scope_in": [
+    "tools/internal/guard/ (normalización de rutas contra el root de la configuración, globs con * y **, regla aquas_only antes que write, regla secrets para Read y Grep)",
+    ".aquas-governance/agents/atlas.json (campo write por rol, aquas_only y secrets con las listas iniciales del diseño)",
+    "docs/tool-guard/README.md",
+    "tools/internal/canon/agents.go (el atlas acepta el campo secrets)",
+    "tools/internal/adapter/claudecode.go (leer path y glob de Grep)"
+  ],
+  "scope_out": [
+    "Leer raw.json con Read, Grep o Glob",
+    "Proteger tools/, .claude/ y .aquas-governance/ de los agentes",
+    "Leer central_repo",
+    "El registro de ejecuciones (ledger), que todavía no existe"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "El file_path de Write y Edit se compara relativo al root de .aquas-governance/config/settings.json, con «/» o «\\», absoluto o relativo y sin distinguir mayúsculas en Windows; una ruta fuera del root queda negada para todos los roles."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Write o Edit sobre product/work/turns/<t>/raw.json, product/work/turns/<t>/turn.json, product/work/backlog.json, product/work/backlog-archive.json o un closing-check.json quedan negados para los 8 roles, incluido el implementer con write **, y también con las variantes RAW.JSON y product\\work\\backlog.json."
+    },
+    {
+      "id": "AC3",
+      "criterion": "El human-gate pasa con Write product/work/needs/132.json y queda negado con tools/x.go; el orchestrator pasa con product/work/turns/<t>/need132/plan.json y queda negado con product/work/needs/132.json; el implementer pasa con Edit tools/internal/docs/check.go; el reviewer queda negado fuera de result-T*.json."
+    },
+    {
+      "id": "AC4",
+      "criterion": "aquas turn y aquas backlog siguen escribiendo esos archivos: TestTurnGateEndToEnd y TestBacklogDoneRequiresSeal pasan."
+    },
+    {
+      "id": "AC5",
+      "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia."
+    },
+    {
+      "id": "AC6",
+      "criterion": "Read sobre una ruta que coincide o está dentro de una entrada de la lista secrets del atlas (.env, .env.*, **/.env, **/.env.*, **/secrets*, **/credentials*, **/*.pem, **/*.key; la lista acepta archivos y carpetas) queda negado para los 8 roles, dentro o fuera del root (por ejemplo C:/Users/<u>/.aws/credentials), también con mayúsculas distintas o con «\\»; Read de tools/internal/guard/guard.go pasa para el implementer. TestGuardProbe actualiza su tabla: Read .env y Read config/secrets.json salen deny para el human-gate y para el implementer."
+    },
+    {
+      "id": "AC7",
+      "criterion": "Grep queda negado para los 8 roles si su path o su glob coincide con la lista secrets, o si su path es una carpeta que contiene a cualquier profundidad un archivo que coincide (en testdata: Grep con path config sobre una carpeta con config/secrets.json sale deny; Grep con path tools/internal/guard sin secretos adentro pasa para el implementer)."
+    }
+  ],
+  "feature_path": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+  "slice_id": "S3"
+}

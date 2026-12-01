@@ -1,0 +1,61 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "findings": [
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 190,
+      "rule": "go-engineering · Arquitectura: el núcleo decide con datos en memoria; así el núcleo se prueba sin archivos (cumplida en la letra, no en el propósito)",
+      "observed": "found, err := p.secretUnder(l.abs) — el recorrido vive en io.go, pero Check → checkGrep lo llama directo, así que Check sigue tocando el disco y TestGuardSecretGrep necesita t.TempDir.",
+      "fix": "Opcional: que el borde entregue el recorrido como dependencia (fs.FS o func(abs string) (bool, error) armada en NewPolicy) y que las pruebas del núcleo usen fstest.MapFS. No crear una interfaz nueva solo para esto."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 39,
+      "rule": "Speculative Generality (olor): parámetro variádico usado como argumento opcional",
+      "observed": "func ambiguousReason(role, verb, what string, rest ...string) Decision { ... use = rest[0] — solo se lee rest[0]; el resto se ignora en silencio.",
+      "fix": "Recibir use string explícito y que cada llamada pase su texto."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/guard.go",
+      "line": 83,
+      "rule": "go-engineering · Documentación: el comentario dice qué hace la función (quedó incompleto)",
+      "observed": "El comentario de Check nombra roster, flujo, Bash, lista de herramientas y Agent; no menciona las ramas Write/Edit, Read y Grep.",
+      "fix": "Añadir al comentario las ramas de escritura, lectura y búsqueda."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; for f in <9 .go del cambio>; do tr -d '\r' < $f | gofmt -l; done; sed -n 212p internal/guard/paths_test.go",
+      "output": "ok cmd/aquas/main_test.go, internal/adapter/claudecode.go, internal/adapter/claudecode_test.go, internal/canon/agents.go, internal/guard/guard.go, internal/guard/guard_test.go, internal/guard/paths.go, internal/guard/io.go, internal/guard/paths_test.go\nlínea 212: if d := Check(repoPolicy, Call{Role: \"implementer\", Tool: \"Grep\", Path: \"tools/internal/guard\"}); !d.Allow {  (F1 de la vuelta 2 corregido)"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 7.307s\nok .../adapter 0.313s\nok .../backlog 1.418s\nok .../canon 2.425s\nok .../closing 2.339s\nok .../contract 0.452s\nok .../docs 1.441s\nok .../guard 0.320s\nok .../session 0.305s\ntest=0"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "(sin errores) build=0"
+    }
+  ],
+  "questions": []
+}

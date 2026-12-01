@@ -7,14 +7,25 @@ import (
 	"testing"
 )
 
-// realPolicy arma la política con el atlas real del repositorio.
+// realPolicy arma la política con el atlas real del repositorio y el root del repositorio.
 func realPolicy(t *testing.T) Policy {
+	t.Helper()
+	root, err := filepath.Abs(filepath.Join("..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return policyAt(t, root)
+}
+
+// policyAt arma la política con el atlas real y un root de configuración dado.
+func policyAt(t *testing.T, root string) Policy {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("..", "..", "..", ".aquas-governance", "agents", "atlas.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := NewPolicy(map[string][]byte{atlasKey: data})
+	settings := []byte(`{"root":"` + filepath.ToSlash(root) + `"}`)
+	p, err := NewPolicy(map[string][]byte{atlasKey: data, settingsKey: settings})
 	if err != nil {
 		t.Fatal(err)
 	}

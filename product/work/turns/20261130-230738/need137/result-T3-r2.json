@@ -1,0 +1,75 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (paths_test.go no pasa gofmt: falta un espacio tras la coma en la línea 212). Los hallazgos de la vuelta 1 quedaron resueltos: F1 (recorrido del disco movido a io.go), F2 (error de json.Unmarshal de settings envuelto con %w), F3 (checkWrite recibe r.Write) y F4 (variable renombrada a repoPolicy)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths_test.go",
+      "line": 212,
+      "rule": "go-engineering · Comprobación final: 1. gofmt -l . → sin salida",
+      "observed": "if d := Check(repoPolicy,Call{Role: \"implementer\", Tool: \"Grep\", Path: \"tools/internal/guard\"}); !d.Allow { — gofmt -d (con CR quitado) pide «Check(repoPolicy, Call{...})». No es el CRLF de core.autocrlf: falla también con el CR quitado.",
+      "fix": "Ejecutar gofmt -w tools/internal/guard/paths_test.go (o añadir el espacio tras la coma)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 190,
+      "rule": "go-engineering · Arquitectura: el núcleo decide con datos en memoria; así el núcleo se prueba sin archivos (cumplida en la letra, no en el propósito)",
+      "observed": "found, err := p.secretUnder(l.abs) — el recorrido vive ya en io.go, pero Check → checkGrep sigue llamándolo directo, así que Check sigue tocando el disco y TestGuardSecretGrep sigue necesitando t.TempDir.",
+      "fix": "Opcional: que el borde (hook) entregue el recorrido como dependencia, por ejemplo un fs.FS (os.DirFS del path) o una función func(abs string) (bool, error) en Policy armada en NewPolicy desde el borde, y que las pruebas del núcleo usen fstest.MapFS. No crear una interfaz nueva solo para esto."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 39,
+      "rule": "Speculative Generality (olor): parámetro variádico usado como argumento opcional",
+      "observed": "func ambiguousReason(role, verb, what string, rest ...string) Decision { ... if len(rest) > 0 { use = rest[0] } — solo se lee rest[0]; el resto se ignora en silencio.",
+      "fix": "Recibir use string explícito y que cada llamada pase su texto (checkRead/checkGrep el de «cualquier ruta con nombres normales», checkWrite el de su lista write)."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/guard.go",
+      "line": 83,
+      "rule": "go-engineering · Documentación: el comentario dice qué hace la función (quedó incompleto)",
+      "observed": "El comentario de Check solo nombra roster, flujo, Bash, lista de herramientas y Agent; no menciona las nuevas ramas Write/Edit, Read y Grep. Además Bash va en un if y las demás herramientas en un switch justo debajo.",
+      "fix": "Añadir al comentario las ramas de escritura, lectura y búsqueda, y meter Bash como un case más del mismo switch."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; for f in <9 .go del cambio>; do tr -d '\r' < $f | gofmt -l; done; gofmt -d (paths_test.go sin CR)",
+      "output": "ok cmd/aquas/main_test.go, internal/adapter/claudecode.go, internal/adapter/claudecode_test.go, internal/canon/agents.go, internal/guard/guard.go, internal/guard/guard_test.go, internal/guard/paths.go, internal/guard/io.go\nBAD internal/guard/paths_test.go\n@@ -209,7 +209,7 @@\n-\tif d := Check(repoPolicy,Call{Role: \"implementer\", Tool: \"Grep\", Path: \"tools/internal/guard\"}); !d.Allow {\n+\tif d := Check(repoPolicy, Call{Role: \"implementer\", Tool: \"Grep\", Path: \"tools/internal/guard\"}); !d.Allow {\n(gofmt -l . lista 13 archivos por CRLF de core.autocrlf, también archivos no tocados)"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 7.686s\nok .../adapter 0.319s\nok .../backlog 1.500s\nok .../canon 2.587s\nok .../closing 2.507s\nok .../contract 0.469s\nok .../docs 1.598s\nok .../guard 0.331s\nok .../session 0.296s\ntest=0"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "(sin errores) build=0"
+    }
+  ],
+  "questions": []
+}

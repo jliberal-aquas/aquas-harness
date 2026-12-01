@@ -13,6 +13,9 @@ import (
 // atlasKey es la clave del atlas dentro del canon ya unido.
 const atlasKey = "agents/atlas.json"
 
+// settingsKey es la configuración del entorno dentro del canon ya unido; de ella sale el root.
+const settingsKey = "config/settings.json"
+
 // Call es una llamada a herramienta en formato neutral.
 type Call struct {
 	Role         string // agent_type del arnés; vacío si es la sesión principal
@@ -20,7 +23,8 @@ type Call struct {
 	Command      string
 	Path         string
 	SubagentType string
-	Flow         bool // herramienta de flujo del arnés (la marca el adaptador)
+	Glob         string // filtro glob de Grep
+	Flow         bool   // herramienta de flujo del arnés (la marca el adaptador)
 }
 
 // Decision es la respuesta del guardián; Reason solo viene si se niega.
@@ -29,9 +33,12 @@ type Decision struct {
 	Reason string
 }
 
-// Policy es lo que el guardián lee del atlas: el agente por defecto y, por rol, sus herramientas y subagentes.
+// Policy es lo que el guardián lee del atlas y de la configuración: el agente por defecto, el root y, por rol, sus listas.
 type Policy struct {
 	defaultAgent string
+	root         string   // root de config/settings.json
+	aquasOnly    []string // globs que ningún agente escribe
+	secrets      []string // globs que ningún agente lee
 	roles        map[string]roleRules
 }
 
@@ -40,6 +47,7 @@ type roleRules struct {
 	Tools  []string `json:"tools"`
 	Bash   []string `json:"bash"`
 	Agents []string `json:"agents"`
+	Write  []string `json:"write"`
 }
 
 // NewPolicy lee la política del atlas del canon unido; sin atlas legible no hay política.
@@ -51,6 +59,8 @@ func NewPolicy(merged map[string][]byte) (Policy, error) {
 	var a struct {
 		DefaultAgent string               `json:"default_agent"`
 		Roles        map[string]roleRules `json:"roles"`
+		AquasOnly    []string             `json:"aquas_only"`
+		Secrets      []string             `json:"secrets"`
 	}
 	if err := json.Unmarshal(data, &a); err != nil {
 		return Policy{}, fmt.Errorf("%s: %w", atlasKey, err)
@@ -58,7 +68,16 @@ func NewPolicy(merged map[string][]byte) (Policy, error) {
 	if _, ok := a.Roles[a.DefaultAgent]; !ok {
 		return Policy{}, fmt.Errorf("%s: default_agent %q no es un rol", atlasKey, a.DefaultAgent)
 	}
-	return Policy{defaultAgent: a.DefaultAgent, roles: a.Roles}, nil
+	var s struct {
+		Root string `json:"root"`
+	}
+	if err := json.Unmarshal(merged[settingsKey], &s); err != nil {
+		return Policy{}, fmt.Errorf("%s: %w", settingsKey, err)
+	}
+	if s.Root == "" {
+		return Policy{}, fmt.Errorf("%s: falta un root legible", settingsKey)
+	}
+	return Policy{defaultAgent: a.DefaultAgent, root: s.Root, aquasOnly: a.AquasOnly, secrets: a.Secrets, roles: a.Roles}, nil
 }
 
 // Check decide la llamada: rol fuera del roster niega todo; la herramienta de flujo pasa; Bash solo con un comando de su lista;
@@ -80,6 +99,14 @@ func Check(p Policy, c Call) Decision {
 	}
 	if c.Tool == "Bash" {
 		return checkBash(role, r.Bash, c.Command)
+	}
+	switch c.Tool {
+	case "Write", "Edit":
+		return p.checkWrite(role, r.Write, c.Path)
+	case "Read":
+		return p.checkRead(role, c.Path)
+	case "Grep":
+		return p.checkGrep(role, c.Path, c.Glob)
 	}
 	if c.Tool == "Agent" && !slices.Contains(r.Agents, c.SubagentType) {
 		return deny("%s no puede lanzar el subagente %q; sus subagentes son: %s", role, c.SubagentType, list(r.Agents))

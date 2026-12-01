@@ -1,0 +1,80 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (checkGrep recorre el disco con filepath.WalkDir dentro del núcleo del guardián)"
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths.go",
+      "line": 148,
+      "rule": "go-engineering · Arquitectura: el núcleo decide con datos en memoria; el disco, la red y la terminal quedan en el borde (archivo io.go o paquete propio)",
+      "observed": "checkGrep, llamado desde Check, hace err := filepath.WalkDir(filepath.FromSlash(l.abs), ...) en paths.go, junto a la lógica pura de globs y rutas; el núcleo del guardián ya no se puede probar sin disco (TestGuardSecretGrep necesita t.TempDir)",
+      "fix": "Mover el recorrido a tools/internal/guard/io.go (por ejemplo, una función que recorra la carpeta y devuelva si hay una ruta que coincide con secrets, o la lista de rutas) y dejar en paths.go solo la decisión sobre datos en memoria (matchInside sobre las rutas recibidas)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/guard.go",
+      "line": 74,
+      "rule": "go-engineering · Errores: agregar contexto al envolver (el error de json.Unmarshal se pierde)",
+      "observed": "if err := json.Unmarshal(merged[settingsKey], &s); err != nil || s.Root == \"\" { return Policy{}, fmt.Errorf(\"%s: falta un root legible\", settingsKey) }",
+      "fix": "Separar los dos casos: si err != nil, devolver fmt.Errorf(\"%s: %w\", settingsKey, err), como ya hace el atlas en la línea anterior; si s.Root == \"\", el mensaje actual."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/guard.go",
+      "line": 102,
+      "rule": "go-engineering · Prioridad 3: consistente con el código que ya existe",
+      "observed": "p.checkWrite(role, r, c.Path) recibe roleRules entero y solo usa r.Write, mientras checkBash(role, r.Bash, c.Command) recibe solo su lista",
+      "fix": "Pasar r.Write a checkWrite, igual que checkBash recibe r.Bash."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths_test.go",
+      "line": 191,
+      "rule": "Mysterious Name (olor): la variable tapa la función predefinida real",
+      "observed": "real := realPolicy(t)",
+      "fix": "Renombrar a repoPolicy o similar."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista 13 archivos (también no tocados, p. ej. internal/backlog/backlog.go) porque core.autocrlf=true deja CRLF en la copia de trabajo. Con CR quitado (tr -d '\r' < f | gofmt | cmp - <(tr -d '\r' < f)) los 8 .go del cambio salen ok: cmd/aquas/main_test.go, internal/adapter/claudecode.go, internal/adapter/claudecode_test.go, internal/canon/agents.go, internal/guard/guard.go, internal/guard/guard_test.go, internal/guard/paths.go, internal/guard/paths_test.go"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 7.619s\nok .../adapter 0.339s\nok .../backlog 1.375s\nok .../canon 2.309s\nok .../closing 2.248s\nok .../contract 0.441s\nok .../docs 1.385s\nok .../guard 0.330s\nok .../session 0.312s"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "(sin errores) build=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todas las líneas «sin cambios» (p. ej. sin cambios .claude/skills/review/SKILL.md); compile=0"
+    }
+  ],
+  "questions": []
+}

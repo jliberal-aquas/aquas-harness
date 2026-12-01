@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/compile.go
-verified: 30d1037
+verified: 4d897ce
 ---
 
 # Armar agentes

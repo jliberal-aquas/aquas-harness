@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar el need 137 (S3 de central-guard): cada criterio AC1 a AC7 tiene evidencia real (comando y salida) en los result de T1 a T3 y la prueba realmente afirma lo que pide el criterio; el rojo fue real; los hallazgos hard están corregidos. Alcance: el diff (git status y git diff) solo toca lo de scope_in del need, más la tabla de TestGuardProbe en tools/cmd/aquas/main_test.go, que AC6 pide de forma explícita; los archivos de product/work/turns/20261130-230738/need137/ son contratos del turno; la página docs/tool-guard/README.md explica lo que cambió. Nada de scope_out (raw.json en lectura, proteger tools/ .claude/ .aquas-governance/, central_repo, ledger) y .claude/settings.json sin cambios. Da un veredicto de alcance explícito. Tu result va en product/work/turns/20261130-230738/need137/result-T4.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6", "AC7"],
+  "inputs": [
+    "product/work/needs/137.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need137/result-T1.json",
+    "product/work/turns/20261130-230738/need137/result-T2.json",
+    "product/work/turns/20261130-230738/need137/result-T3.json"
+  ],
+  "depends_on": ["T2", "T3"]
+}

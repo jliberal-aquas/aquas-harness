@@ -3,11 +3,13 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/guard/guard.go
   - tools/internal/guard/bash.go
+  - tools/internal/guard/paths.go
+  - tools/internal/guard/io.go
   - tools/internal/adapter/adapter.go
   - tools/internal/adapter/claudecode.go
   - tools/internal/canon/agents.go
   - .aquas-governance/agents/atlas.json
-verified: 30d1037
+verified: 4d897ce
 ---
 
 # Guardián de herramientas
@@ -64,11 +66,11 @@ flowchart TD
 
 ### Declarar listas
 
-En el atlas, cada rol declara `tools` y, si puede lanzar subagentes, `agents`: los tipos permitidos. `default_agent` es el rol de la sesión principal, que Claude Code reporta con `agent_type` vacío. Cada rol con `Bash` declara `bash`: la lista de comandos que puede ejecutar. El atlas también acepta `write` y `aquas_only` para las reglas de rutas, que todavía no se aplican. `aquas compile` rechaza una entrada `bash` que empiece con `python`, `python3`, `py` o `pythonw`.
+En el atlas, cada rol declara `tools` y, si puede lanzar subagentes, `agents`: los tipos permitidos. `default_agent` es el rol de la sesión principal, que Claude Code reporta con `agent_type` vacío. Cada rol con `Bash` declara `bash`: la lista de comandos que puede ejecutar. Cada rol con `Write` o `Edit` declara `write`: los globs de rutas que puede escribir. Arriba, `aquas_only` lista lo que ningún agente escribe y `secrets` lo que ningún agente lee. `aquas compile` rechaza una entrada `bash` que empiece con `python`, `python3`, `py` o `pythonw`.
 
 ### Adaptar arnés
 
-El adaptador de `claude-code` lee `agent_type`, `tool_name` y de `tool_input` los campos `command`, `file_path` y `subagent_type`. Marca como herramienta de flujo `SubagentHandback` y `ToolSearch`, que Claude Code da a todo agente. Escribe `{hookSpecificOutput: {permissionDecision: deny, permissionDecisionReason}}` para negar y nada para permitir.
+El adaptador de `claude-code` lee `agent_type`, `tool_name` y de `tool_input` los campos `command`, `file_path` y `subagent_type`, y de `Grep` también `path` y `glob`; si `Grep` no trae `path`, usa el `cwd` de la entrada. Marca como herramienta de flujo `SubagentHandback` y `ToolSearch`, que Claude Code da a todo agente. Escribe `{hookSpecificOutput: {permissionDecision: deny, permissionDecisionReason}}` para negar y nada para permitir.
 
 ### Decidir
 
@@ -80,6 +82,7 @@ El adaptador de `claude-code` lee `agent_type`, `tool_name` y de `tool_input` lo
 4. Una herramienta fuera de `tools` del rol se niega.
 5. `Bash` solo pasa con la regla de Bash de abajo.
 6. `Agent` solo pasa con un `subagent_type` de `agents` del rol.
+7. `Write` y `Edit` siguen la regla de rutas de escritura y `Read` y `Grep` la regla de secretos, ambas de abajo.
 
 ### Regla de Bash
 
@@ -88,6 +91,24 @@ El comando se parte en palabras, con comillas simples (literales) y dobles. Fuer
 La única excepción es un heredoc final con delimitador entre comillas simples: `<<'TAG'`, cuerpo literal, última línea igual a `TAG` y nada después. Es como el `human-gate` pasa el sobre a `aquas turn`. Con `<<EOF` sin comillas, o con texto tras el cierre, se niega.
 
 Luego las palabras tienen que empezar, palabra por palabra, con una entrada de `bash` del rol. Python no está en ninguna lista, así que queda negado para todos. El motivo de la negación lista los comandos permitidos del rol. Límite conocido: no revisa las opciones de un programa permitido (`git diff --output`, `go test -exec`).
+
+### Regla de rutas de escritura
+
+La ruta de `Write` y `Edit` se normaliza contra el `root` de `config/settings.json`: acepta `/` o `\`, absoluta o relativa, y en Windows no distingue mayúsculas. Una ruta fuera del `root` se niega para todos los roles. Luego, si coincide con `aquas_only`, se niega para todos los roles, incluido el `implementer` con `**`: solo la escribe `aquas` (`raw.json`, `turn.json`, `backlog.json`, `backlog-archive.json` y los `closing-check.json`). Por último debe coincidir con la lista `write` del rol. En los globs, `*` cubre un tramo de la ruta y `**` varios. El motivo nombra lo que el rol sí puede escribir.
+
+### Regla de secretos
+
+`secrets` es una lista de globs que acepta archivos y carpetas (`.env`, `**/secrets*`, `**/credentials*`, `**/*.pem`…). Vale igual dentro y fuera del `root`, así que atrapa también una ruta absoluta como `C:/Users/<u>/.aws/credentials`.
+
+- `Read` se niega si `file_path` coincide con una entrada o está dentro de una carpeta que coincide.
+- `Grep` se niega si `path` o `glob` coincide o está dentro de una entrada, o si `path` es una carpeta que contiene, a cualquier profundidad, un archivo o carpeta que coincide. Esa última comprobación es el único acceso a disco del guardián (`io.go`, con `filepath.WalkDir`); una carpeta que no existe pasa y un error de lectura niega.
+- Un `Grep` sin `path` busca en el directorio de trabajo: el adaptador usa el `cwd` de la entrada y, si no viene, el `root`.
+
+### Nombres ambiguos de Windows
+
+Windows puede abrir con otro nombre el mismo archivo (`backlog.json ` con espacio final, `backlog.json.`, `backlog.json::$DATA`, `BACKLO~1.JSO`). En vez de normalizar esas variantes, `Write`, `Edit`, `Read` y `Grep` (`path` y `glob`) niegan toda ruta con un tramo que termine en espacio o punto (salvo `.` y `..`), con `:` fuera de la letra de unidad, o con `~` seguido de un dígito. El motivo lo dice. Fuente: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file.
+
+Por eso ningún archivo del repositorio puede llamarse como un secreto: haría que todo `Grep` sobre su carpeta se niegue. El motivo dice qué entrada coincidió y que el rol puede leer cualquier otro archivo.
 
 ## Cuándo se detiene
 
@@ -106,9 +127,11 @@ flowchart TD
 
 - `tools/internal/guard/guard.go`: `NewPolicy` lee el atlas del [canon](../../GLOSSARY.md) unido y `Check` decide con datos en memoria.
 - `tools/internal/guard/bash.go`: parte el comando en palabras y aplica la regla de Bash.
+- `tools/internal/guard/paths.go`: normaliza rutas, compara globs con `*` y `**` y aplica las reglas de escritura y de secretos.
+- `tools/internal/guard/io.go`: recorre una carpeta en disco para decidir un `Grep`; es lo único del guardián que toca disco.
 - `tools/internal/adapter/`: `ReadTool` y `WriteTool`; las herramientas de flujo viven en la fila `claude-code`.
 - `tools/cmd/aquas/main.go`: el chequeo `guard` de `aquas hook`; no admite `-role`.
-- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write` y `aquas_only`, y rechaza Python en `bash`.
+- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write`, `aquas_only` y `secrets`, y rechaza Python en `bash`.
 - Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.
 
 </details>

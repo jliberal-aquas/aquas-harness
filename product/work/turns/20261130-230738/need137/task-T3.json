@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió T1 (git diff de tools/internal/guard/, tools/internal/canon/agents.go, tools/internal/adapter/claudecode.go y la tabla de TestGuardProbe en tools/cmd/aquas/main_test.go) contra los estándares del arnés: lógica central una sola vez en aquas, nombres técnicos en inglés y prosa en castellano, simplicidad (sin piezas, banderas ni casos que nadie pidió), determinismo, gofmt y go vet limpios. Cada hallazgo con archivo, línea, regla, lo observado y la corrección; hard solo si rompe una regla escrita o un criterio. Tu result va en product/work/turns/20261130-230738/need137/result-T3.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC6", "AC7"],
+  "inputs": [
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need137/result-T1.json"
+  ],
+  "depends_on": ["T1"]
+}

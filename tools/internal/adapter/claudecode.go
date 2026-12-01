@@ -3,6 +3,7 @@ package adapter
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -218,9 +219,12 @@ var claudeCodeFlowTools = []string{"SubagentHandback", "ToolSearch"}
 type toolInput struct {
 	AgentType string `json:"agent_type"`
 	ToolName  string `json:"tool_name"`
+	Cwd       string `json:"cwd"`
 	ToolInput struct {
 		Command      string `json:"command"`
 		FilePath     string `json:"file_path"`
+		Path         string `json:"path"`
+		Glob         string `json:"glob"`
 		SubagentType string `json:"subagent_type"`
 	} `json:"tool_input"`
 }
@@ -231,11 +235,17 @@ func readClaudeCodeTool(r io.Reader) (guard.Call, error) {
 	if err := json.NewDecoder(r).Decode(&t); err != nil {
 		return guard.Call{}, fmt.Errorf("la entrada de Claude Code no es un JSON legible: %w", err)
 	}
+	p := t.ToolInput.FilePath
+	if t.ToolName == "Grep" {
+		// Grep sin path busca en el directorio de trabajo del hook (cwd); sin cwd el guardián usa el root
+		p = cmp.Or(t.ToolInput.Path, t.Cwd)
+	}
 	return guard.Call{
 		Role:         t.AgentType,
 		Tool:         t.ToolName,
 		Command:      t.ToolInput.Command,
-		Path:         t.ToolInput.FilePath,
+		Path:         p,
+		Glob:         t.ToolInput.Glob,
 		SubagentType: t.ToolInput.SubagentType,
 		Flow:         slices.Contains(claudeCodeFlowTools, t.ToolName),
 	}, nil

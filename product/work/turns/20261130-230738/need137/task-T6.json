@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T6",
+  "role": "auditor",
+  "goal": "Auditar solo la tarea T5 del need 137 (task-T5.json y result-T5.json): las 8 páginas de docs/ cambiaron solo la línea verified de 30d1037 a 4d897ce (git diff -- docs/); ninguna afirma algo que el diff 30d1037..4d897ce de sus fuentes contradiga; go run ./tools/cmd/aquas docs check no deja ningún hallazgo distinto de «sin commit» (los «sin commit» son el árbol sin confirmar del need 137, que el chequeo de cierre no cuenta: tools/internal/closing/orchestrator.go llama docs.Run con uncommitted=false; compruébalo leyendo el código). Da veredicto de alcance. Tu result va en product/work/turns/20261130-230738/need137/result-T6.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC5"],
+  "inputs": [
+    "product/work/turns/20261130-230738/need137/task-T5.json",
+    "product/work/turns/20261130-230738/need137/result-T5.json"
+  ],
+  "depends_on": ["T5"]
+}

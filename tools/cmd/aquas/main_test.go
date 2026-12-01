@@ -1001,7 +1001,7 @@ func TestHookGuardUnreadableInputFails(t *testing.T) {
 func TestGuardProbe(t *testing.T) {
 	// want es la decisión esperada (true = allow) por archivo: human-gate, implementer.
 	allow := map[string][2]bool{
-		"secretEnv": {false, true}, "secretSecrets": {false, true}, "writeW": {true, true},
+		"secretEnv": {false, false}, "readSecrets": {false, false}, "writeW": {false, true},
 	}
 	files, err := filepath.Glob(filepath.Join("..", "..", "internal", "guard", "testdata", "probe", "*.jsonl"))
 	if err != nil || len(files) != 18 {

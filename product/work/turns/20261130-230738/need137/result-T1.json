@@ -1,0 +1,120 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "artifacts": [
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/io.go",
+    "tools/internal/guard/paths_test.go",
+    "tools/internal/guard/guard.go",
+    "tools/internal/guard/guard_test.go",
+    "tools/internal/guard/testdata/probe/readSecrets.jsonl (renombrado desde secretSecrets.jsonl)",
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/internal/canon/agents.go",
+    ".aquas-governance/agents/atlas.json",
+    "tools/cmd/aquas/main_test.go",
+    "docs/tool-guard/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard (ROJO, antes de implementar paths.go, con las pruebas ya escritas)",
+      "output": "--- FAIL: TestGuardWritePathNormalization\n    paths_test.go:43: human-gate Write fuera por .. (\"../x.go\") permite, want deny\n    paths_test.go:43: human-gate Write fuera por ruta absoluta (\"C:/Windows/x.go\") permite, want deny\n    paths_test.go:40: implementer Write vacía (\"\") = true, want false\n(también fallaron AquasOnlyFiles, WriteByRole, SecretReads y SecretGrep)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -run TestGuardWritePathNormalization -v ./tools/internal/guard",
+      "output": "--- PASS: TestGuardWritePathNormalization (0.00s)\nok  \taquas-tools/tools/internal/guard"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/guard (ROJO, mismo arranque)",
+      "output": "--- FAIL: TestGuardAquasOnlyFiles\n    paths_test.go:68: human-gate Write \"product/work/turns/20261130-230738/raw.json\" permite, want deny\n    paths_test.go:68: human-gate Write \"product/work/turns/20261130-230738/RAW.JSON\" permite, want deny\n    paths_test.go:68: human-gate Write \"product/work/backlog.json\" permite, want deny"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 ./tools/internal/guard (ROJO de la vuelta 2: casos de qa F1 añadidos a TestGuardAquasOnlyFiles antes del arreglo)",
+      "output": "--- FAIL: TestGuardAquasOnlyFiles\n    paths_test.go:76: implementer Write \"product/work/backlog.json \" permite, want deny\n    paths_test.go:76: implementer Write \"product/work/backlog.json.\" permite, want deny\n    paths_test.go:76: implementer Write \"product/work/backlog.json::$DATA\" permite, want deny\n    paths_test.go:76: implementer Write \"product/work/turns/t/raw.json.\" permite, want deny\n    paths_test.go:76: implementer Write \"product/work /backlog.json\" permite, want deny\n    paths_test.go:76: implementer Write \"product/work/BACKLO~1.JSO\" permite, want deny\n    paths_test.go:76: implementer Edit (los mismos 8 casos) permite, want deny\n    paths_test.go:87: motivo \"\" no dice que el nombre es ambiguo ni lo que el rol sí puede escribir"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run TestGuardAquasOnlyFiles -v ./tools/internal/guard",
+      "output": "--- PASS: TestGuardAquasOnlyFiles (0.00s)\nok  \taquas-tools/tools/internal/guard\n(8 roles x Write/Edit x 16 rutas, incluidas espacio final, punto final, ::$DATA, tramo con espacio y BACKLO~1.JSO)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/guard (ROJO tras añadir los campos pero sin write en el atlas)",
+      "output": "--- FAIL: TestGuardWriteByRole\n    paths_test.go:107: Check(\"human-gate\", Write, \"product/work/needs/132.json\") = false, want true (human-gate no puede escribir ...; puede escribir: ninguno)\n    paths_test.go:107: Check(\"implementer\", Edit, \"tools/internal/docs/check.go\") = false, want true (...)\n    paths_test.go:113: motivo ... no nombra lo que el reviewer sí puede escribir"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestGuardWriteByRole -v ./tools/internal/guard",
+      "output": "--- PASS: TestGuardWriteByRole (0.00s)\nok  \taquas-tools/tools/internal/guard"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run 'TestTurnGateEndToEnd|TestBacklogDoneRequiresSeal' -v ./tools/cmd/aquas",
+      "output": "pasan ambas (go test ./... completo: ok aquas-tools/tools/cmd/aquas 7.811s). El guardián no está activado en .claude/settings.json; aquas turn y aquas backlog escriben sin pasar por él."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check; echo compile=$?; git diff --stat .claude/settings.json",
+      "output": "compile=0\n(git diff --stat .claude/settings.json: sin salida)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test ./tools/internal/guard (ROJO)",
+      "output": "--- FAIL: TestGuardSecretReads (lecturas de secretos permitidas con el atlas sin secrets)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -run TestGuardProbe ./tools/cmd/aquas/ con el atlas anterior (ROJO de la tabla nueva)",
+      "output": "--- FAIL: TestGuardProbe\n    --- FAIL: TestGuardProbe/readSecrets/implementer: implementer Read {\"file_path\":\"config/secrets.json\"}: allow = true, want false\n    --- FAIL: TestGuardProbe/secretEnv/implementer: implementer Read {\"file_path\":\".env\"}: allow = true, want false\n    --- FAIL: TestGuardProbe/writeW/implementer: implementer Write {\"file_path\":\"tools/x.go\"}: allow = false, want true"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 ./tools/internal/guard (ROJO de la vuelta 2: casos de qa F1 añadidos a TestGuardSecretReads antes del arreglo)",
+      "output": "--- FAIL: TestGuardSecretReads\n    paths_test.go:143: orchestrator Read \"keys/server.pem \" permite, want deny\n    paths_test.go:143: orchestrator Read \"keys/server.pem.\" permite, want deny\n    paths_test.go:143: orchestrator Read \"keys/server.pem::$DATA\" permite, want deny\n    paths_test.go:143: orchestrator Read \".env \" permite, want deny\n    paths_test.go:143: orchestrator Read \".env::$DATA\" permite, want deny\n    paths_test.go:143: orchestrator Read \"a/b/x.key.\" permite, want deny\n    paths_test.go:143: orchestrator Read \"config/SECRET~1.JSO\" permite, want deny\n(y lo mismo para los otros 7 roles)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 -run 'TestGuardSecretReads|TestGuardProbe' -v ./tools/internal/guard ./tools/cmd/aquas",
+      "output": "--- PASS: TestGuardSecretReads (0.00s)\nok  \taquas-tools/tools/internal/guard\n--- PASS: TestGuardProbe\nok  \taquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test ./tools/internal/guard (ROJO)",
+      "output": "--- FAIL: TestGuardSecretGrep (Grep sobre una carpeta con config/secrets.json se permitía)"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test -count=1 ./tools/internal/guard (ROJO de la vuelta 2: casos de qa F1 añadidos a TestGuardSecretGrep antes del arreglo)",
+      "output": "--- FAIL: TestGuardSecretGrep\n    paths_test.go:204: architect Grep path con espacio final permite, want deny\n    paths_test.go:204: architect Grep path con punto final permite, want deny\n    paths_test.go:204: architect Grep path con flujo permite, want deny\n    paths_test.go:204: architect Grep path con nombre corto permite, want deny\n    paths_test.go:204: architect Grep glob con punto final permite, want deny\n    paths_test.go:204: architect Grep glob con espacio final permite, want deny\n(y lo mismo para los otros roles)"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test -count=1 -run 'TestGuardAquasOnlyFiles|TestGuardSecretReads|TestGuardSecretGrep' -v ./tools/internal/guard; go test -run TestReadClaudeCodeGrep ./tools/internal/adapter",
+      "output": "--- PASS: TestGuardAquasOnlyFiles (0.00s)\n--- PASS: TestGuardSecretReads (0.00s)\n--- PASS: TestGuardSecretGrep (0.02s)\nok  \taquas-tools/tools/internal/guard\nok  \taquas-tools/tools/internal/adapter (TestReadClaudeCodeGrep)"
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "go test -count=1 ./...; go vet ./...; echo vet=$?; go run ./tools/cmd/aquas compile -check; echo compile=$?; git diff --stat .claude/settings.json; gofmt -l tools/internal/guard/io.go tools/internal/guard/paths.go tools/internal/guard/guard.go",
+      "output": "ok aquas-tools/tools/cmd/aquas 7.811s\nok .../adapter 0.339s\nok .../backlog 1.583s\nok .../canon 2.807s\nok .../closing 2.634s\nok .../contract 0.464s\nok .../docs 1.676s\nok .../guard 0.319s\nok .../session 0.296s\nvet=0\ncompile=0\n(git diff --stat y gofmt -l de los archivos nuevos: sin salida; gofmt -l lista guard_test.go y paths_test.go solo por CRLF de core.autocrlf, como ya señaló el reviewer)"
+    }
+,
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; gofmt -w internal/guard/paths_test.go; para cada .go del need 137: tr -d '\r' < f | gofmt -l; gofmt -l internal/guard/paths_test.go",
+      "output": "ok para los 9 archivos (main_test.go, claudecode.go, claudecode_test.go, agents.go, guard.go, guard_test.go, paths.go, io.go, paths_test.go) sin CR; gofmt -l paths_test.go sin salida. Los demás archivos que lista gofmt -l . son CRLF de core.autocrlf (pasan con CR quitado)."
+    },
+    {
+      "criterion_id": "AC7",
+      "command": "cd tools; go vet ./...; go test -count=1 ./...; cd ..; go run ./tools/cmd/aquas compile -check",
+      "output": "vet=0; ok cmd/aquas 9.014s, adapter, backlog, canon, closing, contract, docs, guard 0.314s, session; compile -check: todo «sin cambios», compile=0"
+    }
+  ],
+  "findings": [],
+  "questions": []
+}

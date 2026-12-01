@@ -1,0 +1,16 @@
+{
+  "turn_id": "20261201-014122",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "answer",
+      "summary": "La lista de prohibidos de leer queda solo con secretos por ahora; sin carpetas de config ni canon."
+    },
+    {
+      "kind": "answer",
+      "summary": "El bibliotecario se registra como necesidad después de certificar el guardián central (S5)."
+    }
+  ],
+  "refinement": [],
+  "response": "Registrado: solo secretos en la lista; el bibliotecario y las dos necesidades del turno 20261129-213532 se registran al certificar el guardián (fila 139)."
+}

@@ -28,6 +28,8 @@ type atlas struct {
 	Roles             map[string]role   `json:"roles"`
 	// AquasOnly son los globs que ningún agente escribe: solo los escribe aquas.
 	AquasOnly []string `json:"aquas_only"`
+	// Secrets son los globs de rutas que ningún agente lee con Read ni Grep; aceptan archivos y carpetas.
+	Secrets []string `json:"secrets"`
 }
 
 // role es un agente del roster tal como lo declara el atlas.
