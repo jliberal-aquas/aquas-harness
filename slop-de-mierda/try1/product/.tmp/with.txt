@@ -1,0 +1,3 @@
+RESPUESTA: sí la tengo en mi contexto. Está en la sección «0 · Prioridad si dos reglas chocan» de las reglas de comunicación agente → humano (`human-communication`):
+
+> Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas.

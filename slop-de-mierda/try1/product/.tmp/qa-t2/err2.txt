@@ -1,0 +1,4 @@
+error: go build de tools/bin/aquas.exe falló; el binario anterior queda intacto: exit status 1
+# aquas-tools/tools/cmd/aquas
+tools\cmd\aquas\main.go:527:14: syntax error: unexpected {, expected )
+

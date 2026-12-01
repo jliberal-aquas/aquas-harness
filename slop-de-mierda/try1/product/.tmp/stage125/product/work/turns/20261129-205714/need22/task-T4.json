@@ -1,0 +1,22 @@
+{
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar el bug de S1 de closing-check: cada criterio con evidencia real y nada fuera de alcance (scope_in y scope_out del need). Tu result en product/work/turns/20261129-205714/need22/result-T4.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2"
+  ],
+  "inputs": [
+    "product/work/needs/22.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261129-205714/need22/result-T1.json",
+    "product/work/turns/20261129-205714/need22/result-T2.json",
+    "product/work/turns/20261129-205714/need22/result-T3.json"
+  ],
+  "depends_on": [
+    "T1",
+    "T2",
+    "T3"
+  ],
+  "turn_path": "product/work/turns/20261129-205714/turn.json"
+}

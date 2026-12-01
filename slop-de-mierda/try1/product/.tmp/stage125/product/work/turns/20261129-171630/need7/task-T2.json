@@ -1,0 +1,18 @@
+{
+  "id": "T2",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas del slice S1 (TestTaskRequiresTurnPath, TestResultRequiresTurnPath, go vet ./tools/..., go test ./tools/..., aquas compile -check, aquas docs check), confirmar que el rojo reportado por el implementer fue real (por ejemplo revirtiendo temporalmente el cambio de schema con git stash o copia y restaurándolo) y probar a mano aquas validate task y aquas validate result con archivos sin turn_path, con turn_path mal formado y válido (temporales en product/.tmp/). Comprobar que cada .claude/agents/<rol>.md trae turn_path en required de task y result. Tu result en product/work/turns/20261129-171630/need7/result-T2.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2"
+  ],
+  "inputs": [
+    "product/work/needs/7.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261129-171630/need7/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "turn_path": "product/work/turns/20261129-171630/turn.json"
+}

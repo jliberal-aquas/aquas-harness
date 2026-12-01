@@ -1,0 +1,77 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "task_id": "T4",
+  "role": "auditor",
+  "status": "failed",
+  "failure": {
+    "expected": "AC1 tal como está escrito: filas abiertas en el orden 17, 19, 21, 23, 20, 16, 8, 10, 11, 12, 13, 14 seguidas de las filas de turn-gate, con 17, 19, 20 y 21 en pending. AC5 tal como está escrito: aquas docs check pasa (código 0).",
+    "observed": "AC1: el orden real es 19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14. La evidencia NO cumple la lista literal de AC1; cumple solo la regla del design (punto 8: orden actual de compare tipo, priority, created_at, id sobre HEAD; inbox y bug paused a pending; 16 y 8 siguen paused; el archivo conserva su orden), y esa regla la cumple exacta según mi recálculo independiente. La lista literal no se puede cumplir con los datos de HEAD: 17 y 23 ya estaban archivadas en HEAD, 25, 32 y 33 son filas posteriores al texto, y las filas de turn-gate (priority 1) van antes de 8 y 10-14, como dice el propio design («delante de las filas de efficiency»), no después como dice el criterio. Las otras tres cláusulas de AC1 sí se cumplen (ambos archivos válidos, una fila por línea, cero created_at/priority/paths/pause_reason; 19, 20 y 21 en pending). No hay corrección de código ni de datos que haga cumplir el literal: lo que hay que corregir es el texto del criterio, y eso lo decide el humano. AC2, AC3 y AC4: cumplidos, reejecutados con el binario. AC5: go vet, go test y compile -check salen con 0; aquas docs check sale con 1 (28 hallazgos, todos «desactualizada ... sin commit» sobre archivos de este need). Alcance: nada fuera de scope_in ni dentro de scope_out. Eje spec del código contra el design de S2 (puntos 1 a 5 y 8): sin desviaciones."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-213532/need27/result-T1.json ; idem result-T2.json ; idem result-T3.json",
+      "output": "válido .../result-T1.json (result) rc=0\nválido .../result-T2.json (result) rc=0\nválido .../result-T3.json (result) rc=0\nNota: result-T3 (reviewer) solo trae evidencia de AC5 y hallazgos del eje standards; el eje spec lo cubre esta auditoría."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate backlog product/work/backlog.json ; go run ./tools/cmd/aquas validate backlog product/work/backlog-archive.json ; grep -c 'created_at\\|priority\\|\"paths\"\\|pause_reason' product/work/backlog.json product/work/backlog-archive.json",
+      "output": "válido product/work/backlog.json (backlog) rc=0\nválido product/work/backlog-archive.json (backlog) rc=0\nproduct/work/backlog.json:0\nproduct/work/backlog-archive.json:0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "python (script propio del auditor, sin reejecutar la migración): tomar git show HEAD:product/work/backlog.json y HEAD:product/work/backlog-archive.json, ordenar las abiertas por (rank de tipo, priority, created_at, id), pasar inbox/bug paused a pending, sacar turn de la ruta product/work/turns/<id>/turn.json, y comparar campo a campo con los archivos actuales; contar líneas",
+      "output": "product/work/backlog.json rows 16 lines 18 one-per-line True\n ids [19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14]\n diffs vs expected: [(27, 'status', 'pending', 'in_progress')] len eq True\n keys {('id', 'type', 'initiative', 'feature', 'slice', 'turn', 'status')}\nproduct/work/backlog-archive.json rows 17 lines 19 one-per-line True\n ids [1, 5, 6, 2, 3, 4, 15, 18, 22, 7, 9, 24, 23, 17, 30, 31, 26]\n diffs vs expected: [] len eq True\nLectura: la regla del design (punto 8) se cumple exacta; la única diferencia es la fila 27 en in_progress, que es este mismo need arrancado en el turno. El archivo conserva el orden de HEAD; 17 (bug, done) y 23 (inbox, done) están en el archivo, no en las abiertas. El orden literal de AC1 (17, 19, 21, 23, 20, 16, 8, 10-14, turn-gate) no coincide: ver failure y F1."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "binario compilado de la copia de trabajo (go build ./tools/cmd/aquas) sobre una raíz desechable en product/.tmp/audit-need27-t4/root con filas: 1 slice work-record S1 pending (depende de turn-gate sin certificar), 2 slice paused, 3 certification paused, 4 inbox pending, 5 bug pending. aquas backlog next ; start 4 ; start 5 ; cancel 5 ; next ; start 4 ; cancel 4 ; next ; cancel 3 ; next ; start 1 ; start 2",
+      "output": "next -> id 5 (bug) con \"paths\": [\".../efficiency/feature.json\", \"product/work/turns/20261129-225903/turn.json\"] rc=0\nstart 4 -> rechazado: no es el siguiente ítem del backlog: el siguiente es 5, no 4 rc=1\nstart 5 -> fila 5 en curso rc=0\n(tras cancel 5) next -> id 4 (inbox) con \"paths\": [\"product/work/turns/20261129-203439/turn.json\"]\n(tras cancel 4) next -> id 3 (certification, status paused) con \"paths\": [\".../closing-check/feature.json\"]\n(tras cancel 3) next -> id 2 (slice, status paused): salta la fila 1, primera en línea pero bloqueada por depends_on\nstart 1 -> rechazado: no es el siguiente ítem del backlog: el siguiente es 2, no 1 rc=1\nstart 2 -> fila 2 en curso rc=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 ./tools/internal/backlog ./tools/cmd/aquas -run 'TestEncodeOneRowPerLine|TestNextOrdersByTypeThenLineIncludingPaused|TestStartOnlyNext|TestDerivedPaths|TestNextSkipsUncertifiedDependency|TestBacklogFlow' -v",
+      "output": "--- PASS: TestNextOrdersByTypeThenLineIncludingPaused\n--- PASS: TestStartOnlyNext\n--- PASS: TestNextSkipsUncertifiedDependency\n--- PASS: TestDerivedPaths\n--- PASS: TestEncodeOneRowPerLine\nok  \taquas-tools/tools/internal/backlog\n--- PASS: TestBacklogFlow\nok  \taquas-tools/tools/cmd/aquas"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "misma raíz desechable: aquas backlog pause 5 (bug en curso) ; pause 4 (inbox en curso) ; pause 3 (certification en curso) ; pause 2 (slice en curso) ; pause -reason foo 2 ; aquas validate backlog bad-inbox.json ; aquas validate backlog bad-bug.json (una fila inbox y una fila bug con status paused)",
+      "output": "pause 5 -> rechazado: un inbox o un bug no se pausa: 5 rc=1\npause 4 -> rechazado: un inbox o un bug no se pausa: 4 rc=1\npause 3 -> fila 3 en pausa rc=0\npause 2 -> fila 2 en pausa rc=0\npause -reason foo 2 -> flag provided but not defined: -reason rc=2\ninválido bad-inbox.json: ... at '/0/status': 'not' failed rc=1\ninválido bad-bug.json: ... at '/0/status': 'not' failed rc=1\ngo test -run 'TestPauseRejectsInboxAndBug|TestSchemaRejectsPausedInboxAndBug|TestBacklogBugAndInboxCannotPause' -v: los tres PASS"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "misma raíz desechable: aquas backlog add -type inbox ; add -type certification -initiative efficiency -feature efficiency ; add -type bug ... -slice S3 (sin -turn) ; add -type bug ... -slice S3 -turn 20261129-225903 ; add -type slice ... -slice S4 ; add ... -priority 1 ; cat backlog.json ; go test -run 'TestAddAppendsSliceAndBugOnly|TestDoneCreatesCertification|TestCancelLastOpenCreatesCertification|TestBacklogCommandCancelCreatesCertification' -v",
+      "output": "add inbox -> rechazado: add solo agrega slice y bug; ... rc=1\nadd certification -> rechazado: add solo agrega slice y bug; ... rc=1\nadd bug sin -turn -> rechazado: un bug exige -turn con el turno donde se vio el error rc=1\nadd bug con -turn -> fila 6 agregada (bug) rc=0\nadd slice -> fila 7 agregada (slice) rc=0\nadd -priority 1 -> flag provided but not defined: -priority rc=2\nbacklog.json termina en las filas 6 y 7, en ese orden, al final\n--- PASS: TestAddAppendsSliceAndBugOnly\n--- PASS: TestDoneCreatesCertification\n--- PASS: TestCancelLastOpenCreatesCertification\n--- PASS: TestBacklogCommandCancelCreatesCertification\nCódigo leído: certifyIfLast crea Item{ID, Type certification, Initiative, Feature, Status pending} y lo agrega con append; el tipo Item ya no tiene campo priority. La ruta done -> certification y la ruta cancel -> certification con el binario no las reejecuté (done exige sello); las cubren las pruebas, la lectura del código y la ejecución de QA en result-T2."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/... ; go run ./tools/cmd/aquas compile -check ; go run ./tools/cmd/aquas docs check",
+      "output": "vet rc=0\nok en los 7 paquetes (cmd/aquas, adapter, backlog, canon, closing, contract, docs) rc=0\ncompile -check rc=0\ndocs check: 48 páginas revisadas, 28 hallazgos; exit status 1. Los 28 son «desactualizada: las fuentes cambiaron después de 01a8aa0 (sin commit: M <archivo>)» sobre 6 archivos de este need: main.go (9), backlog.go (6), SKILL.md de human-gate (4), human-gate.md (3), backlog.schema.json (3), io.go (3). Cero hallazgos de otro tipo."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "veredicto de alcance: git status --short ; git log --oneline -1 ; git diff HEAD --stat ; git diff HEAD -- tools/internal/backlog/backlog.go tools/cmd/aquas/main.go ; git diff HEAD --stat -- tools/internal/closing ; git check-ignore -v product/.tmp/migrate/main.go ; grep de subcomandos turn y reorder en main.go y el paquete backlog",
+      "output": "ALCANCE: CUMPLE. 22 archivos modificados, todos dentro de scope_in o derivados (.claude/ lo genera aquas compile; tools/internal/contract/validate_test.go es la prueba del schema cambiado, no figura en scope_in pero no agrega comportamiento). HEAD sigue en 3fe3038: sin commits. tools/internal/closing: sin cambios (VerifySeal intacto). La función blocked no aparece en el diff. No existe subcomando turn ni reorder ni creación automática de inbox (la única aparición de turn es la bandera -turn de add). El programa de migración vive en product/.tmp/migrate/main.go, ignorado por .gitignore:1 (product/.tmp/), y no hay rastro en tools/. Sin restos de -priority, -reason, -path, created_at ni pause_reason como vigentes en docs/aquas-driven-development, GLOSSARY.md ni en la skill y el agente human-gate.\nEJE SPEC contra el design de S2: (1) Item y schema con id, type, initiative, feature, slice, turn, status; turn exigido como turn_id en inbox y bug y vacío en slice y certification; paused prohibido en inbox y bug. (2) marshalRows escribe «[», una fila por línea y «]». (3) compare solo por tipo con orden estable (posición de línea); next toma pending y paused y salta blocked; start exige el id de next también para una fila paused; add al final, solo slice y bug, bug con turn; certification al final. (4) paths(it) deduce inbox -> turn.json, slice -> feature.json, bug -> feature.json y turn.json, certification -> certificationPaths; next imprime la fila con paths. (5) pause sin -reason, rechaza inbox y bug. (8) programa Go desechable en product/.tmp/. Sin desviaciones."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "product/work/needs/27.json",
+      "rule": "AC1",
+      "observed": "El criterio pide el orden 17, 19, 21, 23, 20, 16, 8, 10, 11, 12, 13, 14 seguido de las filas de turn-gate, con 17 en pending. El backlog migrado queda 19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14. La lista literal quedó vieja y además contradice al design: 17 y 23 ya estaban archivadas (done) en HEAD; 25, 32 y 33 no existían al escribirla; y la regla de compare pone turn-gate (priority 1) antes de 8 y 10-14, no después. El código y los datos cumplen la regla del design (punto 8) exacta; el literal es imposible de cumplir sin deshacer trabajo ya archivado. El mismo texto está en el AC1 de S2 en product/work/initiatives/deterministic-gate/features/turn-gate/feature.json.",
+      "fix": "No tocar código ni datos. Que el humano apruebe cambiar el texto de AC1 (need 27 y S2 de feature.json) al orden real: 19, 21, 25, 20, 16, 27, 28, 29, 32, 33, 8, 10, 11, 12, 13, 14, con 19, 20, 21 y 25 en pending; o que acepte por escrito la regla del design como criterio. Luego reauditar AC1."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/needs/27.json",
+      "rule": "AC5",
+      "observed": "aquas docs check sale con 1: 28 hallazgos, todos «desactualizada ... (sin commit: M ...)» sobre archivos de este need. Al pie de la letra «docs check pasa» no se cumple dentro del turno, porque el turno no puede commitear. El plan lo previó y resultados de turnos anteriores registran la misma salvedad. No verifiqué que pase tras el commit: las páginas citan verified 01a8aa0 y pueden necesitar actualizar esa cabecera después.",
+      "fix": "Tras el commit del humano, actualizar verified en las páginas afectadas si hace falta y correr aquas docs check hasta ver código 0."
+    }
+  ]
+}

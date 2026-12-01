@@ -1,0 +1,6 @@
+{"turn_path":"product/work/turns/20261129-213532/turn.json","role":"implementer","status":"done","task_id":"T1",
+"artifacts":[".aquas-governance/canon/governance-directives/rules.md",".claude/rules/governance-directives/rules.md"],
+"evidence":[
+{"criterion_id":"AC1","command":"grep -c Simplicidad .aquas-governance/canon/governance-directives/rules.md .claude/rules/governance-directives/rules.md (antes de editar)","output":"canon:0 ; .claude:0"},
+{"criterion_id":"AC1","command":"grep -c Simplicidad (después de editar y compilar)","output":"canon:2 ; .claude:2 (encabezado «Simplicidad» + regla 13)"},
+{"criterion_id":"AC2","command":"go run ./tools/cmd/aquas compile -check; echo exit=$?","output":"todas las líneas «sin cambios»; exit=0"}]}

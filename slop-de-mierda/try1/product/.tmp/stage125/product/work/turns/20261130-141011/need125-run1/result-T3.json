@@ -1,0 +1,50 @@
+{
+  "turn_path": "product/work/turns/20261130-141011/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; gofmt -l . ; tr -d '\r' < <archivo> | gofmt -l (para closing.go, closing_test.go, main_test.go)",
+      "output": "gofmt -l . lista 13 archivos, incluidos los tres revisados, solo por fin de línea CRLF del checkout (core.autocrlf=true; gofmt -d muestra el archivo entero como cambiado). Con CRLF quitado, los tres archivos revisados no dan salida: formato correcto. git show HEAD:tools/internal/closing/closing.go | gofmt -l tampoco da salida."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida, rc=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 2.604s; ok adapter, backlog, canon, closing, contract, docs, session (cached); rc=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores, rc=0"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 282,
+      "rule": "Olor: Mysterious Name",
+      "observed": "func TestRetryBlocksOnlyFixable: con el cambio, Retry ya no bloquea solo lo corregible (D6 sigue bloqueando si result no está en failed); el nombre describe la conducta anterior.",
+      "fix": "Renombrar a algo como TestRetryD6NeedsFailed, alineado con TestHookRetryD6NeedsFailed."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 312,
+      "rule": "Olor: Mysterious Name / caso especial por nombre en prueba en tabla",
+      "observed": "if c.name == \"retry failed\" && (len(v.Problems) != 0 || v.Dir != \"\"): la expectativa depende del texto del nombre del caso, no de un campo de la tabla.",
+      "fix": "Agregar un campo esperado a la tabla (por ejemplo wantClean bool) o comprobar len(v.Problems)==0 y Dir vacío para todo caso sin D6 ni P8."
+    }
+  ]
+}

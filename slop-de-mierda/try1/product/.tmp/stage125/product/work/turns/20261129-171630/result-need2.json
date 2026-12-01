@@ -1,0 +1,35 @@
+{
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261129-171630/plan-need2.json",
+    "product/work/turns/20261129-171630/result-T3.json",
+    "product/work/turns/20261129-171630/result-T4.json",
+    "product/work/turns/20261129-171630/result-T5.json",
+    "product/work/turns/20261129-171630/result-T6.json",
+    "commit a697795",
+    "commit 1c3d3d0"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "qa T4: certifyIfLast revertido temporalmente en cancel; go test ./tools/internal/backlog/ ./tools/cmd/aquas/", "output": "Rojo por criterio: fallan TestCancelLastOpenCreatesCertification y TestBacklogCommandCancelCreatesCertification. Restaurado (sha256sum -c OK): ambas pasan."},
+    {"criterion_id": "AC1", "command": "auditor T6: git show a697795 -- tools/internal/backlog/backlog.go tools/cmd/aquas/main.go", "output": "cancel llama a certifyIfLast(archiveRow(i, statusCancelled), now); la certification lleva Priority: it.Priority, statusPending y certificationPaths; main.go la imprime."},
+    {"criterion_id": "AC2", "command": "auditor T6: go test -count=1 -run TestCancelWithoutDoneOrWithOpenRowsNoCertification ./tools/internal/backlog/", "output": "ok; los 4 subcasos (otra fila abierta, sin done en el archivo, certification, inbox) pasan y certifyIfLast tiene una guarda por cada uno."},
+    {"criterion_id": "AC3", "command": "go vet ./tools/... && go test ./tools/... (orquestador, HEAD 1c3d3d0)", "output": "vet sin salida; ok en cmd/aquas, adapter, backlog, canon, closing, contract y docs."},
+    {"criterion_id": "AC3", "command": "go test -count=1 -run 'TestDoneStillCreatesCertification|TestDoneCreatesCertification' ./tools/internal/backlog/", "output": "ok (qa T4 y auditor T6): done crea la certification igual que antes."},
+    {"criterion_id": "AC3", "command": "go run ./tools/cmd/aquas docs check (orquestador, tras commits a697795 y 1c3d3d0)", "output": "47 páginas revisadas, 0 hallazgos"}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "standards", "severity": "judgement", "file": "tools/internal/backlog/io.go", "line": 214, "rule": "Duplicated Code", "observed": "Cancel copia el cuerpo de Done (variable made y closure mutate).", "fix": "Opcional: helper no exportado compartido."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "tools/internal/backlog/backlog_test.go", "line": 243, "rule": "la prueba debe distinguir el origen de la prioridad (AC1)", "observed": "TestCancelLastOpenCreatesCertification usa prioridad 4 en la fila cancelada y en la fila done, así que no distingue de cuál sale.", "fix": "Dar prioridades distintas a ambas filas."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada criterio tiene salida de comando: AC1 rojo/verde de qa y lectura del diff, AC2 los 4 subcasos, AC3 vet, test y docs check con 0 hallazgos que reejecuté yo."},
+    {"id": "P2", "holds": true, "answer": "qa T4 revirtió certifyIfLast en cancel y fallaron las pruebas de AC1 por el criterio, no por compilación; luego restauró con sha256 OK."},
+    {"id": "P3", "holds": true, "answer": "Cero hallazgos hard del reviewer y del auditor. El F1 del reviewer (comentario falso de add) se corrigió por la ampliación Q2; los judgement que quedan van en findings sin mezclar ejes."},
+    {"id": "P4", "holds": true, "answer": "El commit y la ampliación a close.md los bloqueé con Q1 y Q2; continué solo con answer-1.json y los commits que hizo el human-gate, que verifiqué con git log."},
+    {"id": "P5", "holds": true, "answer": "No hubo afirmaciones externas; todo sale del repositorio."},
+    {"id": "P6", "holds": true, "answer": "result-T6: el diff no sale de scope_in más la ampliación de answer-1.json; nada de scope_out ni de backlog.json."},
+    {"id": "P7", "holds": true, "answer": "No aplica: el status es done, no failed."},
+    {"id": "P8", "holds": true, "answer": "Q1 (commit) y Q2 (ampliar alcance) eran decisiones solo del humano, y él las respondió."}
+  ]
+}

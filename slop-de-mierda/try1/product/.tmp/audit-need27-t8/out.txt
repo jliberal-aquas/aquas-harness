@@ -1,0 +1,3 @@
+inválido product/.tmp/audit-need27-t8/bad-bug.json: no cumple backlog.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/backlog.schema.json#'
+- at '/0': 'allOf' failed
+  - at '/0/status': 'not' failed

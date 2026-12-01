@@ -1,0 +1,105 @@
+{
+  "turn_path": "product/work/turns/20261129-205714/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/adapter/testdata/subagent-handback-transcript.jsonl",
+    "tools/internal/adapter/testdata/subagent-nohandback-transcript.jsonl",
+    "tools/internal/adapter/testdata/subagent-stop-handback.json",
+    "docs/closing-check/README.md",
+    "product/work/turns/20261129-205714/need22/plan.json",
+    "product/work/turns/20261129-205714/need22/result-T1.json",
+    "product/work/turns/20261129-205714/need22/result-T2.json",
+    "product/work/turns/20261129-205714/need22/result-T3.json",
+    "product/work/turns/20261129-205714/need22/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run Handback ./tools/...",
+      "output": "ok aquas-tools/tools/cmd/aquas; ok aquas-tools/tools/internal/adapter (TestHookUsesHandbackMessage: con SubagentHandback pasa y escribe need1/closing-check.json; sin SubagentHandback ni ruta bloquea y no deja sello; TestClaudeCodeUsesHandbackMessage)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "rojo: pruebas con claudecode.go de HEAD (result-T1 y reproducción de QA en result-T2)",
+      "output": "TestClaudeCodeUsesHandbackMessage falla (Message vacío) y TestHookUsesHandbackMessage falla (bloquea con 'nombra la ruta de tu result'); restaurado, git diff idéntico"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "aquas hook -harness claude-code -role orchestrator closing-check (manual en product/.tmp/qa-t2b/, result-T2)",
+      "output": "sin SubagentHandback: bloquea, sin sello; con SubagentHandback: exit 0 y closing-check.json con result_sha256. Fixture recortado del transcript real (líneas 156-169) con placeholders, sin datos privados"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; go test -count=1 ./tools/... ; aquas compile -check ; aquas docs check",
+      "output": "vet sin salida; tests ok en los 7 paquetes; compile -check exit 0 todo 'sin cambios'; docs check: un único hallazgo 'sin commit: M tools/internal/adapter/claudecode.go' en docs/closing-check/README.md (permitido por AC2)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "line": 68,
+      "rule": "olor de código: duplicación imprecisa de una regla",
+      "observed": "El adaptador decide con el literal result.json mientras closing exige need<id>/result.json; un last_assistant_message con un result.json fuera de need<id>/ descartaría un SubagentHandback válido.",
+      "fix": "Exponer desde closing la función que reconoce la ruta del result o pasarle ambos textos al chequeo (fuera de alcance: no tocar closing.go)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 405,
+      "rule": "olor de código: duplicación en pruebas",
+      "observed": "run1 repite el armado del fixture que hace handbackStop en claudecode_test.go.",
+      "fix": "Aceptable entre paquetes de prueba; extraer helper compartido si crece."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Las pruebas nuevas ejercen los dos casos de AC1 (pasa y escribe sello / bloquea) y la reejecuté yo; AC2 con los cuatro comandos reejecutados por QA y auditor."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "QA revirtió solo claudecode.go a HEAD y vio fallar ambas pruebas por el criterio, no por compilación; restauró con diff idéntico."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "No hubo hallazgos hard; F1 y F2 son judgement del revisor (eje standards) y el auditor no tuvo hallazgos de spec; se reportan sin mezclar."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "No se inventó nada; la vigencia de docs/closing-check/README.md queda pendiente del commit del human-gate, como permite AC2."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "No se hicieron afirmaciones externas; todo se basa en el transcript real y en el código del repo."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí result-T4: alcance limitado a claudecode.go, pruebas, testdata y README; git diff vacío en tools/internal/closing, .claude y .aquas-governance."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, sin failure."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No aplica: no hay preguntas blocked."
+    }
+  ]
+}

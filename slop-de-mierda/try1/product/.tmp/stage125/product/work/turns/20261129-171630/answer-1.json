@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "Sí: un commit con el código del slice y después un commit con la vigencia de las páginas afectadas. Sin push; el push lo corre el humano.",
+      "note": "No subir verified a ciegas: antes de cada bump, comparar la página con el diff de sus fuentes y corregir el texto que haya quedado falso."
+    },
+    {
+      "question_id": "Q2",
+      "decision": "Sí: se amplía el alcance para corregir docs/aquas-driven-development/close.md (línea 123, el diagrama de síntesis y el detalle de cancel) y el comentario de tools/internal/backlog/backlog.go:241 (hallazgo F1 del reviewer).",
+      "note": "Ronda acotada a esos dos archivos; luego el auditor revisa el slice completo."
+    }
+  ]
+}

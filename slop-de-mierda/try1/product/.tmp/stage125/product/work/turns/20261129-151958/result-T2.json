@@ -1,0 +1,95 @@
+{
+  "task_id": "T2",
+  "role": "implementer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/... (antes del cambio, filtrado a tools/internal/canon)",
+      "output": "--- FAIL: TestAtlasEventsCompileToStopHook (0.02s)\n--- FAIL: TestChecklistRenderedInAgent (0.02s)\n--- FAIL: TestInvalidEventOrCheckFails (0.10s)\n    --- FAIL: TestInvalidEventOrCheckFails/untranslated_event (0.03s)\n    --- FAIL: TestInvalidEventOrCheckFails/unknown_check (0.02s)\n    --- FAIL: TestInvalidEventOrCheckFails/no_checklist_file (0.02s)\n    --- FAIL: TestInvalidEventOrCheckFails/role_without_checklist (0.02s)\n    --- FAIL: TestInvalidEventOrCheckFails/bad_question_id (0.02s)\nFAIL\taquas-tools/tools/internal/canon\t1.104s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v ./tools/internal/canon -run 'TestAtlasEventsCompileToStopHook|TestChecklistRenderedInAgent|TestInvalidEventOrCheckFails'",
+      "output": "--- PASS: TestAtlasEventsCompileToStopHook (0.05s)\n--- PASS: TestChecklistRenderedInAgent (0.05s)\n--- PASS: TestInvalidEventOrCheckFails (0.09s)\nPASS\nok  \taquas-tools/tools/internal/canon\t0.447s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/... (antes del cambio, filtrado a adapter y TestHookCommand)",
+      "output": "--- FAIL: TestHookCommand (0.06s)\n    --- FAIL: TestHookCommand/pass (0.00s)\n    --- FAIL: TestHookCommand/block_without_path (0.00s)\n    --- FAIL: TestHookCommand/unknown_harness (0.00s)\n    --- FAIL: TestHookCommand/unknown_role (0.00s)\n    --- FAIL: TestHookCommand/unknown_check (0.00s)\n    --- FAIL: TestHookCommand/unreadable_input (0.00s)\n    --- FAIL: TestHookCommand/missing_flag (0.00s)\n    --- FAIL: TestHookCommand/bad_flag (0.00s)\nFAIL\taquas-tools/tools/cmd/aquas\t0.753s\n--- FAIL: TestClaudeCodeReadsSubagentStop (0.00s)\n--- FAIL: TestClaudeCodeReadsStopWithoutTranscript (0.00s)\n--- FAIL: TestClaudeCodeWritesBlock (0.00s)\nFAIL\taquas-tools/tools/internal/adapter\t0.261s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v ./tools/internal/adapter ./tools/cmd/aquas -run 'TestClaudeCode|TestReadErrors|TestHookCommand'",
+      "output": "--- PASS: TestClaudeCodeReadsSubagentStop (0.00s)\n--- PASS: TestClaudeCodeReadsStopWithoutTranscript (0.00s)\n--- PASS: TestReadErrors (0.00s)\n--- PASS: TestClaudeCodeWritesBlock (0.00s)\nPASS\nok  \taquas-tools/tools/internal/adapter\t0.270s\n--- PASS: TestHookCommand (0.10s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.401s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "echo '{\"hook_event_name\":\"SubagentStop\",\"stop_hook_active\":false,\"last_assistant_message\":\"listo\"}' | go run -C <raiz> ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check; luego con -role reader y entrada {}",
+      "output": "{\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aún no puedes terminar.\\n- nombra la ruta de tu result en el mensaje final\"}\nexit=0\nerror: el rol \"reader\" no tiene chequeo de cierre\nexit status 1\nexit=1"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/... (antes del cambio, filtrado a tools/internal/closing; Check era un stub que devolvía Verdict vacío)",
+      "output": "--- FAIL: TestOrchestratorCodeChecks (0.36s)\n    --- FAIL: TestOrchestratorCodeChecks/D1_task_invalid (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D1_plan_missing (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D1_result_worker_invalid (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D1_result_wrong_role (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D2_criterion_without_evidence (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D3_no_auditor (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D4_go_change_without_reviewer (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D5_reviewer_not_done (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D5_auditor_not_done (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D6_raw.json (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D6_secret (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D6_git_push (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D6_git_tag (0.02s)\n    --- FAIL: TestOrchestratorCodeChecks/D6_write_outside (0.02s)\n--- FAIL: TestResultPathMissingBlocks (0.02s)\nFAIL\taquas-tools/tools/internal/closing\t0.896s"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v ./tools/internal/closing -run 'TestOrchestratorCodeChecks|TestResultPathMissingBlocks|TestUnknownRoleFails'",
+      "output": "--- PASS: TestOrchestratorCodeChecks (0.72s)\n--- PASS: TestResultPathMissingBlocks (0.07s)\n--- PASS: TestUnknownRoleFails (0.00s)\nPASS\nok  \taquas-tools/tools/internal/closing\t1.061s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/... (antes del cambio, filtrado a contract y TestSelfCheckMustMatchChecklist)",
+      "output": "--- FAIL: TestSelfCheckMustMatchChecklist (0.22s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/missing_P8 (0.02s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/extra_P9 (0.02s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/duplicate_P1 (0.03s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/empty_answer (0.02s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/holds_false_in_done (0.03s)\n    --- FAIL: TestSelfCheckMustMatchChecklist/failed_missing_P3 (0.02s)\n--- FAIL: TestResultSelfCheckRequiredForOrchestrator (0.04s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/done_without_self_check (0.01s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/failed_without_self_check (0.01s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/done_with_self_check (0.00s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/failed_with_self_check (0.00s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/self_check_empty_answer (0.00s)\n    --- FAIL: TestResultSelfCheckRequiredForOrchestrator/self_check_extra_field (0.00s)\nFAIL\taquas-tools/tools/internal/contract\t0.422s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v ./tools/internal/contract ./tools/internal/closing -run 'TestResultSelfCheckRequiredForOrchestrator|TestSelfCheckMustMatchChecklist'",
+      "output": "--- PASS: TestResultSelfCheckRequiredForOrchestrator (0.02s)\nPASS\nok  \taquas-tools/tools/internal/contract\t0.283s\n--- PASS: TestSelfCheckMustMatchChecklist (0.42s)\nPASS\nok  \taquas-tools/tools/internal/closing\t0.702s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate result product/.tmp/orch-noself.json (result de orchestrator done sin self_check)",
+      "output": "inválido product/.tmp/orch-noself.json: no cumple result.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/result.schema.json#'\n- at '': 'allOf' failed\n  - at '': missing property 'self_check'\nexit status 1\nexit=1"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/... (antes del cambio, filtrado a TestRetryBlocksOnlyFixable)",
+      "output": "--- FAIL: TestRetryBlocksOnlyFixable (0.02s)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 -v ./tools/internal/closing -run 'TestRetryBlocksOnlyFixable'",
+      "output": "--- PASS: TestRetryBlocksOnlyFixable (0.08s)\nPASS\nok  \taquas-tools/tools/internal/closing\t0.334s"
+    }
+  ],
+  "artifacts": [
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/config/closing-check.json",
+    ".aquas-governance/config/contracts/result.schema.json",
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/orchestrator.go",
+    "tools/internal/closing/transcript.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/internal/closing/testdata/turn/plan.json",
+    "tools/internal/closing/testdata/turn/task-T1.json",
+    "tools/internal/closing/testdata/turn/task-T2.json",
+    "tools/internal/closing/testdata/turn/task-T3.json",
+    "tools/internal/closing/testdata/turn/result.json",
+    "tools/internal/closing/testdata/turn/result-T1.json",
+    "tools/internal/closing/testdata/turn/result-T2.json",
+    "tools/internal/closing/testdata/turn/result-T3.json",
+    "tools/internal/adapter/adapter.go",
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/internal/adapter/testdata/subagent-stop.json",
+    "tools/internal/adapter/testdata/agent-transcript.jsonl",
+    "tools/internal/contract/validate_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go"
+  ]
+}

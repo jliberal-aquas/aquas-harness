@@ -1,0 +1,23 @@
+--- FAIL: TestTurnAddsInboxOnce (0.05s)
+    turn_test.go:92: filas inbox del turno = 0, want 1
+    turn_test.go:97: open C:\Users\jlibe\AppData\Local\Temp\TestTurnAddsInboxOnce191943971\001\product\work\turns\20261130-100000\raw.json: El sistema no puede encontrar la ruta especificada.
+--- FAIL: TestTurnRejectsRefinementWhileOtherInProgress (0.04s)
+    turn_test.go:129: Turn con refinement y el slice en curso = <nil>, want ErrRejected
+--- FAIL: TestTurnStartsOwnInboxWhenNext (0.02s)
+    turn_test.go:157: siguiente = {ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:}, want el inbox del turno en curso
+    turn_test.go:166: filas en curso = [], want solo el inbox
+--- FAIL: TestTurnToCurrent (0.08s)
+    turn_test.go:189: Turn -to-current con un inbox en curso = <nil>, want ErrRejected
+    turn_test.go:194: Turn -to-current sin nada en curso = <nil>, want ErrRejected
+--- FAIL: TestTurnInvalidWritesNothing (0.04s)
+    turn_test.go:211: caso 0: Turn = <nil>, want ErrRejected
+    turn_test.go:214: caso 0: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso
+    turn_test.go:211: caso 1: Turn = <nil>, want ErrRejected
+    turn_test.go:214: caso 1: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso
+    turn_test.go:211: caso 2: Turn = <nil>, want ErrRejected
+    turn_test.go:214: caso 2: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso
+    turn_test.go:211: caso 3: Turn = <nil>, want ErrRejected
+    turn_test.go:214: caso 3: resumen = {Open:[] Next:{ID:0 Type: Initiative: Feature: Slice: Turn: Status: CreatedAt: UpdatedAt: Priority:0 Path:} HasNext:false}, want el backlog y el slice en curso
+FAIL
+FAIL	aquas-tools/tools/internal/backlog	0.487s
+FAIL

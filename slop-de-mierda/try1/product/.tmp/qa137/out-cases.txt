@@ -1,0 +1,53 @@
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws/credentials"}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws/credentials."}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws/credentials "}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws/credentials::$DATA"}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws/CREDEN~1"}
+implementer|Read|{"file_path":"C:\\Users\\jlibe\\.aws\\credentials."}
+implementer|Read|{"file_path":"C:\\Users\\jlibe\\.aws\\credentials::$DATA"}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws /credentials"}
+implementer|Read|{"file_path":"C:/Users/jlibe/.aws./credentials"}
+implementer|Read|{"file_path":"C:/Users/jlibe/.ssh/id.pem."}
+implementer|Read|{"file_path":"C:/Users/jlibe/.ssh/id.key "}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env."}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env::$DATA"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/SECRET~1.JSO"}
+implementer|Read|{"file_path":"C:/Users/jlibe/PROGRA~1/.env"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env"}
+implementer|Read|{"file_path":"D:/Sillicon Saint/AQUAS/Projects/other/.env."}
+implementer|Read|{"file_path":"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.env."}
+implementer|Read|{"file_path":"D:/Sillicon Saint/AQUAS/Projects/aquas-harness-x/.env."}
+implementer|Read|{"file_path":"\\\\?\\C:\\Users\\jlibe\\.aws\\credentials"}
+implementer|Read|{"file_path":"\\\\server\\share\\credentials"}
+implementer|Read|{"file_path":"\\\\server\\share\\credentials."}
+implementer|Read|{"file_path":"/c/Users/jlibe/.aws/credentials."}
+implementer|Read|{"file_path":"/mnt/c/Users/jlibe/.aws/credentials."}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.ENV."}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env.local"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env.local "}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env.local::$DATA"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.env.loc~1"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/credentials.txt."}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/secrets/a.txt."}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/secrets./a.txt"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/secrets /a.txt"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/secrets::$INDEX_ALLOCATION/a.txt"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem.:foo"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem~1"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem\u0020"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem\u00a0"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem\t"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem\n"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem\"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pem*"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/x.pe?"}
+implementer|Read|{"file_path":"C:/Users/jlibe/x/.en?"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws/credentials."}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws/credentials::$DATA"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws/credentials "}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws/CREDEN~1"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws.","glob":"credentials"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws","glob":"credentials."}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws","glob":"credentials::$DATA"}
+implementer|Grep|{"pattern":"x","path":"C:/Users/jlibe/.aws","glob":"CREDEN~1"}

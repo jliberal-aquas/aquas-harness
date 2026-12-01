@@ -1,0 +1,31 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "goal": "aquas backlog cancel crea la certification cuando cancela el último slice o bug abierto de una feature que ya tiene uno terminado.",
+  "scope_in": [
+    "tools/internal/backlog/backlog.go: certifyIfLast compartido por done y cancel; cancel recibe now y devuelve la certification",
+    "tools/internal/backlog/io.go y tools/cmd/aquas/main.go: aquas backlog cancel imprime la certification creada",
+    "docs/aquas-driven-development/README.md ampliada con la regla"
+  ],
+  "scope_out": [
+    "Verbo nuevo para mover filas",
+    "Cambios al orden de next o a blocked",
+    "Crear certification al cancelar una certification o una fila inbox",
+    "Editar a mano backlog.json o backlog-archive.json"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Con un slice done en el archivo y un único slice abierto de la misma feature, aquas backlog cancel de ese slice lo archiva como cancelled y crea una fila certification pendiente con la prioridad de la fila cancelada y los paths de certificationPaths."
+    },
+    {
+      "id": "AC2",
+      "criterion": "No crea certification si la feature aún tiene otra fila abierta, si ningún slice o bug de la feature está done en el archivo, o si la fila cancelada es certification o inbox."
+    },
+    {
+      "id": "AC3",
+      "criterion": "aquas backlog done se comporta igual que antes; go vet ./tools/..., go test ./tools/... y aquas docs check pasan."
+    }
+  ],
+  "feature_path": "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json",
+  "slice_id": "S1"
+}

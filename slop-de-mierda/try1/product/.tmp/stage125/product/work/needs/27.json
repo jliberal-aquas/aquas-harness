@@ -1,0 +1,44 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "goal": "El backlog queda en una línea por ítem con id, type, initiative, feature, slice, turn y status; el orden de las líneas es la prioridad; next impone bug → inbox → certification → slice tomando también lo pausado; pause rechaza inbox y bug; y los archivos actuales quedan migrados.",
+  "scope_in": [
+    ".aquas-governance/config/contracts/backlog.schema.json: campos y reglas por tipo de la fila nueva; paused prohibido en inbox y bug",
+    "tools/internal/backlog/backlog.go: Item nuevo, compare por tipo y posición, next con pending y paused, start solo el de next, pause sin motivo que rechaza inbox y bug, add al final solo slice y bug (bug con turn), certification sin priority, paths(it) deducidas",
+    "tools/internal/backlog/io.go: encode de una fila por línea dentro del arreglo JSON",
+    "tools/cmd/aquas/main.go: add sin -priority ni -path y con -turn; pause sin -reason; next imprime la fila con paths de salida",
+    "tools/internal/backlog/backlog_test.go, io_test.go y tools/cmd/aquas/main_test.go adaptados",
+    "Migración de product/work/backlog.json y product/work/backlog-archive.json con un programa Go desechable en product/.tmp/, según el diseño (orden de compare actual, inbox y bug paused a pending)",
+    ".aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md con las banderas nuevas; aquas compile",
+    "docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md al formato nuevo, con salidas reales"
+  ],
+  "scope_out": [
+    "aquas turn y la creación automática del inbox (S3)",
+    "aquas backlog reorder (S4)",
+    "Cambios en closing.VerifySeal o en blocked",
+    "Commitear el programa de migración en tools/"
+  ],
+  "acceptance_criteria": [
+    {
+      "criterion": "Los dos archivos migrados pasan aquas validate backlog, una fila por línea, sin created_at, priority, paths ni pause_reason; el orden de las líneas sale de la regla del diseño (bug → inbox → certification → slice; dentro de cada tipo, la priority y luego created_at previos); inbox y bug no quedan en paused.",
+      "id": "AC1"
+    },
+    {
+      "criterion": "next devuelve el primer candidato pending o paused por tipo (bug, inbox, certification, slice) y luego por posición de línea, salta lo bloqueado por depends_on e imprime la fila con sus paths deducidas; start rechaza cualquier id que no sea el de next.",
+      "id": "AC2"
+    },
+    {
+      "criterion": "pause <id> sin -reason pone en pausa un slice o una certification en curso y sale con 1 ante un inbox o un bug; el schema rechaza una fila inbox o bug en paused.",
+      "id": "AC3"
+    },
+    {
+      "criterion": "add agrega al final una fila slice, bug o inbox (bug e inbox exigen -turn) y sale con 1 ante certification; done y cancel crean la certification al final sin priority.",
+      "id": "AC4"
+    },
+    {
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+      "id": "AC5"
+    }
+  ],
+  "feature_path": "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+  "slice_id": "S2"
+}

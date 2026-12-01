@@ -1,0 +1,27 @@
+{
+  "id": "T8",
+  "role": "auditor",
+  "goal": "Slice S1 de main-session (need 48): segunda auditoría tras result-T7.json. Confirma que F1 a F4 de result-T4.json quedaron corregidos sin contradicción entre docs y código, que docs check solo tiene hallazgos «desactualizada ... (sin commit: ...)», reejecuta go vet ./tools/..., go test ./tools/... y compile -check, y emite veredicto de alcance (tools/bin/ ya figuraba sin seguimiento en git status antes de iniciar el need). Revisa todos los result T1 a T7. Devuelve tu result en product/work/turns/20261129-204757/need48/result-T8.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T7"
+  ],
+  "inputs": [
+    "product/work/needs/48.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261129-204757/need48/result-T1.json",
+    "product/work/turns/20261129-204757/need48/result-T2.json",
+    "product/work/turns/20261129-204757/need48/result-T3.json",
+    "product/work/turns/20261129-204757/need48/result-T4.json",
+    "product/work/turns/20261129-204757/need48/result-T5.json",
+    "product/work/turns/20261129-204757/need48/result-T6.json",
+    "product/work/turns/20261129-204757/need48/result-T7.json"
+  ],
+  "turn_path": "product/work/turns/20261129-204757/turn.json"
+}

@@ -1,0 +1,106 @@
+{
+  "turn_id": "20261129-203439",
+  "status": "ready",
+  "classification": [
+    {
+      "kind": "need",
+      "summary": "Prioridad absoluta a reducir el consumo de tokens: hoy uno o dos turnos gastan cerca del 1% de la cuenta semanal Ultra, lo que es inviable."
+    },
+    {
+      "kind": "error",
+      "summary": "El human-gate guardó el pedido de prioridad de tokens en su memoria en vez de crear el ítem del backlog; todo pedido del humano debe quedar como ítem planificado, no en memoria."
+    },
+    {
+      "kind": "need",
+      "summary": "Determinismo: cada pedido del humano se registra y se planifica en el backlog para que sobreviva a la compactación."
+    },
+    {
+      "kind": "error",
+      "summary": "El orquestador cierra antes de que su trabajador termine (needs 2 y 17): el human-gate lo retoma a mano y cada vuelta relee contexto; es consumo de tokens evitable."
+    },
+    {
+      "kind": "need",
+      "summary": "product/.tmp/ no está en .gitignore y guarda binarios de unos 7 MB y carpetas que los trabajadores no pudieron borrar (bin-t5, t5-inbox-a)."
+    },
+    {
+      "kind": "need",
+      "summary": "Sugerencia del architect (need 17): la skill human-gate, paso 8, pasa al orquestador el id del need para que arme su carpeta need<id>/; hoy el need de la fila 6 se nombró needs/2.json en vez de needs/6.json."
+    },
+    {
+      "kind": "order",
+      "summary": "Arrancar el refinamiento de la petición de tokens (fila 19 del inbox)."
+    },
+    {
+      "kind": "comment",
+      "summary": "Las preguntas Q1–Q4 se presentaron con códigos de tramo (S2, S4, S5) en vez de lo que hace cada uno; el humano no las entiende."
+    },
+    {
+      "kind": "question",
+      "summary": "Qué se acordó sobre eficiencia y qué se va a refinar en este turno."
+    },
+    {
+      "kind": "answer",
+      "summary": "Acepta las cuatro recomendaciones Q1–Q4."
+    },
+    {
+      "kind": "error",
+      "summary": "El resumen del turno sale repetido (cuerpo, tablero de cierre y recuadro de la app); ya registrado en el inbox 21 (turno 20261129-204757), que sale primero en la cola."
+    },
+    {
+      "kind": "answer",
+      "summary": "Aprueba el diseño del architect (aligerar la sesión principal, que el orquestador espere a su trabajador, ajustes a S2 y S5) y el orden S6, S7, S2, S4, S5."
+    }
+  ],
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "¿El alcance es terminar los slices pendientes de efficiency (S2 registro de consumo, S4 partir el trabajo del implementer, S5 retrospectiva) más un slice nuevo que baje el costo del hilo principal (human-gate)?",
+      "context": "efficiency tiene S1 y S3 hechos (S3 aligeró a los trabajadores). La medición del turno 20261129-213532 mostró que el human-gate gasta el 45 % con 893 llamadas y unos 162K de contexto por llamada; ningún slice actual ataca ese costo.",
+      "why": "Sin un slice para el hilo principal, terminar efficiency deja sin tocar la mayor parte del gasto.",
+      "recommendation": "Sí: S2, S4 y S5 más un slice nuevo para el hilo principal que el architect diseña.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q2",
+      "question": "¿Cómo pongo efficiency por delante de turn-gate S3/S4 y work-record, si no existe comando para reordenar filas entre initiatives?",
+      "context": "aquas backlog next toma slices por posición; las filas 8, 10 y 11 de efficiency están detrás de 28, 29, 32 y 33. turn-gate S4 (reorder) solo moverá filas dentro de una misma initiative. Las filas no se editan a mano.",
+      "why": "El humano pidió atacar tokens primero; con el backlog actual saldría turn-gate S3 antes.",
+      "recommendation": "Cancelar 28, 29, 32 y 33 con aquas backlog cancel y volver a agregarlas con aquas backlog add detrás de efficiency; quedan con ids nuevos, sin tocar el archivo a mano.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q3",
+      "question": "¿El error del orquestador que cierra antes de que su trabajador termine (needs 2 y 17) entra como slice nuevo de efficiency?",
+      "context": "El human-gate tuvo que retomarlo a mano y cada vuelta releyó contexto. Ningún slice de efficiency ni de turn-gate lo promete.",
+      "why": "Es gasto evitable de tokens; si ningún slice lo promete, es cambio de alcance.",
+      "recommendation": "Sí, slice nuevo en efficiency, diseñado por el architect.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q4",
+      "question": "¿Cierro sin trabajo nuevo las partes ya resueltas: memoria en vez de backlog y determinismo del registro (las cubre turn-gate S3), product/.tmp/ en .gitignore (ya está) y el nombre del need por id de fila (la skill ya usa product/work/needs/<id>.json)?",
+      "context": "git check-ignore confirma la regla product/.tmp/ en .gitignore:1; product/work/needs/ ya tiene 7.json, 9.json, 35.json; turn-gate S3 hace que aquas turn registre y cree el inbox.",
+      "why": "Evita duplicar trabajo ya hecho o ya planificado.",
+      "recommendation": "Sí, cerrarlas como cubiertas.",
+      "answer": "Aceptada la recomendación."
+    },
+    {
+      "id": "Q5",
+      "question": "¿Apruebas el diseño del architect y el orden de efficiency?",
+      "context": "result-architect.json: S6 aligera la sesión principal, S7 hace que el orquestador espere a su trabajador, S2/S4/S5 siguen con dos ajustes.",
+      "why": "Sin aprobación no se escribe feature.json ni se ordena la cola.",
+      "recommendation": "Aprobar todo.",
+      "answer": "Aprobado todo."
+    }
+  ],
+  "response": "Diseño aprobado; feature efficiency con S6 y S7; cola ordenada con efficiency antes de turn-gate y work-record; inbox 19 cerrado.",
+  "error_evidence": {
+    "expected": "El pedido de prioridad de tokens queda como fila del backlog.",
+    "observed": "El human-gate lo anotó en memory/efficiency-not-caps.md y dijo que quedó en la memoria de la conversación.",
+    "reproduce": "Turno 20261129-151958, respuesta al mensaje «Sí, commitea. Después necesito compactar...»."
+  },
+  "outputs": [
+    "product/work/initiatives/efficiency/initiative.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json"
+  ]
+}

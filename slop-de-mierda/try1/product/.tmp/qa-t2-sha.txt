@@ -1,0 +1,1 @@
+6658d0c08db14871187a740cec4bf0032bef756c0e4458873449713a865bd1c9 *tools/internal/closing/transcript.go

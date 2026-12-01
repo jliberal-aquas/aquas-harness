@@ -1,0 +1,19 @@
+[
+  {"id":99,"type":"slice","initiative":"deterministic-gate","feature":"turn-gate","slice":"S5","turn":"","status":"in_progress"},
+  {"id":100,"type":"slice","initiative":"deterministic-gate","feature":"turn-gate","slice":"S3","turn":"","status":"pending"},
+  {"id":101,"type":"slice","initiative":"deterministic-gate","feature":"turn-gate","slice":"S4","turn":"","status":"pending"},
+  {"id":102,"type":"slice","initiative":"efficiency","feature":"main-session","slice":"S2","turn":"","status":"pending"},
+  {"id":103,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S6","turn":"","status":"pending"},
+  {"id":104,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S7","turn":"","status":"pending"},
+  {"id":105,"type":"slice","initiative":"closing-check","feature":"closing-check","slice":"S2","turn":"","status":"pending"},
+  {"id":106,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"","status":"pending"},
+  {"id":107,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S4","turn":"","status":"pending"},
+  {"id":108,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S5","turn":"","status":"pending"},
+  {"id":109,"type":"slice","initiative":"work-record","feature":"work-record","slice":"S1","turn":"","status":"pending"},
+  {"id":110,"type":"slice","initiative":"work-record","feature":"work-record","slice":"S2","turn":"","status":"pending"},
+  {"id":111,"type":"slice","initiative":"governance-audit","feature":"repository-audit","slice":"S1","turn":"","status":"pending"},
+  {"id":112,"type":"slice","initiative":"governance-audit","feature":"repository-audit","slice":"S2","turn":"","status":"pending"},
+  {"id":113,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S1","turn":"","status":"pending"},
+  {"id":114,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S2","turn":"","status":"pending"},
+  {"id":115,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S3","turn":"","status":"pending"}
+]

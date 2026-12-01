@@ -1,0 +1,7 @@
+ok  	aquas-tools/tools/cmd/aquas	1.891s
+ok  	aquas-tools/tools/internal/adapter	0.240s
+ok  	aquas-tools/tools/internal/backlog	0.486s
+ok  	aquas-tools/tools/internal/canon	1.272s
+ok  	aquas-tools/tools/internal/closing	1.954s
+ok  	aquas-tools/tools/internal/contract	0.438s
+ok  	aquas-tools/tools/internal/docs	0.854s

@@ -1,0 +1,3 @@
+ .claude/agents/human-gate.md       |  4 ++--
+ .claude/skills/human-gate/SKILL.md | 16 +++++++---------
+ 2 files changed, 9 insertions(+), 11 deletions(-)

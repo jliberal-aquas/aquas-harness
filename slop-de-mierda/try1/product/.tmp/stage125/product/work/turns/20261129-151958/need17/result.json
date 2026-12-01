@@ -1,0 +1,84 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261129-151958/need17/plan.json",
+    "product/work/turns/20261129-151958/need17/result-T6.json",
+    "product/work/turns/20261129-151958/need17/result-T7.json",
+    "product/work/turns/20261129-151958/need17/result-T8.json",
+    "product/work/turns/20261129-151958/need17/result-T9.json",
+    "product/work/turns/20261129-151958/need17/result-T10.json",
+    "tools/internal/backlog/io_test.go",
+    "product/work/turns/20261129-151958/need17/answer.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "auditor T8: desde .aquas-governance, comando del hook de .claude/agents/orchestrator.md; go test -run TestHookRootComesFromSettings",
+      "output": "decision block, exit 0; raíz de settings.json sin ${CLAUDE_PROJECT_DIR}; PASS. Ya commiteado en 01a8aa0."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "auditor T8: backlog add/start/done de una fila inbox en product/.tmp/t8-inbox-a; go test TestHookWritesSeal, TestBacklogDoneRequiresSeal, TestVerdictDirOnlyWhenClean, TestSealRoundTrip, TestOpenType",
+      "output": "inbox done exit 0 y fila archivada (F1 hard de result-T5 corregido en 01a8aa0); todas PASS. F1 hard del reviewer (result-T6: OpenType sin prueba propia) cerrado en T9 con TestOpenType, rojo real (OpenType(2) = \"slice\", want \"inbox\") y verde; T10 sin hallazgos hard. io_test.go sin commit."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 ./internal/adapter -run TestClaudeCodeReadsSubagentStop (qa T7 y auditor T8)",
+      "output": "PASS con la captura real de este equipo; única sustitución, el marcador TRANSCRIPT."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -run TestResultRefNeedFolder; grep de product/work/turns/<turn-id>/need<id>/result.json en agente y skill orchestrate, fuente y compilado (auditor T8)",
+      "output": "PASS; la ruta literal está en los cuatro archivos."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet 0; test ok en 7 paquetes; compile -check 0; docs check exit 1: «48 páginas revisadas, 18 hallazgos», todas «desactualizada: las fuentes cambiaron después de <commit> (commit 23bc4e3)». Ninguna cita un cambio del need 17. Por answer.json (Q1), esas 18 páginas van como bug aparte de efficiency S3 (fila 30) y no bloquean este need."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC tiene evidencia de comandos reejecutados por qa (T7) y auditor (T8) sobre el código actual: hook desde .aquas-governance, pruebas nombradas, inbox done exit 0, vet/test/compile -check 0."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "Rojos reales registrados: TestOpenType falló con OpenType(2) = \"slice\", want \"inbox\" (T9); caso inbox con exit 1 want 0 (T2), confirmado por qa T7; los demás rojos de result-T2 fallan por el criterio, no por compilación."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "F1 hard del auditor T5 (inbox) corregido en 01a8aa0 y verificado por T8; F1 hard del reviewer T6 corregido en T9 y cerrado por T10. Hallazgos de reviewer y auditor se trataron por separado, sin mezclar ejes."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado: lo que faltaba (alcance de las 18 páginas de docs) se bloqueó con Q1 y lo decidió el humano en answer.json. Solo se añadió turn_path, copiado del need, a result-T1..T5, que lo exigen por el schema actual."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "La única afirmación externa (onFailure sin efecto en SubagentStop) cita https://code.claude.com/docs/en/hooks en design-T1.md y result-T1.json."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Leí el veredicto de alcance de result-T8.json: nada en scope_out, sin ediciones a mano en .claude/; F3 judgement avisa que aquas backlog done exige sello a slice, bug y certification."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done, no failed ni certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "La única pregunta (Q1, ampliar o no el alcance a las 18 páginas de otra feature) era decisión del humano y ya tiene respuesta."
+    }
+  ]
+}

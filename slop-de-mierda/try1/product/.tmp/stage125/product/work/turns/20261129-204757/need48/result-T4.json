@@ -1,0 +1,111 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "auditor",
+  "task_id": "T4",
+  "status": "failed",
+  "failure": {
+    "expected": "AC1 a AC5 con evidencia que se sostiene, nada fuera de scope_in y las páginas de docs que el cambio afecta sin contradicción con el código (scope_in: «docs/efficiency/ ... con salidas reales, y vigencia de las páginas que el cambio deja desactualizadas»).",
+    "observed": "AC1, AC2, AC3 y AC4 se sostienen al reejecutar. AC5: go vet, go test y compile -check pasan; aquas docs check sale con 1 con 34 hallazgos, los 34 del tipo «desactualizada ... (sin commit: ...)» y ninguno de otro tipo (pendiente solo del commit). Pero 3 páginas de docs quedaron contradichas por el código y nadie las tocó (F1, F2, F3), la «salida real» de docs/efficiency/README.md no es la salida del comando (F4) y quedó un binario sin seguimiento fuera de scope_in, tools/bin/aquas.exe (F5). Veredicto de alcance: nada en scope_out (ningún cambio en .claude/, en tools/internal/closing ni código que escriba en ~/.claude; los dos settings.json de capa salen de aquas compile, compile -check los da «sin cambios»); fuera de scope_in solo tools/bin/aquas.exe. tools/internal/session/io.go no está nombrado en scope_in pero cumple el punto «root se lee del campo root» y nace del hallazgo F2 de result-T3. Los cambios de product/work ajenos al need no se contaron."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/canon-compilation/build-agents.md",
+      "line": 150,
+      "rule": "scope_in: páginas que el cambio deja desactualizadas (AC5)",
+      "observed": "La página dice que hookCommand reemplaza «{root}, {harness}, {role} y {check}» y que la ausencia de root es error «si algún rol declara eventos». El código (tools/internal/canon/compile.go, hookCommand) ahora usa {root}, {harness} y {args}, y settingsRoot también falla si outside_root_events no está vacío. La línea 115 dice «hoy solo finish» y la tabla events ya trae prompt. La página tampoco nombra checkOutsideRoot ni layerSettingsTargets, que viven en su fuente agents.go y escriben el settings.json de cada capa. git status no muestra cambios en la página.",
+      "fix": "Actualizar las líneas 115 y 150 y agregar la guarda (outside_root_events, settings.json por capa) a la página; subir verified solo después."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/canon-compilation/choose-harnesses.md",
+      "line": 76,
+      "rule": "scope_in: páginas que el cambio deja desactualizadas (AC5)",
+      "observed": "La página describe la fila claude-code de la tabla harnesses con «cómo traduce el evento neutral finish (Stop)». La fila ahora traduce dos eventos: finish a Stop y prompt a UserPromptSubmit. Sin cambios en la página.",
+      "fix": "Nombrar los dos eventos (finish a Stop, prompt a UserPromptSubmit) en la línea 76."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/closing-check/README.md",
+      "line": 93,
+      "rule": "scope_in: páginas que el cambio deja desactualizadas (AC5)",
+      "observed": "La página dice «Hoy solo existe el evento neutral finish y el chequeo closing-check». El código ya tiene el evento neutral prompt y el chequeo session-root (main.go: closingCheckName y sessionRootCheckName; runHook despacha los dos). Sin cambios en la página.",
+      "fix": "Decir que finish y closing-check son los únicos de un rol, y enlazar la guarda (prompt, session-root) de docs/efficiency/README.md."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "docs/efficiency/README.md",
+      "line": 128,
+      "rule": "scope_in: apartado de la guarda con salidas reales",
+      "observed": "El bloque «Salida real» muestra el cwd en reason con una sola barra invertida por separador. La salida real del comando con ese cwd trae cada barra invertida escapada como JSON (dos por separador); así salió al reejecutarlo. El texto pegado no es JSON válido ni la salida sin editar, y no trae el comando que la produjo.",
+      "fix": "Pegar el comando y su salida tal como salen, sin editar."
+    },
+    {
+      "id": "F5",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in (archivo fuera de alcance)",
+      "observed": "git status muestra «?? tools/bin/» con aquas.exe (7013888 bytes, 2026-11-30 08:58), que git check-ignore no ignora. Lo dejó el comando «cd tools; go build -o bin/ ./cmd/...» de result-T3 y result-T6. No está en scope_in y entraría en un commit con git add de todo.",
+      "fix": "Borrar tools/bin/ antes del commit."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-204757/need48/result-T<n>.json, para n = 1, 2, 3, 5, 6",
+      "output": "válido en los cinco (result), exit 0. result-T3 es failed por F1 a F3 de estándares; result-T5 los corrige y result-T6 (done) lo confirma con solo judgement."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cat .aquas-governance/.claude/settings.json .product-governance/.claude/settings.json; find .aquas-governance/.claude .product-governance/.claude -type f; git status --short .claude",
+      "output": "Los dos archivos traen un único hook UserPromptSubmit con command «go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code session-root»; cada carpeta solo contiene settings.json; git status --short .claude: sin salida. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "(cd .product-governance && go run -C <root> ./tools/cmd/aquas hook -harness claude-code session-root) con cuatro entradas: 1) cwd <root>/.aquas-governance; 2) cwd igual al root escrito con barras invertidas; 3) cwd igual al root con otras mayúsculas, barras invertidas y barra final; 4) entrada «x»",
+      "output": "1) {\"decision\":\"block\",\"reason\":\"Sesión abierta en D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.aquas-governance, fuera de la raíz D:/Sillicon Saint/AQUAS/Projects/aquas-harness: aquí no cargan .claude/settings.json, el human-gate ni sus hooks. Cierra esta sesión y ábrela en D:/Sillicon Saint/AQUAS/Projects/aquas-harness.\"} exit=0. 2) sin salida, exit=0. 3) sin salida, exit=0. 4) error: la entrada de Claude Code no es un JSON legible: invalid character 'x' looking for beginning of value, exit=1. root sale de session.ReadRoot (.aquas-governance/config/settings.json). Se sostiene."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 ./tools/... (incluye TestInvalidOutsideRootEventFails); git diff HEAD -- tools/internal/canon/agents.go (checkOutsideRoot)",
+      "output": "ok aquas-tools/tools/internal/canon 2.514s. checkOutsideRoot devuelve «outside_root_events: el arnés %q no traduce el evento %q» y «outside_root_events: el chequeo %q no existe (único: session-root)». Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD -- tools/internal/adapter tools/cmd/aquas/main.go; cat tools/internal/session/root.go tools/internal/session/io.go",
+      "output": "samePath (filepath.Clean, EqualFold) y CheckRoot solo en tools/internal/session/root.go; readClaudeCodePrompt solo decodifica cwd y writeClaudeCodePrompt solo escribe decision block con reason, o nada; sessionRootHook en main.go encadena ReadPrompt, ReadRoot, CheckRoot y WritePrompt. Se sostiene."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet exit 0 sin salida; ok cmd/aquas 3.129s, adapter 0.315s, backlog 0.655s, canon 2.514s, closing 2.436s, contract 0.505s, docs 1.300s, session 0.345s, exit 0; compile -check: 40 líneas, todas «sin cambios», exit 0."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check > dc.txt; grep -c desactualizada dc.txt; grep -v desactualizada dc.txt; grep desactualizada dc.txt | grep -v \"(sin commit:\"",
+      "output": "exit 1; 34 líneas «desactualizada»; fuera de ellas solo «48 páginas revisadas, 34 hallazgos» y «exit status 1»; ninguna «desactualizada» sin «(sin commit: ...)». Causas: M main.go 9, M compile.go 11, M agents.go 5, M atlas.json 5, M adapter.go 1, M claudecode.go 1, ?? session/io.go 1, ?? session/root.go 1. Son 34 y no los 33 de result-T1 a T3 porque T5 agregó session/io.go a sources. No pasa hasta el commit; ningún hallazgo de otro tipo."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep -rnE \"hookCommand|role|check|finish|UserPromptSubmit|session-root\" docs (sin docs/efficiency/README.md); git status --short docs",
+      "output": "docs/canon-compilation/build-agents.md:150 «({root}, {harness}, {role} y {check} reemplazados ...)» y :115 «hoy solo finish con el chequeo closing-check»; docs/canon-compilation/choose-harnesses.md:76 «cómo traduce el evento neutral finish (Stop)»; docs/closing-check/README.md:93 «Hoy solo existe el evento neutral finish y el chequeo closing-check». Fuera de docs/efficiency/README.md ninguna página nombra UserPromptSubmit, session-root ni outside_root_events. git status --short docs: solo « M docs/efficiency/README.md». Contenido contradicho por el código: F1, F2, F3."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git status --short; git diff HEAD --stat -- tools/internal/closing .claude; git check-ignore -v tools/bin/aquas.exe",
+      "output": "Fuera de product/work: M atlas.json, docs/efficiency/README.md, tools/cmd/aquas/main.go y main_test.go, adapter.go, claudecode.go, claudecode_test.go, canon/agents.go, agents_test.go, compile.go; ?? .aquas-governance/.claude/, .product-governance/.claude/, tools/internal/session/, tools/bin/. Diff de tools/internal/closing y .claude: vacío. check-ignore: sin salida, exit 1 (tools/bin/aquas.exe no está ignorado): F5."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261129-204757/need48/result-T4.json"
+  ]
+}

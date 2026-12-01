@@ -1,0 +1,47 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/canon (antes del cambio, con las pruebas TestOutputStyleCarriesCommunicationRules y TestOutputStyleDriftDetected)",
+      "output": "--- FAIL: TestOutputStyleCarriesCommunicationRules (0.05s)\n    agents_test.go:265: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestOutputStyleCarriesCommunicationRules645026473\\001\\.claude\\output-styles\\human-communication.md: El sistema no puede encontrar la ruta especificada.\n--- FAIL: TestOutputStyleDriftDetected (0.05s)\n    agents_test.go:279: open C:\\Users\\jlibe\\AppData\\Local\\Temp\\TestOutputStyleDriftDetected52453558\\001\\.claude\\output-styles\\human-communication.md: El sistema no puede encontrar la ruta especificada.\nFAIL\nFAIL\taquas-tools/tools/internal/canon\t1.288s\nFAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/canon; go run ./tools/cmd/aquas compile; go run ./tools/cmd/aquas compile -check | grep -vc 'sin cambios'",
+      "output": "ok  \taquas-tools/tools/internal/canon\nescrito         .claude/output-styles/human-communication.md  (skill: governance + product)\nescrito         .claude/settings.json  (atlas: governance)\ncompile -check: 0 archivos desactualizados. settings.json: agent human-gate + outputStyle human-communication. Formato verificado en https://code.claude.com/docs/en/output-styles.md (frontmatter name, description, keep-coding-instructions; carpeta .claude/output-styles; outputStyle en settings, sensible a mayúsculas) y https://code.claude.com/docs/en/settings.md (precedencia)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "claude -p --settings '{\"outputStyle\":\"default\"}' \"Sin invocar ninguna skill ni leer archivos, cita textualmente, desde las reglas de comunicación agente-humano que ya tienes en tu contexto, la línea que empieza con \"Brevedad significa elegir\". Si no la tienes en tu contexto, responde exactamente NO LA TENGO.\"  (raíz del repo, clave agent human-gate de .claude/settings.json, sin mecanismo)",
+      "output": "NO LA TENGO"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "claude -p \"Sin invocar ninguna skill ni leer archivos, cita textualmente, desde las reglas de comunicación agente-humano que ya tienes en tu contexto, la línea que empieza con \"Brevedad significa elegir\". Si no la tienes en tu contexto, responde exactamente NO LA TENGO.\"  (raíz del repo, clave agent human-gate de .claude/settings.json, con el estilo; claude 2.1.332)",
+      "output": "RESPUESTA: sí la tengo en mi contexto. Está en la sección «0 · Prioridad si dos reglas chocan» de las reglas de comunicación agente → humano (`human-communication`):\n\n> Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas.\n(La línea citada solo existe en SKILL.md; no está en las reglas globales caveman ni en .claude/rules.) Plan B no necesario: el estilo sí llega con la clave agent."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "for r in orchestrator architect implementer qa reviewer auditor reader; do grep -c 'human-communication\\|Brevedad significa' .claude/agents/$r.md; done",
+      "output": "orchestrator: 0\narchitect: 0\nimplementer: 0\nqa: 0\nreviewer: 0\nauditor: 0\nreader: 0\nDoc oficial (https://code.claude.com/docs/en/output-styles.md, 'How output styles work'): 'Output styles apply to the main conversation and to a fork ... Other subagents run their own system prompt, so styles don't change how they respond.' El estilo aplica a la sesión principal; los trabajadores no lo heredan (un fork sí, pero no se usa)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "go vet: sin salida. go test ./tools/...: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs). compile -check: sin archivos desactualizados. docs check: 48 páginas revisadas, 15 hallazgos, todos 'desactualizada ... (sin commit: ...)'; ninguno de otro tipo."
+    }
+  ],
+  "artifacts": [
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents_test.go",
+    ".claude/output-styles/human-communication.md",
+    ".claude/settings.json",
+    "docs/canon-compilation/build-agents.md",
+    "docs/efficiency/README.md"
+  ]
+}

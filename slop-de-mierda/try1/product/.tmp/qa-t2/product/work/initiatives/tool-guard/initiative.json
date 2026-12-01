@@ -1,0 +1,4 @@
+{
+  "goal": "Que ningún agente use una herramienta, un comando, una ruta de escritura o un tipo de subagente que su rol no tiene permitido, con un guardián central en el binario aquas que falla cerrado.",
+  "capability": "docs/tool-guard/README.md"
+}

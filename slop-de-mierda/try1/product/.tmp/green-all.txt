@@ -1,0 +1,8 @@
+ok  	aquas-tools/tools/cmd/aquas	2.258s
+ok  	aquas-tools/tools/internal/adapter	(cached)
+ok  	aquas-tools/tools/internal/backlog	1.304s
+ok  	aquas-tools/tools/internal/canon	(cached)
+ok  	aquas-tools/tools/internal/closing	(cached)
+ok  	aquas-tools/tools/internal/contract	(cached)
+ok  	aquas-tools/tools/internal/docs	(cached)
+ok  	aquas-tools/tools/internal/session	(cached)

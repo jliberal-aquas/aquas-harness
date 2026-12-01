@@ -1,0 +1,24 @@
+{
+  "role": "architect",
+  "task_id": "T1",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/... && go test ./tools/...",
+      "output": "vet sin salida; ok aquas-tools/tools/cmd/aquas, adapter, backlog, canon, closing, contract, docs. Revision de diseno (git show a697795): certifyIfLast(it Item, now string) *Item en tools/internal/backlog/backlog.go exige slice o bug, ninguna fila abierta de it.Feature y un slice o bug done de la feature en s.archive (cargado de backlog-archive.json en io.go:73); done y cancel lo llaman tras archiveRow; cancel(id, now) devuelve la certification. En done la fila recien archivada como done satisface hasDone, asi que done se comporta igual que antes."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "47 páginas revisadas, 0 hallazgos (exit 0). README.md y close.md de docs/aquas-driven-development describen la regla compartida, el movimiento de slices con cancel + add y la exclusion de certification e inbox; 1c3d3d0 solo actualiza la vigencia de las paginas."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/cmd/aquas -run TestBacklogCommandCancelCreatesCertification -v",
+      "output": "--- PASS: TestBacklogCommandCancelCreatesCertification (0.18s) PASS ok aquas-tools/tools/cmd/aquas. main.go: aquas backlog cancel imprime 'fila N agregada (certification de F)' igual que done, via backlog.Cancel(ctx, root, schemas, id, now) en io.go."
+    }
+  ],
+  "findings": [],
+  "artifacts": ["product/work/turns/20261129-171630/need15/result-T1.json"]
+}

@@ -1,0 +1,20 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "implementer",
+  "task_id": "T7",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "git diff --stat docs; go run ./tools/cmd/aquas docs check | grep -v \"sin commit:\"",
+      "output": "build-agents.md 5 líneas (F1: {root}/{harness}/{args}, outside_root_events, checkOutsideRoot, layerSettingsTargets, finish ya no «solo»), choose-harnesses.md 1 (F2: finish a Stop y prompt a UserPromptSubmit), closing-check/README.md 1 (F3: prompt y session-root), efficiency/README.md +31 (F4: comando, entrada y salida real sin editar, barras invertidas escapadas como JSON). docs check fuera de «sin commit:»: solo «exit status 1» y «48 páginas revisadas, 34 hallazgos»; los 34 son «desactualizada ... (sin commit: ...)», pendientes solo del commit. F5 (tools/bin/) no se tocó. Las demás páginas con contenido afectado (grep previo de T4) no nombran estos puntos."
+    }
+  ],
+  "artifacts": [
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/choose-harnesses.md",
+    "docs/closing-check/README.md",
+    "docs/efficiency/README.md",
+    "product/work/turns/20261129-204757/need48/result-T7.json"
+  ]
+}

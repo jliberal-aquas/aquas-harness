@@ -1,0 +1,2 @@
+{ "harness": ["claude-code"], "shell": "powershell", "central_repo": true,
+  "paths": { "root": ".", "product": "product" }, "tags": ["gobierno"] }

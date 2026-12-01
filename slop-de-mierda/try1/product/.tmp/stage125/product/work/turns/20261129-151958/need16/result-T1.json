@@ -1,0 +1,53 @@
+{
+  "role": "architect",
+  "status": "failed",
+  "task_id": "T1",
+  "failure": {
+    "expected": "Feature closing-check, slice S1: todas las piezas del design presentes y fieles, incluido el fixture del adaptador claude-code capturado de un SubagentStop real, como fija el design para cerrar el NO CONFIRMADO del formato de entrada.",
+    "observed": "Las piezas 1 a 10, la capa D1 a D6, la guarda Retry, el schema self_check y el checklist P1 a P8 (literal de Q4) cumplen el design. Un desvío: tools/internal/adapter/testdata/subagent-stop.json y agent-transcript.jsonl son sintéticos (session_id abc123, cwd /repo, transcript de cuatro líneas escrito a mano); el JSON de stdin de un SubagentStop real nunca se capturó, y result-T4.json del turno 20261129-151958 ya lo reconocía. Dueño: feature closing-check, slice S1."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "exit=0; «sin cambios» en los 37 archivos de .claude/, entre ellos .claude/agents/orchestrator.md (cabecera hooks > Stop con go run -C \"${CLAUDE_PROJECT_DIR}\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check y sección «Checklist de cierre» P1 a P8) y .claude/rules/architecture-directives/rules.md, idéntica a .aquas-governance/canon/architecture-directives/rules.md salvo el comentario de cabecera. grep -c hooks: da 0 en los otros siete agentes. git status --short .claude tools .aquas-governance: 0 líneas."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git show 094f150 -- tools/ .aquas-governance/; lectura de tools/cmd/aquas/main.go (hookCmd, runHook), tools/internal/adapter/*.go y tools/internal/closing/*.go",
+      "output": "hookCmd: stdin -> adapter.Read -> closing.Check -> adapter.Write; error en stderr y exit 1, nunca 2 (piezas 4 y 5). Tabla adapters con una fila claude-code sin reglas. closing.Check: ruta del result por la última coincidencia de product/work/turns/<turn-id>/result(-T<n>).json; sin coincidencia, problema «nombra la ruta de tu result en el mensaje final». D1 a D6 en orchestrator.go y transcript.go como en el design; D6 es el único no Fixable y Retry solo filtra los no Fixable (pieza 6). self_check: faltan, de más, repetidos, answer vacío y holds false con done (pieza 3). Pruebas nombradas en el design existen: TestAtlasEventsCompileToStopHook, TestChecklistRenderedInAgent, TestInvalidEventOrCheckFails, TestOrchestratorCodeChecks, TestResultPathMissingBlocks, TestSelfCheckMustMatchChecklist, TestRetryBlocksOnlyFixable, TestClaudeCodeReadsSubagentStop, TestClaudeCodeWritesBlock, TestResultSelfCheckRequiredForOrchestrator, TestHookCommand."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/adapter/testdata/subagent-stop.json",
+      "line": 1,
+      "rule": "el formato JSONL del transcript de Claude Code (S1 lo fija con un fixture capturado de un SubagentStop real); TestClaudeCodeReadsSubagentStop y TestClaudeCodeWritesBlock (tools/internal/adapter/claudecode_test.go), con fixture capturado de un SubagentStop real",
+      "observed": "El fixture es sintético: session_id «abc123», agent_id «def456», cwd «/repo», transcript_path «~/.claude/projects/proj/abc123.jsonl» y agent-transcript.jsonl de cuatro líneas escritas a mano. El formato del transcript se contrastó una vez a mano con un transcript real (result-T4.json), pero los campos de stdin (agent_transcript_path, last_assistant_message, stop_hook_active) salen solo de la documentación y no hay prueba que los fije.",
+      "fix": "Capturar el stdin de un SubagentStop real del orchestrator en este equipo (por ejemplo, con un hook temporal que copie stdin a product/.tmp/) y un tramo de su transcript, quitarles datos personales y reemplazar con ellos los dos archivos de tools/internal/adapter/testdata/. Coincide con la prueba integral 5 (AC5 del need 16)."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing.go",
+      "line": 90,
+      "rule": "El result se ubica por la última ruta product/work/turns/<turn-id>/result.json o result-T<n>.json que nombra el mensaje final",
+      "observed": "El código cumple el design, pero el design quedó atrás del uso real: las certifications ya escriben en subcarpetas por need (product/work/turns/20261129-171630/need15/result.json, product/work/turns/20261129-151958/need16/plan.json). resultRef no casa esas rutas (verificado con re.findall: []), así que el orchestrator de un need en subcarpeta recibe «nombra la ruta de tu result en el mensaje final», un problema Fixable que la guarda Retry no suelta: puede quedar atrapado. La convención needN/ no está escrita en ninguna skill ni en el canon.",
+      "fix": "Decidir la convención de carpeta por need (escribirla en las skills human-gate y orchestrate) y, si se mantiene needN/, ampliar resultRef a product/work/turns/<turn-id>(/<subcarpeta>)?/result(-T<n>)?.json, con un caso de prueba en TestResultPathMissingBlocks. Afecta la prueba real AC5 de esta certification."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+      "line": 3,
+      "rule": "ORDEN: S1, único slice.",
+      "observed": "El texto de design arrastra restos de antes de la partición (Q13): un segundo «ORDEN: S1, S2, S3, S4», un fragmento de otro checklist («NO CONFIRMADO y cómo se sabe; P3 cada término nuevo…; P8 cada afirmación externa cita su URL oficial») que contradice el P1 a P8 aprobado en Q4, «que cada slice verifica» y un scope_out que nombra S2, S3 y S4. El código sigue la versión correcta, pero el design se lee contradictorio.",
+      "fix": "El human-gate limpia el design de feature.json: deja un solo ORDEN (S1, único slice), quita el fragmento de checklist ajeno y cambia en scope_out S2, S3 y S4 por «feature closing-check-roles»."
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+diff --git a/tools/internal/adapter/claudecode.go b/tools/internal/adapter/claudecode.go
+index c60b7ee..dc1c8ee 100644
+--- a/tools/internal/adapter/claudecode.go
++++ b/tools/internal/adapter/claudecode.go
+@@ -39,12 +39,14 @@ type block struct {
+ 		Path         string `json:"path"`
+ 		NotebookPath string `json:"notebook_path"`
+ 		Command      string `json:"command"`
++		Message      string `json:"message"`
+ 	} `json:"input"`
+ }
+ 
+ // readClaudeCode lee el JSON de Stop o SubagentStop. El texto final sale de
+-// last_assistant_message porque el transcript puede ir rezagado; el transcript
+-// del subagente (o el de la sesión) solo aporta las llamadas a herramientas.
++// last_assistant_message porque el transcript puede ir rezagado; si ese texto no
++// nombra un result, el subagente entregó su informe con SubagentHandback y el texto
++// final es el message de esa llamada. El transcript también aporta las llamadas a herramientas.
+ func readClaudeCode(ctx context.Context, r io.Reader) (closing.Input, error) {
+ 	var s stopInput
+ 	if err := json.NewDecoder(r).Decode(&s); err != nil {
+@@ -58,35 +60,40 @@ func readClaudeCode(ctx context.Context, r io.Reader) (closing.Input, error) {
+ 	if tp == "" {
+ 		return in, nil
+ 	}
+-	calls, err := readTranscript(ctx, tp)
++	calls, handback, err := readTranscript(ctx, tp)
+ 	if err != nil {
+ 		return closing.Input{}, err
+ 	}
+ 	in.Calls = calls
++	if handback != "" && !strings.Contains(in.Message, "result.json") {
++		in.Message = handback
++	}
+ 	return in, nil
+ }
+ 
+-// readTranscript convierte un transcript JSONL en las llamadas a herramientas que contiene.
+-func readTranscript(ctx context.Context, name string) ([]closing.Call, error) {
++// readTranscript convierte un transcript JSONL en las llamadas a herramientas que contiene
++// y en el message de la última llamada SubagentHandback (vacío si no hay).
++func readTranscript(ctx context.Context, name string) ([]closing.Call, string, error) {
+ 	f, err := os.Open(name)
+ 	if err != nil {
+-		return nil, fmt.Errorf("leyendo el transcript: %w", err)
++		return nil, "", fmt.Errorf("leyendo el transcript: %w", err)
+ 	}
+ 	defer f.Close()
+ 
+ 	var calls []closing.Call
++	var handback string
+ 	sc := bufio.NewScanner(f)
+ 	sc.Buffer(nil, 64<<20) // una línea del transcript puede traer un archivo entero
+ 	for sc.Scan() {
+ 		if err := ctx.Err(); err != nil {
+-			return nil, err
++			return nil, "", err
+ 		}
+ 		if len(bytes.TrimSpace(sc.Bytes())) == 0 {
+ 			continue
+ 		}
+ 		var line transcriptLine
+ 		if err := json.Unmarshal(sc.Bytes(), &line); err != nil {
+-			return nil, fmt.Errorf("transcript con una línea que no es JSON: %w", err)
++			return nil, "", fmt.Errorf("transcript con una línea que no es JSON: %w", err)
+ 		}
+ 		var blocks []block
+ 		if json.Unmarshal(line.Message.Content, &blocks) != nil {
+@@ -96,6 +103,9 @@ func readTranscript(ctx context.Context, name string) ([]closing.Call, error) {
+ 			if b.Type != "tool_use" {
+ 				continue
+ 			}
++			if b.Name == "SubagentHandback" {
++				handback = b.Input.Message
++			}
+ 			p := b.Input.FilePath
+ 			if p == "" {
+ 				p = b.Input.NotebookPath
+@@ -107,9 +117,9 @@ func readTranscript(ctx context.Context, name string) ([]closing.Call, error) {
+ 		}
+ 	}
+ 	if err := sc.Err(); err != nil {
+-		return nil, fmt.Errorf("leyendo el transcript: %w", err)
++		return nil, "", fmt.Errorf("leyendo el transcript: %w", err)
+ 	}
+-	return calls, nil
++	return calls, handback, nil
+ }
+ 
+ // blockOutput es la respuesta de Claude Code que mantiene al agente trabajando.

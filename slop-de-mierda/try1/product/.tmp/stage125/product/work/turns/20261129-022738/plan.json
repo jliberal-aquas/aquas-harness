@@ -1,0 +1,184 @@
+{
+  "turn_path": "product/work/turns/20261129-022738/turn.json",
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "architect",
+      "goal": "Diseñar el enfoque técnico mínimo para implementar AQUAS Driven Development según ADR 0011 a 0017: forma exacta de los schemas initiative, feature y backlog (y si la regla de a lo sumo una fila in_progress y las reglas condicionales van en JSON Schema o en Go); cambios a turn.schema.json (quitar on_hold; ready exige need o outputs) y need.schema.json (feature_path y slice_id opcionales); paquete Go tools/internal/backlog y subcomando aquas backlog (add, next, start, pause, cancel, done) con su API, formato de product/work/backlog.json y backlog-archive.json, regla de orden, salto por depends_on no certificado, definición de feature certificada y creación automática de la fila certification con paths transitivos; lista concreta de archivos fuente de roles, skills y canon a cambiar (en .aquas-governance/, nunca en .claude/, que es salida compilada) con lo que debe decir cada uno según ADR 0017 y la regla de inbox de ADR 0012; y estructura de la página de capacidad nueva en docs/. Entregar el diseño como result con rutas y decisiones, sin escribir código.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7",
+        "AC8",
+        "AC9",
+        "AC10",
+        "AC11",
+        "AC12"
+      ],
+      "depends_on": [],
+      "inputs": [
+        "product/work/turns/20261129-022738/turn.json (solo el campo need)",
+        "docs/adr/0011-add-initiative-feature-slice-bug.md",
+        "docs/adr/0012-backlog-one-item-in-progress.md",
+        "docs/adr/0013-slice-travels-as-need.md",
+        "docs/adr/0014-definitions-and-backlog-in-validated-json.md",
+        "docs/adr/0015-backlog-order-enforced-by-aquas-backlog.md",
+        "docs/adr/0016-certification-reruns-dependents.md",
+        "docs/adr/0017-roles-per-level.md",
+        "docs/adr/0007 (un solo binario aquas)",
+        "GLOSSARY.md",
+        ".aquas-governance/config/contracts/",
+        "tools/cmd/aquas/main.go, tools/internal/contract, tools/internal/canon, tools/internal/docs",
+        ".aquas-governance/agents/, .aquas-governance/skills/, .aquas-governance/canon/",
+        "docs/request-cycle/",
+        "skill go-engineering"
+      ]
+    },
+    {
+      "id": "T2",
+      "role": "implementer",
+      "goal": "Implementar con TDD, según el diseño de T1 y la skill go-engineering: schemas initiative, feature y backlog en .aquas-governance/config/contracts/ registrados en aquas validate; turn.schema.json sin on_hold y con ready que exige need o outputs; need.schema.json con feature_path y slice_id opcionales; paquete tools/internal/backlog y subcomando aquas backlog (add, next, start, pause, cancel, done) en tools/cmd/aquas/main.go; con pruebas Go que demuestren AC2 a AC8. Datos de prueba solo en t.TempDir() o product/.tmp/. go vet y go test ./tools/... en verde. No tocar roles, skills, canon ni docs/.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7",
+        "AC8"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/result-T1.json",
+        "docs/adr/0011 a 0017",
+        "GLOSSARY.md",
+        "skill go-engineering"
+      ]
+    },
+    {
+      "id": "T3",
+      "role": "implementer",
+      "goal": "Alinear roles, skills y canon según el diseño de T1 y ADR 0017 y 0012, editando solo las fuentes en .aquas-governance/agents/, .aquas-governance/skills/ y .aquas-governance/canon/ (no tocar config/contracts ni tools/, que hace T2 en paralelo): agents/architect.md, la descripción del architect en agents/atlas.json, agents/human-gate.md y las skills design, orchestrate, implement, verify y human-gate; quitar toda mención de on_hold en .aquas-governance/; cambiar el campo 📄 Plan de canon/human-communication/rules.md a «Initiative → Feature → Slice»; luego recompilar con go run ./tools/cmd/aquas compile y dejar aquas compile -check en 0.",
+      "acceptance_criteria": [
+        "AC9",
+        "AC10",
+        "AC12"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/result-T1.json",
+        "docs/adr/0012-backlog-one-item-in-progress.md",
+        "docs/adr/0017-roles-per-level.md",
+        "docs/adr/0011 a 0016",
+        "GLOSSARY.md"
+      ]
+    },
+    {
+      "id": "T4",
+      "role": "implementer",
+      "goal": "Cargando la skill capability-docs: quitar on_hold de docs/request-cycle/ y describir inbox en su lugar; crear la página de capacidad nueva en docs/ para el backlog de AQUAS Driven Development con un caso conductor ejecutado de verdad con aquas backlog sobre datos de ejemplo en product/.tmp/ (salidas reales copiadas); enlazarla donde corresponda; volver a correr go run ./tools/cmd/aquas compile (los schemas cambiaron en T2) y dejar aquas compile -check y aquas docs check en 0, este último con 0 hallazgos. No cambiar ADR ni GLOSSARY.md salvo enlace roto reportado por aquas docs check.",
+      "acceptance_criteria": [
+        "AC9",
+        "AC10",
+        "AC11"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/result-T1.json",
+        "product/work/turns/20261129-022738/result-T2.json",
+        "product/work/turns/20261129-022738/result-T3.json",
+        "skill capability-docs",
+        "docs/request-cycle/",
+        "docs/adr/0011 a 0017"
+      ]
+    },
+    {
+      "id": "T5",
+      "role": "qa",
+      "goal": "Probar AC1 a AC11 ejecutando los comandos reales desde la raíz y devolver por criterio el comando y su salida: go vet y go test ./tools/...; pruebas de schemas y de aquas backlog; aquas validate turn sobre un turn con status on_hold (archivo temporal en product/.tmp/) y sobre product/work/turns/20261129-015155/turn.json y product/work/turns/20261129-022738/turn.json; aquas compile -check y la línea «Initiative → Feature → Slice» en .claude/rules/human-communication/rules.md; grep -rn on_hold sobre .aquas-governance/, .claude/ y docs/request-cycle/; aquas docs check.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7",
+        "AC8",
+        "AC9",
+        "AC10",
+        "AC11"
+      ],
+      "depends_on": [
+        "T4"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/turn.json (campo need)",
+        "product/work/turns/20261129-022738/result-T2.json",
+        "product/work/turns/20261129-022738/result-T3.json",
+        "product/work/turns/20261129-022738/result-T4.json"
+      ]
+    },
+    {
+      "id": "T6",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que escribió T2 (tools/internal/backlog, cambios en tools/cmd/aquas/main.go y en tools/internal/contract) contra la skill go-engineering, olores de código y SOLID, y devolver los hallazgos.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7",
+        "AC8"
+      ],
+      "depends_on": [
+        "T2"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/result-T2.json",
+        "skill go-engineering"
+      ]
+    },
+    {
+      "id": "T7",
+      "role": "auditor",
+      "goal": "Auditar todos los result del turno: rechazar todo criterio AC1 a AC12 sin evidencia real, comprobar que lo hecho cumple el need sin salirse de scope_in, y para AC12 citar las líneas de architect.md, atlas.json y las skills design, orchestrate, implement, verify y human-gate que describen lo que fija ADR 0017 y la regla de inbox de ADR 0012.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6",
+        "AC7",
+        "AC8",
+        "AC9",
+        "AC10",
+        "AC11",
+        "AC12"
+      ],
+      "depends_on": [
+        "T5",
+        "T6"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-022738/turn.json (campo need)",
+        "product/work/turns/20261129-022738/result-T1.json a result-T6.json",
+        "docs/adr/0012-backlog-one-item-in-progress.md",
+        "docs/adr/0017-roles-per-level.md"
+      ]
+    }
+  ]
+}

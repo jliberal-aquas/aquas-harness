@@ -1,0 +1,88 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "auditor",
+  "task_id": "T5",
+  "status": "failed",
+  "failure": {
+    "expected": "AC2: el sello detecta un hook del orchestrator que no corrió, sin atrapar a nadie en un bloqueo sin salida y sin cambiar el cierre de filas que nunca pasan por el orchestrator. `aquas backlog done <id>` sobre una fila inbox en curso debe seguir saliendo con 0, como pide el paso 7 de la skill human-gate («Si el turno venía del inbox, ciérralo con aquas backlog done <id>»).",
+    "observed": "runBacklog (acción done) llama a closing.VerifySeal para toda fila, sin mirar su tipo. Una fila inbox no tiene need ni orchestrator, así que done sale con 1: «rechazado: leyendo el need 1: openat product/work/needs/1.json: El sistema no puede encontrar la ruta especificada.» Reproducido en una raíz aislada (product/.tmp/t5-inbox-a). El backlog real tiene hoy la fila 18 de tipo inbox, que quedaría sin poder cerrarse con done. Aparte, AC5 sigue pendiente solo por aquas docs check (38 hallazgos, todos «sin commit»); eso no es fallo de código."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd .aquas-governance && go run -C \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check < ../product/.tmp/ac1-input.json (comando literal de .claude/agents/orchestrator.md, reejecutado por el auditor desde la subcarpeta)",
+      "output": "{\"decision\":\"block\",\"reason\":\"Chequeo de cierre: aún no puedes terminar.\\n- nombra la ruta de tu result en el mensaje final\"} exit=0. El comando compilado usa la raíz absoluta del campo root de settings.json, sin ${CLAUDE_PROJECT_DIR}. --- PASS: TestHookRootComesFromSettings. Se sostiene."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools && go test -count=1 -v ./... -run 'TestHookWritesSeal|TestBacklogDoneRequiresSeal|TestVerdictDirOnlyWhenClean|TestSealRoundTrip'",
+      "output": "--- PASS en las cuatro (caso que falla: sin sello y hash distinto, exit 1; caso que pasa: sello escrito por aquas hook). La detección funciona, pero el criterio no se sostiene completo: ver la evidencia siguiente y el hallazgo F1."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas backlog add -root product/.tmp/t5-inbox-a -type inbox -priority 1 -path product/work/turns/20261129-000000/turn.json; go run ./tools/cmd/aquas backlog start -root product/.tmp/t5-inbox-a 1; go run ./tools/cmd/aquas backlog done -root product/.tmp/t5-inbox-a 1",
+      "output": "fila 1 agregada (inbox) add=0; fila 1 en curso start=0; rechazado: leyendo el need 1: openat product/work/needs/1.json: El sistema no puede encontrar la ruta especificada. exit status 1 done=1"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools && go test -count=1 -v ./internal/adapter -run TestClaudeCodeReadsSubagentStop; cat tools/internal/adapter/testdata/subagent-stop.json",
+      "output": "--- PASS: TestClaudeCodeReadsSubagentStop. El fixture es una captura real de este equipo (session_id, agent_id a9775d3fc2210bfb4, agent_type reader, effort, background_tasks, session_crons) y su transcript real de 5 líneas. Única sustitución: agent_transcript_path vale el marcador TRANSCRIPT, que la prueba reemplaza por la ruta de agent-transcript.jsonl (ya anotado por qa como judgement). Se sostiene."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools && go test -count=1 -v ./internal/closing -run TestResultRefNeedFolder; git diff HEAD -- .aquas-governance/agents/orchestrator.md .aquas-governance/skills/orchestrate/SKILL.md tools/internal/closing/closing.go",
+      "output": "--- PASS: TestResultRefNeedFolder. resultRef = product/work/turns/[0-9]{8}-[0-9]{6}/need[0-9]+/result\\.json; el agente y la skill nombran product/work/turns/<turn-id>/need<id>/result.json con el texto de design-T1.md. Se sostiene."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "vet=0; ok cmd/aquas 1.313s, adapter 0.237s, backlog 0.435s, canon 1.214s, closing 1.889s, contract 0.368s, docs 0.904s (test=0); compile -check exit 0, todas las líneas «sin cambios». Reejecutado por el auditor sobre el código actual, después de las correcciones del implementador."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check > product/.tmp/t5-docs.txt 2>&1; grep -c 'sin commit' product/.tmp/t5-docs.txt; grep -v 'sin commit' product/.tmp/t5-docs.txt",
+      "output": "exit 1. «47 páginas revisadas, 38 hallazgos»; grep -c = 38; lo que no dice «sin commit» es solo el resumen y «exit status 1». Los 38 son «desactualizada: las fuentes cambiaron después de a697795 (sin commit: M <archivo>)». Único tipo de hallazgo. AC5 NO está cumplido todavía: queda pendiente del commit del humano y de actualizar verified después; no es fallo de código."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git log -1 --oneline; git status --short -- .claude",
+      "output": "1c3d3d0 docs: vigencia de las páginas al commit a697795 (HEAD igual al del inicio: sin commits). En .claude/ solo cambian agents/orchestrator.md y skills/orchestrate/SKILL.md, y compile -check confirma que son salida exacta del compilador: sin ediciones a mano."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 340,
+      "rule": "AC2",
+      "observed": "La acción done de runBacklog exige el sello a toda fila. Una fila inbox no tiene need ni pasa por el orchestrator, y done sale con 1 («rechazado: leyendo el need 1: ...»). Rompe el paso 7 de la skill human-gate y deja la fila 18 (inbox) del backlog real sin cierre por done. Nadie pidió cambiar el cierre del inbox, y es un rechazo que no informa de ningún hook fallido.",
+      "fix": "Exigir el sello solo a las filas que pasan por el orchestrator (slice, bug, certification) y dejar pasar las inbox. Agregar a TestBacklogDoneRequiresSeal el caso «fila inbox sin need ni sello: done sale con 0 y la fila se archiva», primero en rojo."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 340,
+      "rule": "scope_in",
+      "observed": "Veredicto de alcance: scope_in nombra tools/cmd/aquas/main.go solo para el «subcomando aquas hook: raíz y manejo de errores», y el cambio toca también runBacklog (acción done, llamada a closing.VerifySeal). Lo considero dentro de alcance porque AC2 delega en el architect «dónde y cómo» se detecta el fallo, y design-T1.md fija ese punto; el paquete tools/internal/backlog no cambió. El humano debe saber que el comando aquas backlog done cambió de comportamiento.",
+      "fix": "Sin cambio de código. Que el human-gate lo mencione al humano al pedir el commit."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/.tmp/capture-settings.json",
+      "rule": "scope_out",
+      "observed": "Veredicto de alcance: los temporales (capture-settings.json, subagent-stop.json, ac1-input.json, docs.txt, bin/aquas.exe, t5-compile.txt, t5-docs.txt, t5-inbox-a/) están en product/.tmp/, que es donde la constitución manda ponerlos; no son entregables del need. product/.tmp/ no está en .gitignore (git check-ignore sale 1; git status lo lista como «?? product/.tmp/») y trae binarios de unos 7 MB, así que un git add -A los metería al commit.",
+      "fix": "No incluir product/.tmp/ en el commit del need 17."
+    }
+  ],
+  "artifacts": [
+    "product/.tmp/t5-compile.txt",
+    "product/.tmp/t5-docs.txt",
+    "product/.tmp/t5-inbox-a"
+  ]
+}

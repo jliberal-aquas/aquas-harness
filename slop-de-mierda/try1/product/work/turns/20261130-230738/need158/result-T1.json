@@ -1,0 +1,50 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "task_id": "T1",
+  "status": "blocked",
+  "artifacts": [
+    "tools/internal/closing/orchestrator.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/guard/guard_test.go",
+    ".aquas-governance/agents/atlas.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/... (TestOrchestratorIgnoresStaleDocs; docsProblems/D7 quitado de orchestrator.go)",
+      "output": "ok aquas-tools/tools/internal/closing 1.967s. Nota: el rojo previo no se capturó; edité el código antes de correr la prueba nueva."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "Grep de 'docs/|P9|aquas docs|capability-docs' en .aquas-governance",
+      "output": "Ningun agente ni skill del flujo (orchestrate, implement, verify, audit, review, design, human-gate) tiene pasos de docs: 0 archivos y 0 lineas quitadas. Unica pieza: pregunta P9 en .aquas-governance/config/closing-check.json linea 11 (y la coma de la linea 10). Edit negado por el guardian: 'solo lo escribe aquas (**/closing-check.json)'. P9 sigue; tests de P9 en closing_test.go y agents_test.go:223 sin tocar."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/... (TestGuardAtlasBash)",
+      "output": "ok aquas-tools/tools/cmd/aquas 10.108s. auditor y qa allow con compile -check; reviewer allow go build ./...; reviewer deny go build ./... && rm x. atlas.json: auditor +compile -check, reviewer +go build. qa ya lo permitia por el prefijo 'go run ./tools/cmd/aquas'. Cambio colateral: guard_test.go reviewer 'go build ./...' false -> 'rm tools/x.go' false."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/... (TestTurnFileFlag, TestGuardAtlasBash human-gate)",
+      "output": "ok aquas-tools/tools/cmd/aquas 10.108s. -file registra igual que stdin, sin -file lee stdin, archivo inexistente sale 2; human-gate allow 'go run ./tools/cmd/aquas turn -file ...'."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/...; go run ./tools/cmd/aquas compile; go run ./tools/cmd/aquas compile -check",
+      "output": "go test: todos ok (cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard, session). compile y compile -check: todas las lineas 'sin cambios', salida 0."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Quien quita la pregunta P9 de .aquas-governance/config/closing-check.json, que el guardian reserva a aquas?",
+      "context": "P9 ('la pagina de la capacidad explica lo que cambio este need') es el unico paso de docs que queda en el canon del flujo. El Edit del implementer fue negado por la regla aquas_only de atlas.json; no lo rodeé.",
+      "why": "Sin quitarla, AC2 no se cumple del todo: el checklist del orchestrator compilado en .claude/ aun pide revisar la pagina. Tras quitarla hay que ajustar: closing_test.go (allIDs a P1..P8, casos 'missing P9' y wantP9 en TestRetryBlocksOnlyFixable) y canon/agents_test.go:223, y recompilar.",
+      "recommendation": "El humano quita las lineas 10-11 de closing-check.json (P8 sin coma, sin P9), o autoriza una tarea que lo haga; luego otra ronda del implementer ajusta esas pruebas y recompila."
+    }
+  ]
+}

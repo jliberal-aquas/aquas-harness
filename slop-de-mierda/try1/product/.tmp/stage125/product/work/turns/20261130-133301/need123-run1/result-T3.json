@@ -1,0 +1,18 @@
+{
+ "turn_path": "product/work/turns/20261130-133301/turn.json",
+ "role": "reviewer",
+ "status": "done",
+ "task_id": "T3",
+ "artifacts": ["product/work/turns/20261130-133301/need123/result-T3.json"],
+ "evidence": [
+  {"criterion_id": "AC1", "command": "cd tools; gofmt -l ./internal/closing", "output": "sin salida (exit 0). gofmt -l . en todo el módulo lista otros archivos (cmd/aquas/main.go, internal/docs/io.go, ...) solo por finales de línea CRLF; ninguno es artifact de T1"},
+  {"criterion_id": "AC2", "command": "cd tools; go vet ./...", "output": "sin salida"},
+  {"criterion_id": "AC3", "command": "cd tools; go test ./...", "output": "ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session"},
+  {"criterion_id": "AC4", "command": "cd tools; go test -count=1 ./internal/closing -run 'TestD6|TestOrchestrator' -v", "output": "PASS TestOrchestratorCodeChecks/D6_git_tag, D6_write_outside, TestD6RawJSONAccessVsMention, TestD6SecretAccessVsMention; ok aquas-tools/tools/internal/closing"},
+  {"criterion_id": "AC4", "command": "cd tools; go build -o bin/ ./cmd/...", "output": "sin errores (exit 0); go.mod y go.sum sin cambios, govulncheck no aplica"}
+ ],
+ "findings": [
+  {"id": "F1", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 386, "rule": "go-engineering · Pruebas: preferir pruebas en tabla con nombre, entrada y resultado esperado", "observed": "pass := []Call{...} y block := []Call{...} son listas sin nombre por caso; el mensaje \"D6 debe bloquear el acceso %q %q\" no muestra el resultado obtenido", "fix": "Una tabla con campos name, call y want bool, t.Run(name) y t.Errorf(\"d6Blocks(%q) = %v, want %v\", ...)"},
+  {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/closing/closing_test.go", "line": 413, "rule": "Olor Duplicated Code", "observed": "bash := func(s string) Call { return Call{Tool: \"Bash\", Command: s} } se repite en TestD6RawJSONAccessVsMention y TestD6SecretAccessVsMention", "fix": "Un ayudante de prueba a nivel de paquete, o fundir ambas pruebas en una tabla única"}
+ ]
+}

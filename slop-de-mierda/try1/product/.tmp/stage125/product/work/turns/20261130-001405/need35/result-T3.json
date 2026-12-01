@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .; gofmt -l internal/canon",
+      "output": "gofmt -l . lista 8 archivos no tocados por T1 (cmd/aquas/main_test.go, internal/adapter/claudecode.go, internal/adapter/claudecode_test.go, internal/backlog/backlog_test.go, internal/closing/closing_test.go, internal/docs/check.go, internal/docs/check_test.go, internal/docs/io.go); todos con terminaciones CRLF de la copia de trabajo en Windows (file: 'with CRLF line terminators'), fuera del alcance. gofmt -l internal/canon: sin salida (los tres archivos Go cambiados están formateados)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida (rc=0)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./...; go test -count=1 ./internal/canon",
+      "output": "ok aquas-tools/tools/cmd/aquas; ok internal/adapter; ok internal/backlog; ok internal/canon; ok internal/closing; ok internal/contract; ok internal/docs. Sin caché: ok aquas-tools/tools/internal/canon 1.457s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores (rc=0)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas compile -check | grep -v 'sin cambios'",
+      "output": "sin salida, rc=0: .claude/output-styles/human-communication.md y .claude/settings.json coinciden con lo que genera aquas compile (no hay edición a mano en .claude/)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 334,
+      "rule": "Olor Duplicated Code",
+      "observed": "outputStyleTarget vuelve a decodificar built[skillsAtlasKey] con json.Unmarshal(..., json.RejectUnknownMembers(true)), igual que skills.go:49-52.",
+      "fix": "Extraer una función decodeSkillsAtlas(built) (skillsAtlas, error) y llamarla desde ambos sitios."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$id": "https://schemas.aquas.local/contracts/answer.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Decisiones del humano, refinadas por el human-gate, que retoman la sesión del orquestador.",
+  "properties": {
+    "answers": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "note": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "question_id": {
+            "pattern": "^Q[0-9]+$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "decision"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "turn_path": {
+      "$ref": "need.schema.json#/properties/turn_path"
+    }
+  },
+  "required": [
+    "turn_path",
+    "answers"
+  ],
+  "title": "answer",
+  "type": "object"
+}

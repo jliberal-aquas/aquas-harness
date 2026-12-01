@@ -1,0 +1,20 @@
+{
+  "id": "T3",
+  "role": "implementer",
+  "goal": "Alinear roles, skills y canon según el diseño de T1 y ADR 0017 y 0012, editando solo las fuentes en .aquas-governance/agents/, .aquas-governance/skills/ y .aquas-governance/canon/ (no tocar config/contracts ni tools/, que hace T2 en paralelo): agents/architect.md, la descripción del architect en agents/atlas.json, agents/human-gate.md y las skills design, orchestrate, implement, verify y human-gate; quitar toda mención de on_hold en .aquas-governance/; cambiar el campo 📄 Plan de canon/human-communication/rules.md a «Initiative → Feature → Slice»; luego recompilar con go run ./tools/cmd/aquas compile y dejar aquas compile -check en 0.",
+  "acceptance_criteria": [
+    "AC9",
+    "AC10",
+    "AC12"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-022738/result-T1.json",
+    "docs/adr/0012-backlog-one-item-in-progress.md",
+    "docs/adr/0017-roles-per-level.md",
+    "docs/adr/0011 a 0016",
+    "GLOSSARY.md"
+  ]
+}

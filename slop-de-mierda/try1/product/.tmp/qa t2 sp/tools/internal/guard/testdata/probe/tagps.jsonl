@@ -1,0 +1,1 @@
+{"message":{"content":[{"type":"tool_use","name":"PowerShell","input":{"command":"git tag v1"}}]}}

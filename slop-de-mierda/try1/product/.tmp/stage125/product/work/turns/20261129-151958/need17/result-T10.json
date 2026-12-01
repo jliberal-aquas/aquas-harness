@@ -1,0 +1,27 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "reviewer",
+  "task_id": "T10",
+  "status": "done",
+  "artifacts": ["tools/internal/backlog/io_test.go"],
+  "evidence": [
+    {"criterion_id": "AC5", "command": "cd tools; gofmt -l ./internal/backlog/io_test.go", "output": "sin salida (archivo con LF en la copia de trabajo)"},
+    {"criterion_id": "AC5", "command": "cd tools; go vet ./...", "output": "sin salida, rc=0"},
+    {"criterion_id": "AC5", "command": "cd tools; go test -count=1 ./...", "output": "ok cmd/aquas 1.702s; ok adapter 0.246s; ok backlog 0.506s; ok canon 1.416s; ok closing 2.053s; ok contract 0.367s; ok docs 0.849s; rc=0"},
+    {"criterion_id": "AC2", "command": "cd tools; go test -count=1 -v ./internal/backlog -run TestOpenType", "output": "--- PASS: TestOpenType (0.08s); --- PASS: TestOpenType/slice; --- PASS: TestOpenType/inbox; --- PASS: TestOpenType/id_inexistente; ok aquas-tools/tools/internal/backlog 0.641s"},
+    {"criterion_id": "AC5", "command": "cd tools; go build -o ../product/.tmp/t10bin/ ./cmd/...", "output": "sin errores, rc=0; go.mod y go.sum sin cambios (govulncheck no aplica)"},
+    {"criterion_id": "AC2", "command": "git diff HEAD -- tools/internal/backlog/io_test.go", "output": "Agrega TestOpenType: prueba en tabla en el paquete backlog con filas slice, inbox e id inexistente (errors.Is errNotFound). Cierra el hallazgo hard F1 de result-T6.json."}
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io_test.go",
+      "line": 167,
+      "rule": "go-engineering · Pruebas: preferir pruebas en tabla que cubran cada rama",
+      "observed": "La tabla cubre {\"slice\"}, {\"inbox\"} y {\"id inexistente\", 99}; el fix de F1 en T6 sugería también un id archivado (Done/Cancel) que debe dar errNotFound, y no hay fila para ese caso.",
+      "fix": "Agregar una fila cerrada con Done o Cancel antes de la tabla y un caso {\"id archivado\", n, \"\", errNotFound}."
+    }
+  ]
+}

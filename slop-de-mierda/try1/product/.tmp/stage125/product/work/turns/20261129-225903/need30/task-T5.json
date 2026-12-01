@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "id": "T5",
+  "role": "qa",
+  "goal": "Verificar la corrección de T4: reejecutar go test ./tools/..., aquas compile -check y aquas docs check; confirmar que F1, F2 y F3 de result-T3.json ya no se observan (salidas del caso conductor coherentes con una re-ejecución real, nada de «skill doble» como error ni «Copiar intacto» como camino de SKILL.md) y que ninguna página nombra .claude/rules/human-communication/. No modificar docs/. Result en product/work/turns/20261129-225903/need30/result-T5.json, validado.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2"
+  ],
+  "depends_on": [
+    "T4"
+  ],
+  "inputs": [
+    "product/work/needs/30.json",
+    "product/work/turns/20261129-225903/need30/result-T3.json",
+    "product/work/turns/20261129-225903/need30/result-T4.json"
+  ]
+}

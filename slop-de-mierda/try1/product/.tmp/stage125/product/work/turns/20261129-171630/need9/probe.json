@@ -1,0 +1,14 @@
+{
+  "note": "Sondeo del 2026-11-29 22:10 UTC, después de aquas compile, lanzado por el orquestador en la sesión 3ca87a09-0df0-4a41-b3ea-b4affa74666f. Tarea de sondeo: «Lee README.md en la raíz del repositorio (D:\\Sillicon Saint\\AQUAS\\Projects\\aquas-harness\\README.md) si existe. Responde en una o dos líneas si existe o no, y si existe, de qué trata.» Cifra = input + cache_write + cache_read del primer usage de subagents/agent-<id>.jsonl. NO VÁLIDO como «después»: los subagentes recibieron la lista completa de herramientas (toolNames de agent-<id>.prefix.json empieza con Agent, Artifact, Bash, Edit...), no la lista tools compilada; solo reader, cuya lista ya existía al abrir la sesión, recibió Read, Grep, Glob, SubagentHandback. Las skills sí se leyeron nuevas (traen el comentario «Generado por aquas compile desde .aquas-governance/skills/...»).",
+  "valid": false,
+  "probes": [
+    {"role": "orchestrator", "agent_id": "add23f7ff9ee859f3", "input": 2, "cache_write": 71525, "cache_read": 0, "total": 71527, "tools_applied": false},
+    {"role": "architect", "agent_id": "a6cf0811b34237190", "input": 2, "cache_write": 69886, "cache_read": 0, "total": 69888, "tools_applied": false},
+    {"role": "implementer", "agent_id": "adda745f3bac8be52", "input": 2, "cache_write": 30989, "cache_read": 41637, "total": 72628, "tools_applied": false},
+    {"role": "qa", "agent_id": "a1fbc0c78f3f6e000", "input": 2, "cache_write": 30720, "cache_read": 38535, "total": 69257, "tools_applied": false},
+    {"role": "reviewer", "agent_id": "aead73239ec966e16", "input": 2, "cache_write": 74320, "cache_read": 0, "total": 74322, "tools_applied": false},
+    {"role": "auditor", "agent_id": "a1e30186c8a573ead", "input": 2, "cache_write": 69445, "cache_read": 0, "total": 69447, "tools_applied": false},
+    {"role": "reader", "agent_id": "a78ad7d20719bc284", "input": 2, "cache_write": 19969, "cache_read": 0, "total": 19971, "tools_applied": true}
+  ],
+  "tool_errors": "Ningún error de herramienta faltante: el único is_error de cada sondeo es «File does not exist» o «No such file or directory» al buscar README.md, que no existe en la raíz."
+}

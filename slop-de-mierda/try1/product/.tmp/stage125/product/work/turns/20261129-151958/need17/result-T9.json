@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "task_id": "T9",
+  "role": "implementer",
+  "status": "done",
+  "artifacts": ["tools/internal/backlog/io_test.go"],
+  "evidence": [
+    {"criterion_id": "AC2", "command": "(OpenType roto temporalmente para devolver siempre \"slice\") go test -count=1 ./internal/backlog -run TestOpenType", "output": "--- FAIL: TestOpenType (0.05s)\n    --- FAIL: TestOpenType/inbox (0.00s)\n        io_test.go:182: OpenType(2) = \"slice\", <nil>, want \"inbox\"\nFAIL"},
+    {"criterion_id": "AC2", "command": "go test -count=1 ./internal/backlog -run TestOpenType -v (io.go restaurado)", "output": "--- PASS: TestOpenType (0.06s)\n    --- PASS: TestOpenType/slice (0.01s)\n    --- PASS: TestOpenType/inbox (0.01s)\n    --- PASS: TestOpenType/id_inexistente (0.01s)\nPASS\nok  \taquas-tools/tools/internal/backlog"},
+    {"criterion_id": "AC5", "command": "cd tools; go vet ./... ; go test -count=1 ./...", "output": "vet sin salida; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs"}
+  ]
+}

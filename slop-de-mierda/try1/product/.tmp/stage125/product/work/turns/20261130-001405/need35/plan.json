@@ -1,0 +1,141 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Bug de efficiency S3 (need 35). (1) Verifica en https://code.claude.com/docs/en/output-styles.md (y https://code.claude.com/docs/en/settings para outputStyle) el formato del estilo de salida y cita las URL. (2) Prueba Go en rojo comprobada: aquas compile genera .claude/output-styles/human-communication.md con frontmatter name, description y keep-coding-instructions: true y cuerpo igual a .aquas-governance/skills/human-communication/SKILL.md (sin su frontmatter de skill si lo tuviera), y escribe outputStyle con ese name en .claude/settings.json; la prueba falla si el contenido falta o difiere, y compile -check detecta la deriva. Luego en verde. La lógica vive en tools/ (canon/compile), nunca editas .claude/ a mano: se regenera con go run ./tools/cmd/aquas compile. (3) Prueba real: desde la raíz del repo corre claude en modo no interactivo (claude -p) con la sesión de clave agent human-gate (la de .claude/settings.json), sin invocar ninguna skill, pidiendo que cite textualmente una línea única de las reglas de comunicación (elige una línea que solo exista en SKILL.md, p. ej. de la sección 0); guarda comando exacto y salida. Repite la misma prueba sin el mecanismo (por ejemplo con --settings que anule outputStyle, u otra vía que no edite .claude/ a mano; si generas un estado distinto, restáuralo con aquas compile) y muestra que no la cita. (4) Plan B solo si la prueba real muestra que el estilo no llega con la clave agent: aquas compile inserta el contenido de human-communication en el cuerpo de .claude/agents/human-gate.md y se descarta el estilo de salida (quitar outputStyle y el archivo generado), con su prueba Go y la misma prueba real. (5) Comprueba que ningún trabajador (orchestrator, architect, implementer, qa, reviewer, auditor, reader) recibe las reglas: sus .claude/agents/*.md no las contienen ni listan la skill human-communication, y nota en la evidencia que el estilo de salida aplica a la sesión principal (cita la doc oficial sobre si los subagentes lo heredan; si no puedes verificarlo, dilo). (6) Actualiza la página de docs de la capacidad que cambie (docs/canon-compilation/ y/o docs/efficiency/). (7) Corre go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. No cambies el contenido de las reglas, no toques closing-check-roles ni backlog reorder, no hagas commits. Temporales en product/.tmp/. Escribe tu result en product/work/turns/20261130-001405/need35/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/needs/35.json",
+        ".aquas-governance/skills/human-communication/SKILL.md",
+        ".aquas-governance/agents/atlas.json",
+        "tools/internal/canon/compile.go",
+        "tools/internal/canon/agents.go",
+        "tools/internal/canon/skills.go",
+        "tools/internal/canon/compile_test.go",
+        "docs/canon-compilation/README.md",
+        "docs/efficiency/README.md"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecuta de forma independiente la evidencia de T1 para AC1-AC4 del need 35: confirma que el rojo de la prueba Go fue real (revierte temporalmente el cambio en una copia o en product/.tmp/ y comprueba que falla; nunca dejes el repo distinto), que compile -check detecta deriva del archivo que carga las reglas, repite la prueba real con claude -p desde la raíz (con y sin el mecanismo) y verifica que solo la sesión human-gate recibe las reglas y ningún trabajador. Corre go vet ./tools/..., go test ./tools/..., compile -check y docs check. No edites código ni .claude/ a mano. Result en product/work/turns/20261130-001405/need35/result-T2.json, validado.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisa el código Go que cambió T1 (need 35) contra los estándares del arnés (skill go-engineering y directrices de arquitectura: lógica en aquas, .claude/ solo generado). Hallazgos con axis standards. Result en product/work/turns/20261130-001405/need35/result-T3.json, validado.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Audita los result T1, T2 y T3 del need 35: cada criterio AC1-AC4 con evidencia real (comando y salida), afirmaciones externas con URL oficial, y nada fuera de scope_in ni dentro de scope_out (contenido de reglas sin cambios, sin reglas en trabajadores, sin ediciones manuales de .claude/, sin commits). Da un veredicto de alcance explícito. Result en product/work/turns/20261130-001405/need35/result-T4.json, validado.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T1.json",
+        "product/work/turns/20261130-001405/need35/result-T2.json",
+        "product/work/turns/20261130-001405/need35/result-T3.json"
+      ],
+      "depends_on": [
+        "T2",
+        "T3"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Revisión de contenido de 9 páginas de docs que se sellaron con verified: 5622ce0 sin revisar (commit eed096c): docs/canon-compilation/README.md, docs/canon-compilation/choose-harnesses.md, docs/canon-compilation/collect-layers.md, docs/canon-compilation/compile-files.md, docs/canon-compilation/driving-case.md, docs/canon-compilation/join-text.md, docs/canon-compilation/merge-json.md, docs/canon-compilation/sync-harness.md, docs/closing-check/README.md. Para cada una, léela contra el diff git diff 9ee6dd1..5622ce0 (el compilado ahora genera .claude/output-styles/human-communication.md desde la skill human-communication y escribe outputStyle en .claude/settings.json; carpeta outputStyles en la tabla de arneses y en las carpetas administradas). Corrige el texto solo donde no describa el comportamiento actual; no cambies el campo verified ni reescribas lo que ya es correcto. Evidencia por página: comando (p. ej. grep o diff de la página) y salida, con veredicto «cambió contenido: <qué>» o «no hacía falta: <por qué>». Al final corre go run ./tools/cmd/aquas docs check y muestra su salida. Sin commits, sin tocar código ni .claude/. Result en product/work/turns/20261130-001405/need35/result-T5.json, validado con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "docs/canon-compilation/README.md",
+        "docs/canon-compilation/choose-harnesses.md",
+        "docs/canon-compilation/collect-layers.md",
+        "docs/canon-compilation/compile-files.md",
+        "docs/canon-compilation/driving-case.md",
+        "docs/canon-compilation/join-text.md",
+        "docs/canon-compilation/merge-json.md",
+        "docs/canon-compilation/sync-harness.md",
+        "docs/closing-check/README.md",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T1.json"
+      ],
+      "depends_on": [
+        "T4"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-001405/turn.json",
+      "id": "T6",
+      "role": "auditor",
+      "goal": "Audita result-T5.json: que las 9 páginas tengan veredicto con evidencia real contra el diff 9ee6dd1..5622ce0, que los cambios describan el comportamiento actual del compilado (output-styles y outputStyle), que no se tocó código, .claude/ ni campos verified, y que docs check se reejecutó. Veredicto de alcance explícito. Result en product/work/turns/20261130-001405/need35/result-T6.json, validado.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "inputs": [
+        "docs/canon-compilation/README.md",
+        "docs/canon-compilation/choose-harnesses.md",
+        "docs/canon-compilation/collect-layers.md",
+        "docs/canon-compilation/compile-files.md",
+        "docs/canon-compilation/driving-case.md",
+        "docs/canon-compilation/join-text.md",
+        "docs/canon-compilation/merge-json.md",
+        "docs/canon-compilation/sync-harness.md",
+        "docs/closing-check/README.md",
+        "product/work/needs/35.json",
+        "product/work/turns/20261130-001405/need35/result-T5.json"
+      ],
+      "depends_on": [
+        "T5"
+      ]
+    }
+  ]
+}

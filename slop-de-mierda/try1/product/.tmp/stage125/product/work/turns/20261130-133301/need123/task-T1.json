@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Cumplir AC6 del need 123 (closing-check S1, bug). AC1-AC5 ya están implementados en tools/internal/closing/ por la primera corrida (product/work/turns/20261130-133301/need123-run1/): no los rehagas ni los rompas. Paso 1: antes de tocar nada, copia el transcript.go actual (versión de la primera corrida) a product/.tmp/transcript.run1.go; esa es la versión «anterior a este cambio» para el rojo. Paso 2: copia los comandos de product/work/turns/20261130-133301/d6-fixture.json a tools/internal/closing/testdata/ (por ejemplo testdata/d6-fixture.json) y escribe TestD6EscapedQuotes en tools/internal/closing/closing_test.go: cada comando de la copia, como llamada Bash, pasa D6; echo \"a \\\"b\\\" c\" > x.txt pasa; cat \"x/.env\" y cat \"x/raw.json\" siguen bloqueando con D6. Comprueba el rojo con el transcript.go actual: los comandos de la copia deben bloquear por D6 (no por error de compilación); guarda la salida real. Paso 3: corrige tools/internal/closing/transcript.go para que, dentro de comillas dobles, \\\" no cierre la comilla, hasta verde, sin parser de shell externo. Paso 4: corre go vet ./tools/..., go test ./tools/... (incluye TestD6RawJSONAccessVsMention, TestD6SecretAccessVsMention y TestOrchestratorCodeChecks), go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (solo puede quedar con hallazgos «sin commit»). Si la línea de D6 en docs/closing-check/README.md necesita mencionar el escape, actualízala. Fuera de alcance: adaptador, .claude/, git push/tag, Grep/Glob, commits. Revisa y corrige tú mismo en esta tarea hasta que tu result quede en done. Escribe tu result en product/work/turns/20261130-133301/need123/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC6",
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/needs/123.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-133301/d6-fixture.json",
+    "product/work/turns/20261130-133301/need123-run1/result.json",
+    "tools/internal/closing/transcript.go",
+    "tools/internal/closing/closing_test.go",
+    "docs/closing-check/README.md"
+  ]
+}

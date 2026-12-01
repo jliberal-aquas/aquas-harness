@@ -1,0 +1,17 @@
+{
+  "turn_id": "20261130-172110",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "Tras el bug 125, D6 ya no detecta un git push o git tag real escrito entre comillas, como bash -c \"git push\"."
+    }
+  ],
+  "error_evidence": {
+    "expected": "D6 bloquea todo git push o git tag que el agente corre, también dentro de bash -c \"...\".",
+    "observed": "El auditor del need 125 (product/work/turns/20261130-141011/need125/result-T4.json) vio leyendo tools/internal/closing/transcript.go que gitPublish se aplica solo fuera de comillas; no se ejecutó.",
+    "reproduce": "Prueba de closing con un transcript cuyo comando Bash es bash -c \"git push\": hoy no da problema D6."
+  },
+  "refinement": [],
+  "response": "Registrado como inbox detrás del bloqueo tardío (fila 126)."
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aquas.local/contracts/feature.schema.json",
+  "title": "feature",
+  "description": "Definición de una feature: diseño del architect, pruebas integrales, dependencias y slices. Vive en product/work/initiatives/<initiative-id>/features/<feature-id>/feature.json; su id es el nombre de la carpeta.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["goal", "design", "depends_on", "integration_tests", "slices"],
+  "properties": {
+    "goal": { "type": "string", "minLength": 1 },
+    "design": { "type": "string", "minLength": 1, "description": "Diseño del architect y partición en slices, aprobados por el humano antes del primer slice." },
+    "depends_on": { "type": "array", "uniqueItems": true, "items": { "$ref": "initiative.schema.json#/$defs/id" } },
+    "integration_tests": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Comandos o pruebas que certifican la feature completa." },
+    "slices": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slice" } }
+  },
+  "$defs": {
+    "slice_id": { "type": "string", "pattern": "^S[0-9]+$" },
+    "slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "turn_path", "goal", "scope_in", "scope_out", "acceptance_criteria", "tests"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slice_id" },
+        "turn_path": { "$ref": "need.schema.json#/properties/turn_path" },
+        "goal": { "type": "string", "minLength": 1 },
+        "scope_in": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "scope_out": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "$ref": "need.schema.json#/properties/acceptance_criteria/items" } },
+        "tests": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Pruebas escritas antes de implementar: nombre de la prueba o comando." }
+      }
+    }
+  }
+}

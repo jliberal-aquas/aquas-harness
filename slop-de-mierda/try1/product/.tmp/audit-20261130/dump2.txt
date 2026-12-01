@@ -1,0 +1,145 @@
+### #26 2026-11-27T19:29 s=15cd79c4 src=sdk
+PROMPT: olvida lo del mensaje de higgsfield, no era aqui.
+TOOLS: {}
+FINAL: RESPUESTA: listo, lo descarto. No hice nada con ese mensaje, así que no quedó ningún cambio que deshacer.  Aquí todo sigue como lo dejamos: `main` tiene el commit `852a1c0` y está pendiente solo el push, que corres tú.
+
+### #27 2026-11-27T20:20 s=2c61437c src=None
+PROMPT: [slash] /clear 
+TOOLS: {}
+FINAL: 
+
+### #28 2026-11-28T00:50 s=2c61437c src=sdk
+PROMPT: [image]
+Ya borré la rama. Por favor, mira la imagen que no se lee el amarillo aquí en Claude. Cambia el color para que se vea o coloca el amarillo, o sea, las letras de otro color para que sea más, se nota lo que dicen los textos.
+TOOLS: {'Grep': 3, 'mcp__ccd_turn__update_plan': 1, 'Read': 1, 'Bash': 2, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: las cajas amarillas ahora tienen letra negra, así que el texto debería leerse en el tema oscuro de Claude.  **Qué pasaba:** en el tema oscuro, Claude pintaba en gris claro el texto de las cajas amarillas (`#ffd54f`). Con ese fondo no había contraste.  **Qué cambié:** agregué `color:#000` (texto negro) a cada línea `style ... fill:#ffd54f`. No fue solo en la página de la imagen: el mismo problema estaba en las 8 páginas de [docs/compilacion-del-canon](../docs/compilacion-del-canon/). T
+
+### #29 2026-11-28T00:52 s=2c61437c src=sdk
+PROMPT: Ya se lee bien, haz el commit
+TOOLS: {'Bash': 2, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: el arreglo de la letra en las cajas amarillas quedó guardado en el commit `4335afa`, en la rama `main`.  El commit toca 9 archivos, con 30 líneas cambiadas: - 8 páginas de `docs/compilacion-del-canon/` - las 2 copias de `SKILL.md` de la skill capability-docs  VERIFICADO con `git show --stat HEAD`, y después del commit no quedó nada sin guardar. Git también marcó `caso-conductor.md` como modificado, pero era solo un cambio en los finales de línea. Git lo descartó y ese archivo no entró
+
+### #30 2026-11-28T22:17 s=b0ad3040 src=sdk
+PROMPT: <pasted_content id="0061">
+Ok, ahora vamos a necesitar el siguiente pedido. Vamos a implementar el roster de agentes, entre los cuales vamos a tener uno que va a ser el Human Gate, que va a ser el único que se va a comunicar conmigo y va a ser el agente por defecto, ¿sí? Entonces en el canon tiene que haber una configuración de un roster de agentes que se debe compilar en cada uno de los arneses correspondientes. ¿Cuál es el objetivo? Necesitamos separar la conversación de la ejecución. Así que el Human Gate conversa conmigo, refina, es el que se encarga de refinar los pedidos y se lo entrega al orquestador como un contrato JSON tipado. El orquestador trabaja con una sesión limpia que contiene solo ese contrato sin el historial del chat, así baja el consumo de los tokens sin perder un ápice de calidad. Entonces, el roster, cada rol se va a definir dentro de la carpeta del canónico, dentro del que sería en la carpeta del canónico de los agentes, cada rol.markdown, donde se va a definir cuál es el modelo, la funcionalidad, o sea, todo lo que todas las directrices individuales van a ir en SMD. Vas a tener también un JSON de configuración de los agentes, que sería el Atlas, donde tienes el rol, el modelo, el esfuerzo, la función si quieres de descripción y el arnés al cual se aplica. Entonces tendríamos el Human Gate, el orquestador, el auditor, el arquitecto, el implementador, el QA y el lector, dependiendo de cada arnés. Te voy a pasar aquí la tabla cómo lo vamos a validar. El Human Gate como agente por defecto, en el archivo de configuración vamos a tener un parámetro para agente por defecto, el cual se va a copiar o se va a compilar, como se diría, en el archivo de settings.json de Claude. Obviamente en este caso para Claude, cuando sean otros arneses se hace de otra forma. Entonces se va a configurar el Human Gate como el agente de la sesión, de modo que cuando yo abra el arnés, el repositorio siempre me atienda el Human Gate. ¿Okay? La regla central, solo el Human Gate habla conmigo, ningún otro agente se dirige a mí. El orquestador y los trabajadores devuelven JSON, nunca prosa para el usuario. Si el orquestador necesita una decisión mía, me devuelve con un e
+TOOLS: {'mcp__ccd_turn__update_plan': 2, 'Bash': 3, 'Agent': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Agent: subagent_type=claude-code-guide | Verify Claude Code agent facts
+FINAL: DECISIÓN: el diseño se puede hacer con lo que Claude Code ya trae. Antes de escribir nada necesito que confirmes 10 decisiones de alcance; cada una trae mi recomendación.  **Lo que verifiqué en la documentación oficial** (code.claude.com, páginas `sub-agents`, `cli-reference`, `headless` y `hooks`): - VERIFICADO: `"agent": "human-gate"` en `.claude/settings.json` hace que la sesión principal corra como ese agente. - VERIFICADO: los agentes (`.claude/agents/<rol>.md`) aceptan en su cabecera los c
+
+### #31 2026-11-28T22:34 s=b0ad3040 src=sdk
+PROMPT: Human Gate va en Medium. Orquestador va en Medium. Arquitecto va en High. El editor queda en High. El implementador queda en Medium. El QA en Medium. Y el lector en Low. Exacto. Eso para la pregunta 1. La pregunta 2. Correcto. La pregunta 3. No entiendo la pregunta de la 3. ¿Cómo llega la gente por defecto a Claude.settings? O ese archivo no existe y que no lo toca. Es que tienes que crearlo. O sea, la compilación, dependiendo de los arneses que estén en la configuración canónica, tú tienes que crear los archivos necesarios de cada arnés para que funcione. El comando tiene que ser del mismo Aquas Tools, pero para lo que vas a hacer. O sea, tiene una librería para eso, pero tiene que llamarse igual. Porque si no voy a empezar a tener nombres repetidos por todos lados. ¿Sí me explico? Ahí me puedes dar una propuesta para eso. Pregunta 5. Permiso de la sesión sin pantalla. Con Claude nadie puede probar permisos de que sí. Permiso de la sesión sin pantalla. Con Claude nadie puede aprobar permisos. Lo que está permitido se rechaza sin preguntar. Por supuesto, el orquestador y los trabajadores usan el forma. Claro, pero tiene que estar acotado y ahí tenemos que ir abriendo a medida que se vaya necesitando. Controles que bloquean. Aquas Validate. Está bien. Esa es parte del Aquas Tools. O sea, de último dejamos la nomenclatura de los binarios de los archivos para saber cómo va a funcionar. Pregunta 6, ¿estamos de acuerdo? La pregunta 7. Pero ¿cuáles son los tipos de contratos? Si ya los definimos. ¿Qué es tramo? Porque el slice es un concepto que vamos a abordar después, no ahorita. Pero ese concepto está reservado. Va a ser parte de la metodología y está ahorita no es tocable. Ahora, los tipos de contratos son esos tipos. Contract type. O sea, el tramo no se define en el requerimiento, lo que estoy entendiendo. El tramo ya entiendo lo que quiere decir. Está bien, o sea, la misión es lo que es el tramo. O sea, la tarea que lo tienen que hacer. Listo. Está bien, pero no con tramo, sino con tarea. 8. ¿Dónde se guarda cada pedido? Ok, cada pedido necesita una carpeta con spec.md. No, señor. Cada pedido se va a guardar. O sea, cada turno, cada interacción con el Human Gate
+TOOLS: {'mcp__ccd_turn__update_plan': 2, 'Bash': 2, 'Edit': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: FALLO: te propuse nombres técnicos en castellano y eso rompía tu regla. Ya quedó escrita como directiva, y corregí los nombres en esta ronda.  **Qué estuvo mal.** Esperabas nombres técnicos en inglés. Yo propuse `.pedidos/`, y también roles y skills en castellano (`orquestador`, `orquestar`, `disenar`), que habrían terminado como nombres de archivo. La causa es VERIFICADA: la regla no estaba escrita en ningún lado del canon, y yo no la apliqué por mi cuenta.  **Corrección hecha.** Agregué la reg
+
+### #32 2026-11-28T22:39 s=b0ad3040 src=sdk
+PROMPT: Anota el cambio de la regla con el archivo método para que lo modifiques cuando termines esto. Pregunta 1, cámbiame al auditor por Fable Medium. Sí, recuerda que los Opus son 5.5, Fable es 5.5, Sonnet 5.5 y Haiku, no sé, creo que está en el 5.5 el último, creo que es. Fíjate que el cluster tiene que tener el nombre del modelo exacto, para que no se lo invente. Pregunta de la respuesta 12. La gente se compila completo. Claro, o sea, si no existe nada, lo creas. Si existe, lo modificas. Pero siempre todo el canónico tiene que quedar perfectamente habilitado, compilado y sellado para el arnés que está definido en el archivo de configuración. Siempre. Pregunta 3. Sí, estoy completamente de acuerdo. Aplícalo al final de este pedido, pero sí, eso mismo. Sí. Cinco sí. 6. La pregunta 6, exactamente, un turno por necesidad y los 2 archivos. Ok. 7. Sí, como lo acabas de proponer. Haz los commits por cada unidad de trabajo que pruebes y después hacemos un push general cuando termines con todo el pedido.
+TOOLS: {'mcp__ccd_turn__update_plan': 4, 'Bash': 26, 'Write': 30, 'Skill': 1, 'Read': 2, 'Edit': 11, 'mcp__ccd_turn__wrap_up': 1}
+   Skill: skill=go-engineering
+FINAL: TERMINADO: el roster ya está en el canon y se compila al arnés. Cuando abras el repositorio en una sesión nueva, te va a atender el human-gate. Todo quedó en 5 commits locales y no hice push.  **Qué quedó hecho** - **Roster de 7 roles.** El Atlas (`.aquas-governance/agents/atlas.json`) es la única fuente del modelo exacto, el esfuerzo, la descripción, el arnés, las skills y los contratos de cada rol. Las directrices de cada rol van en su `<role>.md`. Cada rol tiene su skill: `human-gate`, `orche
+
+### #33 2026-11-28T22:48 s=b0ad3040 src=sdk
+PROMPT: Sí, hazlo aquí
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Skill': 1, 'Bash': 26, 'Write': 2, 'Read': 4, 'Edit': 10, 'mcp__Claude_Browser__preview_start': 1, 'mcp__Claude_Browser__javascript_tool': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Skill: skill=capability-docs
+FINAL: TERMINADO: ya no quedan nombres técnicos en castellano, y la documentación de la Compilación del canon describe el código actual, roster incluido. `aquas docs check` da 0 hallazgos. El pedido completo está en 7 commits locales, listo para tu push.  **Qué cambió** - **Renombres al inglés.** `docs/compilacion-del-canon/` pasó a `docs/canon-compilation/`, y sus 8 páginas también tienen nombre en inglés (por ejemplo, `caso-conductor.md` pasó a `driving-case.md`). También renombré `metodo.md` a `meth
+
+### #34 2026-11-28T23:08 s=28ad83b4 src=sdk
+PROMPT: Creo que la documentación está un poco desactualizada. Si tú te colocas en el README nada más tiene la compilación del canon, pero no habla ni del turno, ni del refinamiento, no habla de el pedido. O sea, hay muchas capacidades y features que no están en la documentación. ¿Por qué? /grill-with-docs
+TOOLS: {'Skill': 1, 'mcp__ccd_turn__update_plan': 1, 'Bash': 4, 'mcp__ccd_turn__wrap_up': 1}
+   Skill: skill=grill-with-docs
+FINAL: RESPUESTA: el turno, el refinamiento y el contrato need no aparecen en la documentación por tres causas. Las tres son VERIFICADO.  Una aclaración primero: en la raíz no existe un `README.md`. El índice que viste es [docs/README.md](../docs/README.md), y solo nombra la Compilación del canon.  ## Por qué falta  **1. El turno nunca se ha ejecutado de verdad.** La skill `capability-docs` documenta una capacidad solo si hay un caso conductor (el ejemplo de principio a fin, corrido de verdad y con su 
+
+### #35 2026-11-28T23:10 s=28ad83b4 src=sdk
+PROMPT: Sí, las cuatro
+TOOLS: {'mcp__ccd_turn__update_plan': 2, 'Bash': 20, 'Grep': 1, 'Edit': 2, 'Read': 2, 'Skill': 2, 'Write': 3, 'mcp__Claude_Browser__navigate': 2, 'mcp__Claude_Browser__preview_start': 1, 'mcp__Claude_Browser__browser_batch': 1, 'mcp__Claude_Browser__preview_stop': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Skill: skill=go-engineering
+   Skill: skill=capability-docs
+FINAL: TERMINADO: apliqué las cuatro recomendaciones. Ahora el gobierno detecta solo cuándo una capacidad queda sin documentar. La primera prueba real lo confirmó: encontró una capacidad sin página que yo no había previsto.  ## Qué cambió  **Q1 · El turno espera a su primera ejecución real.** No escribí su página, porque el turno todavía no tiene ninguna salida real que mostrar.  **Q2 · Refinamiento.** Agregué la definición a [GLOSSARY.md](../GLOSSARY.md). La palabra «refinación» se reemplazó por «refi
+
+### #36 2026-11-28T23:16 s=28ad83b4 src=sdk
+PROMPT: Sí, documéntala
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Bash': 7, 'Write': 2, 'mcp__Claude_Browser__preview_start': 1, 'mcp__Claude_Browser__browser_batch': 1, 'mcp__Claude_Browser__preview_stop': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: la Revisión de la documentación (`aquas docs check`) ya está documentada. Ningún archivo de código ni de contratos queda sin página.  ## Qué se hizo  - Escribí [docs/docs-review/README.md](../docs/docs-review/README.md). Explica las seis revisiones: lectura, enlaces, diagramas, términos, vigencia y cobertura. - Escribí [docs/docs-review/driving-case.md](../docs/docs-review/driving-case.md). El caso conductor se ejecutó de verdad en un repositorio git de prueba (`product/.tmp/docs-revi
+
+### #37 2026-11-28T23:18 s=28ad83b4 src=sdk
+PROMPT: Sí, commit
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Bash': 4, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: el commit quedó hecho y la documentación está en verde. `aquas docs check` revisó 15 páginas y encontró 0 hallazgos, con código de salida 0 (VERIFICADO).  ## Qué quedó guardado  Los commits están en una rama nueva, `docs/capability-coverage`, no en `main`. Las reglas de esta sesión me piden no hacer commits directo en la rama principal.  - `1c20b85` incluye:   - el control de cobertura en `aquas docs check`;   - las páginas de la Validación de contratos y de la Revisión de la document
+
+### #38 2026-11-28T23:20 s=28ad83b4 src=sdk
+PROMPT: [image]
+Fusiona la rama en main.
+TOOLS: {'Bash': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: la rama `docs/capability-coverage` ya está fusionada en `main`. En `main`, `aquas docs check` revisó 15 páginas, encontró 0 hallazgos y salió con código 0 (VERIFICADO).  La fusión fue de avance directo (fast-forward): `main` pasó de `422171f` a `163853b` sin crear un commit de fusión. Entraron los dos commits, con 16 archivos y 710 líneas nuevas.  El diagrama de tu captura se ve bien en tema oscuro. El texto negro sobre las cajas amarillas se lee sin problema.  Lo que falta es el push
+
+### #39 2026-11-28T23:30 s=28ad83b4 src=sdk
+PROMPT: [image]
+TOOLS: {'Grep': 1, 'Read': 1, 'Edit': 1, 'Bash': 1, 'mcp__Claude_Browser__preview_start': 1, 'mcp__Claude_Browser__browser_batch': 1, 'mcp__Claude_Browser__preview_stop': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: separé la caja que mezclaba dos hallazgos. El diagrama de Resultado ahora tiene un bloque por revisión.  Mandaste la imagen sin texto. Entendí que señalabas que esa caja se lee mal, y tenías razón por tres motivos: - Juntaba dos revisiones distintas, diagramas y términos, en un solo bloque. - Ponía la línea 7 antes que la 3. - Cortaba el texto en lugares raros, como «README.md:7 caja / sin enlace».  Ahora el diagrama de [docs/docs-review/README.md](../docs/docs-review/README.md) tiene
+
+### #40 2026-11-28T23:34 s=28ad83b4 src=sdk
+PROMPT: A ver, otra vez, es que no sé si es que no lo entiendes o soy yo que lo estoy haciendo mal. Los enlaces dice readme.md 2.3 enlace roto. Readme.md 2.7 caja sin enlace. O sea, eso está bien. Es lo que quieres decir tú en esa caja, que se ve así, 2 puntos, un número, 2 puntos, falta esto.
+TOOLS: {}
+FINAL: RESPUESTA: sí, lo estás leyendo bien. El problema es mío: la notación de la caja no se explica sola.  `README.md:3: enlace roto` se lee así:  - `README.md` es el archivo donde está el error. - `3` es la línea de ese archivo. - `enlace roto` es lo que falla.  Los dos puntos solo separan las tres partes. No es «2.3» ni «dos puntos tres». La frase completa diría: «en el archivo README.md, línea 3, hay un enlace roto».  Otro ejemplo: `README.md:7: caja sin enlace` significa «en README.md, línea 7, h
+
+### #41 2026-11-28T23:35 s=28ad83b4 src=sdk
+PROMPT: Sí, cámbialos y haz commit
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Grep': 1, 'Bash': 3, 'mcp__Claude_Browser__preview_start': 1, 'mcp__Claude_Browser__browser_batch': 1, 'mcp__Claude_Browser__preview_stop': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: los diagramas ahora dicen «README.md, línea 3: enlace roto» en lugar de `README.md:3: enlace roto`. El cambio ya está en `main`, en el commit `e8510e1`.  **Qué cambió en [docs/docs-review/README.md](../docs/docs-review/README.md):** - Los cinco bloques del diagrama de Resultado escriben el hallazgo en palabras: «archivo, línea N: mensaje». - En el bloque de cobertura quité el «:0»: ahora dice «greet.go y hello.go: ninguna página los declara». - El párrafo que explica el formato trae a
+
+### #42 2026-11-29T01:05 s=28ad83b4 src=sdk
+PROMPT: Sí, agrega la regla a la skill
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Grep': 1, 'Read': 1, 'Edit': 1, 'Bash': 3, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: la regla ya está en la skill `capability-docs`. Las próximas páginas escribirán «README.md, línea 3: enlace roto» en sus diagramas, en lugar de `README.md:3: enlace roto`.  **Qué agregué** a la sección «Diagramas» de `.aquas-governance/skills/capability-docs/SKILL.md`: 1. **Notación de terminal en palabras.** En una etiqueta de diagrama, `archivo:N: mensaje` se escribe «archivo, línea N: mensaje», y la línea 0 («todo el archivo») se omite. La salida real pegada como texto queda intact
+
+### #43 2026-11-29T01:10 s=28ad83b4 src=sdk
+PROMPT: Borra los archivos temporales que quedaron sueltos
+TOOLS: {'Bash': 2}
+FINAL: FALLO: no pude borrar los archivos temporales, porque el permiso para ejecutar el comando de borrado fue denegado. No buscaré otra forma de borrarlos para saltarme esa decisión; esto lo tienes que correr tú.  **Qué hay que borrar (VERIFICADO: lo listé y todo lo creé yo en esta sesión):** - `product/.tmp/`: los datos de los casos conductores (`contract-validation` y `docs-review`). - `tools/bin/`: contiene solo `aquas.exe`, de la comprobación de compilación. - `.aquas-governance/.claude/`: contie
+
+### #44 2026-11-29T01:22 s=d8bc8c21 src=sdk
+PROMPT: https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md Necesito que analices esa skill y todos los requisitos que tiene para que nosotros creemos nuestra skill particular de auditoría y arquitectura o review del código creado por los agentes. Entonces necesito tener una skill que le dé los lineamientos al agente para hacer un review del código que construyó otro agente, que se validen las mejores prácticas para, en este caso para Go, que va a ser la de este repositorio, que cumpla con principios SOLID, con todos los principios de buenas prácticas que vas a analizar, vas a estudiar y las vas a comparar contra la skill que ya tenemos que ya hemos creado para a la hora de escribir el código que usa el agente implementador, que es esta (go-engineering) . No crees nada todavía, haz el análisis, planificación de lo que se puede hacer o descartar si no es necesario.
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Bash': 5, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: el análisis está listo. La skill de Matt Pocock sirve como base, pero solo la mitad aplica tal cual. Mi propuesta es una skill de revisión de estándares Go que tome las reglas de go-engineering y añada lo que esta no cubre. No creé nada.  ## 1 · Qué pide la skill de Matt Pocock  Revisa un cambio de código (diff) según dos ejes separados:  1. **Punto fijo.** Es el commit o la rama contra la que se compara el diff. Se comprueba antes con `git rev-parse` y se rechaza un diff vacío. 2. **
+
+### #45 2026-11-29T01:33 s=d8bc8c21 src=sdk
+PROMPT: Sí, las 4
+TOOLS: {'mcp__ccd_turn__update_plan': 7, 'Bash': 13, 'Agent': 2, 'Read': 2, 'Edit': 12, 'Write': 3, 'Skill': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Agent: subagent_type=web-fetch | Fetch Go CodeReviewComments
+   Agent: subagent_type=claude-code-guide | Check subagent nesting docs
+   Skill: skill=capability-docs
+FINAL: TERMINADO: ya existe la skill de revisión de código Go para un rol nuevo, el revisor (`reviewer`). Las 4 decisiones quedaron aplicadas y las pruebas pasan. No hay nada commiteado.  ## Qué quedó hecho - **Rol revisor y skill `review`.** El revisor revisa solo si el código cumple los estándares:   - Ejecuta él mismo `gofmt`, `go vet`, `go test` y `go build`.   - Aplica las reglas de `go-engineering` sin copiarlas.   - Usa los 12 olores de código de Fowler traducidos a Go y una tabla que lleva cada
+
+### #46 2026-11-29T01:38 s=d8bc8c21 src=sdk
+PROMPT: Sí, commit
+TOOLS: {'mcp__ccd_turn__update_plan': 2, 'Bash': 4, 'Read': 1, 'Edit': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: hice dos commits en `main`, `aquas docs check` sale limpio y el árbol de trabajo quedó sin cambios.  - **`e1e2713`** `feat: rol reviewer con skill review y hallazgos tipados en result` - **`9cab762`** `docs: vigencia de contract-validation al commit e1e2713`  **Comprobado (VERIFICADO):** - Justo antes del commit volví a correr `go vet` (sin salida), `go test` (`ok` en los 4 paquetes) y `go build` (sin errores). - `aquas docs check` dio `15 páginas revisadas, 0 hallazgos` y salió con c
+
+### #47 2026-11-29T01:42 s=d8bc8c21 src=sdk
+PROMPT: Opus Medium tienes que utilizar. Y otra cosa que habías dicho hace rato que no investigaste bien, que es completamente mentira, es que un subagente puede llamar a otro subagente. Hay una configuración desde hace ya varios meses que lo hace. Así que yo agradezco que colocas como directiva que todo lo que investigas tiene que validar claims actualizados. ¿Sí? Todo lo que diga siempre tiene que validar documentaciones oficiales, papers oficiales, sitios oficiales, pero tú validas los claims porque si no te vas a quedar con los de tu fecha de entrenamiento, que ya están súper desactualizados.
+TOOLS: {'mcp__ccd_turn__update_plan': 3, 'Edit': 4, 'Bash': 3, 'Read': 1, 'Write': 1, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: TERMINADO: el revisor ya usa Opus con esfuerzo medium, y la verificación de claims quedó como directiva de la Constitución. Está en el commit `b299e62`.  Tienes razón con lo del subagente, y no tengo excusa. La regla 6 ya me pedía verificar en la documentación oficial, y no lo hice. Saqué esa afirmación de mi memoria de entrenamiento y la etiqueté como PROBABLE, como si eso bastara. La documentación vigente dice lo contrario: un subagente puede lanzar otros, hasta tres niveles por defecto (code.
+
+### #48 2026-11-29T01:47 s=df67fd08 src=sdk
+PROMPT: Estoy viendo varios temas acá que no me están gustando en lo absoluto. ¿Dónde están los ADR de todo lo que hemos hecho? Porque en las capacidades no estamos viendo la de el refinamiento del prompt? Porque de las capacidades no estamos viendo el human gate, que son procesos? O sea, tenemos que redefinir algo acá como capacidad o como feature. Pues si tenemos que documentar todo lo que estamos haciendo, ¿dónde yo busco la documentación de que tenemos un human gate que recibe mis pedidos, que crea un contrato y llama a los orquestadores? ¿Dónde está la documentación de los orquestadores? O sea, desastre.
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Bash': 5, 'mcp__ccd_turn__wrap_up': 1}
+FINAL: HALLAZGO: tienes razón, falta documentación. Hay tres huecos y dos causas que se pueden comprobar en el repositorio.  ## Qué falta y por qué  **1. ADR: hay uno solo.** En [docs/adr/](../docs/adr/) solo existe `0001-central-repo-writes-whole-repository.md`. Las decisiones sobre los agentes no tienen ADR. Por ejemplo: que el human gate sea el único que te habla, que tus palabras textuales no le lleguen al orquestador, que el atlas sea la única fuente de modelos, y que haya un solo binario `aquas` 
+
+### #49 2026-11-29T01:49 s=df67fd08 src=sdk
+PROMPT: Sí, las cuatro
+TOOLS: {'mcp__ccd_turn__update_plan': 4, 'Bash': 13, 'Read': 1, 'Edit': 1, 'Agent': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Agent: subagent_type=orchestrator | Probe orchestrator dispatch tools
+FINAL: DECISIÓN: el turno de prueba llegó al paso de refinamiento y necesita tu respuesta. Así el caso conductor (el ejemplo real que mostrará la página) tendrá una pregunta y una respuesta tuyas, sin respuestas inventadas.  ## Qué ya quedó hecho  - **ADR:** escribí 9 ADR retroactivos, del 0002 al 0010, en [docs/adr/](../docs/adr/). Cada uno cita el commit donde se implementó la decisión. Algunos ejemplos: el human gate es el único que te habla, tus palabras textuales nunca llegan al orquestador y un t
+
+### #50 2026-11-29T01:57 s=df67fd08 src=sdk
+PROMPT: type lineKind
+TOOLS: {'Bash': 24, 'Agent': 1, 'Edit': 22, 'Read': 2, 'Grep': 3, 'mcp__ccd_turn__update_plan': 1, 'Write': 6, 'mcp__Claude_Browser__navigate': 2, 'mcp__Claude_Browser__javascript_tool': 3, 'mcp__Claude_Browser__tabs_create': 1, 'mcp__Claude_Browser__computer': 1, 'mcp__ccd_turn__wrap_up': 1}
+   Agent: subagent_type=orchestrator | Orchestrate need of test turn
+FINAL: TERMINADO: ya tienes dónde buscar cómo el human gate recibe tus pedidos y cómo trabaja el orquestador. Todo se basa en un turno que corrió de verdad de punta a punta.  ## Dónde buscar cada cosa  - **Las decisiones:** [docs/adr/](../docs/adr/) ya no tiene 1 ADR sino 10. Del 0002 al 0010 están las decisiones de los agentes, y cada una cita el commit donde se implementó. - **El human gate y los orquestadores:** están en [docs/request-cycle/README.md](../docs/request-cycle/README.md), la capacidad «
+
+### #51 2026-11-29T02:11 s=df67fd08 src=sdk
+PROMPT: Sí, ampliar
+TOOLS: {'mcp__ccd_turn__update_plan': 1, 'Bash': 13, 'Skill': 1, 'Write': 1, 'Read': 2, 'Edit': 8, 'mcp__ccd_turn__wrap_up': 1}
+   Skill: skill=go-engineering
+FINAL: TERMINADO: el control de documentación ahora exige página para cada rol, el atlas y cada skill. Si mañana se agrega un agente o una skill sin documentar, `aquas docs check` falla.  ## Antes y después  - **Antes:** `aquas docs check` solo pedía página para el código Go de `tools/` y los schemas de contratos. Por eso el human gate y la orquestación pasaron sin documentar. - **Cambio:** la lista de archivos que exigen página ahora incluye:   - cada rol de `.aquas-governance/agents/*.md`;   - el atl
+

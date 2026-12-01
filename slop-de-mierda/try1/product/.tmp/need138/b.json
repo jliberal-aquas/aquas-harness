@@ -1,0 +1,1 @@
+{"hook_event_name":"PreToolUse","agent_type":"implementer","cwd":"D:/Sillicon Saint/AQUAS/Projects/aquas-harness","tool_name":"Grep","tool_input":{"pattern":"guard"}}

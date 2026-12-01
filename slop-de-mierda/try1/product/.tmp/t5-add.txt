@@ -1,0 +1,26 @@
+> aquas backlog add -type slice -initiative users -feature users-read -slice S1
+fila 1 agregada (slice)
+código de salida: 0
+
+> aquas backlog add -type slice -initiative users -feature users-broken -slice S1
+rechazado: feature.json no cumple el schema feature: product/work/initiatives/users/features/users-broken/feature.json: no cumple feature.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/feature.schema.json#'
+- at '': missing property 'integration_tests'
+- at '/slices': minItems: got 0, want 1
+código de salida: 1
+
+> aquas backlog add -type certification -initiative users -feature users-read
+rechazado: add solo agrega slice, bug e inbox; la certification la crea aquas backlog al cerrar el último slice o bug de una feature
+código de salida: 1
+
+> aquas backlog add -type bug -initiative users -feature users-read -slice S1
+rechazado: un bug exige -turn con el turno donde se vio el error
+código de salida: 1
+
+> aquas backlog add -type inbox
+rechazado: un inbox exige -turn con el turno donde llegó la necesidad
+código de salida: 1
+
+> aquas backlog add -type inbox -turn 20261129-100300
+fila 2 agregada (inbox)
+código de salida: 0
+

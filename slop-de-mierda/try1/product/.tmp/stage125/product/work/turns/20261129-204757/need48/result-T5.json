@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "implementer",
+  "task_id": "T5",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/session/io.go",
+    "tools/internal/session/root.go",
+    "tools/cmd/aquas/main_test.go",
+    "docs/efficiency/README.md",
+    "product/work/turns/20261129-204757/need48/result-T5.json"
+  ],
+  "evidence": [
+    {"criterion_id": "AC4", "command": "cd tools; go vet ./... ; go test ./...", "output": "vet sin salida; ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, session. F1 (os.OpenRoot + r.ReadFile) y F2 (ReadRoot y settingsFile en session/io.go) aplicados; root.go solo tiene CheckRoot y samePath."},
+    {"criterion_id": "AC5", "command": "cd tools; gofmt -l internal/session cmd; go vet ./...; go test ./... ; cd ..; go run ./tools/cmd/aquas compile -check", "output": "gofmt sin salida; vet sin salida; tests ok; compile -check todo «sin cambios». F3: los dos json.Marshal de main_test.go ahora hacen t.Fatal(err). Se agregó tools/internal/session/io.go a sources de docs/efficiency/README.md."}
+  ]
+}

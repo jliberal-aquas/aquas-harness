@@ -1,0 +1,23 @@
+{
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": ["tools/internal/docs/check.go"],
+  "findings": [],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "grep -n -B1 \"^type lineKind\" tools/internal/docs/check.go",
+      "output": "92-// lineKind clasifica cada línea de la página: prosa, título, cerca de bloque de código, código o mermaid.\n93:type lineKind int"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./tools/... ; echo vet exit=$? ; go test ./tools/... ; echo test exit=$?",
+      "output": "vet exit=0\nok  \taquas-tools/tools/cmd/aquas\t0.309s\nok  \taquas-tools/tools/internal/canon\t(cached)\nok  \taquas-tools/tools/internal/contract\t(cached)\nok  \taquas-tools/tools/internal/docs\t(cached)\ntest exit=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "git diff --name-only -- tools/ ; git diff HEAD --numstat -- tools/",
+      "output": "tools/internal/docs/check.go\n1\t0\ttools/internal/docs/check.go\n(git diff --name-only global también lista GLOSSARY.md, que está fuera de tools/)"
+    }
+  ]
+}

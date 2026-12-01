@@ -1,0 +1,172 @@
+{
+  "goal": "El registro de trabajo (backlog.json, backlog-archive.json, turns/, needs/, initiatives/ y los temporales) vive en .aquas-work/ en la raíz, con la misma ruta en el repositorio central y en las instancias; product/ queda solo para la aplicación (en el central, vacío con .gitkeep); una instancia puede escribir en product/ y en .aquas-work/; y todo el historial movido sigue validando con aquas validate y aquas backlog.",
+  "design": "Feature work-record (product/work/initiatives/work-record/features/work-record/feature.json), initiative work-record, capacidad docs/work-record/README.md. No hay código nuevo ni banderas nuevas: cambia una sola cadena de ruta en cada lugar donde hoy está fija. (1) Reemplazo único y mecánico, en todo el repositorio salvo docs/adr/ y los raw.json: «product/work/» pasa a «.aquas-work/» y «product/.tmp/» pasa a «.aquas-work/.tmp/». La lista de archivos sale de git grep -l -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json'; los raw.json quedan fuera porque son las palabras del humano y ningún trabajador los lee (hoy ninguno trae esas rutas). (2) Lugares fijos que cambian en S1: los schemas feature, initiative, need y turn de .aquas-governance/config/contracts/; tools/internal/backlog/io.go (file, archiveFile, featureGlob, featurePath) y el turn.go que deja turn-gate; tools/internal/closing/closing.go (resultRef), io.go (needs) y orchestrator.go (orchestratorWritable); tools/cmd/aquas/main.go (texto de -root); los tests y testdata de tools/; .aquas-governance/agents/*.md, skills/human-gate, skills/orchestrate, skills/capability-docs y skills/atlas.json; .gitignore. (3) Constitución: la regla 8 de .aquas-governance/canon/governance-directives/rules.md dice que una instancia escribe solo dentro de product/ y .aquas-work/ y que los temporales van en .aquas-work/.tmp/; la línea central_repo de .aquas-governance/canon/config-directives/rules.md dice lo mismo; central_repo sigue decidiendo solo permisos y settings.json no cambia. Luego aquas compile regenera .claude/. (4) Datos: git mv product/work .aquas-work en el mismo commit que (2) y (3), para que validate y backlog acepten el historial al instante; product/.tmp/ (no está en git) se mueve con mv a .aquas-work/.tmp/ sin borrar nada; product/.gitkeep queda como único archivo de product/. (5) Transición del propio S1: su orquestador escribe plan.json y las primeras tareas en product/work/ antes del movimiento, así que en S1 orchestratorWritable queda en {\".aquas-work/\", \"product/work/\"} para que D6 no bloquee ese cierre, y desde la tarea que mueve los datos el orquestador escribe en .aquas-work/turns/<turn-id>/need<id>/; S2 deja solo {\".aquas-work/\"}. (6) Documentación (S2): el mismo reemplazo en docs/ salvo docs/adr/; las salidas de los casos conductores que muestran la ruta se vuelven a generar corriendo el comando, nunca a mano; ADR 0021 nuevo (docs/adr/0021-work-record-in-aquas-work.md) reemplaza la parte de ubicación del ADR 0004 y amplía lo que escribe una instancia según el ADR 0001, y la línea Status de 0004 y 0001 apunta a él; la página de capacidad docs/work-record/README.md y su driving-case.md, con su línea en docs/README.md y el término «registro de trabajo» en GLOSSARY.md si falta. El registro del central nunca se copia al instalar: lo deja escrito el ADR 0021; el instalador no se construye aquí. (7) Orden frente a turn-gate: work-record depende de turn-gate (depends_on), así aquas backlog next no da sus slices hasta que turn-gate esté certificada. Así el movimiento ocurre una sola vez, sobre el backlog ya migrado (sin paths guardados) y con aquas turn ya escrito, y turn-gate no tiene que cambiar su diseño ni sus filas. Priority propuesta al dar de alta con el aquas backlog actual: 1 para S1 y 1 para S2; el empate por created_at e id las deja en ese orden, justo detrás de las filas 26 a 29 de turn-gate, y la migración de turn-gate conserva ese orden al quitar priority. Fuera de pedido: construir el instalador; reescribir los ADR existentes más allá de su línea Status.",
+  "depends_on": [
+    "turn-gate"
+  ],
+  "integration_tests": [
+    "go vet ./tools/... && go test ./tools/...",
+    "go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+    "go run ./tools/cmd/aquas backlog next (lee .aquas-work/ y sale con 0)",
+    "go run ./tools/cmd/aquas compile -check",
+    "go run ./tools/cmd/aquas docs check",
+    "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada",
+    "git ls-files product devuelve solo product/.gitkeep"
+  ],
+  "slices": [
+    {
+      "id": "S1",
+      "turn_path": "product/work/turns/20261129-231250/turn.json",
+      "goal": "El registro de trabajo vive en .aquas-work/: tools, schemas, agentes, skills, constitución y .gitignore lo buscan ahí, el historial se movió con git mv y se reescribió en el mismo commit, y validate y backlog lo aceptan.",
+      "scope_in": [
+        ".aquas-governance/config/contracts/feature.schema.json, initiative.schema.json, need.schema.json y turn.schema.json: product/work/ pasa a .aquas-work/ en descripciones y patrones",
+        "tools/internal/backlog/io.go (file, archiveFile, featureGlob, featurePath) y tools/internal/backlog/turn.go: rutas en .aquas-work/",
+        "tools/internal/closing/closing.go (resultRef), io.go (needs/<id>.json) y orchestrator.go: orchestratorWritable = {\".aquas-work/\", \"product/work/\"} solo durante este slice",
+        "tools/cmd/aquas/main.go: texto de la bandera -root",
+        "Tests y testdata de tools/ (cmd/aquas, backlog, closing, contract, adapter) con las rutas nuevas, más un caso de need con turn_path product/work/... que no valida en tools/internal/contract/validate_test.go",
+        ".aquas-governance/agents/*.md, .aquas-governance/skills/human-gate/SKILL.md, orchestrate/SKILL.md, capability-docs/SKILL.md y .aquas-governance/skills/atlas.json con las rutas nuevas",
+        ".aquas-governance/canon/governance-directives/rules.md regla 8 y .aquas-governance/canon/config-directives/rules.md línea central_repo: una instancia escribe en product/ y .aquas-work/; temporales en .aquas-work/.tmp/",
+        ".gitignore: product/.tmp/ pasa a .aquas-work/.tmp/",
+        "git mv product/work .aquas-work y reescritura de product/work/ → .aquas-work/ y product/.tmp/ → .aquas-work/.tmp/ en los archivos movidos que nombra git grep -l, sin tocar raw.json",
+        "mv product/.tmp .aquas-work/.tmp (no está en git) y product/.gitkeep",
+        "go run ./tools/cmd/aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "docs/ (S2), incluidos ADR y página de capacidad",
+        "Quitar product/work/ de orchestratorWritable (S2)",
+        "Leer o reescribir raw.json",
+        "Cambiar central_repo, product u otro campo de settings.json",
+        "Construir el instalador",
+        "Editar a mano .claude/"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "criterion": "aquas validate backlog acepta .aquas-work/backlog.json y .aquas-work/backlog-archive.json, aquas backlog next lee .aquas-work/ y sale con 0, y git ls-files product devuelve solo product/.gitkeep."
+        },
+        {
+          "id": "AC2",
+          "criterion": "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs' ':!**/raw.json' solo encuentra la entrada transitoria \"product/work/\" de orchestratorWritable en tools/internal/closing/orchestrator.go."
+        },
+        {
+          "id": "AC3",
+          "criterion": "Un need con turn_path product/work/turns/... no valida y uno con .aquas-work/turns/... sí; el chequeo de cierre del orquestador acepta un Write en .aquas-work/ y marca D6 ante un Write en product/ fuera de product/work/."
+        },
+        {
+          "id": "AC4",
+          "criterion": "La regla 8 en .aquas-governance/canon/governance-directives/rules.md y en .claude/rules/governance-directives/rules.md dice que una instancia escribe en product/ y .aquas-work/ y que los temporales van en .aquas-work/.tmp/; .gitignore ignora .aquas-work/.tmp/."
+        },
+        {
+          "id": "AC5",
+          "criterion": "go vet ./tools/..., go test ./tools/... y aquas compile -check pasan."
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "TestValidate (tools/internal/contract/validate_test.go) con un caso need turn_path product/work/... inválido y otro .aquas-work/... válido",
+        "TestOrchestratorCodeChecks (tools/internal/closing/closing_test.go) con un Write en .aquas-work/ sin D6 y uno en product/ con D6",
+        "TestBacklogFlow (tools/cmd/aquas/main_test.go) sobre .aquas-work/ en la raíz temporal",
+        "go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+        "go run ./tools/cmd/aquas compile -check",
+        "git ls-files product"
+      ]
+    },
+    {
+      "id": "S2",
+      "turn_path": "product/work/turns/20261129-231250/turn.json",
+      "goal": "La documentación nombra .aquas-work/, el ADR 0021 registra la decisión, la capacidad work-record tiene su página y el orquestador ya no puede escribir en product/work/.",
+      "scope_in": [
+        "docs/ salvo docs/adr/: product/work/ → .aquas-work/ y product/.tmp/ → .aquas-work/.tmp/; las salidas de casos conductores que muestran la ruta se regeneran corriendo el comando; verified al día en cada página revisada",
+        "docs/adr/0021-work-record-in-aquas-work.md: ubicación .aquas-work/, misma ruta en central e instancias, central_repo solo decide permisos, la instancia escribe en product/ y .aquas-work/, el registro del central no se copia al instalar; reemplaza la ubicación del ADR 0004",
+        "Línea Status de docs/adr/0004-one-turn-one-need.md y docs/adr/0001-central-repo-writes-whole-repository.md apuntando al ADR 0021",
+        "docs/work-record/README.md y docs/work-record/driving-case.md según la skill capability-docs, con su caso conductor en .aquas-work/.tmp/work-record/; línea en docs/README.md; término «registro de trabajo» en GLOSSARY.md si falta",
+        "tools/internal/closing/orchestrator.go: orchestratorWritable = {\".aquas-work/\"} y su test"
+      ],
+      "scope_out": [
+        "Reescribir el cuerpo de los ADR existentes",
+        "Cambios en schemas, agentes, skills o constitución (S1)",
+        "Construir el instalador"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "criterion": "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada."
+        },
+        {
+          "id": "AC2",
+          "criterion": "docs/adr/0021-work-record-in-aquas-work.md existe con Status accepted y las cinco consecuencias del diseño; las líneas Status de 0004 y 0001 lo enlazan."
+        },
+        {
+          "id": "AC3",
+          "criterion": "docs/work-record/README.md y driving-case.md existen con salidas reales y docs/README.md los enlaza."
+        },
+        {
+          "id": "AC4",
+          "criterion": "El chequeo de cierre del orquestador marca D6 ante un Write en product/work/ y no ante uno en .aquas-work/."
+        },
+        {
+          "id": "AC5",
+          "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."
+        }
+      ],
+      "tests": [
+        "TestOrchestratorCodeChecks (tools/internal/closing/closing_test.go) con un Write en product/work/ que da D6",
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas docs check",
+        "go run ./tools/cmd/aquas compile -check",
+        "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json'"
+      ]
+    },
+    {
+      "id": "S3",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-231250/turn.json",
+      "goal": "Certificar la feature work-record: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/work-record/features/work-record/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas backlog next (lee .aquas-work/ y sale con 0)",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC5"
+        },
+        {
+          "criterion": "Pasa git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada",
+          "id": "AC6"
+        },
+        {
+          "criterion": "Pasa git ls-files product devuelve solo product/.gitkeep",
+          "id": "AC7"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas validate backlog .aquas-work/backlog.json && go run ./tools/cmd/aquas validate backlog .aquas-work/backlog-archive.json",
+        "go run ./tools/cmd/aquas backlog next (lee .aquas-work/ y sale con 0)",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "git grep -n -e 'product/work' -e 'product/\\.tmp' -- ':!docs/adr' ':!**/raw.json' no encuentra nada",
+        "git ls-files product devuelve solo product/.gitkeep"
+      ]
+    }
+  ]
+}

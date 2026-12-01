@@ -1,0 +1,39 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "artifacts": ["product/work/turns/20261130-133301/need123/result-T3.json"],
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (comentario de fileTokens de 4 líneas con una línea duplicada; el máximo es 2)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/closing/transcript.go",
+      "line": 70,
+      "rule": "go-engineering · Documentación: toda función tiene encima un comentario de máximo 2 líneas que dice qué hace",
+      "observed": "El comentario de fileTokens ocupa 4 líneas (70-73) y repite dos veces «// Dentro de comillas dobles, \\\" no cierra la comilla.»",
+      "fix": "Borrar la línea duplicada y condensar el comentario a 2 líneas como máximo; el detalle de \\\" ya está comentado dentro del case correspondiente."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 416,
+      "rule": "Olor Duplicated Code",
+      "observed": "bash := func(s string) Call { return Call{Tool: \"Bash\", Command: s} } se define igual en las líneas 387 y 416.",
+      "fix": "Extraer un ayudante de paquete en el archivo de prueba (por ejemplo bashCall(s string) Call) y usarlo en ambas pruebas y en TestD6EscapedQuotes."
+    }
+  ],
+  "evidence": [
+    {"criterion_id": "AC6", "command": "cd tools; gofmt -l ./internal/closing/", "output": "sin salida (rc=0). Nota: gofmt -l . en todo el módulo lista 11 archivos fuera del alcance (cmd/aquas, adapter, backlog, canon, contract, docs) por finales de línea CRLF; ninguno del paquete closing."},
+    {"criterion_id": "AC6", "command": "cd tools; go vet ./...", "output": "sin salida"},
+    {"criterion_id": "AC6", "command": "cd tools; go test -count=1 ./...", "output": "ok cmd/aquas, adapter, backlog, canon, closing (2.463s), contract, docs, session"},
+    {"criterion_id": "AC6", "command": "cd tools; go build -o <product/.tmp/revbin/> ./cmd/...", "output": "sin errores (rc=0)"}
+  ]
+}

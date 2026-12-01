@@ -1,0 +1,13 @@
+{
+  "turn_id": "20261130-100000",
+  "messages": [
+    {
+      "at": "2026-11-30T13:06:14Z",
+      "text": "Quiero listar usuarios por rol"
+    },
+    {
+      "at": "2026-11-30T13:06:16Z",
+      "text": "El rol admin"
+    }
+  ]
+}

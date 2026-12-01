@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisa el código Go que cambió T1 (need 35) contra los estándares del arnés (skill go-engineering y directrices de arquitectura: lógica en aquas, .claude/ solo generado). Hallazgos con axis standards. Result en product/work/turns/20261130-001405/need35/result-T3.json, validado.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/needs/35.json",
+    "product/work/turns/20261130-001405/need35/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

@@ -1,0 +1,55 @@
+> aquas backlog add -type slice ... y aquas backlog start 1
+fila 1 agregada (slice)
+fila 1 en curso
+
+> aquas turn (necesidad nueva con la fila 1 en curso)
+{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"pending","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:14Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+siguiente: {"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+código de salida: 0
+
+> aquas turn (refinement mientras la fila 1 sigue en curso)
+{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"pending","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:14Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+siguiente: {"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+rechazado: el refinement solo cambia si la fila en curso es el inbox de este turno
+exit status 1
+código de salida: 1
+
+> aquas turn -to-current (error del slice en curso)
+{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"pending","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:14Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+siguiente: {"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"in_progress","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:14Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+código de salida: 0
+
+> aquas backlog pause 1, y aquas turn con el refinement
+fila 1 en pausa
+{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"in_progress","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:16Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"paused","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:15Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+siguiente: {"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"in_progress","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:16Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+código de salida: 0
+
+> aquas turn (sobre inválido)
+{"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"in_progress","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:16Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+{"id":1,"type":"slice","initiative":"users","feature":"users-read","slice":"S1","turn":"","status":"paused","created_at":"2026-11-30T13:06:13Z","updated_at":"2026-11-30T13:06:15Z","priority":2,"path":"product/work/initiatives/users/features/users-read/feature.json"}
+siguiente: {"id":2,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261130-100000","status":"in_progress","created_at":"2026-11-30T13:06:14Z","updated_at":"2026-11-30T13:06:16Z","priority":1,"path":"product/work/turns/20261130-100000/raw.json"}
+rechazado: el turno no cumple los schemas raw y turn: turn: no cumple turn.schema.json: jsonschema validation failed with 'https://schemas.aquas.local/contracts/turn.schema.json#'
+- at '': missing properties 'status', 'classification', 'refinement', 'response'
+- at '/turn_id': 'mal' does not match pattern '^\\d{8}-\\d{6}$'
+exit status 1
+código de salida: 1
+
+> raw.json del turno 20261130-100000
+{
+  "turn_id": "20261130-100000",
+  "messages": [
+    {
+      "at": "2026-11-30T13:06:14Z",
+      "text": "Quiero listar usuarios por rol"
+    },
+    {
+      "at": "2026-11-30T13:06:16Z",
+      "text": "El rol admin"
+    }
+  ]
+}

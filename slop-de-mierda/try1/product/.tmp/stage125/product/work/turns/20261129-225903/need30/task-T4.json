@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "id": "T4",
+  "role": "implementer",
+  "goal": "Corregir los tres hallazgos hard del auditor en result-T3.json (F1, F2, F3; eje spec), en orden y sin mezclarlos, siguiendo la skill capability-docs. F1: las salidas marcadas «Ejecución real» del caso conductor de docs/canon-compilation/ (driving-case.md, README.md, build-agents.md, join-text.md, sync-harness.md) se editaron a mano con el renombre human-communication -> communication; re-ejecutar de verdad los pasos del caso conductor con el binario actual (datos de prueba en product/.tmp/canon-compilation/), pegar las salidas reales y actualizar fecha y commit de la ejecución; nunca escribir una salida a mano. F2: driving-case.md:91 y :30 siguen describiendo «skill doble» como error y «Copiar intacto» para skills; ajustar al comportamiento real desde 23bc4e3 (tools/internal/canon/skills.go). F3: choose-harnesses.md:27, sync-harness.md:27, collect-layers.md:26, join-text.md:26, merge-json.md:27, build-agents.md:29 describen «Copiar intacto» como camino de las skills; corregir: SKILL.md se une entre capas con la cabecera de skills/atlas.json y solo los demás archivos se copian intactos (como ya dice README.md:31). Solo editar docs/ y temporales en product/.tmp/. Al final: go test ./tools/..., aquas compile -check y aquas docs check; ninguna página de docs/ debe nombrar .claude/rules/human-communication/. Evidencia por hallazgo con el comando y su salida. Si el arnés bloquea re-ejecutar el caso conductor, devolver status blocked explicando el comando exacto denegado; no simular la salida. Result en product/work/turns/20261129-225903/need30/result-T4.json, validado.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2"
+  ],
+  "depends_on": [
+    "T3"
+  ],
+  "inputs": [
+    "product/work/needs/30.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    ".claude/skills/capability-docs/SKILL.md",
+    "product/work/turns/20261129-225903/need30/result-T1.json",
+    "product/work/turns/20261129-225903/need30/result-T3.json",
+    "git show 23bc4e3"
+  ]
+}

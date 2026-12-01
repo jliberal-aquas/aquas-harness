@@ -1,0 +1,1 @@
+{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"implementer","status":"done","task_id":"T1","evidence":[{"criterion_id":"AC1","command":"go test ./...","output":"ok"}],"artifacts":["tools/x.go"]}

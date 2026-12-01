@@ -1,0 +1,214 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "architect",
+      "goal": "Bug del slice S1 de closing-check (need 17). Fija el diseño de dos criterios, sin escribir código: (a) AC2: dónde y cómo queda registrado un hook que no puede ejecutarse (p. ej. el go run falla), para que un chequeo por código lo detecte, con un caso que debe fallar y uno que debe pasar, sin atrapar al agente en un bloqueo sin salida; (b) AC4: una sola convención de rutas de result del orquestador (hoy resultRef en closing.go solo reconoce product/work/turns/<turn-id>/result(-T<n>).json y el orquestador usa subcarpetas needN/), qué regex la reconoce y qué texto exacto llevan orchestrator.md y la skill orchestrate. Ya decidido por el humano para AC1: la raíz del repositorio sale del campo root de .aquas-governance/config/settings.json. Indica también, en una línea, cómo capturar en este equipo un stdin real de SubagentStop para AC3. Escribe las decisiones en product/work/turns/20261129-151958/need17/design-T1.md (breve, concreto, con rutas y nombres) y devuelve tu result en product/work/turns/20261129-151958/need17/result-T1.json.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC4"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/need16/result.json",
+        "tools/internal/closing/closing.go",
+        "tools/internal/canon/compile.go",
+        "tools/cmd/aquas/main.go",
+        ".aquas-governance/agents/orchestrator.md",
+        ".aquas-governance/skills/orchestrate/SKILL.md"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T2",
+      "role": "implementer",
+      "goal": "Bug del slice S1 de closing-check (need 17): implementar AC1 a AC5 según el need y las decisiones de design-T1.md. AC1: la raíz del hook sale del campo root de .aquas-governance/config/settings.json, con prueba que simula la sesión abierta en .aquas-governance. AC2 y AC4: como fija design-T1.md. AC3: reemplazar tools/internal/adapter/testdata/subagent-stop.json (y agent-transcript.jsonl si hace falta) por una entrada real capturada en este equipo. Cada prueba nueva primero en rojo comprobado, luego en verde. Regenera .claude/ con aquas compile (nunca a mano) y actualiza docs/closing-check/README.md y la vigencia de las páginas que cambien. No commitees. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T2.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/initiatives/closing-check/features/closing-check/feature.json",
+        "product/work/turns/20261129-151958/need17/design-T1.md"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T3",
+      "role": "qa",
+      "goal": "Bug del slice S1 de closing-check (need 17): reejecutar las pruebas de result-T2.json, confirmar que cada rojo fue real (revirtiendo el cambio o leyendo la salida en rojo registrada) y correr AC5: go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. Comprueba AC1 corriendo el comando del hook compilado desde .aquas-governance como carpeta de trabajo. Sin cambios de código. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T3.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T2"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/turns/20261129-151958/need17/design-T1.md",
+        "product/work/turns/20261129-151958/need17/result-T2.json"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T4",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementador en el need 17 (bug del slice S1 de closing-check) contra go-engineering, olores de código y SOLID. Solo revisión, sin cambios. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T4.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T2"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/need17/result-T2.json"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T5",
+      "role": "auditor",
+      "goal": "Cerrar el need 17 (bug del slice S1 de closing-check): comprobar que cada criterio AC1 a AC5 tiene evidencia real en los result, que nada salió del scope_in/scope_out del need (sin ediciones a mano en .claude/, sin commits) y dar el veredicto de alcance. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T5.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T3",
+        "T4"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/turns/20261129-151958/need17/design-T1.md",
+        "product/work/turns/20261129-151958/need17/result-T1.json",
+        "product/work/turns/20261129-151958/need17/result-T2.json",
+        "product/work/turns/20261129-151958/need17/result-T3.json",
+        "product/work/turns/20261129-151958/need17/result-T4.json"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T6",
+      "role": "reviewer",
+      "goal": "Segunda vuelta del need 17 (bug del slice S1 de closing-check), ya commiteado en 01a8aa0. La revisión T4 se hizo antes de la corrección del hallazgo hard F1 del auditor (result-T5.json: aquas backlog done exigía el sello a filas inbox). Revisa solo ese delta contra go-engineering, olores de código y SOLID: backlog.OpenType en tools/internal/backlog/io.go, la rama done de runBacklog en tools/cmd/aquas/main.go (sello exigido salvo a filas inbox) y el caso inbox de TestBacklogDoneRequiresSeal en tools/cmd/aquas/main_test.go (git show 01a8aa0 -- <archivo>). Solo revisión, sin cambios. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T6.json.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC5"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/need17/result-T2.json",
+        "product/work/turns/20261129-151958/need17/result-T4.json",
+        "product/work/turns/20261129-151958/need17/result-T5.json",
+        "tools/internal/backlog/io.go",
+        "tools/cmd/aquas/main.go",
+        "tools/cmd/aquas/main_test.go"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T7",
+      "role": "qa",
+      "goal": "Segunda vuelta del need 17 (bug del slice S1 de closing-check), ya commiteado en 01a8aa0 con vigencia de docs en defbd4f y commits posteriores (b746f5d, 518d760, 23bc4e3, 2752cc4). Reejecuta sobre el código actual: AC1 (comando del hook compilado en .claude/agents/orchestrator.md corrido con .aquas-governance como carpeta de trabajo, más TestHookRootComesFromSettings), AC2 (TestVerdictDirOnlyWhenClean, TestSealRoundTrip, TestHookWritesSeal, TestBacklogDoneRequiresSeal, incluido el caso inbox; y reproduce en una raíz aislada en product/.tmp/ que una fila inbox se cierra con aquas backlog done con exit 0 y una fila bug sin sello sale con 1), AC3 (TestClaudeCodeReadsSubagentStop), AC4 (TestResultRefNeedFolder y que orchestrator.md y la skill orchestrate, fuente y compilado, nombran product/work/turns/<turn-id>/need<id>/result.json) y AC5 completo: go vet ./tools/..., go test -count=1 ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (que ahora debe salir 0). Confirma que el rojo del caso inbox fue real leyendo la salida en rojo registrada en result-T2.json. Sin cambios de código. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T7.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/turns/20261129-151958/need17/design-T1.md",
+        "product/work/turns/20261129-151958/need17/result-T2.json",
+        "product/work/turns/20261129-151958/need17/result-T5.json"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "id": "T8",
+      "role": "auditor",
+      "goal": "Cerrar el need 17 (bug del slice S1 de closing-check). Tu vuelta anterior (result-T5.json) falló por el hallazgo hard F1 (done sobre filas inbox) y por AC5 pendiente de commit. Comprueba con los result T6 y T7 y reejecutando lo necesario que F1 quedó corregido, que cada criterio AC1 a AC5 tiene evidencia real sobre el código actual (commit 01a8aa0 y posteriores), que nada salió del scope_in/scope_out del need (sin ediciones a mano en .claude/) y da el veredicto de alcance. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T8.json. Considera también T9 (prueba de backlog.OpenType, hallazgo hard F1 de result-T6.json) y T10 (su revisión).",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T6",
+        "T7",
+        "T9",
+        "T10"
+      ],
+      "inputs": [
+        "product/work/needs/17.json",
+        "product/work/turns/20261129-151958/need17/design-T1.md",
+        "product/work/turns/20261129-151958/need17/result-T2.json",
+        "product/work/turns/20261129-151958/need17/result-T3.json",
+        "product/work/turns/20261129-151958/need17/result-T4.json",
+        "product/work/turns/20261129-151958/need17/result-T5.json",
+        "product/work/turns/20261129-151958/need17/result-T6.json",
+        "product/work/turns/20261129-151958/need17/result-T7.json",
+        "product/work/turns/20261129-151958/need17/result-T9.json",
+        "product/work/turns/20261129-151958/need17/result-T10.json"
+      ],
+      "turn_path": "product/work/turns/20261129-151958/turn.json"
+    },
+    {
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "id": "T9",
+      "role": "implementer",
+      "goal": "Need 17 (bug del slice S1 de closing-check): corrige solo el hallazgo hard F1 de result-T6.json. backlog.OpenType (tools/internal/backlog/io.go) no tiene prueba propia en su paquete. Agrega en tools/internal/backlog/io_test.go una prueba en tabla: una fila slice y una inbox devuelven su tipo; un id inexistente devuelve un error con errors.Is(err, errNotFound). Comprueba el rojo de forma real (p. ej. romper temporalmente OpenType para que devuelva un tipo fijo, ver la prueba fallar por el criterio y restaurar) y luego el verde. Los hallazgos judgement F2 a F5 no se tocan. Corre go vet ./tools/... y go test -count=1 ./tools/.... No toques docs/ ni .claude/, no commitees. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T9.json.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC5"
+      ],
+      "depends_on": [
+        "T6"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/need17/result-T6.json",
+        "tools/internal/backlog/io.go",
+        "tools/internal/backlog/io_test.go"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "id": "T10",
+      "role": "reviewer",
+      "goal": "Need 17: revisa solo el código Go que cambió el implementador en T9 (prueba de backlog.OpenType en tools/internal/backlog/io_test.go, ver git diff) contra go-engineering, olores y SOLID, y confirma si el hallazgo hard F1 de result-T6.json queda cerrado. Sin cambios. Devuelve tu result en product/work/turns/20261129-151958/need17/result-T10.json.",
+      "acceptance_criteria": [
+        "AC2",
+        "AC5"
+      ],
+      "depends_on": [
+        "T9"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-151958/need17/result-T6.json",
+        "product/work/turns/20261129-151958/need17/result-T9.json"
+      ]
+    }
+  ]
+}

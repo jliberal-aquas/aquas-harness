@@ -1,0 +1,119 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    ".aquas-governance/agents/atlas.json",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/compile.go",
+    "tools/internal/session/root.go",
+    "tools/internal/session/io.go",
+    "tools/internal/adapter/adapter.go",
+    "tools/internal/adapter/claudecode.go",
+    "tools/cmd/aquas/main.go",
+    ".aquas-governance/.claude/settings.json",
+    ".product-governance/.claude/settings.json",
+    "docs/efficiency/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/choose-harnesses.md",
+    "docs/closing-check/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "[T2,T8] leer .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json; git status --short .claude",
+      "output": "cada settings.json trae un único hook UserPromptSubmit con go run -C \"<root>\" ./tools/cmd/aquas hook -harness claude-code session-root; git status --short .claude vacío (raíz .claude/settings.json y .claude/agents/*.md sin cambios)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "[T2,T8] JSON UserPromptSubmit por pipe a go run ./tools/cmd/aquas hook -harness claude-code session-root con cwd .aquas-governance, cwd = root con «\\», otras mayúsculas y barra final, y entrada «x»",
+      "output": "cwd .aquas-governance: {\"decision\":\"block\",\"reason\":...} con cwd y root, exit 0; cwd = root (variantes): sin salida, exit 0; entrada «x»: exit 1"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "[T8] go test ./tools/internal/canon -run TestInvalidOutsideRootEventFails",
+      "output": "ok en sus tres casos; los mensajes exactos salen de checkOutsideRoot (evento no traducido por un arnés declarado y chequeo distinto de session-root)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "[T3,T6,T8] revisión de tools/internal/session y tools/internal/adapter",
+      "output": "la comparación de rutas vive solo en tools/internal/session/root.go (CheckRoot, samePath); el adaptador solo decodifica cwd y escribe {decision:block,reason}"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "[T8] go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check",
+      "output": "vet exit 0; go test ok en los 8 paquetes; compile -check 40 líneas «sin cambios»; docs check: 48 páginas, 34 hallazgos, todos «desactualizada ... (sin commit: ...)», ninguno de otro tipo. Igual que en need35, pasa a 0 tras el commit y la subida de verified"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "no commitear artefactos de build",
+      "observed": "binario sin seguimiento ni ignorado (tools/bin/ ya figuraba sin seguimiento en git status al iniciar el need; los go build de los revisores lo regeneraron)",
+      "fix": "git add por archivo, sin tools/bin/"
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/",
+      "rule": "AC5: aquas docs check pasa",
+      "observed": "exit 1 solo por 34 páginas desactualizadas sin commit",
+      "fix": "tras el commit, subir verified de las páginas afectadas y correr docs check hasta exit 0"
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/session/root.go",
+      "rule": "olores de result-T3 F4 a F8",
+      "observed": "comentario de samePath impreciso, lectura de root duplicada con canon.decodeRoot, condición anidada en agents.go:401, parámetro new en agents_test.go:345, gofmt por CRLF",
+      "fix": "opcional, en un cambio aparte"
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada AC tiene comando y salida reejecutados por qa (T2) y por el auditor (T8), no solo por el implementador."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "T1 registró los rojos (fallos de compilación undefined en session y adapter, aserciones en canon y main); T2 los aceptó leyendo la salida registrada, sin revertir."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "F1-F3 hard del reviewer (T3) corregidos en T5 y confirmados en T6; F1-F4 hard del auditor (T4, eje spec) corregidos en T7 y confirmados en T8; se despacharon en vueltas separadas."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "Nada inventado; el único pendiente (docs check en 0) depende del commit, que no está autorizado en este paso, y queda registrado como F2."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "Las afirmaciones sobre Claude Code vienen del design de feature.json con URLs oficiales de code.claude.com; no se agregaron nuevas."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "Veredicto de alcance de T8: nada en scope_out; io.go y las 3 páginas de docs justificadas; tools/bin/ como judgement."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: status done."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "Sin preguntas blocked."
+    }
+  ]
+}

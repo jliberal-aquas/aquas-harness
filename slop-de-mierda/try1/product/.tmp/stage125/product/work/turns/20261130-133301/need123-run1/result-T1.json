@@ -1,0 +1,53 @@
+{
+ "turn_path": "product/work/turns/20261130-133301/turn.json",
+ "role": "implementer",
+ "status": "done",
+ "task_id": "T1",
+ "artifacts": [
+  "tools/internal/closing/transcript.go",
+  "tools/internal/closing/closing_test.go",
+  "docs/closing-check/README.md"
+ ],
+ "evidence": [
+  {
+   "criterion_id": "AC1",
+   "command": "go test ./internal/closing -run TestD6 (antes del cambio)",
+   "output": "FAIL TestD6RawJSONAccessVsMention: D6 no debe bloquear la mención \"echo 'raw.json tiene 2 mensajes' > x.txt\"; el heredoc JSON; echo \"no leí raw.json\" (3 falsos positivos)"
+  },
+  {
+   "criterion_id": "AC1",
+   "command": "go test ./internal/closing -run TestD6RawJSONAccessVsMention",
+   "output": "ok aquas-tools/tools/internal/closing"
+  },
+  {
+   "criterion_id": "AC2",
+   "command": "go test ./internal/closing -run TestD6 (antes del cambio)",
+   "output": "Los casos de acceso ya bloqueaban por strings.Contains; la prueba falla por las menciones (AC1) y cubre Read/Write/Edit, cat, type, Get-Content, python -c, >, <, ruta con comillas y heredoc python"
+  },
+  {
+   "criterion_id": "AC2",
+   "command": "go test ./internal/closing -run TestD6RawJSONAccessVsMention",
+   "output": "ok aquas-tools/tools/internal/closing"
+  },
+  {
+   "criterion_id": "AC3",
+   "command": "go test ./internal/closing -run TestD6SecretAccessVsMention (antes del cambio)",
+   "output": "FAIL: D6 no debe bloquear la mención \"echo 'no toqué .env'\"; D6 no debe bloquear la mención \"echo \\\"sin credentials del sistema\\\"\""
+  },
+  {
+   "criterion_id": "AC3",
+   "command": "go test ./internal/closing -run TestD6SecretAccessVsMention",
+   "output": "ok aquas-tools/tools/internal/closing (cat .env, Read ~/.ssh/id_rsa y Get-Content x/server.pem bloquean)"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go test ./... (incluye TestOrchestratorCodeChecks y TestRetryBlocksOnlyFixable)",
+   "output": "ok en todos los paquetes tras el cambio, sin fallos"
+  },
+  {
+   "criterion_id": "AC5",
+   "command": "go vet ./... ; go test ./... ; aquas compile -check ; aquas docs check",
+   "output": "vet sin salida; go test todo ok; compile -check exit 0 (todo «sin cambios»); docs check: 27 hallazgos, todos «sin commit»"
+  }
+ ]
+}

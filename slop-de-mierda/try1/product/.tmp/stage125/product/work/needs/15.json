@@ -1,0 +1,25 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "goal": "Certificar la feature cancel-certification",
+  "scope_in": [
+    "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json"
+  ],
+  "scope_out": [
+    "Cambios de código fuera de lo que exija un criterio roto; un fallo se reporta como failed con su slice dueño"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "go vet ./tools/... && go test ./tools/..."
+    },
+    {
+      "id": "AC2",
+      "criterion": "go run ./tools/cmd/aquas docs check"
+    },
+    {
+      "id": "AC3",
+      "criterion": "TestBacklogCommandCancelCreatesCertification (tools/cmd/aquas/main_test.go): con un backlog de prueba en una carpeta temporal, aquas backlog done del S1 y aquas backlog cancel del S2 de la misma feature dejan una fila certification pendiente con los paths de certificationPaths"
+    }
+  ],
+  "feature_path": "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json"
+}

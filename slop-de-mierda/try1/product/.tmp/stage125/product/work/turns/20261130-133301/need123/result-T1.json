@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "artifacts": ["tools/internal/closing/transcript.go","tools/internal/closing/closing_test.go","tools/internal/closing/testdata/d6-fixture.json","docs/closing-check/README.md","product/.tmp/transcript.run1.go"],
+  "evidence": [
+    {"criterion_id":"AC6","command":"cd tools && go test -count=1 -run TestD6EscapedQuotes ./internal/closing/  (rojo, transcript.go de la primera corrida)","output":"--- FAIL: TestD6EscapedQuotes: D6 no debe bloquear el comando 0 del fixture; D6 no debe bloquear el comando 1 del fixture; FAIL aquas-tools/tools/internal/closing (rojo por D6, no por compilación)"},
+    {"criterion_id":"AC6","command":"cd tools && go test -count=1 -v -run 'TestD6|TestOrchestratorCodeChecks' ./internal/closing/","output":"--- PASS: TestOrchestratorCodeChecks; --- PASS: TestD6RawJSONAccessVsMention; --- PASS: TestD6SecretAccessVsMention; --- PASS: TestD6EscapedQuotes; ok aquas-tools/tools/internal/closing"},
+    {"criterion_id":"AC1","command":"cd tools && go test -count=1 -v -run TestD6RawJSONAccessVsMention ./internal/closing/","output":"--- PASS: TestD6RawJSONAccessVsMention"},
+    {"criterion_id":"AC2","command":"cd tools && go test -count=1 -v -run TestD6RawJSONAccessVsMention ./internal/closing/","output":"--- PASS: TestD6RawJSONAccessVsMention (accesos siguen bloqueando)"},
+    {"criterion_id":"AC3","command":"cd tools && go test -count=1 -v -run TestD6SecretAccessVsMention ./internal/closing/","output":"--- PASS: TestD6SecretAccessVsMention"},
+    {"criterion_id":"AC4","command":"cd tools && go test -count=1 -v -run TestOrchestratorCodeChecks ./internal/closing/","output":"--- PASS: TestOrchestratorCodeChecks"},
+    {"criterion_id":"AC5","command":"cd tools && go vet ./... && go test -count=1 ./...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check","output":"vet sin salida; ok en los 8 paquetes; compile -check exit 0; docs check: 50 páginas revisadas, 27 hallazgos, todos «sin commit»; línea D6 de docs/closing-check/README.md menciona que \\\" no cierra la comilla"}
+  ]
+}

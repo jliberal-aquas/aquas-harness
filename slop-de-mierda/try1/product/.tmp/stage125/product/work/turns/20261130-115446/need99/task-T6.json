@@ -1,0 +1,30 @@
+{
+  "turn_path": "product/work/turns/20261130-115446/turn.json",
+  "id": "T6",
+  "role": "auditor",
+  "goal": "Revisa todos los result (T1 a T5): cada criterio AC1-AC6 tiene evidencia real de comando; nada fuera de alcance (scope_out del need; sin cambios en orchestrate, need.schema.json, closing.VerifySeal ni programa de migración en tools/). Da veredicto de alcance.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+  ],
+  "inputs": [
+    "product/work/needs/99.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261130-115446/need99/result-T1.json",
+    "product/work/turns/20261130-115446/need99/result-T2.json",
+    "product/work/turns/20261130-115446/need99/result-T3.json",
+    "product/work/turns/20261130-115446/need99/result-T4.json",
+    "product/work/turns/20261130-115446/need99/result-T5.json"
+  ]
+}

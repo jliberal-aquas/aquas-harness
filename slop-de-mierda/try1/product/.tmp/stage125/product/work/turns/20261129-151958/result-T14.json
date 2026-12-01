@@ -1,0 +1,54 @@
+{
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T14",
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261129-151958/result-T11.json ; ídem result-T12.json ; ídem result-T13.json (desde la raíz)",
+      "output": "válido product/work/turns/20261129-151958/result-T11.json (result)\nválido product/work/turns/20261129-151958/result-T12.json (result)\nválido product/work/turns/20261129-151958/result-T13.json (result)\nexit 0 en los tres"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go vet ./... ; go test -count=1 ./... (desde tools/)",
+      "output": "vet exit=0 sin salida\nok  \taquas-tools/tools/cmd/aquas\t0.882s\nok  \taquas-tools/tools/internal/adapter\t0.256s\nok  \taquas-tools/tools/internal/backlog\t0.487s\nok  \taquas-tools/tools/internal/canon\t1.306s\nok  \taquas-tools/tools/internal/closing\t1.658s\nok  \taquas-tools/tools/internal/contract\t0.387s\nok  \taquas-tools/tools/internal/docs\t1.007s\ntest exit=0. Coincide con el verde de result-T11, result-T12 y result-T13."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run TestOrchestratorCodeChecks ./internal/closing/ | grep -E \"D2|^(ok|FAIL|---)\" (desde tools/)",
+      "output": "=== RUN   TestOrchestratorCodeChecks/D2_criterion_without_evidence_in_result.json\n--- PASS: TestOrchestratorCodeChecks (0.67s)\n    --- PASS: TestOrchestratorCodeChecks/D2_criterion_without_evidence_in_result.json (0.04s)\nok  \taquas-tools/tools/internal/closing\t0.887s\nCoincide con result-T12. El caso que bloquea (result.json done sin evidence de AC1, closing_test.go:155) y el que pasa (revisión T2 failed sin evidence reemplazada por T4 done, closing_test.go:175-184) están en la prueba y pasan."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "Lectura de tools/internal/closing/orchestrator.go (turnVerdicts, líneas 79-156) y closing_test.go (líneas 133-196) contra la decisión de Q2 en answer-1.json y task-T11.json",
+      "output": "D2 (líneas 102-117) lee solo result.json y exige una evidence por cada criterio de la unión de acceptance_criteria de plan.json; ya no recorre los result de las tareas. Mensaje literal: «D2 %s: el criterio no tiene ninguna evidence en result.json». Plan ilegible: return nil (línea 88). D3, D4 y D5 (líneas 118-154) siguen leyendo los result de las tareas para auditor, reviewer y cambio Go, como pedía la tarea. Los artifacts de result-T11 son solo orchestrator.go y closing_test.go. Límite: tools/internal/closing/ no está en git (git status: ?? tools/internal/closing/), así que no hay diff contra la versión anterior; «D3 a D5 no cambian» y «nada más» se comprobaron por lectura del estado actual, no por diff."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "Evaluación del rojo de T11 (no reejecutado por QA en T12): cotejo de la salida registrada en result-T11.json con closing_test.go actual y grep \"no tiene ninguna evidence\" en los result del turno",
+      "output": "El rojo NO se reejecutó: ni QA (permiso denegado para copiar y mutar código en product/.tmp) ni esta auditoría, que no reintentó la acción denegada; el código anterior no está en git. Se sostiene por tres indicios independientes, no por reejecución: (1) las líneas del rojo registrado, closing_test.go:170 y closing_test.go:183, son hoy exactamente el t.Errorf del bucle de casos y el t.Errorf del caso de revisión reemplazada; (2) el mensaje viejo «D2 T2 AC1: el criterio no tiene ninguna evidence» tiene el mismo formato «D2 <tarea> <AC>» que result-T6.json registró antes de esta ronda («D2 T5 AC3», «D2 T5 AC4» y «D2 T5 AC5: el criterio no tiene ninguna evidence»), o sea que el código anterior sí recorría los result por tarea; (3) el rojo falla por el criterio (aserciones de la prueba), no por compilación, y con el código por tarea ambos fallos son los esperados: el caso sin evidence en result.json no producía ningún D2 y el reviewer T2 failed sin evidence sí. Veredicto: el rojo es creíble y coherente; queda como comprobado por registro, no por reejecución."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/closing/orchestrator.go",
+      "line": 102,
+      "rule": "answer-1.json Q2: «exige al menos una evidence por cada criterio del need»",
+      "observed": "D2 toma los criterios de la unión de acceptance_criteria de plan.json, no del need. Un criterio del need que ninguna tarea del plan referencie no lo detecta D2. La sustitución la fijó el orquestador en task-T11 (la carpeta del turno no enlaza el need: readTurn solo lee result.json, plan.json, task-T* y result-T*; plan.schema.json solo trae turn_path), no el humano. En este turno la unión del plan es AC1 a AC7, igual al need 1.json, y el diseño anterior tenía el mismo límite.",
+      "fix": "Informar el límite al humano al cerrar; si quiere el need como fuente, decidir cómo se enlaza (p. ej. un need_path en plan.json) en otra ronda."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/closing-check/README.md",
+      "line": 108,
+      "rule": "need AC7 (docs/closing-check/README.md) frente a answer-1.json Q2",
+      "observed": "La página dice «D2: cada criterio de cada tarea tiene evidence», que describe el comportamiento anterior. Quedó fuera de T11 porque la nota de Q2 acota la ronda a la función y su prueba; aquas docs check no revisa ese texto.",
+      "fix": "Al actualizar la vigencia de la página (Q1 de answer-1.json), cambiar la línea a: D2 exige en result.json al menos una evidence por cada criterio del plan."
+    }
+  ]
+}

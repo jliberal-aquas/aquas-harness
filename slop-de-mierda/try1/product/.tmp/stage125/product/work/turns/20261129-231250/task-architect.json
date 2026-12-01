@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-231250/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Diseñar la feature de la initiative work-record y partirla en slices, siguiendo la skill design. Decisiones aprobadas (Q1 a Q4 del turno): el registro de trabajo (backlog.json, backlog-archive.json, turns/, needs/, initiatives/) pasa de product/work/ a .aquas-work/ en la raíz; misma ruta en central e instancias; central_repo sigue decidiendo solo permisos de escritura y el registro del central nunca se copia al instalar; la regla 8 de la constitución pasa a permitir en una instancia escribir en product/ y en .aquas-work/; temporales de product/.tmp/ a .aquas-work/.tmp/; mover todo con git mv y reescribir las rutas guardadas dentro del historial en el mismo cambio, para que aquas validate y aquas backlog sigan aceptándolo; product/ del central queda vacío con .gitkeep; un ADR nuevo reemplaza la parte de ubicación del ADR 0004. La ruta product/work está fija en los esquemas de .aquas-governance/config/contracts/ (feature, initiative, need, turn), en .aquas-governance/agents/*.md, en .aquas-governance/skills/atlas.json y en tools/ (cmd/aquas, backlog, closing, contract, adapter), además de docs/. Ojo: la feature turn-gate (filas 26 a 29, pendientes) cambiará el formato del backlog; di cómo se ordenan ambas para no chocar. Fuera: construir el instalador. Directriz: la solución más simple; si una pieza no se explica en una frase, sobra. Devuelve en proposal el diseño, los slices con scope_in, scope_out, acceptance_criteria y tests, y la priority propuesta de cada fila. Result en product/work/turns/20261129-231250/result-architect.json.",
+  "acceptance_criteria": ["AC1"],
+  "inputs": [
+    "product/work/turns/20261129-231250/turn.json",
+    "product/work/initiatives/work-record/initiative.json",
+    "product/work/backlog.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    ".aquas-governance/config/settings.json",
+    ".aquas-governance/canon/governance-directives/rules.md",
+    "docs/adr/0004-one-turn-one-need.md",
+    "docs/adr/0001-central-repo-writes-whole-repository.md"
+  ]
+}

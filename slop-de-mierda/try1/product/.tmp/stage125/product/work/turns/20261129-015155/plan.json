@@ -1,0 +1,54 @@
+{
+  "turn_path": "product/work/turns/20261129-015155/turn.json",
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Agregar, en la línea inmediatamente anterior a «type lineKind int» en tools/internal/docs/check.go, un comentario de documentación en castellano que empiece con «// lineKind» y diga qué clasifica el tipo (la clase de cada línea de la página: prosa, título, cerca de bloque de código, código o mermaid). No cambiar código ejecutable, no comentar otras declaraciones, no tocar docs/ ni otro archivo de tools/. Correr go vet ./tools/... y go test ./tools/... desde la raíz del repositorio y reportar su salida.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ],
+      "inputs": [
+        "tools/internal/docs/check.go"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "T2",
+      "role": "reviewer",
+      "goal": "Revisar el cambio de T1 en tools/internal/docs/check.go (git diff) contra go-engineering: el comentario de documentación sobre type lineKind empieza con el nombre, está en castellano y no hay cambios de código ejecutable.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC3"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-015155/result-T1.json",
+        "tools/internal/docs/check.go"
+      ],
+      "depends_on": [
+        "T1"
+      ]
+    },
+    {
+      "id": "T3",
+      "role": "auditor",
+      "goal": "Auditar que AC1, AC2 y AC3 tengan evidencia real en los result de T1 y T2, reejecutando los comandos de comprobación, y que el cambio haga solo lo pedido.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ],
+      "inputs": [
+        "product/work/turns/20261129-015155/result-T1.json",
+        "product/work/turns/20261129-015155/result-T2.json",
+        "product/work/turns/20261129-015155/turn.json"
+      ],
+      "depends_on": [
+        "T1",
+        "T2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261129-171630/need9/plan.json",
+    "product/work/turns/20261129-171630/need9/probe-after.json",
+    "product/work/turns/20261129-171630/need9/result-T1.json",
+    "product/work/turns/20261129-171630/need9/result-T2.json",
+    "product/work/turns/20261129-171630/need9/result-T3.json",
+    "product/work/turns/20261129-171630/need9/result-T4.json",
+    "product/work/turns/20261129-171630/need9/result-T5.json",
+    "product/work/turns/20261129-171630/need9/result-T6.json",
+    "docs/efficiency/README.md",
+    "tools/internal/canon/skills.go",
+    "tools/internal/canon/skills_test.go",
+    "tools/internal/canon/compile.go",
+    ".aquas-governance/skills/atlas.json",
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/skills/human-communication/SKILL.md",
+    ".product-governance/skills/human-communication/SKILL.md"
+  ],
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cabecera de .claude/agents/<rol>.md tras aquas compile (result-T1.json, reauditado en result-T4.json)", "output": "orchestrator tools: Agent, Bash, Read, Write, Edit, Glob, Grep; architect: Bash, Read, Write, Glob, Grep, WebFetch; implementer: Bash, Read, Write, Edit, Glob, Grep, WebFetch; qa, reviewer, auditor: Bash, Read, Write, Glob, Grep; reader: Read, Grep, Glob; human-gate.md sin línea tools. Rojo de la prueba Go de T1 coherente con compile.go de HEAD (result-T4.json, por lectura)."},
+    {"criterion_id": "AC2", "command": "ls .claude/rules; diff entre git show HEAD:.claude/rules/human-communication/rules.md y .claude/skills/human-communication/SKILL.md; git diff HEAD -- .claude/agents/human-gate.md (result-T4.json)", "output": ".claude/rules/human-communication/ no existe; SKILL.md con el mismo cuerpo salvo cabecera y comentario Generado por; human-gate.md lista human-communication en skills. Movimientos R100 de canon/human-communication a skills/human-communication en ambas capas; nada borrado salvo el generado que AC2 exige quitar."},
+    {"criterion_id": "AC3", "command": "WebFetch https://code.claude.com/docs/en/sub-agents (completa) y https://code.claude.com/docs/en/tools-reference (result-T5.json, aceptado por el auditor en result-T6.json)", "output": "tools-reference: «The tool names are the exact strings you use in permission rules, subagent tool lists, and hook matchers», con filas para Agent, Bash, Edit, Glob, Grep, Read, WebFetch y Write. sub-agents: skills «inject skill content into a subagent's context at startup». Cierra el hallazgo hard F1 de result-T4.json."},
+    {"criterion_id": "AC3", "command": "toolNames de agent-<id>.prefix.json y is_error de agent-<id>.jsonl de los 7 sondeos tras reiniciar la sesión (probe-after.json; reverificado en result-T4.json)", "output": "Cada rol recibió su lista compilada más SubagentHandback: orchestrator [Agent, Bash, Read, Write, Edit, Glob, Grep]; architect [Bash, Read, Write, Glob, Grep, WebFetch]; implementer [Bash, Read, Write, Edit, Glob, Grep, WebFetch]; qa, reviewer, auditor [Bash, Read, Write, Glob, Grep]; reader [Read, Grep, Glob]. Los 7 terminaron (finished: true); el único is_error de cada uno es «File does not exist» / «No such file or directory» de README.md; ningún error de herramienta faltante."},
+    {"criterion_id": "AC4", "command": "input + cache_creation_input_tokens + cache_read_input_tokens del primer usage de subagents/agent-<id>.jsonl, misma tarea de sondeo (probe-after.json); lectura de docs/efficiency/README.md (result-T3.json, result-T4.json)", "output": "Antes → después: orchestrator 64-66K → 22825; architect 63-69K → 19679; implementer 70-72K → 22767; qa 64-69K → 18638; reviewer 72-74K → 23703; auditor 68-69K → 18828; reader 19K → 16322. docs/efficiency/README.md registra ambas cifras sin umbral."},
+    {"criterion_id": "AC5", "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (reejecutados en result-T4.json)", "output": "go vet exit 0; go test exit 0; compile -check todo «sin cambios»; docs check exit 1 con 48 páginas y 40 hallazgos, los 40 «desactualizada: las fuentes cambiaron después de 7af1332 (sin commit)», ningún otro tipo. Según answer-2.json se resuelven con el commit y el re-sellado de vigencia del humano; reportados, no bloquean."}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "spec", "severity": "judgement", "file": "product/work/turns/20261129-171630/need9/result-T1.json", "rule": "AC2 / answer.json: human-communication debe llegar al human-gate", "observed": "La página oficial no dice si el campo skills se carga cuando human-gate corre como sesión principal; ningún sondeo lo cubre (F2 de result-T4.json).", "fix": "Probar con claude --agent human-gate en una sesión principal antes de dar por conservada la regla."},
+    {"id": "F2", "axis": "spec", "severity": "judgement", "file": "docs/canon-compilation/driving-case.md", "rule": "capability-docs: el caso conductor refleja una ejecución real", "observed": "Dice «Ejecución real: 2026-11-28, commit f0cd644» pero el paso 5 ya describe la unión de skills nueva (F3 de result-T4.json).", "fix": "Al re-sellar, reejecutar el caso conductor y actualizar fecha, commit y salidas."},
+    {"id": "F3", "axis": "standards", "severity": "judgement", "file": "tools/internal/canon/skills.go", "line": 43, "rule": "go-engineering: sin duplicación", "observed": "Condición duplicada (F1 de result-T2.json); además comentario engañoso en compile.go:41 (F2 de result-T2.json).", "fix": "Extraer isSkillFile(rel string) bool y reescribir el comentario de merge."}
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada criterio tiene salida de comando real: cabeceras compiladas, diff, toolNames y usage de los transcripts (reverificados por el auditor), citas oficiales y salida de go vet/test/compile -check/docs check."},
+    {"id": "P2", "holds": true, "answer": "El rojo de T1 está en result-T1.json y el auditor T4 lo encontró coherente con el error literal de compile.go en HEAD, por lectura; no se reejecutó por permiso denegado para copiar el árbol."},
+    {"id": "P3", "holds": true, "answer": "El único hard (F1 de T4, falta cita de WebFetch) se corrigió en T5 y el auditor lo cerró en T6. Los hallazgos del reviewer (T2) y del auditor se listan separados, cada uno con su origen."},
+    {"id": "P4", "holds": true, "answer": "Cifras leídas de los transcripts; el sondeo inválido de probe.json no se usa como «después». Lo no comprobado (skills en sesión principal) queda como hallazgo, sin arreglo inventado."},
+    {"id": "P5", "holds": true, "answer": "Nombres de herramientas y carga de skills citados de https://code.claude.com/docs/en/tools-reference y https://code.claude.com/docs/en/sub-agents."},
+    {"id": "P6", "holds": true, "answer": "Leí el veredicto de alcance de result-T4.json: nada fuera del scope ampliado por answer.json, nada borrado salvo el generado que AC2 exige; T6 confirmó que T5 no tocó archivos fuera de su result."},
+    {"id": "P7", "holds": true, "answer": "No aplica: el estado es done, no failed."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."}
+  ]
+}

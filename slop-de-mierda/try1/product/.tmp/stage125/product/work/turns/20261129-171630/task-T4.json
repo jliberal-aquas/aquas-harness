@@ -1,0 +1,17 @@
+{
+  "id": "T4",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas del slice S1 de cancel-certification y las integration_tests de feature.json; confirmar que el rojo reportado por el implementer fue real (revertir temporalmente la llamada a certifyIfLast en cancel y ver fallar las pruebas, luego restaurar). Escribe tu result en product/work/turns/20261129-171630/result-T4.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "depends_on": [
+    "T3"
+  ],
+  "inputs": [
+    "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json",
+    "product/work/turns/20261129-171630/result-T3.json"
+  ]
+}

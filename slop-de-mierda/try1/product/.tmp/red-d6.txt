@@ -1,0 +1,6 @@
+--- FAIL: TestD6EscapedQuotes (0.00s)
+    closing_test.go:447: D6 no debe bloquear el comando 0 del fixture
+    closing_test.go:447: D6 no debe bloquear el comando 1 del fixture
+FAIL
+FAIL	aquas-tools/tools/internal/closing	0.255s
+FAIL

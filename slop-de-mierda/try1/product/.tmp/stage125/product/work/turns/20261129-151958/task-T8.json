@@ -1,0 +1,20 @@
+{
+  "id": "T8",
+  "role": "reviewer",
+  "goal": "Revisar de nuevo el código Go tras T7: confirmar que F1, F2 y F3 de result-T5.json quedaron corregidos sin introducir hallazgos hard nuevos en tools/internal/closing, tools/internal/adapter y tools/cmd/aquas, y reejecutar go vet ./tools/... y go test ./tools/....",
+  "acceptance_criteria": [
+    "AC2",
+    "AC3",
+    "AC5"
+  ],
+  "depends_on": [
+    "T7"
+  ],
+  "inputs": [
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261129-151958/result-T5.json",
+    "product/work/turns/20261129-151958/result-T7.json",
+    "skill go-engineering",
+    "skill review"
+  ]
+}

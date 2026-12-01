@@ -1,0 +1,97 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "reviewer",
+  "task_id": "T6",
+  "status": "done",
+  "artifacts": [
+    "product/work/turns/20261129-204757/need48/result-T6.json"
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/session/root.go",
+      "line": 25,
+      "rule": "Olor Mysterious Name (comentario que no dice lo que hace); sigue abierto desde F5 de result-T3.json",
+      "observed": "// samePath compara dos rutas ya limpias; ... y la primera línea del cuerpo es a, b = filepath.Clean(a), filepath.Clean(b).",
+      "fix": "Comentario: «samePath limpia y compara dos rutas; en Windows no distingue mayúsculas»."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/session/io.go",
+      "line": 23,
+      "rule": "Olor Duplicated Code; sigue abierto desde F4 de result-T3.json",
+      "observed": "ReadRoot decodifica {\"root\": ...} con un struct anónimo igual que canon.decodeRoot y repite la ruta .aquas-governance/config/settings.json.",
+      "fix": "Compartir una sola lectura del campo root si aparece un tercer uso; hoy basta dejarlo anotado."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 401,
+      "rule": "Olor Mysterious Name / Simplicidad: condición anidada sin nombre; sigue abierto desde F6 de result-T3.json",
+      "observed": "if slices.ContainsFunc(slices.Collect(maps.Values(outs)), func(o *output) bool { ... }) dentro del bucle de capas.",
+      "fix": "Extraer layerContributes(outs map[string]*output, layer string) bool con un bucle simple."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 345,
+      "rule": "Olor Mysterious Name; sigue abierto desde F7 de result-T3.json",
+      "observed": "bad := func(old, new string) string { ... }: el parámetro new tapa la función predefinida new.",
+      "fix": "Renombrar a (from, to string)."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "rule": "go-engineering · Comprobación final 1: gofmt -l . sin salida (aviso de entorno, no de contenido); sigue abierto desde F8 de result-T3.json",
+      "observed": "gofmt -l . lista 8 archivos con CRLF en la copia de trabajo (core.autocrlf); sin \r los 8 salen limpios. Los archivos tocados en T5 (session/io.go, session/root.go, cmd/aquas/main_test.go) no aparecen.",
+      "fix": "Nada en el código. Fuera de pedido: *.go eol=lf en .gitattributes."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cat tools/internal/session/io.go tools/internal/session/root.go; grep -rn ReadRoot tools --include=*.go",
+      "output": "F1 de T3 corregido: ReadRoot usa r, err := os.OpenRoot(repo); defer r.Close(); r.ReadFile(settingsFile), igual que backlog/closing/docs io.go. F2 de T3 corregido: ReadRoot y settingsFile viven en tools/internal/session/io.go; root.go solo tiene CheckRoot y samePath (lógica pura). ReadRoot se usa en cmd/aquas/main.go:206 y tiene TestReadRoot en root_test.go:45."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep -n \"json.Marshal|_ = \" tools/cmd/aquas/main_test.go; git diff HEAD -U0 -- tools/cmd/aquas/main_test.go",
+      "output": "F3 de T3 corregido: líneas 524 y 596 ahora hacen b, err := json.Marshal(...) / in, err := json.Marshal(...) seguido de if err != nil { t.Fatal(err) }. El único _ añadido es la línea 555 (_ = json.Unmarshal ... // si no es JSON, reply queda vacío ...), con comentario. Los _ de las líneas 373/384/405 no están en el diff."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l internal/session cmd internal/adapter/adapter.go internal/adapter/claudecode_test.go internal/canon/compile.go; for f in $(gofmt -l .); do tr -d '\r' < $f | gofmt -d; done",
+      "output": "Archivos cambiados sin CRLF: sin salida. gofmt -l . lista 8 archivos (claudecode.go, backlog_test.go, agents.go, agents_test.go, closing_test.go, docs/check.go, docs/check_test.go, docs/io.go); los 8 salen limpios sin \r (clean-without-CR)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go vet ./tools/...",
+      "output": "sin salida, exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 ./tools/...",
+      "output": "ok cmd/aquas 2.932s; ok internal/adapter 0.337s; ok internal/backlog 0.597s; ok internal/canon 2.465s; ok internal/closing 2.424s; ok internal/contract 0.475s; ok internal/docs 1.067s; ok internal/session 0.297s; exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores, exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todo «sin cambios» (últimas: .claude/skills/review/SKILL.md, .claude/skills/verify/SKILL.md, .product-governance/.claude/settings.json), exit 0"
+    }
+  ]
+}

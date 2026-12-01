@@ -1,0 +1,14 @@
+{
+  "central_repo": false,
+  "harness": [
+    "claude-code"
+  ],
+  "paths": {
+    "product": "app",
+    "root": "."
+  },
+  "shell": "powershell",
+  "tags": [
+    "producto"
+  ]
+}

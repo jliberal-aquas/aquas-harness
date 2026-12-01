@@ -1,0 +1,22 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "id": "T6",
+  "role": "auditor",
+  "goal": "Auditar todos los result (T1 a T5): cada criterio AC1 y AC2 con evidencia real, veredicto por página para AC1, F1-F3 de result-T3.json cerrados, y veredicto de alcance explícito (solo docs/, product/.tmp/ y need30; nada en tools/, .aquas-governance/, .claude/; sin commits). Result en product/work/turns/20261129-225903/need30/result-T6.json, validado.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2"
+  ],
+  "depends_on": [
+    "T4",
+    "T5"
+  ],
+  "inputs": [
+    "product/work/needs/30.json",
+    "product/work/turns/20261129-225903/need30/result-T1.json",
+    "product/work/turns/20261129-225903/need30/result-T2.json",
+    "product/work/turns/20261129-225903/need30/result-T3.json",
+    "product/work/turns/20261129-225903/need30/result-T4.json",
+    "product/work/turns/20261129-225903/need30/result-T5.json"
+  ]
+}

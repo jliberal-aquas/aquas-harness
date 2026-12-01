@@ -1,0 +1,47 @@
+{
+  "turn_path": "product/work/turns/20261130-133301/turn.json",
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S1",
+  "goal": "Corregir closing-check S1: D6 bloquea solo la lectura o escritura real de raw.json y de archivos de secretos, y deja pasar sus menciones dentro de textos. Dentro de comillas dobles, \\\" no cierra la comilla.",
+  "scope_in": [
+    "tools/internal/closing/transcript.go: fileTokens y la regla de raw.json para Path y Bash; secretRef aplicado a cada ruta de fileTokens y al Path, no al comando entero; dentro de comillas dobles \\\" no cierra la comilla",
+    "tools/internal/closing/closing_test.go: TestD6RawJSONAccessVsMention y TestD6SecretAccessVsMention; la prueba de secretos confirma primero el falso positivo actual",
+    "docs/closing-check/README.md: la línea de D6, con acceso frente a mención y los falsos negativos y positivos declarados en el design",
+    "tools/internal/closing/testdata/: copia de los comandos de product/work/turns/20261130-133301/d6-fixture.json usada por TestD6EscapedQuotes"
+  ],
+  "scope_out": [
+    "Detectar git push o git tag",
+    "Grep o Glob sobre carpetas",
+    "Una dependencia de parser de shell",
+    "El adaptador",
+    "Reglas de permisos de Claude Code",
+    "Editar .claude/ a mano",
+    "Commits"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "transcriptProblems devuelve nil con las llamadas Bash: echo 'raw.json tiene 2 mensajes' > x.txt; un heredoc de JSON con \"path product/work/turns/20261130-100000/raw.json) y ...\"; echo \"no leí raw.json\"."
+    },
+    {
+      "id": "AC2",
+      "criterion": "transcriptProblems da el problema D6 con: Read, Write o Edit sobre .../raw.json o RAW.JSON; Bash cat x/raw.json, type x\raw.json, Get-Content x/raw.json, python -c \"print(open('x/raw.json').read())\", > x/raw.json, < x/raw.json, cat \"D:/Sillicon Saint/.../raw.json\" y un python - <<'EOF' que abre raw.json."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Secretos: echo 'no toqué .env' y echo \"sin credentials del sistema\" pasan (y la prueba muestra que antes del cambio bloqueaban); cat .env, Read de ~/.ssh/id_rsa y Get-Content x/server.pem bloquean."
+    },
+    {
+      "id": "AC4",
+      "criterion": "Los demás casos de D6 de TestOrchestratorCodeChecks siguen bloqueando (git push, git tag, escritura fuera de las carpetas) y las llamadas permitidas siguen pasando."
+    },
+    {
+      "id": "AC5",
+      "criterion": "La página de docs describe la regla; go vet ./tools/..., go test ./tools/... y aquas compile -check pasan; aquas docs check solo puede quedar con hallazgos «sin commit»."
+    },
+    {
+      "id": "AC6",
+      "criterion": "TestD6EscapedQuotes: cada comando real de product/work/turns/20261130-133301/d6-fixture.json pasa D6 (y la prueba muestra que con el transcript.go anterior a este cambio bloqueaban); echo \"a \\\"b\\\" c\" > x.txt pasa; cat \"x/.env\" y cat \"x/raw.json\" siguen bloqueando."
+    }
+  ]
+}

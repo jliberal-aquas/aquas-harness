@@ -1,0 +1,18 @@
+{
+  "turn_path": "product/work/turns/20261129-203439/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Ampliar la feature efficiency según Q1 y Q3 aprobadas, siguiendo la skill design. Agregar dos slices nuevos al feature.json existente: (a) bajar el costo del hilo principal (human-gate), que según la medición del turno 20261129-213532 gasta el 45 % con 893 llamadas y unos 162K de contexto por llamada: identifica con evidencia del repositorio qué compone esa carga fija y por llamada (agente compilado .claude/agents/human-gate.md con schemas embebidos, reglas en .claude/rules, estilo de salida, skills) y propone la reducción más simple; (b) que el orquestador no cierre antes de que su trabajador termine (needs 2 y 17: el human-gate lo retomó a mano y releyó contexto). Revisa si los slices pendientes (registro automático de consumo, partir el trabajo del implementer, retrospectiva) siguen vigentes o deben ajustarse, sin rediseñarlos si no hace falta. Sin topes ni bloqueos por gasto. Directriz: la solución más simple; si una pieza no se explica en una frase, sobra. Devuelve en proposal el diseño, los slices nuevos con scope_in, scope_out, acceptance_criteria y tests, y el orden propuesto de todas las filas de efficiency, cada slice descrito por lo que hace, no solo por su código. No escribas feature.json. Result en product/work/turns/20261129-203439/result-architect.json.",
+  "acceptance_criteria": [
+    "AC1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-203439/turn.json",
+    "product/work/initiatives/efficiency/initiative.json",
+    "product/work/initiatives/efficiency/features/efficiency/feature.json",
+    "product/work/turns/20261129-213532/turn.json",
+    "product/work/backlog.json",
+    ".claude/agents/human-gate.md",
+    ".aquas-governance/skills/orchestrate/SKILL.md"
+  ]
+}

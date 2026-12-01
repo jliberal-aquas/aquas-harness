@@ -1,0 +1,4 @@
+{
+  "goal": "Que cada agente cuyas reglas son secundarias a su tarea pase un chequeo de cierre antes de terminar: chequeos por código que bloquean con el error exacto y un checklist de lo que el código no puede juzgar, respondido en self_check. La lógica vive en el binario aquas y cada arnés la dispara mediante configuración compilada y un adaptador de formato.",
+  "capability": "docs/closing-check/README.md"
+}

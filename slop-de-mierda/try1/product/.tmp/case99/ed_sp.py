@@ -1,0 +1,25 @@
+import sys
+sys.path.insert(0, 'D:/Sillicon Saint/AQUAS/Projects/aquas-harness/product/.tmp/case99')
+from ed import edit
+p = 'D:/Sillicon Saint/AQUAS/Projects/aquas-harness/docs/aquas-driven-development/start-and-pause.md'
+edit(p, [
+("verified: d9690f4", "verified: eeb6d0e"),
+("y `aquas backlog pause` deja en pausa un [slice](../../GLOSSARY.md) o una [certification](../../GLOSSARY.md) y libera el lugar. Un [inbox](../../GLOSSARY.md) o un [bug](../../GLOSSARY.md) no se pausa.",
+ "y `aquas backlog pause` deja en pausa un [slice](../../GLOSSARY.md) (también el de [certificación](../../GLOSSARY.md)) y libera el lugar. Un [inbox](../../GLOSSARY.md) o un [bug](../../GLOSSARY.md) no se pausa. Ambos cambian `updated_at` solo de la fila que nombran."),
+("- [Cerrar fila](close.md): archiva la fila y crea la fila de [certification](../../GLOSSARY.md).", "- [Cerrar fila](close.md): archiva la fila; no crea filas."),
+("En [Elegir siguiente](next.md), `next` devolvió la fila 2, el [slice](../../GLOSSARY.md) de `users-read`, porque la fila 1 esperaba a una [feature](../../GLOSSARY.md) sin certificar. Esta página sigue el [caso conductor](driving-case.md): la fila 1 intenta arrancar fuera de orden, la fila 2 se pone en curso, la fila 1 intenta arrancar con otra en curso y la fila 2 se pausa y se reanuda.",
+ "En [Elegir siguiente](next.md), `next` devolvió la fila 3, el primer [slice](../../GLOSSARY.md) de `users-read`, porque las filas 1 y 2 esperaban a una [feature](../../GLOSSARY.md) sin certificar. Esta página sigue el [caso conductor](driving-case.md): la fila 1 intenta arrancar fuera de orden, la fila 3 se pone en curso, la fila 1 intenta arrancar con otra en curso y la fila 3 se pausa y se reanuda."),
+('c1[/"start 2"/] ~~~ c2[/"start 1, con la fila 2 en curso"/] ~~~ c4[/"pause 2"/] ~~~ c5[/"start 2, con la fila en pausa"/]', 'c1[/"start 3"/] ~~~ c2[/"start 1, con la fila 3 en curso"/] ~~~ c4[/"pause 3"/] ~~~ c5[/"start 3, con la fila en pausa"/]'),
+('a1[/"start 2"/] --> b1[/"fila 2 en curso"/]', 'a1[/"start 3"/] --> b1[/"fila 3 en curso"/]'),
+('a4[/"pause 2"/] --> b4[/"fila 2 en pausa, lugar libre"/]', 'a4[/"pause 3"/] --> b4[/"fila 3 en pausa, lugar libre"/]'),
+('a5[/"start 2"/] --> b5[/"fila 2 en curso otra vez"/]', 'a5[/"start 3"/] --> b5[/"fila 3 en curso otra vez"/]'),
+("El motivo de una pausa ya no se guarda en el backlog: vive en el [turno](../../GLOSSARY.md). Ejecución real del 2026-11-29, commit base `3fe3038` más los cambios sin commit de esta sesión (los ids son los del caso conductor, tal como salen en su tanda 1 y su tanda 2):",
+ "El motivo de una pausa no se guarda en el backlog: vive en el [turno](../../GLOSSARY.md). Ejecución real del 2026-11-30, commit base `eeb6d0e` más los cambios sin commit de esta sesión (los ids son los del caso conductor, tal como salen en su tanda 1 y su tanda 2):"),
+("el siguiente es 2, no 1\ncódigo de salida: 1\n\n> aquas backlog start 2\nfila 2 en curso\ncódigo de salida: 0\n\n> aquas backlog start 1\nrechazado: ya hay un ítem en curso: fila 1 (en curso: 2)\ncódigo de salida: 1\n\n> aquas backlog pause 2\nfila 2 en pausa\ncódigo de salida: 0\n\n> aquas backlog start 2\nfila 2 en curso\ncódigo de salida: 0",
+ "el siguiente es 3, no 1\ncódigo de salida: 1\n\n> aquas backlog start 3\nfila 3 en curso\ncódigo de salida: 0\n\n> aquas backlog start 1\nrechazado: ya hay un ítem en curso: fila 1 (en curso: 3)\ncódigo de salida: 1\n\n> aquas backlog pause 3\nfila 3 en pausa\ncódigo de salida: 0\n\n> aquas backlog start 3\nfila 3 en curso\ncódigo de salida: 0"),
+("Entre el `pause 2` y el segundo `start 2`, [Elegir siguiente](next.md) devolvió la fila 2 con `\"status\": \"paused\"`: una fila en pausa sigue compitiendo. El `pause 5` se ejecutó más tarde, con el bug de la fila 5 en curso.",
+ "Entre el `pause 3` y el segundo `start 3`, [Elegir siguiente](next.md) devolvió la fila 3 con `\"status\": \"paused\"` y su `updated_at` un segundo después de su `created_at`; el de las demás filas no cambió. Una fila en pausa sigue compitiendo. El `pause 5` se ejecutó más tarde, con el bug de la fila 5 en curso."),
+("una pausa es la única forma de dejar un slice o una certification sin terminar y de empezar otro; un inbox o un bug solo se cierran.", "una pausa es la única forma de dejar un slice sin terminar y de empezar otro; un inbox o un bug solo se cierran. Cuando la certificación de una feature falla, el human-gate agrega el bug del slice dueño del criterio roto y pausa la fila de certificación: sigue en su lugar del orden y `next` la devuelve de nuevo cuando el bug cierra."),
+("- `start`: `errNotFound` si el id no está en `open`; `errBusy` si hay una fila en curso; `errOutOfOrder` cuando `next` no devuelve ese id. Efecto: `status = in_progress`.", "- `start`: `errNotFound` si el id no está en `open`; `errBusy` si hay una fila en curso; `errOutOfOrder` cuando `next` no devuelve ese id. Efecto: `status = in_progress` y `updated_at` con el reloj de `state`."),
+("`errNotInProgress`. Efecto: `status = paused`.", "`errNotInProgress`. Efecto: `status = paused` y `updated_at` nuevo."),
+])

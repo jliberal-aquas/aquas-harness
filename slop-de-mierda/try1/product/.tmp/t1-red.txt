@@ -1,0 +1,14 @@
+--- FAIL: TestSkillHeaderFromAtlasAndLayersJoined (0.01s)
+    skills_test.go:20: Run: skills/go/SKILL.md viene de varias capas (governance + product): debe existir en una sola
+--- FAIL: TestSkillsAtlasIsNotWrittenToHarness (0.03s)
+    skills_test.go:39: el atlas de skills no debe escribirse en el arnés
+--- FAIL: TestSkillAtlasMismatchFails (0.05s)
+    --- FAIL: TestSkillAtlasMismatchFails/skill_without_header (0.01s)
+        skills_test.go:65: got <nil>, want error containing "la skill \"go\" no tiene cabecera"
+    --- FAIL: TestSkillAtlasMismatchFails/header_without_skill (0.01s)
+        skills_test.go:65: got <nil>, want error containing "la skill \"go\" no existe en ninguna capa"
+    --- FAIL: TestSkillAtlasMismatchFails/empty_description (0.02s)
+        skills_test.go:65: got <nil>, want error containing "la skill \"go\" no tiene description"
+FAIL
+FAIL	aquas-tools/tools/internal/canon	1.004s
+FAIL

@@ -1,0 +1,86 @@
+e326bd3 11-25 20:53 Init: Human communication
+19dd5a5 11-25 21:11 fix: Human communication && insights
+90d9080 11-25 21:13 fix: Claude.md communication files link
+d87d68d 11-25 21:40 feat: settings
+2e23983 11-25 21:40 feat: Constitution
+ef40ebe 11-25 22:02 feat: Product & Governance Canon definition
+b61fb86 11-26 05:30 feat: canon compiler
+ddae66e 11-26 19:31 feat: go and grill skills
+2eed916 11-26 21:13 feat: canonc compila por arnés dentro de .claude
+74eb64a 11-26 22:42 refactor: nombres en inglés y comentarios en toda función de canonc
+018d405 11-26 23:30 feat: skill capability-docs, docscheck y documentación de canonc
+852a1c0 11-27 15:48 feat: capability-docs v0.2, manual de referencia con mapa y diagramas de datos
+4335afa 11-27 21:52 fix: texto negro en cajas amarillas de los diagramas para leerse en tema oscuro
+6a9ea10 11-28 19:42 feat: regla 12, todo nombre técnico va en inglés
+917cee3 11-28 19:42 feat: schemas de contrato y validador con JSON Schema
+27a6037 11-28 19:46 feat: roster de agentes con atlas, human-gate por defecto y compilación al arnés
+e898626 11-28 19:47 refactor: un solo binario aquas con subcomandos compile, docs check y validate
+f0cd644 11-28 19:54 fix: la salida de aquas compile nombra las capas del atlas y de las directrices
+945c8ae 11-28 19:54 docs: renombre al inglés y Compilación del canon al día con el roster y aquas
+422171f 11-28 19:54 docs: glosario del roster de agentes
+1c20b85 11-28 20:19 feat: control de cobertura en aquas docs check y documentación de validate y docs check
+163853b 11-28 20:19 docs: vigencia de las páginas nuevas al commit 1c20b85
+e8510e1 11-28 20:35 docs: hallazgos en palabras en el diagrama de Resultado de docs check
+a391126 11-28 22:06 feat: capability-docs escribe en palabras la notación de terminal en los diagramas
+e1e2713 11-28 22:39 feat: rol reviewer con skill review y hallazgos tipados en result
+9cab762 11-28 22:39 docs: vigencia de contract-validation al commit e1e2713
+b299e62 11-28 22:43 feat: reviewer con opus medium y regla 6 exige verificar antes de afirmar
+0ddc716 11-28 22:51 docs: ADR retroactivos del roster y grill-with-docs escribe ADR por toda decisión difícil de revertir
+ac2aef8 11-28 23:01 feat: primer turno real del ciclo completo, comentario de documentación en lineKind
+143c98d 11-28 23:08 docs: capacidad Ciclo del pedido, del human gate a la auditoría, con el turno 20261129-015155 como caso conductor
+d75c006 11-28 23:13 feat: aquas docs check exige página a cada rol, al atlas y al SKILL.md de cada skill
+c3a7062 11-28 23:13 docs: vigencia de docs-review y request-cycle al commit d75c006
+f92dda8 11-29 10:48 feat: AQUAS Driven Development con backlog de slices, aquas backlog y certificación por feature
+10e6332 11-29 10:50 docs: vigencia de las páginas al commit f92dda8 y validación de contratos con diez tipos
+8f8e287 11-29 11:31 feat: result.proposal lleva la propuesta del architect validada con el schema feature
+5550dfb 11-29 11:32 docs: vigencia de contract-validation y request-cycle al commit 8f8e287
+32fd0f1 11-29 11:35 fix: result-T4 rotula cada evidencia con el criterio que comprueba
+094f150 11-29 14:25 feat: chequeo de cierre del orchestrator con hook compilado y adaptador claude-code
+3cdf4bc 11-29 14:28 docs: vigencia de las páginas al commit 094f150 y chequeo de cierre en canon-compilation y request-cycle
+ac348cf 11-29 14:29 chore: cierre del slice S1 de closing-check en el backlog
+a697795 11-29 15:54 feat: aquas backlog cancel crea la certification al cancelar el último slice abierto de una feature con uno terminado
+1c3d3d0 11-29 15:54 docs: vigencia de las páginas al commit a697795
+01a8aa0 11-29 17:33 fix: el hook de cierre toma la raíz de settings.json, sella su veredicto y reconoce need<id>/result.json
+defbd4f 11-29 17:34 docs: vigencia de las páginas al commit 01a8aa0
+8f57888 11-29 17:39 chore: planificación de eficiencia, closing-check partido, cancel-certification, bug 17 e inbox de tokens y auditoría
+7fd0ef4 11-29 17:53 feat: turn_path obligatorio en task y result (efficiency S1) y efficiency sin dependencia de closing-check
+f7d87ad 11-29 17:53 docs: vigencia de las páginas al commit 7fd0ef4
+b746f5d 11-29 18:04 fix: el chequeo de cierre reconoce el informe entregado con SubagentHandback (bug 22 de closing-check S1)
+518d760 11-29 18:04 docs: vigencia de closing-check al commit b746f5d
+7af1332 11-29 18:08 chore: cierre de efficiency S1 en el backlog con su sello de cierre
+23bc4e3 11-29 19:45 feat: herramientas por rol y human-communication como skill (efficiency S3)
+2752cc4 11-29 19:47 chore: ignorar product/.tmp/
+041f91b 11-29 20:03 fix: segunda vuelta del bug de closing-check S1 (need 17) y prueba TestOpenType
+2c9c751 11-29 20:03 chore: turnos del human-gate, feature turn-gate aprobada y backlog al día
+3fe3038 11-29 20:44 chore: docs al día (bug 30), regla 13 de simplicidad (turn-gate S1) y feature work-record aprobada
+cfae101 11-29 21:23 feat: backlog de una línea por ítem con orden por posición (turn-gate S2)
+d9690f4 11-29 21:35 fix: aquas backlog add vuelve a aceptar inbox con -turn (turn-gate S2)
+35b6e88 11-29 21:36 docs: vigencia de las páginas al commit d9690f4
+1967398 11-29 21:36 chore: turn-gate S2 cerrado e inbox del estilo de salida en el backlog
+9ee6dd1 11-29 22:05 chore: bug 35 del estilo de salida en curso (fila 34 adelantada con autorización del humano)
+5622ce0 11-29 22:16 fix: reglas de comunicación como estilo de salida del hilo principal (bug 35 de efficiency S3)
+eed096c 11-29 22:16 docs: vigencia de las páginas al commit 5622ce0
+01ed529 11-29 22:19 docs: output-styles en la elección de arneses y la sincronización (bug 35)
+6d9c57f 11-29 22:19 chore: bug 35 cerrado
+7be4346 11-30 09:08 feat: guarda de carpeta de arranque (main-session S1, fila 48) y refinamiento del día
+31664d3 11-30 09:08 docs: vigencia de las páginas al commit 7be4346
+eeb6d0e 11-30 09:08 chore: fila 48 (guarda de carpeta) cerrada
+e362015 11-30 10:00 feat: backlog con fechas, prioridad y ruta por fila, y certificación como slice (turn-gate S5, fila 99)
+532b331 11-30 10:00 docs: vigencia de las páginas al commit e362015
+9621da0 11-30 10:02 chore: fila 99 (backlog con fechas, prioridad y ruta) cerrada con su sello
+da2202b 11-30 11:39 fix(closing): D6 bloquea el acceso real a raw.json y secretos, no sus menciones
+cc7ebea 11-30 14:22 fix(closing): D6 exige failed en el reintento y cuenta git push solo fuera de comillas
+6a20987 11-30 15:46 feat: aquas turn registra el turno y el inbox, y el chequeo de cierre corre antes de entregar el reporte (filas 100 y 128)
+ac71d68 11-30 15:47 docs: vigencia de las páginas al commit 6a20987
+d2d1948 11-30 15:59 feat(backlog): aquas backlog reorder mueve una fila antes de otra dentro de su initiative y tipo (turn-gate S4, fila 101)
+97957dd 11-30 15:59 docs: vigencia de las páginas al commit d2d1948
+b0d74cb 11-30 16:00 chore: fila 101 (backlog reorder) cerrada con su sello
+67dd6cf 11-30 16:27 test(turn-gate): TestTurnGateEndToEnd recorre el turno de punta a punta (bug de S3, fila 129)
+43e34aa 11-30 16:45 chore: certificación de turn-gate (fila 116) cerrada con su sello
+2959460 11-30 16:50 feat(human-communication): el tablero sale una sola vez, al final, sin repetir el cuerpo (main-session S2, fila 102)
+fac4eb3 11-30 16:50 docs: vigencia de las páginas al commit 2959460
+490e1dc 11-30 17:01 chore: certificación de main-session (fila 117) cerrada con su sello
+33aea54 11-30 18:03 feat: la sesión principal carga solo sus herramientas y las reglas de comunicación una vez (fila 103)
+fdde00b 11-30 18:03 docs: vigencia de las páginas al commit 33aea54
+f3ef25f 11-30 19:24 feat: el orquestador espera a cada trabajador y compile rechaza trabajadores que esperan en segundo plano (fila 104)
+624a712 11-30 19:24 docs: vigencia de las páginas al commit f3ef25f

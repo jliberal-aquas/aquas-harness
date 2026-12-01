@@ -1,0 +1,21 @@
+{
+  "id": "T2",
+  "role": "architect",
+  "goal": "Rehacer la definición con las decisiones Q10 a Q13 del turn.json, que reemplazan partes de tu propuesta anterior (result-T1.json). Devuelve en proposal la feature efficiency y, en el campo design de esa misma propuesta, una sección «Partición de closing-check» con el contenido completo de las otras dos piezas para que el human-gate las escriba: (1) closing-check queda solo con su slice S1 terminado; (2) feature nueva closing-check-roles con los slices S2, S3 y S4 actuales de closing-check renumerados S1 a S3, sin cambiar su contenido salvo lo que exija el cambio, y depends_on closing-check. Criterios: AC1 turn_path obligatorio en plan, task y result (Q10); AC2 aquas telemetry con adaptador claude-code que lee subagents/agent-<id>.jsonl y agent-<id>.meta.json de la sesión y escribe product/work/turns/<turn-id>/telemetry.json, lanzado por el hook Stop de la sesión principal sin bloquear nunca; sin hooks por subagente ni archivo de bloqueo (Q11); AC3 formato: cabecera del turno y lista de nodos con agent_id, parent_id, role, harness, model, calls, tools por nombre, start_context y tokens input, cache_write, cache_read y output; sin payloads (Q12); AC4 cómo se atribuye cada nodo a un turno de forma determinista (el turn_path del contrato que recibe el agente raíz, y para la sesión principal los mensajes de raw.json); AC5 el slice chico de aquas backlog que permite certificar una feature cuando su último slice abierto se cancela, dentro de la feature que corresponda, y el orden para que la certification de closing-check pueda correr antes que efficiency; AC6 se conservan de tu propuesta anterior las tools por rol, human-communication como skill del human-gate, la partición del implementer en la skill orchestrate y la retrospectiva en la certification; efficiency depends_on closing-check; cada slice con sus campos y pruebas, al menos una integration_test, y la propuesta pasa aquas validate feature.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/turns/20261129-171630/turn.json (Q10 a Q13)",
+    "product/work/turns/20261129-171630/result-T1.json (tu propuesta anterior)",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "tools/internal/backlog/backlog.go (done, cancel, certified, blocked)",
+    "Ejemplo observado de agent-<id>.meta.json: {\"agentType\":\"implementer\",\"parentAgentId\":\"a77f8ad34abfca0fe\",\"spawnDepth\":2,\"toolUseId\":\"toolu_…\",\"model\":\"claude-sonnet-5-5\",\"finished\":true}; vive en ~/.claude/projects/<proyecto>/<session-id>/subagents/ junto a agent-<id>.jsonl, cuyas líneas traen agentId, sessionId, isSidechain y message.usage; formato no documentado"
+  ]
+}

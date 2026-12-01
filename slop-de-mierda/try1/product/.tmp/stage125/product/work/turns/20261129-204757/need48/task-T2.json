@@ -1,0 +1,21 @@
+{
+  "id": "T2",
+  "role": "qa",
+  "goal": "Slice S1 de main-session (need 48): reejecutar las pruebas de result-T1.json, confirmar que cada rojo fue real (revirtiendo temporalmente el cambio o leyendo la salida en rojo registrada; restaura todo al terminar) y correr AC5: go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check. Comprueba AC2 de punta a punta: pipe de un JSON UserPromptSubmit al comando del hook compilado con cwd distinto del root (debe escribir decision block con cwd y root y salir 0), con cwd igual al root en otras mayúsculas y con «\\» (sin salida, 0) y con entrada no JSON (sale 1). Comprueba AC1 leyendo los dos settings.json generados y git diff de .claude/settings.json y .claude/agents/. Sin cambios de código. Devuelve tu result en product/work/turns/20261129-204757/need48/result-T2.json.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/needs/48.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261129-204757/need48/result-T1.json"
+  ],
+  "turn_path": "product/work/turns/20261129-204757/turn.json"
+}

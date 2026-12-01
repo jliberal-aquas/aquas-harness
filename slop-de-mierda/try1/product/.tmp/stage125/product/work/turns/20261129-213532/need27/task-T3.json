@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go cambiado por T1 (tools/internal/backlog/backlog.go, io.go, tools/cmd/aquas/main.go y sus pruebas) contra los estándares del arnés y el diseño de S2 en feature.json. Hallazgos con eje (standards/spec) y severidad. Escribir result en product/work/turns/20261129-213532/need27/result-T3.json y validarlo.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/needs/27.json",
+    "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+    "product/work/turns/20261129-213532/need27/result-T1.json"
+  ]
+}

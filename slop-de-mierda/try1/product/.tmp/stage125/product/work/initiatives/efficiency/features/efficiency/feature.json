@@ -1,0 +1,376 @@
+{
+  "depends_on": [],
+  "design": "Id de la feature: efficiency (product/work/initiatives/efficiency/features/efficiency/feature.json). Lógica en el binario aquas; Claude Code aporta su fila en la tabla harnesses y su adaptador. Reemplaza la propuesta de result-T1.json en el registro: no hay hooks por subagente, ni usage.json, ni archivo de bloqueo (Q11).\n\nPIEZAS\n1. turn_path en todos los contratos (S1, Q10). task.schema.json y result.schema.json ganan turn_path obligatorio, con el mismo $ref que need, answer y plan (need.schema.json#/properties/turn_path). Su description dice que se copia del contrato recibido. El schema compilado en cada agente basta para que lo escriba; no se tocan skills.\n2. Contrato telemetry.schema.json (S2, Q12): {«turn_path», «feature_path», «slice_id», «nodes»: [{«agent_id», «parent_id», «role», «harness», «model», «calls», «tools»: {«<nombre>»: <veces>}, «start_context», «tokens»: {«input», «cache_write», «cache_read», «output»}}]}. Cabecera: turn_path del turno, y feature_path y slice_id del need de product/work/needs/*.json cuyo turn_path es este turno (el de número mayor si hay varios; vacíos si no hay, como en un turno de refinamiento; slice_id vacío en una certification). Por nodo: calls = respuestas distintas del modelo por message.id; tools = veces que llamó a cada herramienta, sin entradas ni salidas; start_context = input + cache_write + cache_read de la primera respuesta; tokens = sumas contando una vez cada message.id. Sin payloads, sin texto y sin precios (additionalProperties false). parent_id vacío solo en el nodo de la sesión principal.\n3. Paquete nuevo tools/internal/telemetry, neutral: Session{ID, Main []Line, Agents []Agent{ID, ParentID, Role, Model, ToolUseID, Lines []Line}}, Line{MessageID, Model, Usage, Tools []string, HumanText string, ContractPath string}. Collect(root, Session) arma los nodos, atribuye cada uno a un turno (pieza 4) y, por cada turno tocado, reemplaza en product/work/turns/<turn-id>/telemetry.json los nodos con el mismo agent_id y conserva los demás; escribe a un temporal y renombra. Sum(root, feature) lee todos los telemetry.json y suma por slice y por rol (S5).\n4. Atribución determinista (Q10, AC4). Sesión principal: cada línea del humano del transcript principal (isSidechain false) se compara, sin espacios al borde, con messages[].text de cada product/work/turns/*/raw.json; las líneas del modelo que siguen pertenecen a ese turno hasta la siguiente línea del humano que coincida. Una línea del humano sin coincidencia sigue en el turno anterior; las líneas previas a la primera coincidencia no se registran. El nodo de la sesión principal de un turno tiene agent_id = session_id y role = default_agent. Agente raíz (su padre es la sesión principal): su turno es el turn_path del primer contrato que nombra su primera línea del humano (ruta product/work/turns/<turn-id>/<archivo>.json, sin raw.json); si no nombra ninguno o el archivo no trae turn_path, el turno del tramo de la sesión principal donde aparece su toolUseId. Descendientes: el turno de su agente raíz, siguiendo parent_id. raw.json lo lee solo este programa, nunca un agente.\n5. Adaptador claude-code (tools/internal/adapter): lee el JSON de Stop (session_id, transcript_path), el transcript principal y, en <transcript_path sin .jsonl>/subagents/, cada agent-<id>.jsonl con su agent-<id>.meta.json (agentType, parentAgentId, model, toolUseId); un meta sin parentAgentId cuelga de la sesión principal. Convierte todo en telemetry.Session. Es el único lugar que conoce ese formato, que no está documentado; S2 lo fija con fixtures capturados de esta máquina. Un agente aún sin terminar se registra con lo que hay y el siguiente Stop lo reemplaza.\n6. Subcomando aquas telemetry (tools/cmd/aquas/main.go): aquas telemetry collect [-root carpeta] -harness <arnés> -role <default_agent> lee el Stop por stdin; aquas telemetry sum [-root carpeta] -feature <feature-id> escribe a stdout el JSON de sumas. collect nunca emite decision: cualquier error va a stderr y sale con 1, nunca con 2, porque en Claude Code el 2 en Stop impide terminar (https://code.claude.com/docs/en/hooks).\n7. Compilación: la fila claude-code de harnesses gana telemetryCommand, go run -C «{root}» ./tools/cmd/aquas telemetry collect (la misma raíz de .aquas-governance/config/settings.json que el hook de cierre, compile.go:86) -harness {harness} -role {role}; aquas compile lo escribe en hooks.Stop de .claude/settings.json con role = default_agent, junto a otros hooks Stop que existan. Sin campo nuevo en el atlas: todo arnés con telemetryCommand registra.\n8. Carga fija (S3, de result-T1.json). atlas.json declara tools por rol; renderAgent ya las escribe. orchestrator [Agent, Bash, Read, Write, Edit, Glob, Grep]; architect [Bash, Read, Write, Glob, Grep, WebFetch]; implementer [Bash, Read, Write, Edit, Glob, Grep, WebFetch]; qa, reviewer y auditor [Bash, Read, Write, Glob, Grep]; reader sin cambio; human-gate sin tools (S6 lo cambia). human-communication sale de .aquas-governance/canon/ y pasa a la skill .aquas-governance/skills/human-communication/SKILL.md, en la lista skills del human-gate; insights se queda en canon. El arranque se mide con start_context de telemetry.json antes y después.\n9. Partición del implementer (S4, de result-T1.json). Solo texto en el paso 2 de .aquas-governance/skills/orchestrate/SKILL.md: el trabajo del implementer se parte en tareas por paquete Go o por grupo de criterios que se prueban juntos, cada una con un trabajador nuevo e inputs limitados a feature.json, los archivos de su parte y el result de la tarea previa de la que depende. Práctica, no tope; qa, reviewer y auditor corren una vez por slice; los slices no cambian (Q8).\n10. Retrospectiva (S5, de result-T1.json, ahora sobre telemetry.json). result.schema.json gana el campo opcional retrospective {usage (la salida de aquas telemetry sum), cost [{model, usd, source}] con source URL https, explanation, actions [{id A<n>, action, why}]}. En certification el orchestrator corre aquas telemetry sum, calcula los dólares con la página oficial de precios vigente que cita en cost[].source, explica qué consumió más y propone acciones de práctica, nunca topes; gana WebFetch en sus tools. D7 en la capa de código del orchestrator: si el plan trae una tarea architect (solo la certification la trae), el result exige retrospective. La skill human-gate presenta la retrospectiva y carga cada acción aprobada con aquas backlog add -type inbox -turn <turn-id>.\n11. Documentación: docs/efficiency/README.md con la skill capability-docs; S2 la crea; S3 a S5 la amplían; S1 actualiza docs/contract-validation/README.md si nombra los campos de task o result.\n\n12. Sesión principal (S6). El human-gate no declara tools y hereda todas: la petición de la sesión 4598b243 lleva 49 definiciones de herramientas que pesan 123.726 bytes (Artifact 36.933, MCP Claude_Browser 21.798, MCP ccd_turn 7.838, Workflow 5.745, Agent 4.774…) y su primera llamada arranca con 84.139 tokens. atlas.json le da tools [Agent, Bash, Write, Skill, SendMessage], que según https://code.claude.com/docs/en/sub-agents restringen también a la sesión principal abierta con el ajuste agent: Agent para reader, architect y orchestrator; Bash para aquas y git; Write para los contratos que aún no escribe un comando aquas; Skill para cargar grill-with-docs y human-gate, que en la sesión principal no se precargan (no aparecen al inicio del transcript 4598b243); SendMessage para retomar al orquestador con un answer. Sin Read, Edit, Grep ni Glob: lo que haya que leer lo trae el reader (Q8 de 20261129-213532), y así lo leído no se acumula en el historial que se reenvía en cada llamada. Además human-communication sale de las skills del human-gate y aquas compile la emite solo como estilo de salida cuando el arnés tiene carpeta de estilos: hoy llega como estilo y además el human-gate la carga con Skill (sesión 8b0ff594), 8,7 KB repetidos en el historial. Medición antes y después con el mismo sondeo en claude -p desde la raíz: número y bytes de las definiciones de herramientas y contexto de la primera respuesta, leídos del transcript.\n13. Orquestador que espera (S7). Causa VERIFICADA en los transcripts: en los needs 2 y 17 el orquestador devolvió los hallazgos al implementer con SendMessage, que reanuda al subagente en segundo plano (https://code.claude.com/docs/en/sub-agents), y terminó con «waiting for its report»; el human-gate lo retomó a mano. De 21 orquestadores, los 5 que usaron SendMessage (uno además con Monitor) terminaron así y ninguno de los otros 16. Desde S3 la lista tools del orchestrator ya no trae SendMessage, pero nada lo exige. Control: checkAtlas rechaza un rol que no es default_agent si no declara tools o si trae SendMessage o Monitor; la skill orchestrate dice que devolver un trabajo es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, y esperar su result antes de seguir.\n\nMEDICIÓN DE PARTIDA (VERIFICADO, product/.tmp/audit-20261129/calls.csv y transcripts de esta máquina). De las 884 llamadas de la sesión principal medidas en el turno 20261129-213532, 868 vinieron de sesiones abiertas en .aquas-governance/, donde .claude/settings.json no carga y el agente principal no era el human-gate sino el de Claude Code, que implementaba él mismo (462 Bash: pruebas, arreglos, commits). En las sesiones abiertas en la raíz el human-gate arranca en unos 80K y llega a 200-211K por llamada. La carga al arrancar: definiciones de herramientas 124 KB, listado de skills 64 KB (en su mayoría del usuario y de plugins; 11 son de AQUAS), instrucciones 39 KB (CLAUDE.md y reglas del usuario, reglas del proyecto y MEMORY.md) y prompt de sistema 36 KB. S6 ataca lo que el repositorio controla; el resto queda Fuera de pedido.\n\nORDEN DE EFFICIENCY: S1 y S3 hechos; siguen S6 (sesión principal, el mayor gasto; el humano pidió empezar por el human-gate en Q3 de 20261129-213532), S7 (chico e independiente), S2 (registro de consumo, para que S4 y S5 ya tengan datos), S4 y S5. Cada slice deja go vet, go test ./tools/... y aquas compile -check en verde. Fuentes solo en .aquas-governance/ y tools/.\n\nFILAS DEL BACKLOG. aquas backlog add agrega al final y aún no hay reorder entre initiatives. Cancelar el último slice abierto de una feature con un slice done crea su certification (certifyIfLast, tools/internal/backlog/backlog.go:204), y una certification sale antes que todo slice (typeRank, backlog.go:45). Por eso se agrega antes de cancelar: 1) add efficiency S6 y S7; 2) add efficiency S2, S4 y S5, luego cancel 8, 10 y 11; 3) lo mismo para Q2: add turn-gate S3 y S4 antes de cancel 28 y 29 (turn-gate tiene S1 y S2 done); add work-record S1 y S2 y cancel 32 y 33. Orden resultante de slices: 12-14 (bloqueadas por depends_on hasta certificar closing-check), S6, S7, S2, S4, S5, turn-gate S3 y S4, work-record S1 y S2. VERIFICADO en backlog.go:126: next toma también lo pausado, así que tras los inbox 21, 25 y 20 sale la certification 16 de closing-check, antes que cualquier slice.\n\nNO CONFIRMADO, que cada slice verifica antes de depender de ello: el formato de agent-<id>.jsonl y agent-<id>.meta.json y la ruta subagents/ (no documentados; observados en esta máquina con agentType, parentAgentId, toolUseId, model y requestShape; S2 los fija con fixtures); los campos session_id y transcript_path de Stop (https://code.claude.com/docs/en/hooks); que una respuesta del modelo pueda repartirse en varias líneas con el mismo message.id; que el texto de la línea del humano del transcript coincide con el que el human-gate guarda en raw.json; que SendMessage, diferida en la petición, queda usable con la lista tools del human-gate (S6 lo prueba); que la app de escritorio funciona sin sus herramientas MCP ccd_* en la sesión principal (prueba real de la feature).\n\nFUERA DE PEDIDO: el listado de skills y plugins del usuario y su CLAUDE.md global, que repite las reglas de comunicación, viven fuera del repositorio y los decide el humano; los comandos aquas para escribir need, answer, initiative y feature (resto de Q8); el orquestador del need 17 terminó con SubagentHandback tras dos bloqueos D5 del chequeo de cierre con el auditor en failed (agent-ad57092d27c22cf75), posible bug de closing-check S1, causa NO CONFIRMADA.",
+  "goal": "Que el arnés gaste menos tokens sin bajar la calidad: registrar automáticamente el consumo de cada agente, aligerar la carga fija con que arranca cada trabajador y la de cada llamada de la sesión principal, que el orquestador espere a cada trabajador en vez de terminar antes, partir la ejecución del implementer para que ningún trabajador arrastre el contexto de lo anterior, y evaluar el consumo en una retrospectiva al certificar cada feature. Sin topes ni bloqueos por gasto.",
+  "integration_tests": [
+    "go vet ./tools/... && go test ./tools/...",
+    "go run ./tools/cmd/aquas compile -check",
+    "go run ./tools/cmd/aquas docs check",
+    "TestTelemetryEndToEnd (tools/cmd/aquas/main_test.go): ejecuta el comando Stop que aquas compile escribió en .claude/settings.json con fixtures de un transcript principal y de dos subagentes anidados, comprueba que telemetry.json valida con aquas validate telemetry, enlaza los nodos por parent_id, atribuye cada uno al turno esperado, no duplica nodos al repetir el Stop, y que aquas telemetry sum -feature devuelve las sumas por slice y por rol; ningún caso sale con 2 ni escribe decision",
+    "Prueba real en este equipo: tras una respuesta del human-gate que lanza un reader, el telemetry.json del turno trae un nodo de la sesión principal y uno de reader con parent_id igual al session_id y tokens mayores que cero, y go run ./tools/cmd/aquas validate telemetry sobre ese archivo sale con 0",
+    "Prueba real en este equipo: tras S6, una sesión nueva en la app abierta en la raíz trae en su primera petición solo las herramientas de la lista del human-gate y un contexto de primera llamada menor que los 84.139 tokens de la sesión 4598b243; el human-gate lanza un reader y retoma un agente con SendMessage sin error de herramienta faltante"
+  ],
+  "slices": [
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "aquas validate task y aquas validate result rechazan un archivo sin turn_path o con un turn_path que no sigue product/work/turns/<8 dígitos>-<6 dígitos>/turn.json, y aceptan uno con turn_path válido.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Tras aquas compile, el schema de task y de result que trae cada .claude/agents/<rol>.md incluye turn_path en required; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC2"
+        }
+      ],
+      "goal": "turn_path obligatorio en task y result, con el mismo formato que need, answer y plan, para que todo contrato nombre su turno.",
+      "id": "S1",
+      "scope_in": [
+        ".aquas-governance/config/contracts/task.schema.json: turn_path obligatorio",
+        ".aquas-governance/config/contracts/result.schema.json: turn_path obligatorio",
+        "Fixtures y pruebas de tools/ que crean task o result",
+        "docs/contract-validation/README.md si nombra los campos de task o result",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Migrar task o result viejos de product/work/turns/",
+        "Cambios a skills",
+        "Telemetría (S2)",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestTaskRequiresTurnPath y TestResultRequiresTurnPath (tools/internal/contract/validate_test.go)",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "Con fixtures capturados de esta máquina (transcript principal, un agente raíz y un descendiente con sus .meta.json), aquas telemetry collect escribe un telemetry.json que valida con aquas validate telemetry: cabecera con turn_path y, si hay need con ese turn_path en product/work/needs/, su feature_path y slice_id; un nodo por agente con agent_id, parent_id (session_id para el raíz, el id del padre para el descendiente, vacío para la sesión principal), role, harness claude-code, model, calls por message.id distinto, tools por nombre con sus veces, start_context y tokens input, cache_write, cache_read y output sumados una vez por message.id.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Atribución: la sesión principal se reparte por turno comparando cada línea del humano con messages[].text de raw.json; el agente raíz va al turn_path del contrato que nombra su primera línea del humano o, si no nombra ninguno, al turno del tramo donde aparece su toolUseId; el descendiente va al turno de su raíz. Hay un caso por cada regla, incluido uno en que el contrato apunta a un turno anterior.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Correr collect dos veces con la misma sesión deja los mismos nodos sin duplicar y conserva los nodos de otras sesiones en el mismo telemetry.json; telemetry.schema.json rechaza un campo de precio o de texto.",
+          "id": "AC3"
+        },
+        {
+          "criterion": "collect nunca escribe decision ni sale con 2: con entrada ilegible, sin carpeta subagents/, con un .meta.json ilegible o sin product/work/turns/, escribe el error en stderr y sale con 1, o con 0 si solo falta subagents/.",
+          "id": "AC4"
+        },
+        {
+          "criterion": "aquas compile escribe en .claude/settings.json hooks.Stop con go run -C con la raíz de .aquas-governance/config/settings.json, como el hook de cierre, ./tools/cmd/aquas telemetry collect -harness claude-code -role human-gate, sin hooks de telemetría en ninguna cabecera de .claude/agents/; docs/efficiency/README.md existe; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC5"
+        }
+      ],
+      "goal": "aquas telemetry collect, lanzado por el hook Stop de la sesión principal, lee lo que Claude Code ya guarda de la sesión y sus subagentes y escribe product/work/turns/<turn-id>/telemetry.json con un nodo por agente; nunca bloquea.",
+      "id": "S2",
+      "scope_in": [
+        ".aquas-governance/config/contracts/telemetry.schema.json y aquas validate telemetry",
+        "tools/internal/telemetry: Session, Line, Agent, Collect y la atribución a turnos",
+        "tools/internal/adapter: lectura de Stop, transcript principal, subagents/agent-<id>.jsonl y agent-<id>.meta.json",
+        "tools/cmd/aquas/main.go: aquas telemetry collect",
+        "tools/internal/canon: telemetryCommand en la fila claude-code y hooks.Stop en .claude/settings.json",
+        "docs/efficiency/README.md creada con la skill capability-docs",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Hooks por subagente y archivos de bloqueo (Q11)",
+        "Payloads, texto de mensajes o precios en telemetry.json",
+        "Topes o bloqueos por consumo",
+        "aquas telemetry sum y retrospectiva (S5)",
+        "Adaptadores de otros arneses",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestCollectBuildsNodes (tools/internal/telemetry/telemetry_test.go)",
+        "TestAttributionRules (tools/internal/telemetry/telemetry_test.go): sesión principal por raw.json, raíz por contrato, raíz por toolUseId y descendiente",
+        "TestCollectReplacesSameAgent (tools/internal/telemetry/telemetry_test.go)",
+        "TestClaudeCodeReadsSession (tools/internal/adapter/claudecode_test.go), con fixtures capturados",
+        "TestTelemetrySchemaRejectsPayload (tools/internal/contract/validate_test.go)",
+        "TestTelemetryCommandCompilesToSettings (tools/internal/canon/agents_test.go)",
+        "TestTelemetryCollectNeverBlocks (tools/cmd/aquas/main_test.go)",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "aquas compile escribe en la cabecera de .claude/agents/<rol>.md la línea tools con la lista del diseño para orchestrator, architect, implementer, qa, reviewer y auditor; reader conserva Read, Grep, Glob; .claude/agents/human-gate.md no trae línea tools.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Tras aquas compile, .claude/rules/human-communication/ no existe, .claude/skills/human-communication/SKILL.md trae el mismo contenido que tenía la regla, y .claude/agents/human-gate.md lista human-communication en skills.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Los nombres de cada lista tools y la carga de skills con tools declarado quedan verificados en https://code.claude.com/docs/en/sub-agents, con la URL en la evidencia; con la tarea de sondeo, cada rol termina sin error de herramienta faltante.",
+          "id": "AC3"
+        },
+        {
+          "criterion": "La evidencia trae, por rol, el start_context de telemetry.json antes y después con la misma tarea de sondeo, y docs/efficiency/README.md registra ambas cifras; no se fija ningún umbral.",
+          "id": "AC4"
+        },
+        {
+          "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC5"
+        }
+      ],
+      "goal": "Aligerar la carga fija de cada trabajador: tools mínimas por rol en el atlas, compiladas a la cabecera de cada agente, y human-communication fuera de .claude/rules como skill del human-gate; el arranque se mide antes y después con start_context de telemetry.json.",
+      "id": "S3",
+      "scope_in": [
+        "Medición previa: antes de cambiar nada, el orchestrator del slice lanza a orchestrator, architect, implementer, qa, reviewer, auditor y reader con la misma tarea de sondeo (devolver blocked con una pregunta Q1) y toma su start_context de telemetry.json",
+        ".aquas-governance/agents/atlas.json: tools por rol según el diseño; human-gate suma human-communication a skills",
+        ".aquas-governance/canon/human-communication/rules.md movido a .aquas-governance/skills/human-communication/SKILL.md, con su cabecera de skill",
+        "Referencias a human-communication en .aquas-governance/ y docs/ actualizadas",
+        "docs/efficiency/README.md ampliada con la medición antes y después",
+        "aquas compile para regenerar .claude/ y quitar .claude/rules/human-communication/"
+      ],
+      "scope_out": [
+        "Mover insights u otras reglas de canon",
+        "Tools para human-gate",
+        "Cambiar renderAgent: ya escribe tools",
+        "Partición del implementer (S4)",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestAtlasToolsCompiledPerRole (tools/internal/canon/agents_test.go): cabecera tools por rol y ausencia en human-gate",
+        "TestHumanCommunicationIsSkillNotRule (tools/internal/canon/compile_test.go): sin .claude/rules/human-communication/ y con la skill compilada",
+        "Sondeo de arranque por rol antes y después, con lectura de start_context en telemetry.json",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "El paso 2 de la skill orchestrate dice que el trabajo del implementer se parte en tareas por paquete Go o por grupo de criterios que se prueban juntos, cada una despachada a un trabajador nuevo, con inputs limitados a feature.json, los archivos de su parte y el result de la tarea previa de la que depende, y que qa, reviewer y auditor corren una vez por slice.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "La skill dice que es práctica y no tope: no fija número máximo de tareas, llamadas ni tokens, y permite una sola tarea en un slice pequeño; no cambia el tamaño de los slices.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "aquas compile -check y aquas docs check pasan, y .claude/skills/orchestrate/SKILL.md trae el texto nuevo.",
+          "id": "AC3"
+        }
+      ],
+      "goal": "La skill orchestrate parte el trabajo del implementer en tareas por paquete Go o grupo de criterios, cada una con un trabajador nuevo e inputs acotados, como práctica y no como tope.",
+      "id": "S4",
+      "scope_in": [
+        ".aquas-governance/skills/orchestrate/SKILL.md: paso 2, slice o bug",
+        "docs/efficiency/README.md ampliada",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Topes de llamadas, tokens o tamaño de slice",
+        "Regla nueva de tamaño de slice (Q8)",
+        "Partir las tareas de qa, reviewer o auditor",
+        "Cambios en código Go o en schemas",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "Revisión del auditor del texto del paso 2 contra AC1 y AC2"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "aquas telemetry sum -feature <id> lee todos los product/work/turns/*/telemetry.json cuya cabecera trae esa feature y escribe a stdout un JSON con calls, start_context y tokens input, cache_write, cache_read y output sumados por slice (certification para slice_id vacío) y por rol; sin turnos de esa feature sale con 0 y listas vacías; un telemetry.json inválido sale con 1 y el archivo en el error.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "aquas validate result acepta un result con retrospective {usage, cost [{model, usd, source}], explanation, actions [{id, action, why}]} y lo rechaza si un source no es URL https o si un id de acción no sigue A<n>.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "D7: el chequeo de cierre del orchestrator bloquea si el plan trae una tarea architect y el result no trae retrospective, y pasa si la trae; un plan sin tarea architect no la exige.",
+          "id": "AC3"
+        },
+        {
+          "criterion": "La skill orchestrate manda, en certification, correr aquas telemetry sum, calcular los dólares con la página oficial de precios vigente citada en cost[].source, explicar qué consumió más y proponer acciones de práctica, nunca topes; la skill human-gate manda presentarla y cargar con aquas backlog add -type inbox -turn <turn-id> solo las acciones que el humano aprueba; el orchestrator declara WebFetch en tools.",
+          "id": "AC4"
+        },
+        {
+          "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC5"
+        }
+      ],
+      "goal": "Retrospectiva en cada certification: aquas telemetry sum suma el consumo por slice y por rol desde telemetry.json, el orchestrator lo explica, calcula los dólares con la página oficial de precios citada y propone acciones, y el human-gate carga las acciones aprobadas como filas inbox.",
+      "id": "S5",
+      "scope_in": [
+        "tools/internal/telemetry y tools/cmd/aquas/main.go: aquas telemetry sum -feature <feature-id>",
+        ".aquas-governance/config/contracts/result.schema.json: campo opcional retrospective",
+        "tools/internal/closing: D7 en la capa de código del orchestrator",
+        ".aquas-governance/agents/atlas.json: WebFetch en las tools del orchestrator",
+        ".aquas-governance/skills/orchestrate/SKILL.md: retrospectiva en certification",
+        ".aquas-governance/skills/human-gate/SKILL.md: presentar la retrospectiva y cargar las acciones aprobadas con aquas backlog add -type inbox -turn <turn-id>",
+        "docs/efficiency/README.md ampliada",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Precios guardados en código, config o telemetry.json",
+        "Retrospectiva por slice",
+        "Cargar acciones al backlog sin aprobación del humano",
+        "Topes o bloqueos por gasto",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestSumBySliceAndRole (tools/internal/telemetry/telemetry_test.go)",
+        "TestTelemetrySumCommand (tools/cmd/aquas/main_test.go): salida, sin turnos y telemetry.json inválido",
+        "TestResultRetrospectiveShape (tools/internal/contract/validate_test.go)",
+        "TestOrchestratorRetrospectiveRequiredInCertification (tools/internal/closing/closing_test.go): D7 con caso que bloquea y caso que pasa",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "aquas compile escribe en la cabecera de .claude/agents/human-gate.md la línea tools: Agent, Bash, Write, Skill, SendMessage y la lista skills con grill-with-docs y human-gate, sin human-communication.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Tras aquas compile, .claude/output-styles/human-communication.md y outputStyle en .claude/settings.json no cambian y .claude/skills/human-communication/ no existe; con un arnés sin carpeta de estilos, la skill se emite en su carpeta de skills como hoy.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "La evidencia cita de https://code.claude.com/docs/en/sub-agents que la lista tools restringe a la sesión principal abierta con el ajuste agent; con claude -p desde la raíz tras el cambio, el human-gate lanza un reader, carga la skill human-gate con Skill y envía un SendMessage a un agente terminado sin error de herramienta faltante. Si SendMessage no queda usable, el slice devuelve blocked con la salida real.",
+          "id": "AC3"
+        },
+        {
+          "criterion": "La evidencia trae, con el mismo sondeo en claude -p desde la raíz antes y después, el número y los bytes de las definiciones de herramientas de la petición y el contexto de la primera respuesta (input + cache_write + cache_read), leídos del transcript; docs/efficiency/README.md registra ambas cifras; no se fija umbral.",
+          "id": "AC4"
+        },
+        {
+          "criterion": "human-gate.md y la skill human-gate dicen que lo que haya que leer lo trae el reader y que el backlog se consulta con la salida de aquas backlog; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC5"
+        }
+      ],
+      "goal": "Bajar la carga de cada llamada de la sesión principal: el human-gate declara solo las herramientas que usa (Agent, Bash, Write, Skill, SendMessage), lo que haya que leer lo trae el reader, y las reglas de comunicación llegan una sola vez, como estilo de salida; se mide la primera llamada antes y después.",
+      "id": "S6",
+      "scope_in": [
+        "Medición previa: antes de cambiar nada, el mismo mensaje de sondeo con claude -p desde la raíz; del transcript de esa sesión se toman el número y los bytes de las definiciones de herramientas de la petición y input + cache_write + cache_read de la primera respuesta",
+        ".aquas-governance/agents/atlas.json: human-gate con tools [Agent, Bash, Write, Skill, SendMessage] y skills [grill-with-docs, human-gate]",
+        "tools/internal/canon/agents.go: la skill outputStyleName se emite solo como estilo de salida si el arnés tiene carpeta de estilos; si no, como skill, igual que hoy",
+        "Pruebas de tools/internal/canon que esperan .claude/skills/human-communication/SKILL.md, adaptadas",
+        ".aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md: lo que haya que leer del repositorio lo trae el reader y el backlog se consulta con la salida de aquas backlog, no leyendo backlog.json",
+        "docs/efficiency/README.md y docs/canon-compilation/build-agents.md con la medición antes y después",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Comandos aquas nuevos para escribir need, answer, initiative o feature (resto de Q8 de 20261129-213532)",
+        "Restringir Bash con permissions.deny: alcanza también a los subagentes (https://code.claude.com/docs/en/sub-agents)",
+        "Lista Agent(tipo) para el human-gate",
+        "Skills, plugins, MCP y CLAUDE.md del usuario, fuera del repositorio",
+        "Tools de los trabajadores (S3) y del orchestrator",
+        "Topes o bloqueos por consumo",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestHumanGateToolsCompiled (tools/internal/canon/agents_test.go): línea tools y skills del human-gate",
+        "TestOutputStyleSkillNotEmittedAsSkill (tools/internal/canon/agents_test.go): con carpeta de estilos no hay .claude/skills/human-communication/; sin ella, sí",
+        "Sondeo claude -p desde la raíz antes y después, con lectura del transcript",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-203439/turn.json"
+    },
+    {
+      "acceptance_criteria": [
+        {
+          "criterion": "aquas compile falla, con el rol y el problema en el error, si un rol que no es default_agent no declara tools o trae SendMessage o Monitor; el default_agent puede traerlos; el atlas actual compila sin cambios.",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Los pasos 4 y 5 de la skill orchestrate dicen que devolver un trabajo es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, que el orquestador espera ese result antes de seguir y que nunca termina a la espera de un trabajador; .claude/skills/orchestrate/SKILL.md trae el texto.",
+          "id": "AC2"
+        },
+        {
+          "criterion": "La evidencia y docs/efficiency/README.md citan de https://code.claude.com/docs/en/sub-agents que SendMessage reanuda al subagente en segundo plano; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan.",
+          "id": "AC3"
+        }
+      ],
+      "goal": "Que el orquestador espere a cada trabajador: devolver un trabajo es lanzar un trabajador nuevo y esperar su result, y aquas compile rechaza un rol trabajador que pueda reanudar o esperar en segundo plano (sin tools declaradas, o con SendMessage o Monitor).",
+      "id": "S7",
+      "scope_in": [
+        "tools/internal/canon/agents.go (checkAtlas): un rol que no es default_agent debe declarar tools y no puede traer SendMessage ni Monitor",
+        ".aquas-governance/skills/orchestrate/SKILL.md, pasos 4 y 5: devolver un result inválido o un hallazgo hard es lanzar un trabajador nuevo con la misma task, su result anterior y los hallazgos en inputs, y esperar su result antes de seguir; nunca terminar a la espera de un trabajador",
+        "tools/internal/canon/agents_test.go",
+        "docs/efficiency/README.md con la causa y el control; docs/canon-compilation/ si describe las reglas de checkAtlas",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Cambios al chequeo de cierre (tools/internal/closing)",
+        "SendMessage en la sesión principal: el human-gate la conserva (S6)",
+        "Partir el trabajo del implementer (S4)",
+        "Topes o bloqueos por consumo",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "tests": [
+        "TestWorkerRoleCannotResume (tools/internal/canon/agents_test.go): rol trabajador sin tools, con SendMessage y con Monitor falla; default_agent con SendMessage pasa",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check"
+      ],
+      "turn_path": "product/work/turns/20261129-203439/turn.json"
+    },
+    {
+      "id": "S8",
+      "certification": true,
+      "turn_path": "product/work/turns/20261129-203439/turn.json",
+      "goal": "Certificar la feature efficiency: el architect la revisa completa contra design, qa corre en modo adversarial sus integration_tests y el auditor cierra.",
+      "scope_in": [
+        "product/work/initiatives/efficiency/features/efficiency/feature.json"
+      ],
+      "scope_out": [
+        "Cambiar código, documentos o feature.json: cada fallo entra como bug del slice dueño del criterio roto"
+      ],
+      "acceptance_criteria": [
+        {
+          "criterion": "Pasa go vet ./tools/... && go test ./tools/...",
+          "id": "AC1"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas compile -check",
+          "id": "AC2"
+        },
+        {
+          "criterion": "Pasa go run ./tools/cmd/aquas docs check",
+          "id": "AC3"
+        },
+        {
+          "criterion": "Pasa TestTelemetryEndToEnd (tools/cmd/aquas/main_test.go): ejecuta el comando Stop que aquas compile escribió en .claude/settings.json con fixtures de un transcript principal y de dos subagentes anidados, comprueba que telemetry.json valida con aquas validate telemetry, enlaza los nodos por parent_id, atribuye cada uno al turno esperado, no duplica nodos al repetir el Stop, y que aquas telemetry sum -feature devuelve las sumas por slice y por rol; ningún caso sale con 2 ni escribe decision",
+          "id": "AC4"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: tras una respuesta del human-gate que lanza un reader, el telemetry.json del turno trae un nodo de la sesión principal y uno de reader con parent_id igual al session_id y tokens mayores que cero, y go run ./tools/cmd/aquas validate telemetry sobre ese archivo sale con 0",
+          "id": "AC5"
+        },
+        {
+          "criterion": "Pasa Prueba real en este equipo: tras S6, una sesión nueva en la app abierta en la raíz trae en su primera petición solo las herramientas de la lista del human-gate y un contexto de primera llamada menor que los 84.139 tokens de la sesión 4598b243; el human-gate lanza un reader y retoma un agente con SendMessage sin error de herramienta faltante",
+          "id": "AC6"
+        }
+      ],
+      "tests": [
+        "go vet ./tools/... && go test ./tools/...",
+        "go run ./tools/cmd/aquas compile -check",
+        "go run ./tools/cmd/aquas docs check",
+        "TestTelemetryEndToEnd (tools/cmd/aquas/main_test.go): ejecuta el comando Stop que aquas compile escribió en .claude/settings.json con fixtures de un transcript principal y de dos subagentes anidados, comprueba que telemetry.json valida con aquas validate telemetry, enlaza los nodos por parent_id, atribuye cada uno al turno esperado, no duplica nodos al repetir el Stop, y que aquas telemetry sum -feature devuelve las sumas por slice y por rol; ningún caso sale con 2 ni escribe decision",
+        "Prueba real en este equipo: tras una respuesta del human-gate que lanza un reader, el telemetry.json del turno trae un nodo de la sesión principal y uno de reader con parent_id igual al session_id y tokens mayores que cero, y go run ./tools/cmd/aquas validate telemetry sobre ese archivo sale con 0",
+        "Prueba real en este equipo: tras S6, una sesión nueva en la app abierta en la raíz trae en su primera petición solo las herramientas de la lista del human-gate y un contexto de primera llamada menor que los 84.139 tokens de la sesión 4598b243; el human-gate lanza un reader y retoma un agente con SendMessage sin error de herramienta faltante"
+      ]
+    }
+  ]
+}

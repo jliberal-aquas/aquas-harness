@@ -1,0 +1,8 @@
+[
+  {"id":5,"type":"bug","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"20261129-203439","status":"cancelled"},
+  {"id":4,"type":"inbox","initiative":"","feature":"","slice":"","turn":"20261129-203439","status":"cancelled"},
+  {"id":3,"type":"certification","initiative":"closing-check","feature":"closing-check","slice":"","turn":"","status":"cancelled"},
+  {"id":1,"type":"slice","initiative":"work-record","feature":"work-record","slice":"S1","turn":"","status":"cancelled"},
+  {"id":7,"type":"bug","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"20261129-203439","status":"cancelled"},
+  {"id":2,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"","status":"cancelled"}
+]

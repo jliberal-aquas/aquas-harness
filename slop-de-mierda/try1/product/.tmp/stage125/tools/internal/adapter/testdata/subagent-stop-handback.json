@@ -1,0 +1,10 @@
+{
+  "session_id": "00000000-0000-0000-0000-000000000000",
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_type": "orchestrator",
+  "agent_transcript_path": "TRANSCRIPT",
+  "last_assistant_message": "",
+  "background_tasks": [],
+  "session_crons": []
+}

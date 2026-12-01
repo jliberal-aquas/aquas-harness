@@ -1,0 +1,97 @@
+{
+  "default_agent": "human-gate",
+  "outside_root_events": { "prompt": "session-root" },
+  "session_events": { "tool": "guard" },
+  "aquas_only": ["product/work/turns/*/raw.json", "product/work/turns/*/turn.json", "product/work/backlog.json", "product/work/backlog-archive.json", "**/closing-check.json"],
+  "secrets": [".env", ".env.*", "**/.env", "**/.env.*", "**/secrets*", "**/credentials*", "**/*.pem", "**/*.key"],
+  "roles": {
+    "human-gate": {
+      "description": "Único agente que habla con el humano y agente por defecto. Clasifica cada mensaje, refina necesidades y errores con grill-with-docs y entrega al orquestador el contrato need.",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["grill-with-docs", "human-gate"],
+      "tools": ["Agent", "Bash", "Write", "Skill", "SendMessage"],
+      "bash": ["go run ./tools/cmd/aquas turn", "go run ./tools/cmd/aquas backlog", "go run ./tools/cmd/aquas need", "go run ./tools/cmd/aquas validate", "git status", "git log", "git diff", "git add", "git commit"],
+      "write": ["product/work/needs/*.json", "product/work/initiatives/*/initiative.json", "product/work/initiatives/*/features/*/feature.json", "product/work/turns/*/need*/answer*.json", "product/.tmp/**"],
+      "contracts": ["raw", "turn", "need", "answer"],
+      "agents": ["reader", "architect", "orchestrator"]
+    },
+    "orchestrator": {
+      "description": "Recibe solo el contrato need, arma el plan de tareas, las despacha a los trabajadores y devuelve un result. Nunca habla con el humano.",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["orchestrate"],
+      "tools": ["Agent", "Bash", "Read", "Write", "Edit", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "go run ./tools/cmd/aquas docs check", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/*.json"],
+      "contracts": ["plan", "task", "result"],
+      "agents": ["architect", "implementer", "qa", "reviewer", "auditor", "reader"],
+      "events": { "finish": "closing-check" }
+    },
+    "architect": {
+      "description": "Diseña una feature y la parte en slices cuando el human-gate la define, y la revisa contra ese diseño cuando se certifica. No entra en los slices. Nunca habla con el humano.",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "harness": ["claude-code"],
+      "skills": ["design"],
+      "tools": ["Bash", "Read", "Write", "Glob", "Grep", "WebFetch"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
+      "contracts": ["result"]
+    },
+    "auditor": {
+      "description": "Revisa los result de los trabajadores y rechaza todo criterio dado por cumplido sin evidencia. Nunca habla con el humano.",
+      "model": "claude-fable-5-2",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["audit"],
+      "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
+      "contracts": ["result"]
+    },
+    "implementer": {
+      "description": "Escribe el código de una tarea y devuelve un result con evidencia. Nunca habla con el humano.",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["implement", "go-engineering"],
+      "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch"],
+      "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
+      "write": ["**"],
+      "contracts": ["result"]
+    },
+    "qa": {
+      "description": "Prueba una tarea contra sus criterios de aceptación y devuelve un result con la evidencia. Nunca habla con el humano.",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["verify"],
+      "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
+      "write": ["product/work/turns/*/need*/result-T*.json", "product/.tmp/**"],
+      "contracts": ["result"]
+    },
+    "reviewer": {
+      "description": "Revisa si el código que escribió otro agente cumple los estándares del arnés y devuelve un result con los hallazgos. Nunca habla con el humano.",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "harness": ["claude-code"],
+      "skills": ["review", "go-engineering"],
+      "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
+      "write": ["product/work/turns/*/need*/result-T*.json"],
+      "contracts": ["result"]
+    },
+    "reader": {
+      "description": "Lee el repositorio y responde preguntas concretas sobre su contenido. Solo lee; no escribe nada.",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "harness": ["claude-code"],
+      "tools": ["Read", "Grep", "Glob"],
+      "contracts": ["result"]
+    }
+  }
+}

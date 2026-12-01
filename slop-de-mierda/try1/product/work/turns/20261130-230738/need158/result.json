@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "blocked",
+  "artifacts": [
+    "product/work/turns/20261130-230738/need158/plan.json",
+    "product/work/turns/20261130-230738/need158/task-T1.json",
+    "product/work/turns/20261130-230738/need158/result-T1.json"
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Cómo se quita la pregunta P9 («la página de la capacidad explica lo que cambió este need») de .aquas-governance/config/closing-check.json, si el guardián niega editar ese archivo? Opciones: (a) la quitas tú a mano; (b) amplío el alcance del need para que el guardián distinga el sello por turno (product/work/turns/*/need*/closing-check.json) de la fuente de configuración .aquas-governance/config/closing-check.json; (c) dejas P9 y AC2 se acepta como cumplido solo para skills y agentes.",
+      "context": "El implementador (T1) ya hizo AC1, AC3, AC4 y AC5 en el árbol de trabajo, sin commit. Para AC2 encontró que las skills y agentes del flujo no tienen pasos de docs; el único resto es P9 en el checklist de cierre del orchestrator, que se compila dentro de .claude/agents/orchestrator.md. Al intentar editar .aquas-governance/config/closing-check.json (línea 11), el guardián negó la escritura con «solo lo escribe aquas»: trata cualquier archivo llamado closing-check.json como el sello del chequeo de cierre. Ningún comando de aquas escribe la configuración. Tras quitar P9 también hay que ajustar tools/internal/closing/closing_test.go (allIDs a P1..P8 y los casos de P9), tools/internal/canon/agents_test.go:223 y recompilar.",
+      "why": "Rodear al guardián está prohibido y cambiar las reglas del guardián cae fuera de scope_in; solo el humano puede autorizar la edición o ampliar el alcance.",
+      "recommendation": "Opción (b): el choque de nombres es un defecto real del guardián (bloquea una fuente legítima del canon) y volverá a pasar; si prefieres lo mínimo, opción (a) y yo retomo con los ajustes de pruebas y la recompilación.",
+      "options": [
+        "(a) El humano quita P9 a mano y el orquestador retoma",
+        "(b) Ampliar el need: el guardián solo protege el sello dentro de product/work/turns/",
+        "(c) Dejar P9; AC2 se acepta sin quitarla"
+      ]
+    }
+  ]
+}

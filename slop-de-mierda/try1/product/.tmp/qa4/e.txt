@@ -1,0 +1,2 @@
+error: chequeo desconocido "nope" (único: closing-check)
+exit status 1

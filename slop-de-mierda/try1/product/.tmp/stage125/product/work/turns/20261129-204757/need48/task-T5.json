@@ -1,0 +1,19 @@
+{
+  "id": "T5",
+  "role": "implementer",
+  "goal": "Slice S1 de main-session (need 48): corregir solo los hallazgos hard F1, F2 y F3 de result-T3.json (revisión de estándares), cada uno con su arreglo indicado: F1 ReadRoot con os.OpenRoot y root.ReadFile; F2 mover ReadRoot a tools/internal/session/io.go; F3 manejar el error de json.Marshal en tools/cmd/aquas/main_test.go:524 y :593. No toques los judgement. Vuelve a correr go vet ./tools/..., go test ./tools/... y go run ./tools/cmd/aquas compile -check, y si cambian las fuentes de docs/efficiency/README.md ajusta sus sources. No commitees. Devuelve tu result en product/work/turns/20261129-204757/need48/result-T5.json.",
+  "acceptance_criteria": [
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T3"
+  ],
+  "inputs": [
+    "product/work/needs/48.json",
+    "product/work/initiatives/efficiency/features/main-session/feature.json",
+    "product/work/turns/20261129-204757/need48/result-T1.json",
+    "product/work/turns/20261129-204757/need48/result-T3.json"
+  ],
+  "turn_path": "product/work/turns/20261129-204757/turn.json"
+}

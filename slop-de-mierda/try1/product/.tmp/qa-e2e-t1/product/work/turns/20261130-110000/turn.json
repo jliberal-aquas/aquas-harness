@@ -1,0 +1,17 @@
+{
+  "turn_id": "20261130-110000",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "error",
+      "summary": "s"
+    }
+  ],
+  "refinement": [],
+  "error_evidence": {
+    "expected": "e",
+    "observed": "o",
+    "reproduce": "r"
+  },
+  "response": "r"
+}

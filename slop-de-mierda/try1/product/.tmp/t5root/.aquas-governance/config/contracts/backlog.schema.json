@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aquas.local/contracts/backlog.schema.json",
+  "title": "backlog",
+  "description": "Filas del backlog de AQUAS Driven Development. backlog.json guarda las abiertas y backlog-archive.json las cerradas. El orden de las filas es la prioridad. Solo aquas backlog los escribe.",
+  "type": "array",
+  "items": { "$ref": "#/$defs/item" },
+  "contains": { "type": "object", "properties": { "status": { "const": "in_progress" } }, "required": ["status"] },
+  "minContains": 0,
+  "maxContains": 1,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "initiative", "feature", "slice", "turn", "status"],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "type": { "enum": ["bug", "inbox", "certification", "slice"] },
+        "initiative": { "type": "string" },
+        "feature": { "type": "string" },
+        "slice": { "type": "string" },
+        "turn": { "type": "string", "description": "turn_id del turno: lo llevan inbox y bug." },
+        "status": { "enum": ["pending", "in_progress", "paused", "done", "cancelled"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "inbox" } }, "required": ["type"] },
+          "then": { "properties": { "initiative": { "const": "" }, "feature": { "const": "" }, "slice": { "const": "" }, "turn": { "$ref": "turn.schema.json#/$defs/turn_id" } } },
+          "else": { "properties": { "initiative": { "$ref": "initiative.schema.json#/$defs/id" }, "feature": { "$ref": "initiative.schema.json#/$defs/id" } } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["slice", "bug"] } }, "required": ["type"] },
+          "then": { "properties": { "slice": { "$ref": "feature.schema.json#/$defs/slice_id" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "bug" } }, "required": ["type"] },
+          "then": { "properties": { "turn": { "$ref": "turn.schema.json#/$defs/turn_id" } } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["slice", "certification"] } }, "required": ["type"] },
+          "then": { "properties": { "turn": { "const": "" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "certification" } }, "required": ["type"] },
+          "then": { "properties": { "slice": { "const": "" } } }
+        },
+        {
+          "if": { "properties": { "type": { "enum": ["inbox", "bug"] } }, "required": ["type"] },
+          "then": { "properties": { "status": { "not": { "const": "paused" } } } }
+        }
+      ]
+    }
+  }
+}

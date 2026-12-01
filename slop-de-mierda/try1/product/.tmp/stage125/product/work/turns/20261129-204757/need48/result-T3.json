@@ -1,0 +1,131 @@
+{
+  "turn_path": "product/work/turns/20261129-204757/turn.json",
+  "role": "reviewer",
+  "task_id": "T3",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "3 hallazgos hard: F1 y F2 (tools/internal/session/root.go, ReadRoot lee disco con os.ReadFile + filepath.Join dentro del archivo del núcleo) y F3 (tools/cmd/aquas/main_test.go:524 y :593, error de json.Marshal descartado con _ sin comentario). Además 5 judgement (F4-F8)."
+  },
+  "artifacts": [
+    "product/work/turns/20261129-204757/need48/result-T3.json"
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/session/root.go",
+      "line": 37,
+      "rule": "go-engineering · Arquitectura: acceso a disco confinado a una carpeta, usar os.Root en vez de unir rutas a mano",
+      "observed": "data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(settingsFile))). Es el único os.ReadFile de internal/ fuera de pruebas; backlog, canon, closing y docs abren la raíz con os.OpenRoot.",
+      "fix": "root, err := os.OpenRoot(repo); defer root.Close(); data, err := root.ReadFile(settingsFile)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/session/root.go",
+      "line": 36,
+      "rule": "go-engineering · Arquitectura: el núcleo decide con datos en memoria; el disco queda en el borde (archivo io.go o paquete propio)",
+      "observed": "func ReadRoot(repo string) (string, error) vive en root.go junto a CheckRoot y samePath, la lógica pura del paquete.",
+      "fix": "Mover ReadRoot (y settingsFile) a tools/internal/session/io.go, como hacen closing/io.go, backlog/io.go, canon/io.go y docs/io.go."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 524,
+      "rule": "go-engineering · Errores: no descartar errores con _, salvo que sea intencional y un comentario en la misma línea diga por qué",
+      "observed": "b, _ := json.Marshal(map[string]string{...}) (línea 524) e in, _ := json.Marshal(map[string]string{...}) (línea 593), ambos sin comentario. La línea 552 (_ = json.Unmarshal ... // si no es JSON ...) sí cumple.",
+      "fix": "Manejar el error con t.Fatal, o agregar en la misma línea un comentario que diga por qué no puede fallar (un map[string]string siempre se codifica)."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/session/root.go",
+      "line": 36,
+      "rule": "Olor Duplicated Code",
+      "observed": "ReadRoot decodifica {\"root\": ...} con un struct anónimo igual que canon.decodeRoot (tools/internal/canon/io.go:64), y repite la ruta .aquas-governance/config/settings.json que canon ya conoce.",
+      "fix": "Posible duplicación: una sola lectura del campo root compartida, si aparece un tercer uso; hoy basta dejarlo anotado."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/session/root.go",
+      "line": 26,
+      "rule": "Olor Mysterious Name (comentario que no dice lo que hace)",
+      "observed": "// samePath compara dos rutas ya limpias; ... pero la primera línea del cuerpo es a, b = filepath.Clean(a), filepath.Clean(b): las limpia ella misma.",
+      "fix": "Comentario: «samePath limpia y compara dos rutas; en Windows no distingue mayúsculas»."
+    },
+    {
+      "id": "F6",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 401,
+      "rule": "Olor Mysterious Name / Simplicidad: condición anidada sin nombre",
+      "observed": "if slices.ContainsFunc(slices.Collect(maps.Values(outs)), func(o *output) bool { return slices.ContainsFunc(o.parts, func(p part) bool { return p.layer == l.name }) }) dentro del bucle de capas.",
+      "fix": "Extraer una función con nombre, p. ej. layerContributes(outs map[string]*output, layer string) bool, con un bucle simple."
+    },
+    {
+      "id": "F7",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 345,
+      "rule": "Olor Mysterious Name",
+      "observed": "bad := func(old, new string) string { ... }: el parámetro new tapa la función predefinida new.",
+      "fix": "Renombrar a (from, to string)."
+    },
+    {
+      "id": "F8",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/adapter/claudecode.go",
+      "rule": "go-engineering · Comprobación final 1: gofmt -l . sin salida (aviso de entorno, no de contenido)",
+      "observed": "gofmt -l lista 8 archivos, entre ellos claudecode.go, agents.go y agents_test.go. Sin \\r todos salen limpios. Causa: core.autocrlf=true deja CRLF en la copia de trabajo (índice i/lf); claudecode.go queda w/mixed porque las líneas nuevas entraron con LF. git las normaliza a LF al hacer commit.",
+      "fix": "Nada en el código. Para que la comprobación 1 sea útil en Windows, correr gofmt sobre el contenido normalizado o fijar *.go eol=lf en .gitattributes (fuera de pedido)."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l .",
+      "output": "internal\\adapter\\claudecode.go, internal\\backlog\\backlog_test.go, internal\\canon\\agents.go, internal\\canon\\agents_test.go, internal\\closing\\closing_test.go, internal\\docs\\check.go, internal\\docs\\check_test.go, internal\\docs\\io.go. Con tr -d '\\r' < f | gofmt -l: los 8 limpios. git ls-files --eol: claudecode.go i/lf w/mixed; agents.go i/lf w/crlf; docs/io.go i/lf w/crlf. Archivos cambiados sin CRLF (session, cmd/aquas, adapter.go, claudecode_test.go, compile.go): gofmt -l sin salida."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test ./...",
+      "output": "ok cmd/aquas 2.458s; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "sin errores, exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todo «sin cambios» (incluye .aquas-governance/.claude/settings.json y .product-governance/.claude/settings.json), exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "48 páginas revisadas, 33 hallazgos, exit 1; todos «desactualizada: las fuentes cambiaron después de <commit> (sin commit: M ...)», p. ej. docs/request-cycle/orchestration.md por .aquas-governance/agents/atlas.json. Depende del commit; no es un hallazgo de estándares."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -rnE \"EqualFold|filepath.Clean|samePath|CheckRoot\" tools --include=*.go (sin _test)",
+      "output": "Comparación de rutas solo en tools/internal/session/root.go (CheckRoot, samePath, filepath.Clean, EqualFold); main.go:210 solo llama session.CheckRoot; closing/transcript.go:55 EqualFold es anterior al cambio. adapter: readClaudeCodePrompt solo decodifica cwd y writeClaudeCodePrompt solo escribe {decision:block,reason}. Se cumple."
+    }
+  ]
+}

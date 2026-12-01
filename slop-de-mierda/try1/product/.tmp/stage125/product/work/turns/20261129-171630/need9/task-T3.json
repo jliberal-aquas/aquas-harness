@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "id": "T3",
+  "role": "implementer",
+  "goal": "Crear docs/efficiency/README.md con la skill capability-docs registrando la medición de arranque por rol antes (línea base de AC4) y después (cifras de probe-after.json, medidas por el orquestador tras reiniciar la sesión con la tarea de sondeo de leer README.md y con la lista tools compilada aplicada; probe.json es un sondeo inválido y no se usa como «después»), sin umbral; luego go run ./tools/cmd/aquas docs check y go run ./tools/cmd/aquas compile -check. Result en product/work/turns/20261129-171630/need9/result-T3.json.",
+  "acceptance_criteria": [
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/needs/9.json",
+    "product/work/turns/20261129-171630/need9/probe-after.json"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "orchestrator": [
+    { "id": "P1", "question": "la evidencia prueba el criterio" },
+    { "id": "P2", "question": "el rojo fue real" },
+    { "id": "P3", "question": "cada hallazgo hard se corrigió y los ejes no se mezclaron" },
+    { "id": "P4", "question": "nada inventado, lo faltante se bloqueó" },
+    { "id": "P5", "question": "afirmaciones externas con URL oficial" },
+    { "id": "P6", "question": "se leyó el veredicto de alcance del auditor" },
+    { "id": "P7", "question": "failed con esperado y observado concretos y, en certification, feature y slice dueños" },
+    { "id": "P8", "question": "cada pregunta blocked es solo del humano" },
+    { "id": "P9", "question": "la página de la capacidad explica lo que cambió este need" }
+  ]
+}

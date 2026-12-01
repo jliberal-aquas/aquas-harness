@@ -1,0 +1,20 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T1",
+      "role": "reader",
+      "goal": "Parte 1 de la orden directa (sin need): medir equipaje fijo por rol y costo real de los needs 138, 139, 157 y 158 desde los transcripts. Hecha por el orchestrator mismo, sin subagentes.",
+      "acceptance_criteria": ["AC1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T2",
+      "role": "implementer",
+      "goal": "Parte 2 de la orden directa: quitar architect, auditor, implementer, qa, reader y reviewer del canon y recompilar. Bloqueada por el guardián (compile, hook y escritura negados al orchestrator).",
+      "acceptance_criteria": ["AC2"],
+      "depends_on": ["T1"]
+    }
+  ]
+}

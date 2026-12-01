@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "criterion_id": {
+      "pattern": "^AC[0-9]+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.aquas.local/contracts/need.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "dependentRequired": {
+    "slice_id": [
+      "feature_path"
+    ]
+  },
+  "description": "Necesidad refinada que el human-gate entrega al orquestador. Solo lleva lo refinado, nunca las palabras exactas del humano.",
+  "properties": {
+    "acceptance_criteria": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "criterion": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "$ref": "#/$defs/criterion_id"
+          }
+        },
+        "required": [
+          "id",
+          "criterion"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "feature_path": {
+      "description": "feature.json de la fila en curso: con slice_id, un slice o un bug; sin slice_id, una certification.",
+      "pattern": "^product/work/initiatives/[a-z0-9]+(-[a-z0-9]+)*/features/[a-z0-9]+(-[a-z0-9]+)*/feature\\.json$",
+      "type": "string"
+    },
+    "goal": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "scope_in": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "scope_out": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "slice_id": {
+      "$ref": "feature.schema.json#/$defs/slice_id"
+    },
+    "turn_path": {
+      "pattern": "^product/work/turns/\\d{8}-\\d{6}/turn\\.json$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "turn_path",
+    "goal",
+    "scope_in",
+    "scope_out",
+    "acceptance_criteria"
+  ],
+  "title": "need",
+  "type": "object"
+}

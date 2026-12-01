@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "id": "T2",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió T1 (unión de skills entre capas en aquas compile y su prueba) contra go-engineering, olores de código y SOLID. Result en product/work/turns/20261129-171630/need9/result-T2.json.",
+  "acceptance_criteria": [
+    "AC2",
+    "AC5"
+  ],
+  "depends_on": [
+    "T1"
+  ],
+  "inputs": [
+    "product/work/turns/20261129-171630/need9/result-T1.json",
+    "product/work/turns/20261129-171630/need9/answer.json"
+  ]
+}

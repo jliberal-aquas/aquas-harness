@@ -1,0 +1,17 @@
+{
+  "id": "T9",
+  "role": "implementer",
+  "goal": "Corregir el hallazgo hard F1 de result-T6.json y nada más: agregar tools/internal/closing/io.go a sources de docs/closing-check/README.md (y nombrar readTurn si la página describe dónde se lee el turno, con la skill capability-docs); reejecutar aquas docs check y comprobar que el único resto son los hallazgos «desactualizada» que dependen de commit. Sin commit.",
+  "acceptance_criteria": [
+    "AC7"
+  ],
+  "depends_on": [
+    "T6"
+  ],
+  "inputs": [
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261129-151958/result-T6.json",
+    "docs/closing-check/README.md",
+    "skill capability-docs"
+  ]
+}

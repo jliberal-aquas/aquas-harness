@@ -1,0 +1,3 @@
+50 páginas revisadas, 22 hallazgos
+exit status 1
+(22 hallazgos, todos «desactualizada» por fuentes sin commit; no hay enlaces, términos ni páginas faltantes. Se cierran con el commit de vigencia)

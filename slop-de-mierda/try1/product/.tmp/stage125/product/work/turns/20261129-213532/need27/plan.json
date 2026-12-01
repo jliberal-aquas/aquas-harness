@@ -1,0 +1,171 @@
+{
+  "turn_path": "product/work/turns/20261129-213532/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S2 de turn-gate según el diseño de feature.json y el scope_in del need 27. Primero escribir/adaptar las pruebas (backlog_test.go, io_test.go, main_test.go) y comprobar que fallan en rojo, guardando la salida; luego implementar hasta verde. Cambios: backlog.schema.json (fila nueva id,type,initiative,feature,slice,turn,status; reglas por tipo; paused prohibido en inbox y bug); backlog.go (Item nuevo, compare por tipo bug>inbox>certification>slice y luego posición, next con pending y paused saltando depends_on, start solo el id de next, pause sin motivo que rechaza inbox y bug, add al final solo slice y bug con turn obligatorio en bug, certification creada al final sin priority por done/cancel, paths deducidas); io.go (una fila por línea dentro del arreglo JSON); main.go (add sin -priority ni -path y con -turn; pause sin -reason; next imprime la fila con paths). Migrar product/work/backlog.json y product/work/backlog-archive.json con un programa Go desechable en product/.tmp/ (orden de compare actual; inbox y bug paused pasan a pending); orden abierto esperado 17,19,21,23,20,16,8,10,11,12,13,14 y luego las filas de turn-gate, con 17,19,20,21 en pending; ninguna fila con created_at, priority, paths ni pause_reason. Actualizar .aquas-governance/skills/human-gate/SKILL.md y .aquas-governance/agents/human-gate.md con las banderas nuevas y correr aquas compile. Actualizar docs/aquas-driven-development/ (README.md, add.md, next.md, start-and-pause.md, close.md, driving-case.md) y GLOSSARY.md con salidas reales. Fuera de alcance: aquas turn, creación automática del inbox, backlog reorder, closing.VerifySeal, blocked, commitear el programa de migración en tools/, commits. Al final correr go vet ./tools/..., go test ./tools/..., aquas validate backlog sobre ambos archivos, aquas compile -check y aquas docs check (docs check puede quedar pendiente solo por hallazgos «sin commit»). Evidencia por criterio AC1-AC5 con comando y salida. Escribir result en product/work/turns/20261129-213532/need27/result-T1.json y validarlo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar go vet ./tools/..., go test ./tools/..., aquas compile -check, aquas docs check y aquas validate backlog sobre product/work/backlog.json y backlog-archive.json. Confirmar que el rojo de T1 fue real (p. ej. pruebas nuevas contra el código de HEAD vía git stash o worktree temporal en product/.tmp/). Probar con el binario en una copia temporal del backlog en product/.tmp/: next (orden bug, inbox, certification, slice, luego posición; pending y paused; salta depends_on; imprime paths), start con un id distinto del de next sale con error, pause sin -reason sobre slice/certification en curso y salida 1 sobre inbox y bug, schema rechaza inbox/bug paused, add al final de slice y bug (bug sin -turn falla), add inbox o certification sale 1, done/cancel crean certification al final sin priority. Verificar AC1: una fila por línea, sin created_at/priority/paths/pause_reason, orden de filas abiertas y estados de 17,19,20,21. No tocar los archivos reales. Escribir result en product/work/turns/20261129-213532/need27/result-T2.json y validarlo.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go cambiado por T1 (tools/internal/backlog/backlog.go, io.go, tools/cmd/aquas/main.go y sus pruebas) contra los estándares del arnés y el diseño de S2 en feature.json. Hallazgos con eje (standards/spec) y severidad. Escribir result en product/work/turns/20261129-213532/need27/result-T3.json y validarlo.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/result-T1.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Revisar result-T1, result-T2 y result-T3: cada criterio AC1-AC5 con evidencia real; nada cambiado fuera de alcance (scope_out del need: nada de aquas turn, backlog reorder, closing.VerifySeal, blocked; programa de migración no queda en tools/; sin commits). Dar veredicto de alcance explícito. Escribir result en product/work/turns/20261129-213532/need27/result-T4.json y validarlo.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/result-T1.json",
+        "product/work/turns/20261129-213532/need27/result-T2.json",
+        "product/work/turns/20261129-213532/need27/result-T3.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T5",
+      "role": "implementer",
+      "goal": "Retomar el need 27 según answer.json. (a) Bug: aquas backlog add -type inbox -turn <turn-id> vuelve a funcionar y agrega la fila inbox al final (inbox sin -turn sale con 1; certification sigue saliendo con 1). Primero la prueba en rojo con su salida guardada, luego verde; actualizar en la skill/agente human-gate (.aquas-governance/) y en docs/aquas-driven-development/add.md la mención de que add rechaza inbox, y correr aquas compile. La decisión del humano en answer.json (Q2, note) sustituye la parte de AC4 que dice «sale con 1 ante inbox»: ahora add -type inbox -turn <turn-id> debe funcionar. (b) Docs: siguiendo .claude/skills/capability-docs/SKILL.md, revisar contra el commit cfae101 las 17 páginas que reporta go run ./tools/cmd/aquas docs check (6 de docs/aquas-driven-development y docs/canon-compilation README y driving-case, docs/closing-check README, docs/contract-validation README y driving-case, docs/docs-review README y driving-case, docs/request-cycle README, driving-case, receive-message y refinement); corregir el texto donde ya no describa el código y sellar la vigencia como exige docs check. GLOSSARY.md (modificado sin commit) es parte del slice: revisarlo. Correr docs check antes y guardar su salida en rojo. Fuera de alcance: aquas turn, reorder, closing.VerifySeal, blocked, commits, tocar product/work/backlog.json reales. Al final go vet ./tools/..., go test ./tools/..., aquas compile -check, aquas docs check (solo puede quedar pendiente por hallazgos «sin commit»). En la evidencia, por página: si cambió el contenido (y qué) o solo la vigencia. Result en product/work/turns/20261129-213532/need27/result-T5.json, validado con aquas validate result.",
+      "acceptance_criteria": [
+        "AC4",
+        "AC5"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/answer.json",
+        "product/work/turns/20261129-213532/need27/result-T4.json",
+        ".claude/skills/capability-docs/SKILL.md",
+        "git show cfae101"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T6",
+      "role": "qa",
+      "goal": "Verificar T5: confirmar que el rojo del bug fue real (prueba nueva contra el código de cfae101), y con el binario en una copia temporal en product/.tmp/: add -type inbox -turn agrega al final; inbox sin -turn y certification salen con 1; slice y bug siguen como antes. La decisión del humano en answer.json (Q2, note) sustituye la parte de AC4 que dice «sale con 1 ante inbox»: ahora add -type inbox -turn <turn-id> debe funcionar. Reejecutar go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check; confirmar que el rojo de docs check (17 páginas desactualizadas contra cfae101) fue real y muestrear que el contenido de las páginas corresponde al diff de cfae101. Result en product/work/turns/20261129-213532/need27/result-T6.json, validado.",
+      "acceptance_criteria": [
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T5"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/answer.json",
+        "product/work/turns/20261129-213532/need27/result-T5.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T7",
+      "role": "reviewer",
+      "goal": "Revisar contra los estándares del arnés el código Go que cambió T5 (tools/internal/backlog, tools/cmd/aquas y sus pruebas). Result en product/work/turns/20261129-213532/need27/result-T7.json, validado.",
+      "acceptance_criteria": [
+        "AC4"
+      ],
+      "depends_on": [
+        "T5"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/answer.json",
+        "product/work/turns/20261129-213532/need27/result-T5.json"
+      ]
+    },
+    {
+      "turn_path": "product/work/turns/20261129-213532/turn.json",
+      "id": "T8",
+      "role": "auditor",
+      "goal": "Revisar result-T5, T6 y T7 junto con result-T4: cada criterio AC1-AC5 del need 27 (AC1 ya reescrito como regla de orden; AC4 sustituido en inbox por answer.json) con evidencia real; reauditar AC1 contra su texto nuevo; nada fuera de alcance (sin commits nuevos, sin aquas turn ni reorder, backlog real intacto). Dar veredicto de alcance explícito. Result en product/work/turns/20261129-213532/need27/result-T8.json, validado.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ],
+      "depends_on": [
+        "T5",
+        "T6",
+        "T7"
+      ],
+      "inputs": [
+        "product/work/needs/27.json",
+        "product/work/initiatives/deterministic-gate/features/turn-gate/feature.json",
+        "product/work/turns/20261129-213532/need27/answer.json",
+        "product/work/turns/20261129-213532/need27/result-T4.json",
+        "product/work/turns/20261129-213532/need27/result-T5.json",
+        "product/work/turns/20261129-213532/need27/result-T6.json",
+        "product/work/turns/20261129-213532/need27/result-T7.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+--- FAIL: TestRetryBlocksOnlyFixable (0.28s)
+    closing_test.go:304: retry done: D6 presente = false, want true:
+    closing_test.go:307: retry done: D6 debe ordenar nombrarlo en failure.observed:
+    closing_test.go:304: retry done fixable: D6 presente = false, want true:
+        self_check: faltan estas preguntas del checklist: P8 «cada pregunta blocked es solo del humano»
+    closing_test.go:307: retry done fixable: D6 debe ordenar nombrarlo en failure.observed:
+        self_check: faltan estas preguntas del checklist: P8 «cada pregunta blocked es solo del humano»
+FAIL
+FAIL	aquas-tools/tools/internal/closing	0.635s
+--- FAIL: TestHookRetryD6NeedsFailed (0.15s)
+    main_test.go:680: con done debe bloquear D6: exit 0, stdout ""
+FAIL
+FAIL	aquas-tools/tools/cmd/aquas	0.411s
+FAIL

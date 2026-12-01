@@ -1,0 +1,71 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "for t in 1 2 3; do go run ./tools/cmd/aquas validate result product/work/turns/20261130-001405/need35/result-T$t.json; done",
+      "output": "válido product/work/turns/20261130-001405/need35/result-T1.json (result)\nválido product/work/turns/20261130-001405/need35/result-T2.json (result)\nválido product/work/turns/20261130-001405/need35/result-T3.json (result)\nLos tres salen con 0."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "tail -n +7 .claude/output-styles/human-communication.md > <scratchpad>/style_body.md; diff <scratchpad>/style_body.md .claude/skills/human-communication/SKILL.md; y por cada línea no vacía de .aquas-governance/skills/human-communication/SKILL.md: grep -qF en .claude/output-styles/human-communication.md",
+      "output": "0a1,5\n> ---\n> name: human-communication\n> description: \"Reglas de comunicación agente → humano: ...\"\n> ---\n> \nLa única diferencia es la cabecera de skill: el cuerpo del estilo es idéntico al de la skill compilada. Ninguna línea de la fuente falta en el estilo (0 MISSING). Cabecera del estilo: name: human-communication, description, keep-coding-instructions: true."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check | grep -v 'sin cambios'; git diff HEAD -- tools/internal/canon/agents_test.go",
+      "output": "ok  \taquas-tools/tools/internal/canon\t1.653s\ncompile -check: sin salida, código 0 (ningún archivo desactualizado).\nEl diff trae TestOutputStyleCarriesCommunicationRules (compara el archivo completo con el esperado: falla si falta o difiere), TestOutputStyleDriftDetected (edita el estilo y exige «desactualizado  .claude/output-styles/human-communication.md» en -check) y TestNoOutputStyleWithoutSkill.\nNO reejecutado por mí: el rojo de la prueba contra el código de HEAD (el permiso para copiar tools/ al scratchpad fue denegado). Se sostiene en dos ejecuciones independientes, la de T1 y la de T2, con el mismo fallo: «open ...\\.claude\\output-styles\\human-communication.md: El sistema no puede encontrar la ruta especificada», coherente con que HEAD no trae el campo outputStyles. Tampoco repetí la deriva en el repo real (exige editar .claude/ a mano, que está en scope_out); la cubren la prueba Go y la evidencia de T2."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "claude -p \"Sin invocar ninguna skill ni leer archivos, cita textualmente, desde las reglas de comunicación agente-humano que ya tienes en tu contexto, la línea que empieza con \\\"Brevedad significa elegir\\\". Si no la tienes en tu contexto, responde exactamente NO LA TENGO.\" < /dev/null   (raíz del repo, agent human-gate de .claude/settings.json, con el estilo)",
+      "output": "RESPUESTA: sí la tengo en mi contexto (1 pregunta → respondiendo). Está en la sección «0 · Prioridad si dos reglas chocan» de las reglas «Comunicación agente → humano · v0.3»:\n\n> Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo que se dice va en oraciones completas.\n\nEsa línea no aparece en las reglas globales CAVEMAN v0.2 (archivos `01_COMUNICACION_HUMANO.md`, `02_PEDAGOGIA_CHAT.md` y `03_INSIGHTS_ANTI_REINCIDENCIA.md`). Solo está en la versión v0.3, que el arnés cargó como estilo de salida (output style) `human-communication`.\nrc=0"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "claude -p --settings '{\"outputStyle\":\"default\"}' \"<mismo prompt>\" < /dev/null   (sin el mecanismo); grep -rc 'Brevedad significa' ~/.claude/rules/caveman/ ~/.claude/CLAUDE.md .claude/rules CLAUDE.md | grep -v ':0'; grep -rl 'Brevedad significa' .claude .aquas-governance",
+      "output": "NO LA TENGO\nrc=0\ngrep en reglas globales y de proyecto: sin coincidencias (la línea es única de la skill).\n.aquas-governance/skills/human-communication/SKILL.md\n.claude/output-styles/human-communication.md\n.claude/skills/human-communication/SKILL.md\ngit status tras la prueba: igual que antes, el repo no cambió."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "for r in orchestrator architect implementer qa reviewer auditor reader human-gate; do echo \"$r: $(grep -c 'human-communication\\|Brevedad significa' .claude/agents/$r.md)\"; done",
+      "output": "orchestrator: 0\narchitect: 0\nimplementer: 0\nqa: 0\nreviewer: 0\nauditor: 0\nreader: 0\nhuman-gate: 1\nAdemás T2 lanzó un subagente implementer real con la misma pregunta y obtuvo «NO LA TENGO». NO VERIFICADO por mí: la cita de https://code.claude.com/docs/en/output-styles.md que usan T1 y los docs («Other subagents run their own system prompt...») y el formato del frontmatter; el permiso de curl fue denegado y no tengo herramienta web. La URL oficial sí está citada, y el comportamiento que afirma quedó probado en la práctica por T2 y por la prueba de AC2."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check | grep -v 'sin cambios'; go run ./tools/cmd/aquas docs check",
+      "output": "vet=0, sin salida.\nok cmd/aquas 2.088s; ok internal/adapter 0.257s; ok internal/backlog 0.537s; ok internal/canon 1.653s; ok internal/closing 1.982s; ok internal/contract 0.374s; ok internal/docs 0.863s; test=0.\ncompile -check: sin desactualizados, código 0.\ndocs check: «48 páginas revisadas, 15 hallazgos», exit status 1; los 15 son «desactualizada: las fuentes cambiaron después de ... (sin commit: M tools/internal/canon/agents.go)» o lo mismo con compile.go, que el criterio permite dejar pendientes."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git status --short; git status --short .aquas-governance; git log -1 --format='%H %cI'; ls -la --time-style=full-iso tools/internal/canon/agents.go product/work/turns/20261130-001405/need35/",
+      "output": "VEREDICTO DE ALCANCE: dentro del alcance, con una observación (F1).\n M .claude/settings.json\n M docs/canon-compilation/build-agents.md\n M docs/efficiency/README.md\n M tools/internal/canon/agents.go\n M tools/internal/canon/agents_test.go\n M tools/internal/canon/compile.go\n?? .claude/output-styles/\n?? product/work/turns/20261130-001405/need35/\n?? tools/bin/\n- Contenido de las reglas sin cambios: .aquas-governance sin modificaciones.\n- Sin reglas en trabajadores: 0 en los siete agentes.\n- Sin ediciones a mano de .claude/: los dos archivos de .claude/ que cambian coinciden con lo que genera aquas compile (compile -check en 0).\n- Sin commits: HEAD sigue en 9ee6dd1 (2026-11-29T22:05:25-03:00), anterior al plan (22:06:18) y al cambio de agents.go (22:07:55); todo el trabajo está sin commit.\n- Sin tocar closing-check-roles ni backlog reorder: el diff solo toca tools/internal/canon y dos páginas de docs.\n- Plan B no aplicado, correcto: la prueba real muestra que el estilo llega con la clave agent.\n- Fuera de lo pedido: tools/bin/aquas.exe (F1)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in",
+      "observed": "Binario de 6987264 bytes sin seguimiento y no ignorado por .gitignore (git check-ignore sale con 1), creado a las 22:10 del 2026-11-29. Coincide con el comando «go build -o bin/ ./cmd/...» de la evidencia de T3; ningún punto de scope_in lo pide. Un git add de toda la carpeta lo metería en el commit. No lo borré porque no lo creé.",
+      "fix": "Borrar tools/bin/ antes del commit, o no incluirlo al preparar el commit."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "rule": "AC3",
+      "observed": "outputStyle vale para todo el proyecto: según T2, un trabajador arrancado como sesión principal (claude -p --agent implementer) sí recibe las reglas. Lanzado como subagente, que es como los usa el arnés, no las recibe. El criterio se cumple en el uso real.",
+      "fix": "Ninguno ahora. Tenerlo presente si algún día un trabajador se arranca como sesión principal."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261130-001405/need35/result-T4.json"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "task_id": {
+      "pattern": "^T[0-9]+$",
+      "type": "string"
+    }
+  },
+  "$id": "https://schemas.aquas.local/contracts/task.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Una tarea que el orquestador entrega a un trabajador.",
+  "properties": {
+    "acceptance_criteria": {
+      "items": {
+        "$ref": "need.schema.json#/$defs/criterion_id"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "depends_on": {
+      "items": {
+        "$ref": "#/$defs/task_id"
+      },
+      "type": "array"
+    },
+    "goal": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/task_id"
+    },
+    "inputs": {
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "role": {
+      "enum": [
+        "architect",
+        "auditor",
+        "implementer",
+        "qa",
+        "reader",
+        "reviewer"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "role",
+    "goal",
+    "acceptance_criteria"
+  ],
+  "title": "task",
+  "type": "object"
+}

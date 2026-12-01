@@ -1,0 +1,64 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l .",
+      "output": "internal/backlog/backlog_test.go, internal/contract/validate_test.go, internal/docs/check.go, internal/docs/check_test.go, internal/docs/io.go. Ninguno está en los artifacts de T2; cmd/aquas/main.go ya no aparece (file: 'C source, Unicode text, UTF-8 text', sin CRLF). F1 corregido."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "sin salida, exit 0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test -count=1 ./...",
+      "output": "ok cmd/aquas 1.193s, adapter 0.245s, backlog 0.417s, canon 1.144s, closing 1.608s, contract 0.393s, docs 0.885s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o ../product/.tmp/bin/ ./cmd/...",
+      "output": "exit 0, sin errores"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff HEAD -- tools/internal/closing/io.go (VerifySeal)",
+      "output": "if err := json.Unmarshal(data, &n); err != nil { return fmt.Errorf(\"leyendo el need %d: %w\", id, err) } y aparte if n.TurnPath == \"\" {...}: F2 corregido. Lectura del sello: errores distintos de fs.ErrNotExist se envuelven con %w: F3 corregido."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/io.go",
+      "line": 94,
+      "rule": "Olor: Primitive Obsession / Duplicated Code (convención need<id>/ y ruta del sello)",
+      "observed": "La carpeta del need se arma con fmt.Sprintf(\"%s/need%d\", ...) aquí y se reconoce aparte con la regex resultRef en closing.go; dir+\"/\"+sealName se repite cinco veces entre WriteSeal y VerifySeal.",
+      "fix": "Una función needDir(turnPath, id) compartida y sealPath := path.Join(dir, sealName) en una variable."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "rule": "Olor: Duplicated Code",
+      "observed": "sealedRoot vuelve a escribir needs/1.json y la feature igual que sealNeed y TestBacklogFlow.",
+      "fix": "Que sealedRoot reutilice sealNeed (o un ayudante común) para el need y su carpeta."
+    },
+    {
+      "id": "F6",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/io.go",
+      "line": 61,
+      "rule": "go-engineering · Errores: agregar contexto al envolver",
+      "observed": "out, err := json.Marshal(seal{...}); if err != nil { return err } sin contexto.",
+      "fix": "fmt.Errorf(\"codificando el sello: %w\", err), o comentar por qué no puede fallar."
+    }
+  ]
+}

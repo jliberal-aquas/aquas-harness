@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "Sí, y ya está hecho: commit 7fd0ef4 con el slice y commit f7d87ad con la vigencia de docs/contract-validation/README.md, docs/request-cycle/orchestration.md y docs/request-cycle/review-and-audit.md. aquas docs check sale con 0 hallazgos. Sin push.",
+      "note": "Reejecuta aquas docs check para cerrar AC2 con tu propia evidencia; no relances trabajadores."
+    },
+    {
+      "question_id": "Q2",
+      "decision": "Sí: se acepta el cambio de una línea en docs/request-cycle/orchestration.md.",
+      "note": "Ya quedó en el commit 7fd0ef4."
+    }
+  ]
+}

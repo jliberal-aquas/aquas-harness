@@ -1,0 +1,9 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Cumplir el need 158 completo: (1) el chequeo de cierre deja de correr aquas docs check (regla D7) y un result done de orchestrator con páginas de docs/ desactualizadas ya no bloquea, con prueba Go en rojo y luego verde; (2) quitar del canon .aquas-governance/ (skills orchestrate, implement, verify, audit, review, design, human-gate y sus agentes, incluida la pregunta P9 del checklist del orchestrator si la exige) todo paso que pida crear, actualizar o revisar páginas de docs/ o su vigencia, dejando intactas la skill capability-docs y el comando aquas docs check; (3) en .aquas-governance/agents/atlas.json permitir a auditor y qa 'go run ./tools/cmd/aquas compile -check' y al reviewer 'go build' (sin abrir encadenamientos: 'go build ./... && rm x' sigue negado), con prueba Go contra el atlas real; (4) aquas turn acepta -file <ruta> que lee el sobre {message, turn} de un archivo, sin -file sigue leyendo stdin, prueba Go de ambos casos, y el guardián permite el comando al human-gate; (5) recompilar .claude/ con aquas compile. Nada de scope_out: no borrar páginas de docs/, no tocar su vigencia, ningún otro cambio al atlas. Sin trabajo de documentación. Edita fuentes solo en .aquas-governance/ y tools/. El result lista, para AC2, cada archivo y línea quitada, y trae la salida real de go test ./... y de go run ./tools/cmd/aquas compile -check.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5"],
+  "inputs": ["product/work/needs/158.json"],
+  "depends_on": []
+}

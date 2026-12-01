@@ -1,0 +1,16 @@
+{
+  "turn_path": "product/work/turns/20261129-225903/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id": "AC2", "command": "go test ./tools/...", "output": "ok aquas-tools/tools/cmd/aquas 1.843s; adapter, backlog, canon, closing, contract, docs: ok"},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas compile -check; echo $?", "output": "todas las líneas «sin cambios»; compile=0"},
+    {"criterion_id": "AC2", "command": "go run ./tools/cmd/aquas docs check; echo $?", "output": "48 páginas revisadas, 0 hallazgos; docs=0"},
+    {"criterion_id": "AC1", "command": "git worktree add --detach <scratchpad>/wt HEAD; (cd wt && go run ./tools/cmd/aquas docs check); git worktree remove --force wt", "output": "En HEAD (sin los cambios de docs): '48 páginas revisadas, 18 hallazgos', exit status 1, p. ej. docs/request-cycle/refinement.md:1: desactualizada: las fuentes cambiaron después de 8f8e287 (commit 23bc4e3). El rojo inicial fue real. Árbol de trabajo intacto (sin stash)."},
+    {"criterion_id": "AC1", "command": "git diff --stat docs | tail -1", "output": "18 files changed, 47 insertions(+), 47 deletions(-): exactamente las 18 páginas, ninguna otra de docs/ tocada."},
+    {"criterion_id": "AC1", "command": "grep -rniE \"rules/human-communication|human-communication\" docs", "output": "Solo 5 líneas: docs/efficiency/README.md:4 (fuente skills/human-communication/SKILL.md), :93 (dice que pasó de regla a skill), :97 (.claude/skills/human-communication/SKILL.md); docs/request-cycle/README.md:13 (fuente de skill) y :176 (skill del human-gate). Ninguna nombra .claude/rules/human-communication/ ni la describe como regla vigente."},
+    {"criterion_id": "AC1", "command": "git diff docs/canon-compilation/README.md; sed -n 14,40p tools/internal/canon/skills.go; git show 23bc4e3 --stat", "output": "Muestreo: el diagrama K3 ahora dice «se unen las instrucciones y se antepone la cabecera del atlas», coincide con skills.go (skillsAtlasKey, addSkillHeaders, merge de SKILL.md) y con el commit 23bc4e3 (skills/atlas.json nuevo, human-communication movida a skills). request-cycle/README.md fila human-gate incluye la skill human-communication, coincide con atlas.json. Las páginas de solo vigencia cambian únicamente la línea verified: 2c9c751."}
+  ],
+  "artifacts": ["product/work/turns/20261129-225903/need30/result-T2.json"]
+}

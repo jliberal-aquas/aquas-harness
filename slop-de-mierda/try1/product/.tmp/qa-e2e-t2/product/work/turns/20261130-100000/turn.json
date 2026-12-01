@@ -1,0 +1,27 @@
+{
+  "turn_id": "20261130-100000",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "need",
+      "summary": "s"
+    }
+  ],
+  "refinement": [
+    {
+      "id": "Q1",
+      "question": "q",
+      "context": "c",
+      "why": "w",
+      "recommendation": "r"
+    },
+    {
+      "id": "Q2",
+      "question": "q",
+      "context": "c",
+      "why": "w",
+      "recommendation": "r"
+    }
+  ],
+  "response": "r"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "T2",
+  "role": "implementer",
+  "goal": "Implementar con TDD el slice S1 de la feature closing-check, parte de código y configuración, según design de feature.json y la skill go-engineering: campo events en .aquas-governance/agents/atlas.json (orchestrator: finish: closing-check); .aquas-governance/config/closing-check.json con P1 a P8 del orchestrator literales de Q4; $defs.self_check en .aquas-governance/config/contracts/result.schema.json, obligatorio para role orchestrator con status done o failed; tools/internal/canon (events y plantilla de comando en la fila claude-code, hooks Stop y sección Checklist de cierre en renderAgent, validación en checkAtlas); paquete tools/internal/closing (Input, Verdict, Check, D1 a D6, comparación de self_check, ubicación del result por la ruta del mensaje final, guarda Retry); paquete tools/internal/adapter (tabla adapters y adaptador claude-code de Stop y SubagentStop, con fixture de SubagentStop real; verificar el formato JSONL del transcript y go run -C con ${CLAUDE_PROJECT_DIR} en la documentación oficial y citar URL); subcomando aquas hook en tools/cmd/aquas/main.go (salida 1, nunca 2, si no puede ejecutarse). Las pruebas de la lista tests de S1 en rojo comprobado y luego en verde. Datos de prueba solo en t.TempDir() o product/.tmp/. go vet ./tools/... y go test ./tools/... en verde. No tocar canon/, agentes .md, skills, docs/ ni .claude/; no hacer commit.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5"
+  ],
+  "depends_on": [],
+  "inputs": [
+    "product/work/initiatives/closing-check/features/closing-check/feature.json (design y slice S1: scope_in, scope_out, acceptance_criteria, tests)",
+    "product/work/turns/20261129-151958/turn.json (refinement Q3, Q4 literal de P1 a P8, Q6 a Q8)",
+    "docs/adr/0018-closing-check-in-two-layers.md",
+    "docs/adr/0019-central-logic-harness-adapters.md",
+    "GLOSSARY.md",
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/cmd/aquas/main.go",
+    "tools/internal/contract",
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/config/contracts/",
+    "skill go-engineering"
+  ]
+}

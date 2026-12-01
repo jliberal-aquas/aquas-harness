@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261129-151958/turn.json",
+  "role": "qa",
+  "status": "failed",
+  "task_id": "T7",
+  "evidence": [
+    {"criterion_id":"AC1","command":"cd .aquas-governance; (comando del hook de .claude/agents/orchestrator.md con go run -C raíz) con subagent-stop.json por stdin","output":"El binario se encontró desde la subcarpeta y el adaptador corrió (error esperado del fixture: leyendo el transcript: open TRANSCRIPT ...; sin stdin: la entrada de Claude Code no es un JSON legible: EOF)"},
+    {"criterion_id":"AC1","command":"cd tools; go test -count=1 -v ./internal/canon -run TestHookRootComesFromSettings","output":"--- PASS: TestHookRootComesFromSettings\nok aquas-tools/tools/internal/canon"},
+    {"criterion_id":"AC2","command":"cd tools; go test -count=1 -v ./internal/closing ./cmd/aquas -run 'TestVerdictDirOnlyWhenClean|TestSealRoundTrip|TestHookWritesSeal|TestBacklogDoneRequiresSeal'","output":"--- PASS: TestVerdictDirOnlyWhenClean\n--- PASS: TestSealRoundTrip\n--- PASS: TestHookWritesSeal\n--- PASS: TestBacklogDoneRequiresSeal (incluye caso inbox)\nok closing, ok cmd/aquas"},
+    {"criterion_id":"AC2","command":"raíz aislada product/.tmp/qa-t7b: aquas backlog add/start/done fila inbox; luego fila bug sin sello","output":"fila 1 terminada y archivada; inbox done exit=0\nrechazado: el chequeo de cierre del orchestrator no corrió para el need 2: falta .../need2/closing-check.json; bug sin sello exit=1"},
+    {"criterion_id":"AC2","command":"grep en product/work/turns/20261129-151958/need17/result-T2.json (rojo del caso inbox)","output":"--- FAIL: TestBacklogDoneRequiresSeal: inbox done: exit 1, stderr \"rechazado: leyendo el need 1: openat product/work/needs/1.json ...\"; want 0 -> rojo real, falla por el criterio; luego verde PASS"},
+    {"criterion_id":"AC3","command":"cd tools; go test -count=1 -v ./internal/adapter -run TestClaudeCodeReadsSubagentStop","output":"--- PASS: TestClaudeCodeReadsSubagentStop\nok aquas-tools/tools/internal/adapter"},
+    {"criterion_id":"AC4","command":"go test -count=1 -v ./internal/closing -run TestResultRefNeedFolder; grep -n \"turns/<turn-id>/need<id>/result.json\" en orchestrator.md y skill orchestrate (fuente y .claude)","output":"--- PASS: TestResultRefNeedFolder. Fuente y compilado de orchestrator.md nombran la ruta (líneas 14 y 31). SKILL.md de orchestrate contiene need<id>/result.json (1 coincidencia en fuente y compilado) pero la línea de la ruta completa con turns/<turn-id> no la encontré por grep en ninguno de los dos SKILL.md"},
+    {"criterion_id":"AC5","command":"go vet ./tools/...; go test -count=1 ./tools/...; go run ./tools/cmd/aquas compile -check","output":"vet exit 0; 7 paquetes ok; compile -check exit 0 (sin cambios)"},
+    {"criterion_id":"AC5","command":"go run ./tools/cmd/aquas docs check","output":"48 páginas revisadas, 18 hallazgos; exit status 1. Ej.: docs/closing-check/README.md:1: desactualizada: las fuentes cambiaron después de b746f5d (commit 23bc4e3)"}
+  ],
+  "failure": {
+    "expected": "aquas docs check sale 0 (AC5)",
+    "observed": "sale 1 con 18 páginas desactualizadas (docs/canon-compilation/*, docs/closing-check/README.md, docs/docs-review/README.md, docs/efficiency/README.md, docs/request-cycle/*): las fuentes cambiaron en el commit 23bc4e3 (herramientas por rol y human-communication como skill), posterior a su vigencia. El resto de AC1-AC4 y vet, test y compile -check pasan. Nota AC4: en los SKILL.md de orchestrate la ruta completa con turns/<turn-id> no aparece literal por grep; solo need<id>/result.json (el hook y TestResultRefNeedFolder pasan)."
+  }
+}

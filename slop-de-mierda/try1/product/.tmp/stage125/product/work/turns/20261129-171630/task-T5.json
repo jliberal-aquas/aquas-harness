@@ -1,0 +1,15 @@
+{
+  "id": "T5",
+  "role": "reviewer",
+  "goal": "Revisar el código Go cambiado por el implementer en el slice S1 de cancel-certification contra go-engineering, olores de código y SOLID. Escribe tu result en product/work/turns/20261129-171630/result-T5.json.",
+  "acceptance_criteria": [
+    "AC3"
+  ],
+  "depends_on": [
+    "T3"
+  ],
+  "inputs": [
+    "product/work/initiatives/aquas-driven-development/features/cancel-certification/feature.json",
+    "product/work/turns/20261129-171630/result-T3.json"
+  ]
+}

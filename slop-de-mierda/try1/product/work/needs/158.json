@@ -1,0 +1,42 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Bajar el gasto de tokens del flujo y destrabar al human-gate con el guardián activo: la documentación de docs/ sale del flujo de trabajo (queda a demanda del humano), los verificadores tienen los comandos que necesitan y aquas turn acepta el sobre desde un archivo.",
+  "scope_in": [
+    "Chequeo de cierre: deja de correr aquas docs check (regla D7); páginas desactualizadas ya no bloquean un result done",
+    "Canon de agentes y skills del flujo (.aquas-governance/: orchestrate, implement, verify, audit, review, design, human-gate y sus agentes): quitar todo paso que pida crear, actualizar o revisar páginas de docs/ o su vigencia; la skill capability-docs y el comando aquas docs check se quedan, para uso a demanda del humano",
+    "Atlas del guardián (.aquas-governance/agents/atlas.json): el auditor y el qa pueden correr go run ./tools/cmd/aquas compile -check; el reviewer puede correr go build",
+    "aquas turn: flag -file <ruta> que lee el sobre {message, turn} de un archivo en vez de stdin",
+    "Recompilar .claude/ con aquas compile"
+  ],
+  "scope_out": [
+    "Borrar páginas existentes de docs/ o la skill capability-docs",
+    "Actualizar la vigencia de las páginas de docs/",
+    "Cualquier otro cambio a las listas del atlas"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Con páginas de docs/ desactualizadas, el chequeo de cierre de un orchestrator con result done ya no bloquea por documentación; una prueba Go lo demuestra."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Ninguna skill ni agente compilado del flujo en .claude/ (excepto capability-docs) pide crear, actualizar o revisar páginas de docs/; el result lista los archivos y líneas quitadas."
+    },
+    {
+      "id": "AC3",
+      "criterion": "El guardián devuelve allow para: auditor y qa con go run ./tools/cmd/aquas compile -check; reviewer con go build ./...; y deny para el reviewer con go build ./... && rm x. Probado con aquas hook -harness claude-code guard o con una prueba Go contra el atlas real."
+    },
+    {
+      "id": "AC4",
+      "criterion": "go run ./tools/cmd/aquas turn -file <ruta> registra el turno igual que por stdin; sin -file sigue leyendo stdin; una prueba Go cubre ambos casos y el guardián permite el comando al human-gate."
+    },
+    {
+      "id": "AC5",
+      "criterion": "go test ./... pasa y go run ./tools/cmd/aquas compile -check sale 0."
+    }
+  ],
+  "constraints": [
+    "Economía de tokens, exigida por el humano: el mínimo de tareas y de rondas; sin trabajo de documentación",
+    "Python prohibido; contratos y archivos con Write, nunca heredoc; no leer secretos; no publicar; no borrar lo que no creaste"
+  ]
+}

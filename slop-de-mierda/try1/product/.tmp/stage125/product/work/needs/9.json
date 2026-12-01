@@ -1,0 +1,33 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "feature_path": "product/work/initiatives/efficiency/features/efficiency/feature.json",
+  "slice_id": "S3",
+  "goal": "Aligerar la carga fija de cada trabajador: tools mínimas por rol en el atlas, compiladas a la cabecera de cada agente, y human-communication fuera de .claude/rules como skill del human-gate; el arranque se mide antes y después.",
+  "scope_in": [
+    ".aquas-governance/agents/atlas.json: tools por rol según el diseño de la feature: orchestrator [Agent, Bash, Read, Write, Edit, Glob, Grep]; architect [Bash, Read, Write, Glob, Grep, WebFetch]; implementer [Bash, Read, Write, Edit, Glob, Grep, WebFetch]; qa, reviewer y auditor [Bash, Read, Write, Glob, Grep]; reader sin cambio; human-gate sin tools; human-gate suma human-communication a skills",
+    ".aquas-governance/canon/human-communication/rules.md movido a .aquas-governance/skills/human-communication/SKILL.md, con su cabecera de skill",
+    "Referencias a human-communication en .aquas-governance/ y docs/ actualizadas",
+    "docs/efficiency/README.md con la medición antes y después (se crea si no existe, con la skill capability-docs)",
+    "aquas compile para regenerar .claude/ y quitar .claude/rules/human-communication/"
+  ],
+  "scope_out": [
+    "Mover insights u otras reglas de canon",
+    "Tools para human-gate",
+    "Cambiar renderAgent: ya escribe tools",
+    "Partición del implementer (S4)",
+    "aquas telemetry y telemetry.json (S2, pausado por el humano)",
+    "Editar a mano cualquier archivo de .claude/"
+  ],
+  "acceptance_criteria": [
+    {"id": "AC1", "criterion": "aquas compile escribe en la cabecera de .claude/agents/<rol>.md la línea tools con la lista del diseño para orchestrator, architect, implementer, qa, reviewer y auditor; reader conserva Read, Grep, Glob; .claude/agents/human-gate.md no trae línea tools."},
+    {"id": "AC2", "criterion": "Tras aquas compile, .claude/rules/human-communication/ no existe, .claude/skills/human-communication/SKILL.md trae el mismo contenido que tenía la regla, y .claude/agents/human-gate.md lista human-communication en skills."},
+    {"id": "AC3", "criterion": "Los nombres de cada lista tools y la carga de skills con tools declarado quedan verificados en https://code.claude.com/docs/en/sub-agents, con la URL en la evidencia; con una tarea de sondeo, cada rol termina sin error de herramienta faltante."},
+    {"id": "AC4", "criterion": "La evidencia trae, por rol, el contexto de arranque (input + cache_write + cache_read de la primera respuesta del subagente, leído de su transcript) antes y después con la misma tarea de sondeo, y docs/efficiency/README.md registra ambas cifras; no se fija ningún umbral. Línea base ya medida el 2026-11-29: orchestrator 64-66K, architect 63-69K, implementer 70-72K, qa 64-69K, reviewer 72-74K, auditor 68-69K, reader 19K."},
+    {"id": "AC5", "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."}
+  ],
+  "constraints": [
+    "El humano decidió el 2026-11-29 ejecutar S3 antes que S2: la medición se toma del transcript del subagente, no de telemetry.json.",
+    "Eficiencia: S3 es un cambio chico; el plan usa el mínimo de tareas y trabajadores, cada pedido a un trabajador con alcance concreto y retorno corto. Sin topes.",
+    "Herramientas deterministas en Go; nada en Python."
+  ]
+}

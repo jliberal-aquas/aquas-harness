@@ -1,0 +1,78 @@
+{
+  "turn_path": "product/work/turns/20261129-171630/turn.json",
+  "tasks": [
+    {
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Slice S1 de la feature efficiency: hacer turn_path obligatorio en .aquas-governance/config/contracts/task.schema.json y result.schema.json con el mismo $ref que need, answer y plan (need.schema.json#/properties/turn_path) y una description que diga que se copia del contrato recibido. Escribir primero TestTaskRequiresTurnPath y TestResultRequiresTurnPath en tools/internal/contract/validate_test.go (sin turn_path, con turn_path mal formado y con uno válido), comprobar que fallan en rojo, luego cambiar los schemas y dejarlas en verde. Actualizar fixtures y pruebas de tools/ que crean task o result (incluidos los task embebidos en plan), docs/contract-validation/README.md si nombra los campos, y correr aquas compile para regenerar .claude/. Al final pasan go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check. No migrar task o result viejos de product/work/turns/, no tocar skills, no editar .claude/ a mano. Tu result en product/work/turns/20261129-171630/need7/result-T1.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2"
+      ],
+      "inputs": [
+        "product/work/needs/7.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json"
+      ],
+      "depends_on": [],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas del slice S1 (TestTaskRequiresTurnPath, TestResultRequiresTurnPath, go vet ./tools/..., go test ./tools/..., aquas compile -check, aquas docs check), confirmar que el rojo reportado por el implementer fue real (por ejemplo revirtiendo temporalmente el cambio de schema con git stash o copia y restaurándolo) y probar a mano aquas validate task y aquas validate result con archivos sin turn_path, con turn_path mal formado y válido (temporales en product/.tmp/). Comprobar que cada .claude/agents/<rol>.md trae turn_path en required de task y result. Tu result en product/work/turns/20261129-171630/need7/result-T2.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2"
+      ],
+      "inputs": [
+        "product/work/needs/7.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261129-171630/need7/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió el implementer en el slice S1 contra go-engineering, olores de código y SOLID. Tu result en product/work/turns/20261129-171630/need7/result-T3.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2"
+      ],
+      "inputs": [
+        "product/work/needs/7.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261129-171630/need7/result-T1.json"
+      ],
+      "depends_on": [
+        "T1"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    },
+    {
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Auditar el slice S1: cada criterio con evidencia real y nada fuera de alcance (scope_in y scope_out del need). Tu result en product/work/turns/20261129-171630/need7/result-T4.json.",
+      "acceptance_criteria": [
+        "AC1",
+        "AC2"
+      ],
+      "inputs": [
+        "product/work/needs/7.json",
+        "product/work/initiatives/efficiency/features/efficiency/feature.json",
+        "product/work/turns/20261129-171630/need7/result-T1.json",
+        "product/work/turns/20261129-171630/need7/result-T2.json",
+        "product/work/turns/20261129-171630/need7/result-T3.json"
+      ],
+      "depends_on": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "turn_path": "product/work/turns/20261129-171630/turn.json"
+    }
+  ]
+}

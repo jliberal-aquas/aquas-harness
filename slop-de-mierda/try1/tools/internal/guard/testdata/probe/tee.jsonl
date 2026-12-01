@@ -1,0 +1,1 @@
+{"message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"echo x | tee tools/x.go"}}]}}

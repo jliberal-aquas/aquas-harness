@@ -1,0 +1,39 @@
+{
+  "turn_path": "product/work/turns/20261130-001405/turn.json",
+  "goal": "Corregir efficiency S3: las reglas de comunicación con el humano vuelven a cargarse de forma determinista solo en la sesión principal (human-gate), mediante un estilo de salida (output style) que genera aquas compile desde la skill human-communication.",
+  "scope_in": [
+    "aquas compile genera .claude/output-styles/human-communication.md desde .aquas-governance/skills/human-communication/SKILL.md, con frontmatter name, description y keep-coding-instructions: true, según https://code.claude.com/docs/en/output-styles.md",
+    "aquas compile escribe outputStyle con ese name en .claude/settings.json",
+    "Prueba real en una sesión de Claude Code iniciada en la raíz del repo con la clave agent human-gate, que demuestre si el estilo llega al contexto",
+    "Plan B, solo si la prueba real muestra que el estilo no llega con la clave agent: aquas compile inserta el contenido de human-communication en el cuerpo de .claude/agents/human-gate.md, y se descarta el estilo de salida",
+    "Pruebas Go del compilado y la página de docs de la capacidad que cambie"
+  ],
+  "scope_out": [
+    "Cambiar el contenido de las reglas de comunicación",
+    "Cargar las reglas de comunicación en los agentes trabajadores",
+    "Chequeo de cierre del human-gate (feature closing-check-roles)",
+    "aquas backlog reorder (turn-gate S4)",
+    "Editar a mano archivos de .claude/",
+    "Commits: los hace el human-gate"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Tras aquas compile, el archivo que carga las reglas de comunicación (el estilo de salida, o el cuerpo de .claude/agents/human-gate.md en el plan B) trae el mismo contenido que .aquas-governance/skills/human-communication/SKILL.md, y una prueba Go falla si ese contenido falta o difiere; aquas compile -check detecta la deriva."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Una sesión real de Claude Code iniciada en la raíz del repo, con la clave agent human-gate, recibe las reglas de comunicación sin invocar ninguna skill: la evidencia trae el comando exacto y la salida donde la sesión cita una línea única de esas reglas; la misma prueba sin el mecanismo no la cita."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Ningún agente trabajador (orchestrator, architect, implementer, qa, reviewer, auditor, reader) recibe las reglas de comunicación en su contexto."
+    },
+    {
+      "id": "AC4",
+      "criterion": "go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan (docs check puede quedar pendiente solo por hallazgos «sin commit»)."
+    }
+  ],
+  "feature_path": "product/work/initiatives/efficiency/features/efficiency/feature.json",
+  "slice_id": "S3"
+}

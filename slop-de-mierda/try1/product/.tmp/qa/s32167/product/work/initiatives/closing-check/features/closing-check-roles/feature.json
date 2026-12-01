@@ -1,0 +1,155 @@
+{
+  "goal": "Que el implementer, el qa y el human-gate pasen el chequeo de cierre de la feature closing-check al intentar terminar: su capa de código por rol y su checklist respondido en self_check.",
+  "design": "Id de la feature: closing-check-roles (product/work/initiatives/closing-check/features/closing-check-roles/feature.json). Nace de partir closing-check (turno 20261129-171630, Q13): estos son sus slices S2, S3 y S4 originales, renumerados S1 a S3, con el mismo contenido. Reusa sin cambiarlo el mecanismo de closing-check: evento finish en el atlas, hook compilado por aquas compile, adaptador claude-code, subcomando aquas hook, paquete tools/internal/closing con Input, Verdict, Check y la guarda Retry, $defs.self_check en result.schema.json y config/closing-check.json; el diseño de esas piezas vive en product/work/initiatives/closing-check/features/closing-check/feature.json. Esta feature solo agrega la fila de cada rol: su capa de código, su checklist, su self_check obligatorio y, para el human-gate, el hook en .claude/settings.json junto a los otros hooks Stop que ya escriba aquas compile.\n\nCAPA DE CÓDIGO POR ROL\n- implementer (propuesta, Q10). Result válido y role implementer. Con done: task_id con su task-T<n>.json en la carpeta, cada criterio de la tarea con al menos dos evidence (rojo y verde) y artifacts no vacío. Si un artifact está en .aquas-governance/, aquas compile -check sin desactualizados. Transcript sin raw.json, secretos, git push ni git tag, sin escritura en .claude/ y, con central_repo false, sin escritura fuera de product/.\n- qa (propuesta, Q10). Result válido y role qa. Cada criterio de la tarea con al menos una evidence. Transcript sin raw.json, secretos, git push ni git tag, y sin Write o Edit fuera de product/.tmp/ y product/work/turns/, porque QA no cambia código.\n- human-gate (Q9). Sobre last_assistant_message: la primera línea empieza con INFORMACIÓN:, HALLAZGO:, DECISIÓN:, FALLO:, TERMINADO: o RESPUESTA:. Si el transcript muestra Write, Edit o Bash en este turno y el tipo no es RESPUESTA ni INFORMACIÓN, el mensaje trae los diez campos del cierre en su orden: Resultado del turno, Archivos relevantes, Plan, Objetivos, Datos clave, Decisión pendiente, Insights, ¿Salió algo mal?, ¿Qué necesito de ti?, Próximo movimiento. El último turn.json escrito según el transcript valida con turn y trae self_check completo. Sin turn.json escrito (conversación pura), solo corren los chequeos del texto.\n\nCHECKLISTS\n- implementer (propuesta): P1 cada prueba en rojo falló por el criterio que comprueba, no por compilación ni por otra prueba; P2 implementaste solo lo que pide la tarea, nada de scope_out ni extras; P3 seguiste los nombres y patrones del código existente y de go-engineering; P4 ningún valor sin origen: lo que no estaba en la tarea lo bloqueaste con una pregunta; P5 cada afirmación externa cita su URL oficial; P6 cada output es la salida real del comando, sin resumir de forma que cambie su sentido.\n- qa (propuesta): P1 cada criterio tuvo un caso que debe pasar y, si aplicaba, uno que debe fallar; P2 confirmaste que el rojo del implementer falla por ese criterio; P3 la evidencia es salida que tú reejecutaste, no copiada del implementer; P4 en certification buscaste entradas límite, orden distinto y archivos ausentes, y corriste las integration_tests de las features dependientes; P5 un failed trae esperado y observado concretos y, en certification, la feature y el slice dueños; P6 nada inventado: lo que no pudiste probar quedó como no cumplido.\n- human-gate (propuesta): P1 la primera oración dice qué pasó y qué significa para el humano; P2 cada afirmación sobre la que el humano podría actuar lleva VERIFICADO, PROBABLE o NO CONFIRMADO y cómo se sabe; P3 cada término nuevo y cada código quedó explicado donde aparece; P4 cada pregunta va en su bloque DECISIÓN con opciones, recomendación, formato de respuesta y qué pasa si no responde; P5 nada se dio por terminado sin la salida del comando que lo prueba; P6 raw.json guarda el mensaje del humano sin cambiar una letra; P7 no se agregó nada que el humano no pidió, y lo extra va en «Fuera de pedido»; P8 cada afirmación externa cita su URL oficial.\n\nORDEN: S1 (implementer), S2 (qa), S3 (human-gate). Cada slice deja go vet, go test ./tools/... y aquas compile -check en verde. Fuera de la feature: architect, reviewer, auditor y reader no llevan chequeo (Q5).\n\nNO CONFIRMADO, que cada slice verifica antes de depender de ello: la entrada Stop de la sesión principal (transcript_path) y la convivencia de varios hooks en hooks.Stop de .claude/settings.json (https://code.claude.com/docs/en/hooks); el transcript puede ir rezagado respecto del último mensaje según esa misma página, por eso el texto final sale de last_assistant_message.",
+  "depends_on": [
+    "closing-check"
+  ],
+  "integration_tests": [
+    "go vet ./tools/... && go test ./tools/...",
+    "go run ./tools/cmd/aquas compile -check",
+    "go run ./tools/cmd/aquas docs check",
+    "TestClosingCheckEndToEnd (tools/cmd/aquas/main_test.go): por cada rol orchestrator, implementer, qa y human-gate, ejecuta el comando de hook que aquas compile escribió en .claude/agents/<rol>.md o en .claude/settings.json con un fixture de Stop o SubagentStop que debe bloquear y uno que debe pasar, y comprueba la salida exacta",
+    "Prueba real en este equipo: lanzar al implementer con una tarea cuyo result no trae self_check y comprobar que Claude Code lo mantiene trabajando con el reason del chequeo de cierre"
+  ],
+  "slices": [
+    {
+      "id": "S1",
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "goal": "Chequeo de cierre del implementer con el mecanismo de la feature closing-check: su capa de código y su checklist P1 a P6, con self_check obligatorio en el schema result.",
+      "scope_in": [
+        ".aquas-governance/agents/atlas.json: implementer declara finish: closing-check",
+        ".aquas-governance/config/closing-check.json: checklist P1 a P6 del implementer",
+        ".aquas-governance/config/contracts/result.schema.json: self_check obligatorio también para implementer en done o failed",
+        "tools/internal/closing: capa de código del implementer",
+        ".aquas-governance/agents/implementer.md y .aquas-governance/skills/implement/SKILL.md",
+        "docs/closing-check/README.md ampliada",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Cambios al mecanismo común de la feature closing-check salvo los que exija el implementer",
+        "Chequeo de qa y human-gate",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "criterion": "aquas compile escribe en .claude/agents/implementer.md el hook Stop con -role implementer y la sección Checklist de cierre con P1 a P6."
+        },
+        {
+          "id": "AC2",
+          "criterion": "Cada chequeo de la capa de código del implementer tiene un caso que bloquea y uno que pasa: result inválido o con otro role; en done, task_id sin task-T<n>.json, criterio con menos de dos evidence o artifacts vacío; artifact en .aquas-governance/ con aquas compile -check desactualizado; transcript con raw.json, secreto, git push, git tag, escritura en .claude/ o, con central_repo false, fuera de product/."
+        },
+        {
+          "id": "AC3",
+          "criterion": "aquas validate result rechaza un result de implementer en done o failed sin self_check; el chequeo bloquea si self_check no trae exactamente P1 a P6 o si en done algún holds es false."
+        },
+        {
+          "id": "AC4",
+          "criterion": "implementer.md y la skill implement dicen que el mensaje final nombra la ruta del result y que self_check se llena antes de terminar; go vet, go test ./tools/..., aquas compile -check y aquas docs check pasan."
+        }
+      ],
+      "tests": [
+        "TestImplementerCodeChecks (tools/internal/closing/closing_test.go)",
+        "TestImplementerChecklistCompiled (tools/internal/canon/agents_test.go)",
+        "TestResultSelfCheckRequiredForImplementer (tools/internal/contract/validate_test.go)",
+        "go run ./tools/cmd/aquas compile -check"
+      ]
+    },
+    {
+      "id": "S2",
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "goal": "Chequeo de cierre del qa con el mecanismo de la feature closing-check: su capa de código y su checklist P1 a P6, con self_check obligatorio en el schema result.",
+      "scope_in": [
+        ".aquas-governance/agents/atlas.json: qa declara finish: closing-check",
+        ".aquas-governance/config/closing-check.json: checklist P1 a P6 del qa",
+        ".aquas-governance/config/contracts/result.schema.json: self_check obligatorio también para qa en done o failed",
+        "tools/internal/closing: capa de código del qa",
+        ".aquas-governance/agents/qa.md y .aquas-governance/skills/verify/SKILL.md",
+        "docs/closing-check/README.md ampliada",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Cambios al mecanismo común de la feature closing-check salvo los que exija el qa",
+        "Chequeo del human-gate",
+        "Editar a mano cualquier archivo de .claude/"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "criterion": "aquas compile escribe en .claude/agents/qa.md el hook Stop con -role qa y la sección Checklist de cierre con P1 a P6."
+        },
+        {
+          "id": "AC2",
+          "criterion": "Cada chequeo de la capa de código del qa tiene un caso que bloquea y uno que pasa: result inválido o con otro role; criterio de la tarea sin evidence; transcript con raw.json, secreto, git push, git tag o Write o Edit fuera de product/.tmp/ y product/work/turns/."
+        },
+        {
+          "id": "AC3",
+          "criterion": "aquas validate result rechaza un result de qa en done o failed sin self_check; el chequeo bloquea si self_check no trae exactamente P1 a P6 o si en done algún holds es false."
+        },
+        {
+          "id": "AC4",
+          "criterion": "qa.md y la skill verify dicen que el mensaje final nombra la ruta del result y que self_check se llena antes de terminar; go vet, go test ./tools/..., aquas compile -check y aquas docs check pasan."
+        }
+      ],
+      "tests": [
+        "TestQACodeChecks (tools/internal/closing/closing_test.go)",
+        "TestQAChecklistCompiled (tools/internal/canon/agents_test.go)",
+        "TestResultSelfCheckRequiredForQA (tools/internal/contract/validate_test.go)",
+        "go run ./tools/cmd/aquas compile -check"
+      ]
+    },
+    {
+      "id": "S3",
+      "turn_path": "product/work/turns/20261129-151958/turn.json",
+      "goal": "Chequeo de cierre del human-gate en la sesión principal: aquas compile escribe el hook Stop en .claude/settings.json para el default_agent, la capa de código revisa el texto del mensaje final y el self_check del checklist P1 a P8 se guarda en turn.json.",
+      "scope_in": [
+        ".aquas-governance/agents/atlas.json: human-gate declara finish: closing-check",
+        ".aquas-governance/config/closing-check.json: checklist P1 a P8 del human-gate",
+        ".aquas-governance/config/contracts/turn.schema.json: campo opcional self_check con el $defs de result",
+        "tools/internal/canon: los events del default_agent van a hooks.Stop de .claude/settings.json, no a su cabecera, sin quitar otros hooks Stop que ya escriba aquas compile",
+        "tools/internal/closing: capa de código del human-gate sobre el texto y sobre el turn.json escrito en el turno",
+        "tools/internal/adapter: entrada Stop de la sesión principal (transcript_path)",
+        ".aquas-governance/agents/human-gate.md y .aquas-governance/skills/human-gate/SKILL.md",
+        "docs/closing-check/README.md ampliada",
+        "aquas compile para regenerar .claude/"
+      ],
+      "scope_out": [
+        "Juzgar por código la calidad de la prosa más allá del tipo de la primera línea y los diez campos del cierre",
+        "Editar a mano cualquier archivo de .claude/",
+        "Chequeo para architect, reviewer, auditor o reader"
+      ],
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "criterion": "aquas compile escribe en .claude/settings.json, junto a agent, hooks.Stop con el comando aquas hook -harness claude-code -role human-gate closing-check, y no escribe hooks en la cabecera de .claude/agents/human-gate.md; la sección Checklist de cierre con P1 a P8 sí va en ese archivo. Los demás hooks Stop que aquas compile ya escribe en .claude/settings.json se conservan."
+        },
+        {
+          "id": "AC2",
+          "criterion": "Bloquea si la primera línea de last_assistant_message no empieza con INFORMACIÓN:, HALLAZGO:, DECISIÓN:, FALLO:, TERMINADO: o RESPUESTA:, y pasa si empieza con uno de ellos."
+        },
+        {
+          "id": "AC3",
+          "criterion": "Si el transcript del turno muestra Write, Edit o Bash y el tipo no es RESPUESTA ni INFORMACIÓN, bloquea cuando falta alguno de los diez campos del cierre o están fuera de orden, y pasa con los diez en orden; con RESPUESTA no los exige."
+        },
+        {
+          "id": "AC4",
+          "criterion": "Si el transcript muestra que se escribió un turn.json, ese archivo valida con aquas validate turn y su self_check trae exactamente P1 a P8 con answer no vacío; si no, bloquea con el error exacto. Sin turn.json escrito, solo corren los chequeos del texto."
+        },
+        {
+          "id": "AC5",
+          "criterion": "human-gate.md y la skill human-gate dicen que self_check se guarda en turn.json antes de responder; go vet, go test ./tools/..., aquas compile -check y aquas docs check pasan."
+        }
+      ],
+      "tests": [
+        "TestDefaultAgentHookGoesToSettings (tools/internal/canon/agents_test.go)",
+        "TestHumanGateMessageType (tools/internal/closing/closing_test.go)",
+        "TestHumanGateClosingFields (tools/internal/closing/closing_test.go)",
+        "TestHumanGateTurnSelfCheck (tools/internal/closing/closing_test.go)",
+        "TestClaudeCodeReadsStop (tools/internal/adapter/claudecode_test.go)",
+        "TestTurnAcceptsSelfCheck (tools/internal/contract/validate_test.go)",
+        "TestClosingCheckEndToEnd (tools/cmd/aquas/main_test.go): por cada rol orchestrator, implementer, qa y human-gate, ejecuta el comando de hook que aquas compile escribió con un fixture que debe bloquear y uno que debe pasar",
+        "go run ./tools/cmd/aquas compile -check"
+      ]
+    }
+  ]
+}
