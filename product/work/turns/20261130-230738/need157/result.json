@@ -1,0 +1,72 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "blocked",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "¿Autorizas el commit de vigencia de la documentación (actualizar la marca de verificación de las 26 páginas de docs/ al commit actual) para que este need pueda cerrar como done?",
+      "context": "El bug está corregido y probado: AC1 y AC2 tienen evidencia y el auditor no halló nada fuera de alcance. Pero el chequeo de cierre del orchestrator (D7) corre aquas docs check y lo bloquea: 26 páginas de docs/ (todas las capacidades, no solo tool-guard) están marcadas como desactualizadas porque sus fuentes cambiaron en el commit 7a6e40a (fila 138), anterior a este need. Es el mismo pendiente que need139 dejó como F5. Actualizar esas marcas está fuera del scope_in de este need (solo paths.go y su prueba), y la marca afirma que alguien revisó cada página contra sus fuentes; ponerla sin revisar sería evidencia falsa.",
+      "why": "Ampliar el alcance a 26 páginas de documentación y hacer un commit son decisiones del humano; el orchestrator no puede cerrar done mientras D7 falle.",
+      "recommendation": "Haz primero el commit del cambio de código de este need (tools/internal/guard/paths.go y paths_test.go) y luego un need aparte de vigencia de docs que revise las 26 páginas y renueve su marca; después reenvía este need para cerrarlo como done.",
+      "options": [
+        "Need aparte de vigencia de docs y luego cerrar este como done (recomendado)",
+        "Ampliar este need para que revise y renueve las 26 páginas aquí mismo",
+        "Cerrar este need sin pasar D7 por decisión explícita"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "implementer: go test ./tools/internal/guard -run TestGuardSecretGrep antes y después del cambio; qa y auditor: go test ./tools/internal/guard -run TestGuardSecretGrep -v -count=1 y git diff",
+      "output": "Rojo antes del cambio: el caso nuevo (Path \"clean/a\\x00b\", que hace fallar Lstat en secretUnder) falló solo por el texto; Allow ya era false y el motivo decía «no se pudo recorrer para comprobar secrets (Lstat ...: invalid argument)» sin lo permitido. Verde después: PASS (qa y auditor, sin caché). El diff cambia solo el texto del deny de tools/internal/guard/paths.go:195, que ahora termina en «; puede buscar en cualquier carpeta sin secretos»; la decisión deny no cambia. «no se pudo recorrer» solo existe en la rama err != nil, así que el caso ejercita esa rama. El auditor confirmó que los otros 12 deny del paquete nombran lo permitido."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./... -count=1 (qa y auditor, desde la raíz); go run ./tools/cmd/aquas compile -check (implementer y qa)",
+      "output": "go test ./...: ok en los 9 paquetes. compile -check: 38 líneas «sin cambios», sin «error:» ni «exit status». El código de salida literal no se imprimió porque el guardián bloquea && y $? para qa; el auditor concluyó salida 0 por lectura de tools/cmd/aquas/main.go:101-110 (sale 1 solo si hay destino desactualizado, 2 solo ante error) y tools/internal/canon/compile.go:243-254."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 195,
+      "rule": "olor Duplicated Code",
+      "observed": "El texto «puede buscar en cualquier carpeta sin secretos» está literal en los deny de las líneas 193 y 195 (reviewer, result-T3 F1).",
+      "fix": "Opcional: una constante usada por ambos motivos."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/",
+      "rule": "gofmt",
+      "observed": "gofmt -l tools lista 11 archivos que este need no tocó; paths.go y paths_test.go no aparecen. Causa NO CONFIRMADA (posible CRLF).",
+      "fix": "Fuera de pedido: revisarlo aparte."
+    }
+  ],
+  "artifacts": [
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/paths_test.go",
+    "product/work/turns/20261130-230738/need157/plan.json",
+    "product/work/turns/20261130-230738/need157/result-T1.json",
+    "product/work/turns/20261130-230738/need157/result-T2.json",
+    "product/work/turns/20261130-230738/need157/result-T3.json",
+    "product/work/turns/20261130-230738/need157/result-T4.json"
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "AC1: prueba que exige deny y el texto de lo permitido, en verde repetida por qa y auditor. AC2: go test ./... repetido por qa y auditor; compile -check corrido por implementer y qa con todo «sin cambios»; el código de salida 0 deducido por el auditor del código, no impreso por el bloqueo del guardián a && y $?."},
+    {"id": "P2", "holds": true, "answer": "El implementer mostró el rojo por el texto con Allow ya false; qa lo confirmó con git diff: el motivo anterior traía «no se pudo recorrer» sin el texto del rol, así que la aserción fallaba por el criterio y no por compilación."},
+    {"id": "P3", "holds": true, "answer": "No hubo hallazgos hard: reviewer dio 1 judgement (texto duplicado) y auditor ninguno. Van separados en findings con su eje standards, sin mezclar."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: el código de salida de compile -check se marca como deducido, la causa de gofmt queda NO CONFIRMADA y go build quedó sin correr por el reviewer (negado por el guardián, no rodeado)."},
+    {"id": "P5", "holds": true, "answer": "No hay afirmaciones externas en este need."},
+    {"id": "P6", "holds": true, "answer": "Veredicto de alcance del auditor: DENTRO de scope_in; cambiaron paths.go (1 línea) y paths_test.go (5 líneas); backlog.json, needs/139.json, needs/157.json y need139/ ya estaban sin commit; nada de scope_out tocado."},
+    {"id": "P7", "holds": true, "answer": "No es failed ni certification."},
+    {"id": "P8", "holds": true, "answer": "Blocked solo por Q1: ampliar el alcance a 26 páginas de docs y hacer el commit de vigencia es decisión del humano; el código y las pruebas del need ya están cumplidos."},
+    {"id": "P9", "holds": true, "answer": "docs/tool-guard/README.md:39 ya dice que todo deny trae un motivo que nombra lo que el rol sí puede usar; este need hace que el deny por fallo del recorrido en Grep cumpla esa frase, sin cambio de comportamiento que la página deba explicar aparte. La vigencia por hash (aquas docs check) sigue pendiente del commit aparte ya señalado en need139 F5."}
+  ]
+}

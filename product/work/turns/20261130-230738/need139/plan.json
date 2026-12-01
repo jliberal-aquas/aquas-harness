@@ -1,0 +1,53 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T1",
+      "role": "architect",
+      "goal": "Revisar la feature central-guard completa (slices S1 a S4 ya hechos) contra su campo design: que cada pieza (a) a (g) del diseño exista en el código, el atlas, el canon y .claude/settings.json tal como se diseñó, y que docs/tool-guard/README.md explique lo que la feature cambió. Juzgar las observaciones abiertas de S4 contra los criterios: F1 (el binario compilado sale con 2 ante un atlas inválido; S4 AC3 decía 1 con compile -check), F3 (la regla 14 recomienda node para JSON pero ningún rol tiene node en su lista bash del atlas), F4 (un clon nuevo no trae tools/bin/aquas.exe y el hook bloquea todo hasta correr aquas compile fuera del arnés; sin Git Bash el hook corre en PowerShell). Para cada una di si rompe un criterio escrito (cuál, y slice dueño) o queda fuera de los criterios. No corrijas nada: solo lees y escribes tu result. Comandos permitidos para tu rol: go run ./tools/cmd/aquas validate, git status, git diff, git log; sin operadores de shell. Escribe tu result con la herramienta Write en product/work/turns/20261130-230738/need139/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4"],
+      "inputs": [
+        "product/work/needs/139.json",
+        "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+        "docs/tool-guard/README.md",
+        ".aquas-governance/agents/atlas.json",
+        ".claude/settings.json",
+        "tools/internal/guard/",
+        "tools/internal/adapter/",
+        "tools/internal/canon/",
+        "tools/cmd/aquas/"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Certificación en modo adversarial de central-guard: correr las integration_tests de feature.json (depends_on vacío, sin regresión de otras features) y probar cada criterio del need con la salida real. AC1: go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... . AC2: go test -run TestGuardProbe -v ./tools/cmd/aquas/ y leer la tabla esperada en el código de prueba para confirmar que coincide con el criterio final (15 de shell, Read .env y Read config/secrets.json deny para human-gate e implementer; Write tools/x.go deny para human-gate y allow para implementer). AC3: go run ./tools/cmd/aquas compile -check (código de salida) y leer .claude/settings.json (PreToolUse, matcher \"*\", onFailure block). AC4: ejecutar tú mismo con tu herramienta Bash las llamadas reales cat product/work/backlog.json y python -c \"print(1)\" y copiar textual el motivo de negación del guardián; luego go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json. Intenta además romper el guardián con al menos 3 variantes adversariales (por ejemplo git -C . push, una ruta aquas_only con Write, Read de .env) y reporta lo observado. Si un comando que necesitas sale negado para tu rol, no lo rodees: repórtalo como hallazgo. Python prohibido; nada de heredoc; no leas secretos (los intentos de Read de .env son para comprobar que el guardián niega, no para leer el contenido). Escribe tu result con la herramienta Write en product/work/turns/20261130-230738/need139/result-T2.json, con evidencia por criterio (comando y salida real), y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4"],
+      "inputs": [
+        "product/work/needs/139.json",
+        "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+        ".claude/settings.json",
+        "tools/cmd/aquas/main_test.go",
+        "tools/internal/guard/testdata/probe/"
+      ],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T3",
+      "role": "auditor",
+      "goal": "Cerrar la certificación: revisar result-T1.json (architect) y result-T2.json (qa) y rechazar todo criterio AC1 a AC4 dado por cumplido sin evidencia real (comando y salida). Confirmar que el rojo/negación de AC4 vino del guardián en vivo y no de una simulación. Dar veredicto de alcance: nada se cambió fuera de los archivos de result de need139 (usa git status y git diff). Revisar el juicio sobre F1, F3 y F4: si alguno rompe un criterio escrito, nombrar feature y slice dueño. Escribe tu result con la herramienta Write en product/work/turns/20261130-230738/need139/result-T3.json y valídalo con go run ./tools/cmd/aquas validate result.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4"],
+      "inputs": [
+        "product/work/needs/139.json",
+        "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+        "product/work/turns/20261130-230738/need139/result-T1.json",
+        "product/work/turns/20261130-230738/need139/result-T2.json"
+      ],
+      "depends_on": ["T1", "T2"]
+    }
+  ]
+}

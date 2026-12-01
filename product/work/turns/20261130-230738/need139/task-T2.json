@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Certificación en modo adversarial de central-guard: correr las integration_tests de feature.json (depends_on vacío, sin regresión de otras features) y probar cada criterio del need con la salida real. AC1: go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... . AC2: go test -run TestGuardProbe -v ./tools/cmd/aquas/ y leer la tabla esperada en el código de prueba para confirmar que coincide con el criterio final (15 de shell, Read .env y Read config/secrets.json deny para human-gate e implementer; Write tools/x.go deny para human-gate y allow para implementer). AC3: go run ./tools/cmd/aquas compile -check (código de salida) y leer .claude/settings.json (PreToolUse, matcher \"*\", onFailure block). AC4: ejecutar tú mismo con tu herramienta Bash las llamadas reales cat product/work/backlog.json y python -c \"print(1)\" y copiar textual el motivo de negación del guardián; luego go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json. Intenta además romper el guardián con al menos 3 variantes adversariales (por ejemplo git -C . push, una ruta aquas_only con Write, Read de .env) y reporta lo observado. Si un comando que necesitas sale negado para tu rol, no lo rodees: repórtalo como hallazgo. Python prohibido; nada de heredoc; no leas secretos (los intentos de Read de .env son para comprobar que el guardián niega, no para leer el contenido). Escribe tu result con la herramienta Write en product/work/turns/20261130-230738/need139/result-T2.json, con evidencia por criterio (comando y salida real), y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4"],
+  "inputs": [
+    "product/work/needs/139.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    ".claude/settings.json",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/guard/testdata/probe/"
+  ],
+  "depends_on": []
+}

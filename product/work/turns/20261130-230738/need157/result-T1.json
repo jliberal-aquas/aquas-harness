@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T1",
+  "role": "implementer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard -run TestGuardSecretGrep (antes del cambio)",
+      "output": "--- FAIL: TestGuardSecretGrep. paths_test.go:222: Grep con recorrido fallido = false (\"implementer no puede buscar en \\\"clean/a\\\\x00b\\\": no se pudo recorrer para comprobar secrets (Lstat ...: invalid argument)\"), want deny que nombre lo que el rol sí puede usar. FAIL"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard -run TestGuardSecretGrep (despues del cambio)",
+      "output": "ok  \taquas-tools/tools/internal/guard\t0.271s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/...",
+      "output": "ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard, session"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "todas las líneas «sin cambios», salida 0 (sin error)"
+    }
+  ],
+  "artifacts": [
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/paths_test.go"
+  ]
+}

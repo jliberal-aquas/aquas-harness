@@ -1,0 +1,27 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Certificar la feature central-guard",
+  "scope_in": [
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json"
+  ],
+  "scope_out": [],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... pasa."
+    },
+    {
+      "id": "AC2",
+      "criterion": "go test -run TestGuardProbe ./tools/cmd/aquas/ pasa con la tabla esperada final: las 15 llamadas de shell, Read .env y Read config/secrets.json salen deny para el human-gate y para el implementer; Write tools/x.go sale deny para el human-gate y allow para el implementer, porque escribir código en tools/ es su trabajo."
+    },
+    {
+      "id": "AC3",
+      "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json trae el PreToolUse del guardián con matcher \"*\" y onFailure block."
+    },
+    {
+      "id": "AC4",
+      "criterion": "Con el guardián activo, las llamadas reales de qa a cat product/work/backlog.json y a python -c \"print(1)\" vuelven negadas con el motivo del guardián, y go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json pasa."
+    }
+  ],
+  "feature_path": "product/work/initiatives/tool-guard/features/central-guard/feature.json"
+}

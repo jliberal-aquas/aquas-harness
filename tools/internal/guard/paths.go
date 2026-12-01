@@ -192,7 +192,7 @@ func (p Policy) checkGrep(role, raw, glob string) Decision {
 	case found:
 		return deny("%s no puede buscar en %q: contiene un archivo o carpeta de secrets; puede buscar en cualquier carpeta sin secretos", role, raw)
 	case err != nil:
-		return deny("%s no puede buscar en %q: no se pudo recorrer para comprobar secrets (%v)", role, raw, err)
+		return deny("%s no puede buscar en %q: no se pudo recorrer para comprobar secrets (%v); puede buscar en cualquier carpeta sin secretos", role, raw, err)
 	}
 	return Decision{Allow: true}
 }

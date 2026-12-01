@@ -1,0 +1,41 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T4",
+  "role": "auditor",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need157/result-T1.json (y result-T2.json, result-T3.json)",
+      "output": "válido product/work/turns/20261130-230738/need157/result-T1.json (result)\nválido product/work/turns/20261130-230738/need157/result-T2.json (result)\nválido product/work/turns/20261130-230738/need157/result-T3.json (result)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard -run TestGuardSecretGrep -v -count=1",
+      "output": "=== RUN   TestGuardSecretGrep\n--- PASS: TestGuardSecretGrep (0.03s)\nPASS\nok  \taquas-tools/tools/internal/guard\t0.260s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/",
+      "output": "paths.go:195, única línea cambiada: el deny de la rama err != nil de checkGrep pasa de «...no se pudo recorrer para comprobar secrets (%v)» a «...(%v); puede buscar en cualquier carpeta sin secretos». La decisión sigue siendo deny; solo cambia el texto. paths_test.go:219-223: caso nuevo en TestGuardSecretGrep con Path \"clean/a\\x00b\" que exige Allow=false, «no se pudo recorrer» y «puede buscar en cualquier carpeta sin secretos». «no se pudo recorrer» solo existe en la rama err != nil, así que el caso ejercita esa rama y no otra. Lectura de los deny de tools/internal/guard (sin pruebas): 13 en total; los otros 12 nombran lo permitido («sus comandos permitidos son», «sus herramientas son», «puede escribir», «puede leer cualquier otro archivo», «puede buscar en cualquier carpeta sin secretos», etc.) y ahora este también."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./... -count=1",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t13.188s\nok  \taquas-tools/tools/internal/adapter\t0.328s\nok  \taquas-tools/tools/internal/backlog\t1.611s\nok  \taquas-tools/tools/internal/canon\t7.145s\nok  \taquas-tools/tools/internal/closing\t2.885s\nok  \taquas-tools/tools/internal/contract\t0.456s\nok  \taquas-tools/tools/internal/docs\t1.706s\nok  \taquas-tools/tools/internal/guard\t0.299s\nok  \taquas-tools/tools/internal/session\t0.306s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "NO REPETIDO por el auditor: el guardián lo niega («auditor no puede ejecutar \"go run ./tools/cmd/aquas\"; sus comandos permitidos son: go run ./tools/cmd/aquas validate, git status, git diff, git log, go test, go vet, gofmt -l»). Juicio sobre la evidencia de qa (result-T2: 38 líneas, todas «sin cambios», sin mensaje de error): se sostiene por lectura del código, sin depender de «exit status» de go run. tools/cmd/aquas/main.go:101-110: compile sale 2 solo si canon.Run devuelve error (imprime «error:»), sale 1 solo si stale (imprime «el arnés está desactualizado»), y si no sale 0. tools/internal/canon/compile.go:243-254: stale solo se activa en un destino que no imprime «sin cambios» (imprime «desactualizado»). Todas las líneas «sin cambios» y sin «error:» implica salida 0. Coherente además con git status: ningún archivo de .aquas-governance/, .product-governance/ ni .claude/ cambió, y el cambio no toca fuentes del canon."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "git status --porcelain --untracked-files=all ; git diff HEAD --stat",
+      "output": "Veredicto de alcance: DENTRO de scope_in. Rastreados modificados: product/work/backlog.json (33 líneas: fila 157 agregada como bug in_progress, fila 139 a paused y prioridades corridas; bookkeeping previo a este need según la task), tools/internal/guard/paths.go (1 línea, solo el texto del motivo) y tools/internal/guard/paths_test.go (5 líneas, solo el caso nuevo de TestGuardSecretGrep). Sin rastrear: product/work/needs/139.json, product/work/needs/157.json, need139/ (9 archivos) y need157/ (plan, task-T1..T4, result-T1..T3). Nada más cambió. Nada de scope_out: la decisión deny no cambia y no se tocaron las observaciones F1, F3 y F4 de S4."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261130-230738/need157/result-T4.json"
+  ]
+}

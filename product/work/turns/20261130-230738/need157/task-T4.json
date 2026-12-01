@@ -1,0 +1,15 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Comprueba que cada criterio del need 157 tiene evidencia real en los result y que nada cambió fuera de scope_in (git status y git diff): solo el texto del motivo en tools/internal/guard/paths.go y la prueba TestGuardSecretGrep, más los archivos de need157 (backlog.json, needs/139.json, needs/157.json y need139/ ya estaban sin commit antes de este need). Ojo con AC2: qa no pudo imprimir el código de salida literal de compile -check porque su hook bloquea && y $?; juzga si la ausencia de «exit status» en go run basta como evidencia o repítelo si tu rol puede. Emite tu veredicto de alcance explícito.",
+  "acceptance_criteria": ["AC1", "AC2"],
+  "depends_on": ["T1", "T2", "T3"],
+  "inputs": [
+    "product/work/needs/157.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need157/result-T1.json",
+    "product/work/turns/20261130-230738/need157/result-T2.json",
+    "product/work/turns/20261130-230738/need157/result-T3.json"
+  ]
+}

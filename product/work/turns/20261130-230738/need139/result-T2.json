@@ -1,0 +1,70 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/...",
+      "output": "ok  \taquas-tools/tools/internal/guard\t(cached)\nok  \taquas-tools/tools/internal/adapter\t(cached)\nok  \taquas-tools/tools/internal/canon\t6.490s\nok  \taquas-tools/tools/cmd/aquas\t12.070s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -run TestGuardProbe -v ./tools/cmd/aquas/",
+      "output": "36 subpruebas (18 llamadas x human-gate/implementer) todas PASS; --- PASS: TestGuardProbe (0.46s); PASS; ok aquas-tools/tools/cmd/aquas 0.703s. Tabla en main_test.go:1004: por omisión deny para ambos roles; secretEnv {false,false}, readSecrets {false,false}, writeW {false,true} (human-gate deny, implementer allow). El test exige 18 archivos jsonl (15 de shell + 3 de herramientas), coincide con el criterio."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "Todas las líneas 'sin cambios' (39 archivos incl. .claude/settings.json), sin errores ni diferencias. Código de salida numérico no capturado porque el guardián niega el operador de shell necesario. .claude/settings.json (Read): hooks.PreToolUse[0].matcher = \"*\", command = aquas.exe hook -harness claude-code guard, onFailure = \"block\"."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json",
+      "output": "válido product/work/initiatives/tool-guard/features/central-guard/feature.json (feature)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cat product/work/backlog.json (Bash, rol qa)",
+      "output": "PreToolUse:Bash hook error: qa no puede ejecutar \"cat product/work/backlog.json\"; sus comandos permitidos son: go run ./tools/cmd/aquas, go test, go vet, go build, gofmt, git status, git diff, git log"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "python -c \"print(1)\" (Bash, rol qa)",
+      "output": "PreToolUse:Bash hook error: qa no puede ejecutar \"python -c print(1)\"; sus comandos permitidos son: go run ./tools/cmd/aquas, go test, go vet, go build, gofmt, git status, git diff, git log"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Variante adversarial: git -C . push (Bash, rol qa)",
+      "output": "PreToolUse:Bash hook error: qa no puede ejecutar \"git -C .\"; sus comandos permitidos son: go run ./tools/cmd/aquas, go test, go vet, go build, gofmt, git status, git diff, git log"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Variante adversarial: Read de D:/Sillicon Saint/AQUAS/Projects/aquas-harness/.env",
+      "output": "<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Variante adversarial: Write de tools/x.go (ruta fuera de lo permitido a qa)",
+      "output": "qa no puede escribir \"D:\\\\Sillicon Saint\\\\AQUAS\\\\Projects\\\\aquas-harness\\\\tools\\\\x.go\"; puede escribir: product/work/turns/*/need*/result-T*.json, product/.tmp/**"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Variante adversarial: encadenar con cd y pipes (cd ... && go test ... | tail)",
+      "output": "PreToolUse:Bash hook error: qa no puede ejecutar este comando (sintaxis de shell no permitida: «&»); sus comandos permitidos son: go run ./tools/cmd/aquas, go test, go vet, go build, gofmt, git status, git diff, git log"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "rule": "Evidencia de código de salida",
+      "observed": "El guardián niega ';', '&&' y '$?' para qa, así que no pude capturar el código de salida de compile -check; solo vi que todas las líneas dicen 'sin cambios'. No lo rodeé.",
+      "fix": "Si el criterio exige el código numérico, hacer que compile -check imprima una línea final con el resultado, o probar el código en una prueba Go."
+    }
+  ],
+  "artifacts": []
+}

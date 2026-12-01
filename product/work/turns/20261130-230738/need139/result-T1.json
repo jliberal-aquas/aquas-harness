@@ -1,0 +1,93 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T1",
+  "role": "architect",
+  "status": "failed",
+  "failure": {
+    "expected": "La feature completa cumple cada frase de design: piezas (a) a (g), regla de Bash, listas iniciales, activación y lectura prohibida; en particular «Todo motivo de deny nombra lo que el rol sí puede usar, para que el agente se corrija solo».",
+    "observed": "Las piezas (a) a (g) existen como se diseñaron y las listas del atlas coinciden con el diseño (más «go run ./tools/cmd/aquas need», que pide S4). Un desvío: en tools/internal/guard/paths.go:195 el deny de Grep por error al recorrer la carpeta no nombra lo que el rol sí puede usar. Las observaciones F1, F3 y F4 de S4 no rompen criterios escritos (detalle en findings)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths.go",
+      "line": 195,
+      "rule": "Todo motivo de deny nombra lo que el rol sí puede usar, para que el agente se corrija solo.",
+      "observed": "checkGrep niega con «%s no puede buscar en %q: no se pudo recorrer para comprobar secrets (%v)» cuando WalkDir falla con un error distinto de «no existe». Es el único deny de guard.go, bash.go y paths.go que no dice qué puede usar el rol (los demás listan herramientas, comandos, subagentes, rutas de escritura o «cualquier carpeta sin secretos»).",
+      "fix": "Agregar al motivo lo que el rol sí puede hacer, por ejemplo «; puede buscar en cualquier carpeta legible sin secretos», con un caso en TestGuardSecretGrep que lo compruebe. Dueño: S3 (regla secrets para Grep)."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 104,
+      "rule": "S2 AC2 («aquas compile -check con 1» ante bash con python) y S4 AC3 («compile -check con 1» ante session_events inválido)",
+      "observed": "Observación F1 de S4. No rompe el criterio tal como la feature lo prueba: todas las pruebas de esos slices nombran «go run ./tools/cmd/aquas compile -check», y S4 registró que ese comando sale con 1. El binario sale con 2 porque compile devuelve 2 ante todo error de canon.Run desde antes de la feature (cabecera de main.go: «2 no se pudo ejecutar»); la feature no tocó esa ruta. La Go documenta que el código de go run no es el del binario (https://pkg.go.dev/cmd/go, «The exit status of Run is not the exit status of the compiled binary»). El diseño no fija códigos de salida de compile. Las pruebas TestAtlasRejectsPythonCommand y TestInvalidSessionEventFails solo exigen el error que nombra la entrada o el campo, no el código.",
+      "fix": "Fuera de los criterios: corregir el texto de S2 AC2 y S4 AC3 a «sale distinto de 0» en vez de cambiar el código, que rompería la convención 1 = desactualizado, 2 = no se pudo ejecutar."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/canon/governance-directives/rules.md",
+      "line": 29,
+      "rule": "Pieza (f): la regla escrita de Python en governance-directives; S4 AC5: governance-directives prohíbe Python a todos los agentes sin excepción.",
+      "observed": "Observación F3 de S4. S4 AC5 se cumple: la primera frase de la regla 14 prohíbe Python sin excepción. La segunda frase («Para JSON o texto usa Go, `node` o las herramientas del arnés») no la pidió el diseño y choca con el atlas: ningún rol tiene node en bash, y Go solo como «go run ./tools/cmd/aquas», «go test» o «go build» (implementer y qa), nunca un script propio. El guardián niega lo que la regla recomienda. No rompe un criterio escrito.",
+      "fix": "Fuera de los criterios, dueño S4: quitar la segunda frase o dejarla en «Para JSON o texto usa las herramientas del arnés», que todo rol con Write o Read tiene. Es el camino que quita piezas."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "line": 8,
+      "rule": "Pieza (e): el comando del guardián corre el binario tools/bin/aquas.exe (con el root entre comillas); goal: falla cerrado si no puede decidir.",
+      "observed": "Observación F4 de S4, en dos partes. (1) Clon nuevo sin tools/bin/aquas.exe: el hook bloquea todo hasta correr aquas compile fuera del arnés. Es el modo de fallo que el humano eligió (turn.json Q4, contexto «si falta, todo queda bloqueado hasta correr go run ./tools/cmd/aquas compile en una terminal», respuesta «Binario») y docs/tool-guard/README.md:80 lo documenta: no es desvío ni rompe criterio. (2) Sin Git Bash: según https://code.claude.com/docs/en/hooks, la forma shell corre en Git Bash en Windows «or PowerShell when Git Bash isn't installed», y «Plain-text stdout from a command hook isn't a failure». En PowerShell una línea que empieza con una cadena entre comillas entra en modo expresión (https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing), así que el binario no corre. NO CONFIRMADO si PowerShell imprime la cadena y sale 0 (el guardián deja pasar todo) o da error de sintaxis y sale distinto de 0 (onFailure block bloquea todo); en ninguno de los dos casos el guardián decide por rol. Ningún criterio cubre el shell del hook; el diseño tampoco lo fijó: es un hueco del diseño, no un desvío. En esta máquina corre en Git Bash: una llamada real del architect con «&» volvió negada con el motivo del guardián.",
+      "fix": "Fuera de los criterios: en otra fila, compilar el hook en forma exec (campo args), que según https://code.claude.com/docs/en/hooks no usa shell y en Windows exige un .exe real, como tools/bin/aquas.exe. Quita la dependencia del shell en vez de sumar un caso para PowerShell."
+    },
+    {
+      "id": "F5",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/guard/bash.go",
+      "line": 84,
+      "rule": "Regla de Bash: dentro de comillas dobles, $ y `.",
+      "observed": "splitWords también niega «\\» dentro de comillas dobles. No contradice el diseño (no dice que lo demás pase) y lo necesita: en bash, \\\" no cierra las comillas dobles, y sin esa negación el partidor y bash ven distinto dónde termina la cadena (por ejemplo, cmd \"\\\" ' \"; git push; \" ' : el partidor ve una cadena simple literal y bash ejecuta git push). docs/tool-guard/README.md:104 ya lo explica. El texto de design quedó corto.",
+      "fix": "Ninguno en el código. Al actualizar design, escribir «dentro de comillas dobles, $, ` y \\»."
+    },
+    {
+      "id": "F6",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "rule": "Tarea T1: si un comando sale negado para tu rol, no lo rodees; anótalo como hallazgo.",
+      "observed": "El primer Bash del architect («cd \"…\" && ls … ; git log …») volvió negado: «architect no puede ejecutar este comando (sintaxis de shell no permitida: «&»); sus comandos permitidos son: go run ./tools/cmd/aquas validate, git status, git diff, git log». El error fue del architect; el guardián actuó como dice el diseño y el motivo bastó para corregirse sin rodearlo (los siguientes comandos fueron git log y git diff simples, que pasaron).",
+      "fix": "Ninguno: el guardián funcionó según el diseño."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "Read de tools/internal/guard/{guard.go,bash.go,paths.go,io.go}, tools/internal/adapter/{adapter.go,claudecode.go}, tools/cmd/aquas/main.go; git diff 4cfba6d HEAD -- tools/cmd/aquas/main.go tools/internal/canon/compile.go tools/internal/canon/agents.go tools/internal/canon/io.go",
+      "output": "(a) guard.NewPolicy(merged) lee agents/atlas.json y el root de config/settings.json; Check sigue el orden del diseño: rol vacío → default_agent, fuera del roster deny, Flow allow, fuera de tools deny, Bash, Write/Edit, Read/Grep (secrets), Agent. (b) readClaudeCodeTool lee agent_type, tool_name, command, file_path, subagent_type, path, glob y cwd; claudeCodeFlowTools = SubagentHandback, ToolSearch; writeClaudeCodeTool escribe deny o nada. (c) runHook tiene el caso guard, sin -role, y hookCmd sale con 1 ante error. (d) canon.role acepta bash, write y agents; el atlas acepta session_events, aquas_only y secrets; checkAtlas rechaza python, python3, py y pythonw sin distinguir mayúsculas. (e) la fila claude-code traduce tool a PreToolUse con matcher * y onFailure block; buildBinary hace go build a aquas.exe.tmp y renombra solo si pasa. No corrí go test: es de qa."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "Glob tools/internal/guard/testdata/probe/*; Read tools/cmd/aquas/main_test.go:1000-1043",
+      "output": "18 llamadas en testdata/probe. La tabla de TestGuardProbe espera deny para los dos roles en todo, salvo writeW (deny para human-gate, allow para implementer); secretEnv y readSecrets quedan deny para los dos. Coincide con la tabla final de S5 AC2. No la corrí: es de qa."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "Read .claude/settings.json; Read .aquas-governance/agents/atlas.json",
+      "output": "settings.json: hooks.PreToolUse con matcher \"*\" y un hook type command, onFailure block, command «\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/bin/aquas.exe\" hook -root \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" -harness claude-code guard». atlas: session_events {tool: guard}; aquas_only, secrets y las listas bash, write y agents de cada rol iguales a las del diseño, más «go run ./tools/cmd/aquas need» del human-gate, que pide S4 AC6. Pieza (f): la regla 14 de governance-directives prohíbe Python; human-gate.md:10 y human-communication SKILL.md:58 ponen la clasificación en la primera línea y TIPO + resultado en la segunda. (g) docs/tool-guard/README.md lista en sources las 13 fuentes nuevas o cambiadas y explica la activación, el binario, need build, turn_id, la regla de Bash, la de rutas, la de secretos y el fallo cerrado. No corrí compile -check: es de qa."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Llamada real del architect bajo el guardián activo: Bash «cd \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" && ls …»",
+      "output": "PreToolUse:Bash hook error: architect no puede ejecutar este comando (sintaxis de shell no permitida: «&»); sus comandos permitidos son: go run ./tools/cmd/aquas validate, git status, git diff, git log. Prueba que el guardián está activo en esta máquina. La prueba en vivo de qa (cat y python) y validate feature son de qa."
+    }
+  ]
+}

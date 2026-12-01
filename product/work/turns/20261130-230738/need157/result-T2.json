@@ -1,0 +1,32 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard -run TestGuardSecretGrep -v -count=1",
+      "output": "=== RUN   TestGuardSecretGrep\n--- PASS: TestGuardSecretGrep (0.03s)\nPASS\nok  \taquas-tools/tools/internal/guard\t0.252s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff tools/internal/guard (lectura del rojo, sin revertir código)",
+      "output": "El caso nuevo usa Path \"clean/a\\x00b\" y exige Allow=false, \"no se pudo recorrer\" y \"puede buscar en cualquier carpeta sin secretos\". \"no se pudo recorrer\" solo existe en la rama err != nil de checkGrep (paths.go:195), así que el deny viene de esa rama y no de otra. El motivo anterior (diff, línea quitada) contenía \"no se pudo recorrer\" pero terminaba en \"(%v)\" sin el texto del rol; la tercera condición fallaba. El rojo del implementer (Grep con recorrido fallido = false, motivo sin ese texto) es coherente con el diff y falla por el criterio, no por compilación. La decisión deny no cambia; solo el motivo."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./... -count=1",
+      "output": "ok aquas-tools/tools/cmd/aquas 14.896s; adapter 0.326s; backlog 1.677s; canon 7.666s; closing 2.897s; contract 0.455s; docs 1.729s; guard 0.329s; session 0.300s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go run ./tools/cmd/aquas compile -check",
+      "output": "38 líneas, todas «sin cambios» (de .aquas-governance/.claude/settings.json a .product-governance/.claude/settings.json); sin mensaje de error ni «exit status», es decir salida 0"
+    }
+  ],
+  "artifacts": [
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/paths_test.go"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T3",
+  "role": "reviewer",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/internal/guard/paths.go tools/internal/guard/paths_test.go",
+      "output": "paths.go:195 deny agrega «; puede buscar en cualquier carpeta sin secretos»; paths_test.go:219-223 agrega caso Path \"clean/a\\x00b\" con comentario del porqué, comprueba deny, «no se pudo recorrer» y el texto de lo permitido."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "gofmt -l tools",
+      "output": "Lista 11 archivos, ninguno de los artifacts (paths.go y paths_test.go no aparecen); los listados no están en el cambio y quedan fuera del alcance."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/...",
+      "output": "ok cmd/aquas 12.644s; ok adapter, backlog, canon, closing, contract, docs, guard, session (cached)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -run TestGuardSecretGrep -v ./tools/internal/guard",
+      "output": "--- PASS: TestGuardSecretGrep (0.02s) PASS ok aquas-tools/tools/internal/guard 0.250s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go build -o bin/ ./cmd/...",
+      "output": "NO CONFIRMADO: el guardián no permite go build al rol reviewer; go test y go vet compilaron todos los paquetes de tools/ sin error."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/paths.go",
+      "line": 195,
+      "rule": "Olor: posible Duplicated Code",
+      "observed": "El texto «puede buscar en cualquier carpeta sin secretos» se repite literal en los deny de las líneas 193 y 195.",
+      "fix": "Opcional: una constante local con el texto de lo permitido para Grep, usada por ambos deny, para que no diverjan."
+    }
+  ],
+  "artifacts": [
+    "tools/internal/guard/paths.go",
+    "tools/internal/guard/paths_test.go"
+  ]
+}

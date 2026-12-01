@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T1",
+  "role": "architect",
+  "goal": "Revisar la feature central-guard completa (slices S1 a S4 ya hechos) contra su campo design: que cada pieza (a) a (g) del diseño exista en el código, el atlas, el canon y .claude/settings.json tal como se diseñó, y que docs/tool-guard/README.md explique lo que la feature cambió. Juzgar las observaciones abiertas de S4 contra los criterios: F1 (el binario compilado sale con 2 ante un atlas inválido; S4 AC3 decía 1 con compile -check), F3 (la regla 14 recomienda node para JSON pero ningún rol tiene node en su lista bash del atlas), F4 (un clon nuevo no trae tools/bin/aquas.exe y el hook bloquea todo hasta correr aquas compile fuera del arnés; sin Git Bash el hook corre en PowerShell). Para cada una di si rompe un criterio escrito (cuál, y slice dueño) o queda fuera de los criterios. No corrijas nada: solo lees y escribes tu result. Comandos permitidos para tu rol: go run ./tools/cmd/aquas validate, git status, git diff, git log; sin operadores de shell. Escribe tu result con la herramienta Write en product/work/turns/20261130-230738/need139/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4"],
+  "inputs": [
+    "product/work/needs/139.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "docs/tool-guard/README.md",
+    ".aquas-governance/agents/atlas.json",
+    ".claude/settings.json",
+    "tools/internal/guard/",
+    "tools/internal/adapter/",
+    "tools/internal/canon/",
+    "tools/cmd/aquas/"
+  ],
+  "depends_on": []
+}

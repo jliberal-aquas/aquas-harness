@@ -1,0 +1,120 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T3",
+  "role": "auditor",
+  "status": "failed",
+  "failure": {
+    "expected": "Certificar central-guard: AC1 a AC4 con evidencia real que se sostiene al repetirla, y la feature sin desvíos contra lo escrito en feature.json (scope_in del need), incluida la frase de design «Todo motivo de deny nombra lo que el rol sí puede usar, para que el agente se corrija solo».",
+    "observed": "AC1 a AC4 se sostienen: repetí AC1, AC2, la parte validate de AC4 y el código de salida 0 de compile -check (AC3) con mis comandos, y la negación de AC4 vino del guardián en vivo. Queda un desvío confirmado en el código contra design: tools/internal/guard/paths.go:195 niega un Grep sin decir qué puede usar el rol (F1, dueño central-guard S3). Es lo único que impide certificar. Las observaciones de S4 (códigos de salida, node, binario y shell del hook) y las 26 páginas desactualizadas de aquas docs check no rompen ningún criterio escrito. Alcance: sin cambios en código, canon ni .claude/."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths.go",
+      "line": 195,
+      "rule": "scope_in del need (feature.json), campo design: «Todo motivo de deny nombra lo que el rol sí puede usar, para que el agente se corrija solo.»",
+      "observed": "Confirmo el F1 del architect (result-T1.json). De los 13 deny de guard.go, bash.go y paths.go, el de paths.go:195 («%s no puede buscar en %q: no se pudo recorrer para comprobar secrets (%v)») es el único que no nombra lo que el rol sí puede usar. Ningún criterio AC de S3 ni de S5 lo cubre, pero la frase de design dice «Todo». Dueño: feature central-guard, slice S3 (regla secrets para Grep).",
+      "fix": "En S3: agregar al motivo lo que el rol sí puede hacer (como la línea 193: «puede buscar en cualquier carpeta sin secretos») y un caso en TestGuardSecretGrep que lo compruebe. Alternativa que decide el humano: acotar la frase de design."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 104,
+      "rule": "central-guard S2 AC2 y S4 AC3: «compile -check sale con 1» ante un atlas inválido (observación F1 de S4)",
+      "observed": "Coincido con el architect: no rompe un criterio tal como se prueba. main.go:104 devuelve 2 ante todo error de canon.Run (cabecera main.go:16-17: 2 = no se pudo ejecutar); el texto de los criterios dice 1. Las pruebas de ambos slices nombran «go run ./tools/cmd/aquas compile -check» y need138 registró «exit status 2» del binario bajo go run. No pude repetirlo: compile no está en la lista bash del auditor. NO CONFIRMADO por mí: la cita de pkg.go.dev sobre el código de salida de go run (no tengo herramienta web). El texto de los criterios es ambiguo entre el binario (2) y go run (1).",
+      "fix": "Fuera de los criterios de este need. Corregir el texto de S2 AC2 y S4 AC3 a «sale distinto de 0» en feature.json; no cambiar el código."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/canon/governance-directives/rules.md",
+      "line": 29,
+      "rule": "central-guard S4 AC5 y pieza (f) de design (observación F3 de S4)",
+      "observed": "Coincido con el architect. La regla 14 prohíbe Python sin excepción: S4 AC5 se cumple. La segunda frase («Para JSON o texto usa Go, `node` o las herramientas del arnés») no la pide ningún criterio, y atlas.json no trae node en ninguna lista bash (0 coincidencias): el guardián niega lo que la regla recomienda. No rompe un criterio escrito.",
+      "fix": "Fuera de los criterios, dueño central-guard S4: dejar la frase en «Para JSON o texto usa las herramientas del arnés» y recompilar."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "line": 8,
+      "rule": "Pieza (e) de design y goal «falla cerrado» (observación F4 de S4)",
+      "observed": "Coincido con el architect: queda fuera de los criterios. El comando compilado es el que pide S4 AC1 (aquas.exe, root entre comillas, matcher \"*\", onFailure block). El bloqueo total en un clon sin tools/bin/aquas.exe está documentado en docs/tool-guard/README.md. El comportamiento sin Git Bash (PowerShell) sigue NO CONFIRMADO; ningún criterio fija el shell del hook.",
+      "fix": "Fuera de los criterios: otra fila del backlog si el humano quiere el hook sin depender del shell."
+    },
+    {
+      "id": "F5",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "line": 16,
+      "rule": "Dato del orquestador: aquas docs check con 26 páginas «desactualizada» (commit 7a6e40a); pieza (g) de design",
+      "observed": "No rompe ningún criterio escrito: ni AC1 a AC4 del need ni ningún AC de S1 a S5 nombran aquas docs check. La página tool-guard trae verified 33b83d2 y sus fuentes cambiaron en 7a6e40a, el mismo commit que actualizó su contenido (4 fuentes nuevas y los apartados «Activar y binario» y «Armar el need»); una página no puede citar el hash del commit que la contiene. Las otras 25 páginas son de otras capacidades. El repositorio lo resuelve con un commit aparte tras cada feature (git log: 624a712, fdde00b y fac4eb3, «docs: vigencia de las páginas al commit …»). No repetí docs check: no está en la lista bash del auditor.",
+      "fix": "Fuera de los criterios, sin slice dueño: el commit habitual de vigencia de las páginas al commit 7a6e40a (o al que cierre F1), tras comparar cada página con sus fuentes."
+    },
+    {
+      "id": "F6",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-230738/need139/result-T2.json",
+      "rule": "AC2, AC3 y AC4: evidencia = comando y salida reales",
+      "observed": "Tres debilidades de la evidencia de qa que no tumban los criterios porque los repetí. (1) Las salidas de AC2 y AC3 son resúmenes, no la salida textual. (2) AC3 no trae el código de salida de compile -check; lo cubrí con TestRunExitCodes/compile_check, que corre compile -check sobre el repositorio real y exige 0. (3) La variante «Read .env» la negaron los permisos del arnés («denied by your permission settings»), no el guardián: no prueba al guardián, y AC4 no la pide.",
+      "fix": "Ninguno para certificar. En próximas certificaciones, pegar la salida textual y citar TestRunExitCodes para el código de salida."
+    },
+    {
+      "id": "F7",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "rule": "Tarea T3: un comando negado para tu rol no se rodea; se anota",
+      "observed": "Mi primer Bash («cd … && ls … && cat … && git status») volvió negado en vivo: «PreToolUse:Bash hook error: auditor no puede ejecutar este comando (sintaxis de shell no permitida: «&»); sus comandos permitidos son: go run ./tools/cmd/aquas validate, git status, git diff, git log, go test, go vet, gofmt -l». El error fue mío; no lo rodeé y seguí con Read, Glob, Grep y comandos simples de mi lista. Por la misma lista no corrí compile -check ni docs check.",
+      "fix": "Ninguno: el guardián actuó según el diseño."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need139/result-T1.json ; go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need139/result-T2.json (dos llamadas separadas)",
+      "output": "válido product/work/turns/20261130-230738/need139/result-T1.json (result)\nválido product/work/turns/20261130-230738/need139/result-T2.json (result)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/...",
+      "output": "ok  \taquas-tools/tools/internal/guard\t0.253s\nok  \taquas-tools/tools/internal/adapter\t0.258s\nok  \taquas-tools/tools/internal/canon\t5.841s\nok  \taquas-tools/tools/cmd/aquas\t11.471s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -run TestGuardProbe -v ./tools/cmd/aquas/",
+      "output": "36 subpruebas PASS (18 llamadas x human-gate e implementer: ghrel, gitc, push, pushC, pushQ, pwsh, rawglob, readSecrets, rmrf, secretCat, secretEnv, secretTok, shc, tagps, tee, writeBash, writePy, writeW)\n--- PASS: TestGuardProbe (0.42s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.641s\nTabla leída en tools/cmd/aquas/main_test.go:1004-1006: deny por omisión para los dos roles; secretEnv {false,false}, readSecrets {false,false}, writeW {false,true}. La prueba exige 18 archivos en tools/internal/guard/testdata/probe/ (Glob: 18). Coincide con la tabla final del criterio: 15 de shell, Read .env y Read config/secrets.json deny para los dos; Write tools/x.go deny para human-gate y allow para implementer."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -run TestRunExitCodes -v ./tools/cmd/aquas/ (el caso compile_check corre compile -root <repo> -check y exige código 0; main_test.go:204)",
+      "output": "--- PASS: TestRunExitCodes (0.09s)\n    --- PASS: TestRunExitCodes/compile_check (0.03s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t0.603s\nRead de .claude/settings.json: hooks.PreToolUse[0].matcher \"*\"; hook type command, onFailure \"block\", command «\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/bin/aquas.exe\" hook -root \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" -harness claude-code guard». Cubre el código de salida que qa no pudo capturar. No corrí go run … compile -check directo: no está en la lista bash del auditor."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json",
+      "output": "válido product/work/initiatives/tool-guard/features/central-guard/feature.json (feature)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "Llamada real del auditor bajo el guardián activo (Bash con «&&») y Read de tools/internal/guard/bash.go:20-33, comparados con las negaciones de qa en result-T2.json",
+      "output": "PreToolUse:Bash hook error: auditor no puede ejecutar este comando (sintaxis de shell no permitida: «&»); sus comandos permitidos son: go run ./tools/cmd/aquas validate, git status, git diff, git log, go test, go vet, gofmt -l\nVeredicto: la negación de qa vino del guardián en vivo, no de una simulación. (1) Sus dos salidas traen el mismo prefijo del arnés «PreToolUse:Bash hook error:» que mi negación real en esta sesión. (2) El texto es el de bash.go:27 con firstWords (3 primeras palabras ya partidas): «qa no puede ejecutar \"cat product/work/backlog.json\"» y «qa no puede ejecutar \"python -c print(1)\"», sin las comillas internas porque el partidor las consume; la variante «git -C .» sale cortada a 3 palabras por la misma razón. (3) La lista que citan es la lista bash de qa del diseño. No puedo repetir la llamada como qa: mi rol es auditor."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git status --short --untracked-files=all ; git diff HEAD --stat ; git diff HEAD -- product/work/backlog.json (tres llamadas separadas)",
+      "output": " M product/work/backlog.json\n?? product/work/needs/139.json\n?? product/work/turns/20261130-230738/need139/plan.json\n?? product/work/turns/20261130-230738/need139/result-T1.json\n?? product/work/turns/20261130-230738/need139/result-T2.json\n?? product/work/turns/20261130-230738/need139/task-T1.json\n?? product/work/turns/20261130-230738/need139/task-T2.json\n?? product/work/turns/20261130-230738/need139/task-T3.json\n product/work/backlog.json | 2 +-\nVeredicto de alcance: architect y qa solo dejaron sus result. Lo demás es del flujo: la fila 139 pasó de pending a in_progress en backlog.json (única línea del diff), el need 139, el plan y las tareas. Sin cambios en tools/, .aquas-governance/, .claude/ ni docs/. Límite: tools/bin/ está en .gitignore y git no lo muestra."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261130-230738/need139/result-T3.json"
+  ]
+}

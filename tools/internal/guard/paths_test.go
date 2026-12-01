@@ -216,4 +216,9 @@ func TestGuardSecretGrep(t *testing.T) {
 	if !strings.Contains(d.Reason, "secrets") {
 		t.Errorf("motivo %q no nombra la entrada de secrets que coincide", d.Reason)
 	}
+	// Un nombre con byte nulo hace fallar el recorrido con un error distinto de «no existe».
+	d = Check(p, Call{Role: "implementer", Tool: "Grep", Path: "clean/a\x00b"})
+	if d.Allow || !strings.Contains(d.Reason, "no se pudo recorrer") || !strings.Contains(d.Reason, "puede buscar en cualquier carpeta sin secretos") {
+		t.Errorf("Grep con recorrido fallido = %v (%q), want deny que nombre lo que el rol sí puede usar", d.Allow, d.Reason)
+	}
 }

@@ -1,0 +1,24 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Bug de S3 hallado en la certificación de central-guard: cuando el guardián niega un Grep porque no pudo recorrer la carpeta para comprobar secrets, el motivo debe nombrar lo que el rol sí puede usar, como exige el design («Todo motivo de deny nombra lo que el rol sí puede usar»).",
+  "scope_in": [
+    "tools/internal/guard/paths.go (motivo de deny cuando falla el recorrido de la carpeta en Grep)",
+    "tools/internal/guard/ (prueba TestGuardSecretGrep)"
+  ],
+  "scope_out": [
+    "Cambiar qué se niega: la decisión deny se mantiene igual; solo cambia el texto del motivo",
+    "Las observaciones F1, F3 y F4 de S4 (código de salida, node, arranque del hook)"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Cuando Grep no puede recorrer su path para comprobar secrets, el guardián sigue negando y el motivo nombra lo que el rol sí puede usar, igual que los otros 12 motivos de deny; TestGuardSecretGrep tiene un caso que provoca el fallo del recorrido y comprueba deny y ese texto."
+    },
+    {
+      "id": "AC2",
+      "criterion": "go test ./... pasa y go run ./tools/cmd/aquas compile -check sale 0."
+    }
+  ],
+  "feature_path": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+  "slice_id": "S3"
+}

@@ -1,0 +1,98 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "failed",
+  "failure": {
+    "expected": "Feature central-guard (product/work/initiatives/tool-guard/features/central-guard/feature.json), campo design: «Todo motivo de deny nombra lo que el rol sí puede usar, para que el agente se corrija solo».",
+    "observed": "tools/internal/guard/paths.go:195 niega Grep cuando no puede recorrer la carpeta con el motivo «%s no puede buscar en %q: no se pudo recorrer para comprobar secrets (%v)», sin nombrar lo que el rol sí puede usar; es el único de los 13 deny de guard.go, bash.go y paths.go que no lo hace. Dueño: feature central-guard, slice S3 (regla secrets de Grep). La decisión deny es correcta; solo falla el texto. AC1 a AC4 del need sí se cumplen (ver evidence)."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... (qa en result-T2.json y auditor en result-T3.json)",
+      "output": "ok en los cuatro paquetes (guard, adapter, canon, cmd/aquas), corrido por qa y repetido por el auditor."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -run TestGuardProbe -v ./tools/cmd/aquas/ (qa y auditor)",
+      "output": "PASS con 36 subpruebas (18 llamadas x human-gate e implementer); la tabla de tools/cmd/aquas/main_test.go:1004-1006 da deny a las 15 de shell, a Read .env y a Read config/secrets.json para ambos roles, y Write tools/x.go deny para human-gate y allow para implementer."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas compile -check (qa) y go test -run TestRunExitCodes/compile_check ./tools/cmd/aquas/ (auditor); lectura de .claude/settings.json",
+      "output": "compile -check: todas las líneas «sin cambios», sin error (el arnés no reportó código distinto de 0); TestRunExitCodes/compile_check corre compile -check sobre el repositorio real y exige 0: PASS. .claude/settings.json trae hooks.PreToolUse con matcher \"*\", onFailure \"block\" y el comando tools/bin/aquas.exe hook -harness claude-code guard."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "qa con su Bash real: cat product/work/backlog.json; python -c \"print(1)\"; go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json",
+      "output": "PreToolUse:Bash hook error: «qa no puede ejecutar \"cat product/work/backlog.json\"; sus comandos permitidos son: go run ./tools/cmd/aquas, go test, go vet, go build, gofmt, git status, git diff, git log»; python -c \"print(1)\" negado con el mismo motivo; validate feature: válido. El auditor confirmó que el motivo es el de tools/internal/guard/bash.go:27 con el prefijo real del arnés."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/guard/paths.go",
+      "line": 195,
+      "rule": "design de central-guard: todo motivo de deny nombra lo que el rol sí puede usar",
+      "observed": "El deny de Grep por error al recorrer la carpeta no nombra lo que el rol sí puede usar. Dueño: central-guard S3. Hallado por architect (result-T1 F1) y confirmado por auditor (result-T3 F1).",
+      "fix": "Agregar al motivo lo que el rol sí puede hacer (p. ej. buscar en una carpeta legible sin secretos) con un caso en TestGuardSecretGrep; o, si el humano lo prefiere, acotar la frase del design. Entra como bug de central-guard S3."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+      "rule": "S2 AC2 y S4 AC3: compile -check sale con 1 ante un atlas inválido",
+      "observed": "Observación F1 de S4: el binario sale con 2 (tools/cmd/aquas/main.go:104, convención previa de compile); go run da 1. Las pruebas de esos criterios nombran go run, así que no rompe el criterio tal como se prueba.",
+      "fix": "Cambiar el texto de los criterios a «sale distinto de 0»; sin cambio de código."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/canon/governance-directives/rules.md",
+      "line": 29,
+      "rule": "S4 AC5: governance-directives prohíbe Python a todos los agentes",
+      "observed": "Observación F3 de S4: AC5 se cumple, pero la segunda frase de la regla 14 recomienda node, que ningún rol tiene en su lista bash del atlas, y no estaba en el design. Dueño S4, fuera de criterios.",
+      "fix": "Quitar la recomendación de node o dejar solo las herramientas del arnés, en otra fila."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "rule": "Ningún criterio escrito cubre el arranque del hook",
+      "observed": "Observación F4 de S4: un clon sin tools/bin/aquas.exe bloquea todo (modo de fallo elegido por el humano y documentado en la página); en Windows sin Git Bash el hook corre en PowerShell según https://code.claude.com/docs/en/hooks, con efecto NO CONFIRMADO. Fuera de criterios.",
+      "fix": "Propuesta para otra fila: compilar el hook en forma exec (campo args, sin shell)."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "line": 1,
+      "rule": "aquas docs check",
+      "observed": "go run ./tools/cmd/aquas docs check sale 1 con 26 páginas desactualizadas en todas las capacidades (tool-guard incluida, verified 33b83d2 frente al commit 7a6e40a). Ningún criterio de S1 a S5 nombra docs check; el contenido de la página sí cubre las fuentes nuevas (auditor). Falta el commit aparte de vigencia que el repositorio hace tras cada feature.",
+      "fix": "Commit de vigencia de las páginas tras cerrar el bug de F1."
+    }
+  ],
+  "artifacts": [
+    "product/work/turns/20261130-230738/need139/plan.json",
+    "product/work/turns/20261130-230738/need139/result-T1.json",
+    "product/work/turns/20261130-230738/need139/result-T2.json",
+    "product/work/turns/20261130-230738/need139/result-T3.json"
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC tiene comando y salida real de qa, repetidos por el auditor en AC1 y AC2; AC3 con prueba que exige exit 0; AC4 con el motivo literal del guardián."},
+    {"id": "P2", "holds": true, "answer": "Certificación sin implementer; la negación de AC4 vino del guardián en vivo (prefijo PreToolUse:Bash hook error del arnés), confirmado por el auditor contra bash.go:27."},
+    {"id": "P3", "holds": true, "answer": "El hallazgo hard F1 no se corrige dentro de la certificación: sale como failed con dueño central-guard S3 para entrar como bug. Los ejes spec y standards van separados y el orden de architect y auditor se conserva."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: el efecto del hook en PowerShell queda NO CONFIRMADO y la cita de pkg.go.dev no verificada por el auditor no se afirma."},
+    {"id": "P5", "holds": true, "answer": "La única afirmación externa (hook en PowerShell sin Git Bash) cita https://code.claude.com/docs/en/hooks."},
+    {"id": "P6", "holds": true, "answer": "Leí el veredicto de alcance del auditor: solo cambiaron backlog.json, needs/139.json y los archivos de need139."},
+    {"id": "P7", "holds": true, "answer": "failure trae esperado (frase del design) y observado (paths.go:195) concretos, con feature central-guard y slice S3."},
+    {"id": "P8", "holds": true, "answer": "No es blocked; la alternativa de acotar el design queda en el fix de F1 para que el humano la elija al entrar el bug."},
+    {"id": "P9", "holds": true, "answer": "El auditor confirmó que docs/tool-guard/README.md cubre las fuentes nuevas y los apartados de S4; docs check la marca desactualizada solo por el hash de vigencia (F5)."}
+  ]
+}
