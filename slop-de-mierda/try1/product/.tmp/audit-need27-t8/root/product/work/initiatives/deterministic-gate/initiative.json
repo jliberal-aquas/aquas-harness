@@ -1,4 +1,0 @@
-{
-  "goal": "Que el human-gate no pueda saltarse las reglas del turno ni del backlog: el programa aquas registra cada turno, impide refinar una petición nueva con un ítem en curso, impone el orden bug → inbox → certification → slice sin pausas libres, permite reordenar solo dentro de una misma necesidad, deja el backlog en una línea por ítem con un estatus, y guarda una memoria caliente de rutas para retomar tras una caída o un /clear.",
-  "capability": "docs/deterministic-gate/README.md"
-}

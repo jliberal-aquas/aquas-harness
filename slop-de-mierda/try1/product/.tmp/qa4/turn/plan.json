@@ -1,1 +1,0 @@
-{"turn_path":"product/work/turns/20261129-000000/turn.json","tasks":[{"id":"T1","role":"implementer","goal":"g","acceptance_criteria":["AC1"]},{"id":"T2","role":"reviewer","goal":"g","acceptance_criteria":["AC1"]},{"id":"T3","role":"auditor","goal":"g","acceptance_criteria":["AC1"]}]}

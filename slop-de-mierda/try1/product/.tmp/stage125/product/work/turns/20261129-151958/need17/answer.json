@@ -1,6 +1,0 @@
-{
-  "turn_path": "product/work/turns/20261129-151958/turn.json",
-  "answers": [
-    {"question_id": "Q1", "decision": "Aparte: las 18 páginas desactualizadas por el commit 23bc4e3 van como bug de efficiency S3. El need 17 se cierra sin tocarlas; aquas docs check de esas páginas no bloquea este need."}
-  ]
-}

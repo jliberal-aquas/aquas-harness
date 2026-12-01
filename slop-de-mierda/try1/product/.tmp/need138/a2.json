@@ -1,1 +1,0 @@
-{"hook_event_name":"PreToolUse","agent_type":"human-gate","tool_name":"Bash","tool_input":{"command":"go run ./tools/cmd/aquas backlog next"}}

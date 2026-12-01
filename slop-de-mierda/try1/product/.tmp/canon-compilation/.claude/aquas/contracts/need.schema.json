@@ -1,7 +1,0 @@
-{
-  "required": [
-    "goal"
-  ],
-  "title": "need",
-  "type": "object"
-}

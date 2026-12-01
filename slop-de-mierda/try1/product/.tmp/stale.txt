@@ -1,9 +1,0 @@
-docs/canon-compilation/README.md
-docs/canon-compilation/build-agents.md
-docs/canon-compilation/driving-case.md
-docs/closing-check/README.md
-docs/efficiency/README.md
-docs/request-cycle/README.md
-docs/request-cycle/driving-case.md
-docs/request-cycle/orchestration.md
-docs/request-cycle/review-and-audit.md

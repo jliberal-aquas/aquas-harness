@@ -1,5 +1,0 @@
---- FAIL: TestGuardWritePathNormalization (0.00s)
---- FAIL: TestGuardAquasOnlyFiles (0.00s)
---- FAIL: TestGuardWriteByRole (0.00s)
---- FAIL: TestGuardSecretReads (0.00s)
---- FAIL: TestGuardSecretGrep (0.01s)

@@ -1,1 +1,0 @@
-{"message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"python -c \"open(tools/x.go,w)\""}}]}}

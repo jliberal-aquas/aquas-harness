@@ -1,5 +1,0 @@
-[
-  {"id":2,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"","status":"paused"},
-  {"id":6,"type":"slice","initiative":"closing-check","feature":"closing-check-roles","slice":"S1","turn":"","status":"pending"},
-  {"id":7,"type":"bug","initiative":"efficiency","feature":"efficiency","slice":"S2","turn":"20261129-203439","status":"pending"}
-]

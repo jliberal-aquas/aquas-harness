@@ -1,4 +1,0 @@
-# G
-
-**Capa**:
-Una fuente.

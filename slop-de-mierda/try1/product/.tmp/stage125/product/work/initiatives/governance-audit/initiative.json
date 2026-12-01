@@ -1,4 +1,0 @@
-{
-  "goal": "Saber con evidencia cuánto del gobierno se cumple de verdad: una auditoría del repositorio con una lista fija de chequeos que separa lo que el código hace cumplir de lo que es solo texto y deja los hallazgos en el inbox sin corregir nada; sobre esa base se mide después el cumplimiento en una sesión real.",
-  "capability": "docs/governance-audit/README.md"
-}

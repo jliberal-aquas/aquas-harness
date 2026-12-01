@@ -1,1 +1,0 @@
-{"turn_path":"product/work/turns/20261129-151958/turn.json","role":"implementer","status":"done","evidence":[{"criterion_id":"AC1","command":"go test ./...","output":"ok (inventado por el auditor)"}]}

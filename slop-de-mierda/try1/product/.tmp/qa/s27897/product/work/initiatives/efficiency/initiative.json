@@ -1,4 +1,0 @@
-{
-  "goal": "Que el arnés gaste menos tokens sin bajar la calidad: registrar automáticamente el consumo de cada agente, aligerar la carga fija con que arranca cada trabajador, partir la ejecución para que ningún trabajador arrastre el contexto de lo anterior, y evaluar el consumo en una retrospectiva al certificar cada feature. Sin topes ni bloqueos por gasto.",
-  "capability": "docs/efficiency/README.md"
-}

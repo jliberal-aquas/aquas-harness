@@ -1,2 +1,0 @@
-comando: claude -p "Responde solo: ok" --output-format json
-sondeo: Responde solo: ok

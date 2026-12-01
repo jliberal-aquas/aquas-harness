@@ -1,1 +1,0 @@
-{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"reviewer","status":"done","task_id":"T2","evidence":[{"criterion_id":"AC1","command":"go vet ./...","output":"ok"}]}

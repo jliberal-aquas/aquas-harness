@@ -1,3 +1,0 @@
-{"goal":"g","design":"d","depends_on":["users-read"],"integration_tests":["t"],"slices":[
-{"id":"S1","turn_path":"product/work/turns/20261129-000000/turn.json","goal":"g","scope_in":["a"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"c"}],"tests":["T"]},
-{"id":"S2","turn_path":"product/work/turns/20261129-000000/turn.json","goal":"Certificar la feature users-write","scope_in":["product/work/initiatives/users/features/users-write/feature.json"],"scope_out":[],"acceptance_criteria":[{"id":"AC1","criterion":"t"}],"tests":["t"],"certification":true}]}

@@ -1,1 +1,0 @@
-{"hook_event_name":"PreToolUse","agent_type":"orchestrator","tool_name":"Bash","tool_input":{"command":"go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need138/result.json"}}

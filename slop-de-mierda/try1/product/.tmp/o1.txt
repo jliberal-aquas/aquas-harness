@@ -1,4 +1,0 @@
-=== RUN   TestTurnCommandPrintsBacklogAndNext
---- PASS: TestTurnCommandPrintsBacklogAndNext (0.18s)
-PASS
-ok  	aquas-tools/tools/cmd/aquas	(cached)

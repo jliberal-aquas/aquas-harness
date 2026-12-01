@@ -1,5 +1,0 @@
-[
-  {"id":1,"type":"slice","initiative":"efficiency","feature":"efficiency","slice":"S1","turn":"","status":"done"},
-  {"id":3,"type":"slice","initiative":"closing-check","feature":"closing-check","slice":"S1","turn":"","status":"done"},
-  {"id":4,"type":"slice","initiative":"closing-check","feature":"closing-check","slice":"S2","turn":"","status":"cancelled"}
-]

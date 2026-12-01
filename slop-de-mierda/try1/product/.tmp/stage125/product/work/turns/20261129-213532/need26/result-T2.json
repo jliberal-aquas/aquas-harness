@@ -1,4 +1,0 @@
-{"turn_path":"product/work/turns/20261129-213532/turn.json","role":"qa","status":"done","task_id":"T2",
-"evidence":[
-{"criterion_id":"AC1","command":"git diff -- .aquas-governance/canon/governance-directives/rules.md .claude/rules/governance-directives/rules.md","output":"Ambos archivos añaden solo '## Simplicidad' y la regla 13 (nada ambiguo ni sobrecomplicado; explicar sencillo o no se entiende; la eficiencia es un control, nunca motivo de prioridad). Rojo real: HEAD no la tenía, el diff muestra solo líneas '+'."},
-{"criterion_id":"AC2","command":"go run ./tools/cmd/aquas compile -check; echo exit=$?","output":"todas las líneas 'sin cambios', incluido .claude/rules/governance-directives/rules.md; exit=0"}]}
