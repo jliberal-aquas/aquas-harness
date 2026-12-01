@@ -1,0 +1,41 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar el slice S2 de central-guard según feature.json (regla de Bash, listas bash del atlas, checkAtlas contra python/python3/py/pythonw, copia de las sondas a tools/internal/guard/testdata/probe/, TestGuardProbe, docs/tool-guard/README.md), con prueba en rojo comprobada antes del verde. Prohibido usar Python. Pendiente de la respuesta del humano a Q1 sobre AC5.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": [],
+      "inputs": ["product/work/needs/136.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas de S2, correr aquas hook -harness claude-code guard con entradas PreToolUse por criterio y confirmar que el rojo fue real. Prohibido usar Python.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": ["T1"],
+      "inputs": ["product/work/needs/136.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go de T1 contra los estándares del arnés y el diseño de S2. Prohibido usar Python.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": ["T1"],
+      "inputs": ["product/work/needs/136.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T4",
+      "role": "auditor",
+      "goal": "Comprobar evidencia por criterio en todos los result y que nada salga del alcance de S2. Prohibido usar Python.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "depends_on": ["T2", "T3"],
+      "inputs": ["product/work/needs/136.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json"]
+    }
+  ]
+}

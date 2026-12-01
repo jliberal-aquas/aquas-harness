@@ -1,0 +1,14 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Reejecutar las pruebas del slice S2 de central-guard (TestGuardBashAllowlist, TestGuardBashPythonDenied, TestAtlasRejectsPythonCommand, TestGuardBashShellSyntax, TestGuardBashHeredoc, TestGuardProbe, go test ./...) y comprobar cada criterio AC1-AC6 del need 136 corriendo el comando real go run ./tools/cmd/aquas hook -harness claude-code guard con entradas PreToolUse escritas en product/.tmp/ (archivo o echo): AC1 human-gate con backlog next y con cat product/work/backlog.json (el motivo lista sus comandos); AC2 python -c \"print(1)\", python3 x.py y py -c 1 para los 8 roles, y un atlas temporal con una entrada bash python que haga salir a compile -check con 1 nombrando la entrada (restaurar el atlas al terminar); AC3 al menos un caso por cada carácter prohibido y el salto de línea, y $ y ` dentro de comillas dobles; AC4 heredoc <<'AQUAS_EOF' que pasa y <<EOF y texto tras el cierre que se niegan; AC5 la tabla de TestGuardProbe contra la decisión real de las 18 llamadas en ambos roles, y go test ./... y git status que pasan para el implementer; AC6 compile -check sale 0 y git diff --stat .claude/settings.json vacío. Confirmar que el rojo del implementer fue real (por ejemplo, revirtiendo temporalmente bash.go o la llamada desde guard.go y viendo fallar las pruebas) y restaurar todo al terminar. PROHIBIDO usar Python sin excepción (ni python, python3, py, python -) para ejecutar nada: las cadenas python solo se pasan como texto dentro de la entrada JSON del guardián.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+  "depends_on": ["T1"],
+  "inputs": [
+    "product/work/needs/136.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need136/task-T1.json",
+    "product/work/turns/20261130-230738/need136/result-T1.json"
+  ]
+}

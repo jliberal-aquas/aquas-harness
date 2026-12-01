@@ -1,0 +1,16 @@
+{
+  "turn_id": "20261201-010323",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "comment",
+      "summary": "Critica la arquitectura: el guardián ya ve cada llamada y debería negar la lectura de .env."
+    },
+    {
+      "kind": "question",
+      "summary": "Por qué el guardián no valida la lectura de secretos."
+    }
+  ],
+  "refinement": [],
+  "response": "Causa: el diseño dejó la lectura de secretos fuera de pedido porque el handoff solo listaba C1 a C3, aunque la constitución ya la prohíbe (regla 9); el human-gate no lo objetó. Se agregó al S3 la regla secrets (Read y Grep negados para los 8 roles) con AC6 y TestGuardSecretReads; S5 AC2 pasa a deny para ambos roles. feature.json validado."
+}

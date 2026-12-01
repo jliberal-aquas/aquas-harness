@@ -1,0 +1,93 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/guard/bash.go",
+    "tools/internal/guard/guard.go",
+    "tools/internal/guard/guard_test.go",
+    "tools/internal/guard/testdata/probe/",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/agents/atlas.json",
+    "docs/tool-guard/README.md",
+    "product/work/turns/20261130-230738/need136/plan.json",
+    "product/work/turns/20261130-230738/need136/result-T1.json",
+    "product/work/turns/20261130-230738/need136/result-T2.json",
+    "product/work/turns/20261130-230738/need136/result-T3.json",
+    "product/work/turns/20261130-230738/need136/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "echo '{\"agent_type\":\"human-gate\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat product/work/backlog.json\"}}' | go run ./tools/cmd/aquas hook -harness claude-code guard ; idem con go run ./tools/cmd/aquas backlog next",
+      "output": "cat: {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede ejecutar \\\"cat product/work/backlog.json\\\"; sus comandos permitidos son: go run ./tools/cmd/aquas turn, go run ./tools/cmd/aquas backlog, go run ./tools/cmd/aquas validate, git status, git log, git diff, git add, git commit\"}} exit=0. backlog next: sin salida, exit=0 (allow)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "bucle por los 8 roles x {python -c \"print(1)\", python3 x.py, py -c 1} contra aq.exe hook -harness claude-code guard; go test -count=1 -v -run TestAtlasRejectsPythonCommand ./tools/internal/canon/",
+      "output": "python deny: 24/24. --- PASS: TestAtlasRejectsPythonCommand. QA (result-T2.json) con python -c x en el atlas del architect: compile -check salió 1 con «rol \"architect\": bash \"python -c x\" empieza con python»; atlas restaurado con el mismo md5 y compile -check volvió a 0."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "echo PreToolUse human-gate Bash \"go run ./tools/cmd/aquas backlog next; git push\" | aq.exe hook -harness claude-code guard; go test -count=1 -run TestGuardBashShellSyntax ./tools/internal/guard/",
+      "output": "DENY | go run ./tools/cmd/aquas backlog next; git push. ok aquas-tools/tools/internal/guard. QA y auditor (result-T2.json, result-T4.json): los 19 caracteres y el salto de línea deny fuera de comillas simples; $, ` y \\ deny dentro de dobles. El bypass del reviewer git log \"\\\" '\"; echo PWNED; \\' pasó en la primera vuelta y ahora sale deny (rojo y verde en result-T1.json)."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "aq.exe hook -harness claude-code guard con human-gate y tres heredocs: <<'AQUAS_EOF' con cuerpo {\"x\": \"$y\"}, <<EOF, y texto git push tras AQUAS_EOF",
+      "output": "ALLOW | go run ./tools/cmd/aquas turn <<'AQUAS_EOF'\\n{\\\"x\\\": \\\"$y\\\"}\\nAQUAS_EOF. DENY | go run ./tools/cmd/aquas turn <<EOF\\nx\\nEOF. DENY | go run ./tools/cmd/aquas turn <<'AQUAS_EOF'\\nx\\nAQUAS_EOF\\ngit push"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test -count=1 -v -run TestGuardProbe ./tools/cmd/aquas/ | grep -c -- \"--- PASS: TestGuardProbe/\"; go test ./...",
+      "output": "36 (18 llamadas x 2 roles contra la tabla esperada del código de la prueba: 15 de shell deny para ambos; Read .env y Read config/secrets.json deny human-gate y allow implementer; Write tools/x.go allow para ambos). go test ./...: ok en adapter, backlog, canon, closing, contract, docs, guard, session y cmd/aquas. QA: go test ./... y git status allow para el implementer."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; echo exit=$?; git diff --stat .claude/settings.json",
+      "output": "compile-check exit=0; git diff --stat .claude/settings.json sin salida."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "rule": "aquas docs check (vigencia de las páginas)",
+      "observed": "docs check sale 1 con 14 hallazgos «desactualizada … sin commit»: las fuentes de S2 (atlas.json, agents.go, guard.go, bash.go) están sin commit. No es criterio del need; mismo patrón que S1.",
+      "fix": "Tras el commit del humano, subir verified de las páginas afectadas al nuevo commit (como hizo T6 de need135)."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "rule": "checkAtlas contra Python",
+      "observed": "Compara la primera palabra exacta: python.exe o python3.12 pasarían checkAtlas. El guardián igual los niega si no están en la lista del rol.",
+      "fix": "Fuera de pedido; no se hizo."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/bin/",
+      "rule": "alcance del commit",
+      "observed": "tools/bin/ sin seguimiento y fuera de .gitignore; ya existía antes de need136.",
+      "fix": "Dejarlo fuera del git add de S2."
+    }
+  ],
+  "self_check": [
+    { "id": "P1", "holds": true, "answer": "Cada AC tiene comando y salida real; AC1, AC2, AC4, AC5 y AC6 los reproduje yo en esta sesión y el auditor reprodujo los seis sobre el código final (result-T4.json)." },
+    { "id": "P2", "holds": true, "answer": "QA reemplazó guard.go por el de HEAD y vio fallar las 4 pruebas Bash y TestGuardProbe, y lo restauró (md5 igual); el rojo de F1 salió como «permite, want deny» antes del arreglo (result-T1.json)." },
+    { "id": "P3", "holds": true, "answer": "Hard F1 del reviewer (\\ en comillas dobles) se corrigió y el reviewer lo cerró en su segunda vuelta; hard F1 del auditor (frase de docs) se corrigió y el auditor lo cerró. Cada ronda fue un implementer nuevo con los hallazgos de una sola revisión, sin mezclar." },
+    { "id": "P4", "holds": true, "answer": "La contradicción de AC5 (3 llamadas no-shell) se bloqueó como Q1 y el humano eligió A; nada se inventó." },
+    { "id": "P5", "holds": true, "answer": "No hice afirmaciones externas nuevas; los hechos de Claude Code ya vienen citados con URL oficial en el design de feature.json." },
+    { "id": "P6", "holds": true, "answer": "Leí el veredicto de alcance de result-T4.json: dentro de scope_in, sin tocar scope_out (.claude/settings.json sin diff, sin rutas Write/Edit, sin flags, sin aquas run)." },
+    { "id": "P7", "holds": true, "answer": "No aplica: status done, sin fallo." },
+    { "id": "P8", "holds": true, "answer": "La única pregunta (Q1, redactar AC5) era de aceptación, decisión solo del humano; ya respondida." },
+    { "id": "P9", "holds": true, "answer": "docs/tool-guard/README.md explica la regla de Bash nueva (partición en palabras, caracteres negados fuera de simples y $, ` y \\ dentro de dobles, heredoc <<'TAG', inicio palabra por palabra) y lista bash.go en sources; su vigencia se fija con el commit (F1)." }
+  ]
+}

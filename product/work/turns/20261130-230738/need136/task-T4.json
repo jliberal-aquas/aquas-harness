@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar el slice S2 de central-guard (need 136): para cada criterio AC1-AC6, comprobar que hay evidencia real (comando y salida) en los result de los trabajadores y reproducir la que haga falta; rechazar todo criterio dado por cumplido sin evidencia. Verificar que nada del cambio sale del scope_in del need ni toca su scope_out (ni .claude/settings.json, ni rutas de Write/Edit de S3, ni flags de programas permitidos), y dar un veredicto de alcance explícito. Notar que QA (T2) corrió antes de la corrección de F1; la segunda vuelta del implementer (result-T1.json) y del reviewer (result-T3.json) cubren el código final. Señalar si go run ./tools/cmd/aquas docs check falla y por qué. PROHIBIDO usar Python sin excepción.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+  "depends_on": ["T2", "T3"],
+  "inputs": [
+    "product/work/needs/136.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need136/answer.json",
+    "product/work/turns/20261130-230738/need136/plan.json",
+    "product/work/turns/20261130-230738/need136/result-T1-r1.json",
+    "product/work/turns/20261130-230738/need136/result-T1.json",
+    "product/work/turns/20261130-230738/need136/result-T2.json",
+    "product/work/turns/20261130-230738/need136/result-T3-r1.json",
+    "product/work/turns/20261130-230738/need136/result-T3.json"
+  ]
+}

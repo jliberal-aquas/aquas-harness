@@ -1,0 +1,24 @@
+{
+  "turn_id": "20261201-010112",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "question",
+      "summary": "Dónde estuvo el error del diseño que prometió negar las 18 llamadas de la sonda."
+    },
+    {
+      "kind": "comment",
+      "summary": "Pide soluciones simples y no repetir errores de este tipo."
+    },
+    {
+      "kind": "answer",
+      "summary": "Opción A para el criterio S2 AC5 (y S5 AC2) del guardián central."
+    },
+    {
+      "kind": "question",
+      "summary": "Qué significa y qué hace la opción A; si es solo cambiar texto no sirve."
+    }
+  ],
+  "refinement": [],
+  "response": "Error: el criterio se escribió desde la cifra de la auditoría (18) sin cotejar cada llamada contra las listas por rol del propio diseño, y el human-gate lo presentó sin verificarlo. La opción A cambia el texto del criterio y además la prueba TestGuardProbe: una tabla con la decisión esperada de cada una de las 18 llamadas por rol, comparada contra el guardián real. No cierra la lectura de secretos del implementer; la deja fijada y visible. Criterios S2 AC5 y S5 AC2 reescritos y validados; answer entregado al orquestador."
+}

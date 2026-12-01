@@ -38,6 +38,7 @@ type Policy struct {
 // roleRules son las listas cerradas de un rol.
 type roleRules struct {
 	Tools  []string `json:"tools"`
+	Bash   []string `json:"bash"`
 	Agents []string `json:"agents"`
 }
 
@@ -60,7 +61,7 @@ func NewPolicy(merged map[string][]byte) (Policy, error) {
 	return Policy{defaultAgent: a.DefaultAgent, roles: a.Roles}, nil
 }
 
-// Check decide la llamada: rol fuera del roster niega todo; la herramienta de flujo pasa;
+// Check decide la llamada: rol fuera del roster niega todo; la herramienta de flujo pasa; Bash solo con un comando de su lista;
 // una herramienta fuera de la lista del rol se niega; Agent se limita a los tipos del rol.
 func Check(p Policy, c Call) Decision {
 	role := c.Role
@@ -76,6 +77,9 @@ func Check(p Policy, c Call) Decision {
 	}
 	if !slices.Contains(r.Tools, c.Tool) {
 		return deny("%s no puede usar %s; sus herramientas son: %s", role, c.Tool, list(r.Tools))
+	}
+	if c.Tool == "Bash" {
+		return checkBash(role, r.Bash, c.Command)
 	}
 	if c.Tool == "Agent" && !slices.Contains(r.Agents, c.SubagentType) {
 		return deny("%s no puede lanzar el subagente %q; sus subagentes son: %s", role, c.SubagentType, list(r.Agents))

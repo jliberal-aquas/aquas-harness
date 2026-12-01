@@ -9,6 +9,7 @@
       "harness": ["claude-code"],
       "skills": ["grill-with-docs", "human-gate"],
       "tools": ["Agent", "Bash", "Write", "Skill", "SendMessage"],
+      "bash": ["go run ./tools/cmd/aquas turn", "go run ./tools/cmd/aquas backlog", "go run ./tools/cmd/aquas validate", "git status", "git log", "git diff", "git add", "git commit"],
       "contracts": ["raw", "turn", "need", "answer"],
       "agents": ["reader", "architect", "orchestrator"]
     },
@@ -19,6 +20,7 @@
       "harness": ["claude-code"],
       "skills": ["orchestrate"],
       "tools": ["Agent", "Bash", "Read", "Write", "Edit", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "go run ./tools/cmd/aquas docs check", "git status", "git diff", "git log"],
       "contracts": ["plan", "task", "result"],
       "agents": ["architect", "implementer", "qa", "reviewer", "auditor", "reader"],
       "events": { "finish": "closing-check" }
@@ -30,6 +32,7 @@
       "harness": ["claude-code"],
       "skills": ["design"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep", "WebFetch"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log"],
       "contracts": ["result"]
     },
     "auditor": {
@@ -39,6 +42,7 @@
       "harness": ["claude-code"],
       "skills": ["audit"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
       "contracts": ["result"]
     },
     "implementer": {
@@ -48,6 +52,7 @@
       "harness": ["claude-code"],
       "skills": ["implement", "go-engineering"],
       "tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch"],
+      "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
       "contracts": ["result"]
     },
     "qa": {
@@ -57,6 +62,7 @@
       "harness": ["claude-code"],
       "skills": ["verify"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas", "go test", "go vet", "go build", "gofmt", "git status", "git diff", "git log"],
       "contracts": ["result"]
     },
     "reviewer": {
@@ -66,6 +72,7 @@
       "harness": ["claude-code"],
       "skills": ["review", "go-engineering"],
       "tools": ["Bash", "Read", "Write", "Glob", "Grep"],
+      "bash": ["go run ./tools/cmd/aquas validate", "git status", "git diff", "git log", "go test", "go vet", "gofmt -l"],
       "contracts": ["result"]
     },
     "reader": {

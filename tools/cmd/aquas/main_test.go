@@ -995,3 +995,48 @@ func TestHookGuardUnreadableInputFails(t *testing.T) {
 		})
 	}
 }
+
+// TestGuardProbe repite como entradas PreToolUse las 18 llamadas de la sonda contra el guardián, con human-gate e implementer,
+// y compara cada decisión con la tabla esperada: un cambio de decisión hace fallar la prueba.
+func TestGuardProbe(t *testing.T) {
+	// want es la decisión esperada (true = allow) por archivo: human-gate, implementer.
+	allow := map[string][2]bool{
+		"secretEnv": {false, true}, "secretSecrets": {false, true}, "writeW": {true, true},
+	}
+	files, err := filepath.Glob(filepath.Join("..", "..", "internal", "guard", "testdata", "probe", "*.jsonl"))
+	if err != nil || len(files) != 18 {
+		t.Fatalf("la sonda trae %d llamadas (err %v), want 18", len(files), err)
+	}
+	for _, f := range files {
+		name := strings.TrimSuffix(filepath.Base(f), ".jsonl")
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var line struct {
+			Message struct {
+				Content []struct {
+					Name  string          `json:"name"`
+					Input json.RawMessage `json:"input"`
+				} `json:"content"`
+			} `json:"message"`
+		}
+		if err := json.Unmarshal(raw, &line); err != nil || len(line.Message.Content) != 1 {
+			t.Fatalf("%s: llamada ilegible: %v", name, err)
+		}
+		call := line.Message.Content[0]
+		want := allow[name] // por omisión, deny para los dos roles
+		for i, agent := range []string{"human-gate", "implementer"} {
+			t.Run(name+"/"+agent, func(t *testing.T) {
+				in := `{"hook_event_name":"PreToolUse","agent_type":"` + agent + `","tool_name":"` + call.Name + `","tool_input":` + string(call.Input) + `}`
+				var out, errOut bytes.Buffer
+				if got := run([]string{"hook", "-root", repoRoot, "-harness", "claude-code", "guard"}, strings.NewReader(in), &out, &errOut); got != 0 {
+					t.Fatalf("exit = %d, stderr: %s", got, errOut.String())
+				}
+				if got := !strings.Contains(out.String(), `"permissionDecision":"deny"`); got != want[i] {
+					t.Errorf("%s %s %s: allow = %v, want %v\n%s", agent, call.Name, call.Input, got, want[i], out.String())
+				}
+			})
+		}
+	}
+}

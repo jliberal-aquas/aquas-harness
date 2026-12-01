@@ -13,7 +13,7 @@ sources:
   - .aquas-governance/agents/orchestrator.md
   - .aquas-governance/skills/orchestrate/SKILL.md
   - .aquas-governance/config/closing-check.json
-verified: 66e6a02
+verified: 30d1037
 ---
 
 # Chequeo de cierre

@@ -1,0 +1,9 @@
+{
+  "turn_id": "20261201-010323",
+  "messages": [
+    {
+      "at": "2026-12-01T01:25:30Z",
+      "text": "Pero es que no me explico por qué estás teniendo tanta mala arquitectura. O sea, si tú me estás diciendo a mí que deja pasar que lea el archivo .env y solo tenemos un gate, hay un archivo, ¿verdad? Tenemos nuestro guardián. Porque coño el guardián no valida eso. O sea, es tan complicado."
+    }
+  ]
+}

@@ -257,6 +257,11 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 				}
 			}
 		}
+		for _, entry := range r.Bash {
+			if first := strings.ToLower(firstWord(entry)); slices.Contains(pythonCommands, first) {
+				bad("bash %q empieza con %s: Python está prohibido para todos los agentes", entry, first)
+			}
+		}
 		if _, ok := outs[mdKey(id)]; !ok {
 			bad("falta %s con sus directrices", mdKey(id))
 		}
@@ -439,4 +444,15 @@ func layerSettingsTargets(name string, h harness, a atlas, hookRoot string, outs
 		}
 	}
 	return files, nil
+}
+
+// pythonCommands son los programas de Python que ningún rol puede tener en su lista bash.
+var pythonCommands = []string{"python", "python3", "py", "pythonw"}
+
+// firstWord devuelve la primera palabra de un comando, o vacío si no tiene.
+func firstWord(command string) string {
+	if f := strings.Fields(command); len(f) > 0 {
+		return f[0]
+	}
+	return ""
 }

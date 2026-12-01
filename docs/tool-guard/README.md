@@ -2,11 +2,12 @@
 sources:
   - tools/cmd/aquas/main.go
   - tools/internal/guard/guard.go
+  - tools/internal/guard/bash.go
   - tools/internal/adapter/adapter.go
   - tools/internal/adapter/claudecode.go
   - tools/internal/canon/agents.go
   - .aquas-governance/agents/atlas.json
-verified: 4cfba6d
+verified: 30d1037
 ---
 
 # Guardián de herramientas
@@ -59,11 +60,11 @@ flowchart TD
   K1 ~~~ K2
 ```
 
-## Las tres piezas
+## Las piezas
 
 ### Declarar listas
 
-En el atlas, cada rol declara `tools` y, si puede lanzar subagentes, `agents`: los tipos permitidos. `default_agent` es el rol de la sesión principal, que Claude Code reporta con `agent_type` vacío. El atlas también acepta `bash`, `write` y `aquas_only` para las reglas de comandos y rutas, que todavía no se aplican.
+En el atlas, cada rol declara `tools` y, si puede lanzar subagentes, `agents`: los tipos permitidos. `default_agent` es el rol de la sesión principal, que Claude Code reporta con `agent_type` vacío. Cada rol con `Bash` declara `bash`: la lista de comandos que puede ejecutar. El atlas también acepta `write` y `aquas_only` para las reglas de rutas, que todavía no se aplican. `aquas compile` rechaza una entrada `bash` que empiece con `python`, `python3`, `py` o `pythonw`.
 
 ### Adaptar arnés
 
@@ -77,7 +78,16 @@ El adaptador de `claude-code` lee `agent_type`, `tool_name` y de `tool_input` lo
 2. Un rol fuera del atlas se niega en toda herramienta.
 3. Una herramienta de flujo pasa.
 4. Una herramienta fuera de `tools` del rol se niega.
-5. `Agent` solo pasa con un `subagent_type` de `agents` del rol.
+5. `Bash` solo pasa con la regla de Bash de abajo.
+6. `Agent` solo pasa con un `subagent_type` de `agents` del rol.
+
+### Regla de Bash
+
+El comando se parte en palabras, con comillas simples (literales) y dobles. Fuera de comillas simples se niega cualquiera de estos caracteres y el salto de línea: `;` `&` `|` `<` `>` `(` `)` `{` `}` `$` `` ` `` `*` `?` `[` `]` `~` `#` `!` y la barra invertida. Dentro de comillas dobles se niegan `$`, `` ` `` y la barra invertida. Así quedan fuera `git push; …`, `git -C . push`, `bash -c`, `powershell -c`, `env`, `VAR=x` y todo redireccionamiento.
+
+La única excepción es un heredoc final con delimitador entre comillas simples: `<<'TAG'`, cuerpo literal, última línea igual a `TAG` y nada después. Es como el `human-gate` pasa el sobre a `aquas turn`. Con `<<EOF` sin comillas, o con texto tras el cierre, se niega.
+
+Luego las palabras tienen que empezar, palabra por palabra, con una entrada de `bash` del rol. Python no está en ninguna lista, así que queda negado para todos. El motivo de la negación lista los comandos permitidos del rol. Límite conocido: no revisa las opciones de un programa permitido (`git diff --output`, `go test -exec`).
 
 ## Cuándo se detiene
 
@@ -95,9 +105,10 @@ flowchart TD
 <summary><strong>Detalle completo</strong> (para quien va a cambiar el código)</summary>
 
 - `tools/internal/guard/guard.go`: `NewPolicy` lee el atlas del [canon](../../GLOSSARY.md) unido y `Check` decide con datos en memoria.
+- `tools/internal/guard/bash.go`: parte el comando en palabras y aplica la regla de Bash.
 - `tools/internal/adapter/`: `ReadTool` y `WriteTool`; las herramientas de flujo viven en la fila `claude-code`.
 - `tools/cmd/aquas/main.go`: el chequeo `guard` de `aquas hook`; no admite `-role`.
-- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write` y `aquas_only`.
+- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write` y `aquas_only`, y rechaza Python en `bash`.
 - Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.
 
 </details>

@@ -457,3 +457,17 @@ func TestWorkerToolsRule(t *testing.T) {
 		})
 	}
 }
+
+// TestAtlasRejectsPythonCommand comprueba que una entrada bash que empieza con Python haga fallar el compile y que el error la nombre.
+func TestAtlasRejectsPythonCommand(t *testing.T) {
+	for _, entry := range []string{"python", "python3 x.py", "py -c", "pythonw"} {
+		atlas := strings.Replace(rosterAtlas, `"tools": ["Read", "Grep"]`, `"tools": ["Read", "Bash"], "bash": ["git status", "`+entry+`"]`, 1)
+		dir := tree(t, roster(map[string]string{".aquas-governance/agents/atlas.json": atlas}))
+		_, err := Run(dir, false, &bytes.Buffer{})
+		if err == nil || !strings.Contains(err.Error(), entry) {
+			t.Errorf("bash %q: error = %v, want uno que nombre la entrada", entry, err)
+		}
+	}
+	atlas := strings.Replace(rosterAtlas, `"tools": ["Read", "Grep"]`, `"tools": ["Read", "Bash"], "bash": ["git status"]`, 1)
+	run(t, tree(t, roster(map[string]string{".aquas-governance/agents/atlas.json": atlas})))
+}

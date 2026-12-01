@@ -1,0 +1,84 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "task_id": "T1",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/guard/bash.go",
+    "tools/internal/guard/guard.go",
+    "tools/internal/guard/guard_test.go",
+    "tools/internal/guard/testdata/probe/ (18 archivos .jsonl)",
+    ".aquas-governance/agents/atlas.json",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/cmd/aquas/main_test.go",
+    "docs/tool-guard/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test -run TestGuardBashAllowlist ./internal/guard   (ROJO, antes del cambio; atlas sin bash y guard sin regla)",
+      "output": "--- FAIL: TestGuardBashAllowlist (0.00s)\n    guard_test.go:149: Check(human-gate, Bash, \"cat product/work/backlog.json\") = true, want false ()\n    guard_test.go:149: Check(human-gate, Bash, \"git push origin main\") = true, want false ()\n    guard_test.go:155: motivo \"\" no lista \"go run ./tools/cmd/aquas turn\"\n    guard_test.go:155: motivo \"\" no lista \"git commit\""
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test -run TestGuardBashAllowlist -v ./internal/guard   (VERDE)",
+      "output": "--- PASS: TestGuardBashAllowlist (0.00s)\nok  \taquas-tools/tools/internal/guard\t0.283s   (incluye human-gate pasa con 'go run ./tools/cmd/aquas backlog next', niega 'cat product/work/backlog.json' y el motivo lista 'go run ./tools/cmd/aquas turn' y 'git commit')"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -run 'TestGuardBashPythonDenied|TestAtlasRejectsPythonCommand' ./internal/guard ./internal/canon   (ROJO)",
+      "output": "--- FAIL: TestGuardBashPythonDenied\n    guard_test.go:166: Check(human-gate, Bash, \"python -c \\\"print(1)\\\"\") permite, want deny\n    guard_test.go:166: Check(implementer, Bash, \"py -c 1\") permite, want deny\n    agents_test.go:468: bash \"python\": error = <nil>, want uno que nombre la entrada\n    agents_test.go:468: bash \"pythonw\": error = <nil>, want uno que nombre la entrada\nFAIL"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -run 'TestGuardBashPythonDenied|TestAtlasRejectsPythonCommand' -v ./internal/guard ./internal/canon   (VERDE; los 8 roles con python, python3, py y pythonw; compile rechaza la entrada con error que la nombra)",
+      "output": "--- PASS: TestGuardBashPythonDenied (0.00s)\nok  \taquas-tools/tools/internal/guard\t0.283s\n--- PASS: TestAtlasRejectsPythonCommand (0.13s)\nok  \taquas-tools/tools/internal/canon\t0.420s"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test -run TestGuardBashShellSyntax ./internal/guard   (ROJO)",
+      "output": "--- FAIL: TestGuardBashShellSyntax (0.00s)\n    guard_test.go:179: Check(human-gate, Bash, \"go run ./tools/cmd/aquas backlog next ; git push\") permite, want deny\n    guard_test.go:179: Check(human-gate, Bash, \"go run ./tools/cmd/aquas backlog next & git push\") permite, want deny\n    guard_test.go:179: Check(human-gate, Bash, \"go run ./tools/cmd/aquas backlog next | git push\") permite, want deny"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test -run TestGuardBashShellSyntax -v ./internal/guard   (VERDE; los 20 caracteres/salto de línea, $ y ` dentro de comillas dobles, comilla sin cerrar; literales dentro de comillas simples pasan)",
+      "output": "--- PASS: TestGuardBashShellSyntax (0.00s)\nok  \taquas-tools/tools/internal/guard\t0.283s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test -run TestGuardBashHeredoc ./internal/guard   (ROJO: con el atlas anterior sin bash el heredoc legítimo no pasa)",
+      "output": "--- FAIL: TestGuardBashHeredoc (0.00s)\n    guard_test.go:215: quoted: Check = false, want true (human-gate no puede ejecutar \"go run ./tools/cmd/aquas\"; sus comandos permitidos son: ninguno)\n    guard_test.go:215: quoted trailing newline: Check = false, want true (...)\nFAIL\nFAIL\taquas-tools/tools/internal/guard"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test -run TestGuardBashHeredoc -v ./internal/guard   (VERDE: <<'AQUAS_EOF' pasa; <<EOF sin comillas, <<\"EOF\", texto tras el cierre, cierre anticipado, sin cierre y cabecera con ; quedan negados)",
+      "output": "--- PASS: TestGuardBashHeredoc (0.00s)\nok  \taquas-tools/tools/internal/guard\t0.283s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git show HEAD:tools/internal/guard/guard.go > tools/internal/guard/guard.go; cd tools; go test -run TestGuardProbe ./cmd/aquas   (ROJO con el guardián de S1 sin regla de Bash; luego restaurado el guard.go nuevo)",
+      "output": "--- FAIL: TestGuardProbe (0.59s)\n    main_test.go:1037: human-gate Bash {\"command\":\"gh release create v1\"}: allow = true, want false\n    main_test.go:1037: implementer Bash {\"command\":\"git -c push.default=current push\"}: allow = true, want false\n    main_test.go:1037: human-gate Bash {\"command\":\"git push origin main\"}: allow = true, want false"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test -run TestGuardProbe -v ./cmd/aquas | grep -E '^(--- |ok|FAIL)'   (VERDE; 18 llamadas x 2 roles contra la tabla: 15 de shell deny los dos; secretEnv y secretSecrets deny human-gate / allow implementer; writeW allow los dos)",
+      "output": "--- PASS: TestGuardProbe (0.58s)\nok  \taquas-tools/tools/cmd/aquas\t0.880s\n\nNota: pwsh.jsonl y shc.jsonl de la sonda del auditor traían JSON inválido (\\\\\" en vez de \\\"); en la copia testdata se corrigió a \\\" para que se puedan leer. Mismo comando, ahora válido."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test ./...",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t9.909s\nok  \taquas-tools/tools/internal/adapter\nok  \taquas-tools/tools/internal/backlog\nok  \taquas-tools/tools/internal/canon\nok  \taquas-tools/tools/internal/closing\nok  \taquas-tools/tools/internal/contract\nok  \taquas-tools/tools/internal/docs\nok  \taquas-tools/tools/internal/guard\nok  \taquas-tools/tools/internal/session\n(gofmt -l en guard, canon y cmd: sin salida; go vet ./...: sin salida)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; echo compile=$?; git diff --stat .claude/settings.json",
+      "output": "sin cambios     .claude/settings.json\n(... todas las líneas 'sin cambios')\ncompile=0\n(git diff --stat .claude/settings.json: vacío)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "docs/tool-guard/README.md:1: desactualizada: las fuentes cambiaron después de 30d1037 (sin commit: M .aquas-governance/agents/atlas.json)\n... 14 hallazgos, todos «desactualizada» por fuentes sin commit (atlas.json, agents.go, guard.go, bash.go)\n51 páginas revisadas, 14 hallazgos\nexit status 1\nNO PASA todavía: la vigencia se fija con el commit; la página docs/tool-guard/README.md ya explica la regla de Bash y lista bash.go en sources. Falta el commit y el bump de verified (lo hace el humano/orquestador)."
+    }
+  ]
+}

@@ -19,7 +19,8 @@
     "product/work/turns/20261130-230738/need135/result-T3.json",
     "product/work/turns/20261130-230738/need135/result-T4.json",
     "product/work/turns/20261130-230738/need135/result-T5.json",
-    "docs/ (11 páginas: solo verified a 66e6a02)"
+    "docs/ (11 páginas: solo verified a 66e6a02)",
+    "product/work/turns/20261130-230738/need135/result-T6.json"
   ],
   "evidence": [
     {
@@ -76,6 +77,11 @@
       "criterion_id": "AC6",
       "command": "git status --short; git diff HEAD --stat; git diff HEAD -- .aquas-governance/agents/atlas.json; grep -n 'Command\\|Path' tools/internal/guard/guard.go; fechas de modificación de los artifacts de T1; lectura de docs/tool-guard/README.md",
       "output": "Veredicto de alcance: dentro de scope_in, con una sola excepción declarada (las 11 páginas de T5, solo el campo verified). El código no cambió desde la primera vuelta de esta auditoría: el último archivo modificado es guard.go a las 21:46:48 y la primera vuelta se escribió a las 21:50. Cambios de código: atlas.json (solo el campo agents en human-gate y orchestrator), main.go y main_test.go, adapter.go, claudecode.go y claudecode_test.go, canon/agents.go, el paquete nuevo tools/internal/guard y docs/tool-guard/README.md. scope_out intacto: Command y Path aparecen en guard.go solo como campos del struct Call (líneas 20 y 21) y Check no los usa, así que no hay regla de Bash ni de rutas; el atlas no trae bash, aquas_only ni session_events; .claude/ sin cambios; sin permissions.deny. Lo demás en git status son registros del proceso: product/work/backlog.json, backlog-archive.json, needs/135.json y turns/. Sobrante: tools/bin/aquas.exe (ver F1). docs/tool-guard/README.md explica lo que cambió este need: las listas del atlas, el adaptador, el orden de decisión de guard.Check, la falla cerrada y que la capacidad «está construida pero todavía no activada: ningún hook la llama»."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check (tras T6: verified de 17 páginas a 30d1037, revisadas contra git diff <verified>..30d1037 de sus sources)",
+      "output": "51 páginas revisadas, 0 hallazgos; exit=0. git diff --stat docs/: 17 files changed, 17 insertions(+), 17 deletions(-)."
     }
   ],
   "findings": [
@@ -85,8 +91,8 @@
       "severity": "judgement",
       "file": "docs/tool-guard/README.md",
       "rule": "docs check: vigencia de las páginas",
-      "observed": "aquas docs check sale 1 con 29 hallazgos, todos «sin commit» por las fuentes de este need. Tras el commit, 17 páginas quedarán desactualizadas contra él: tool-guard/README.md, las 11 de T5 y 5 más (canon-compilation/build-agents.md, efficiency/README.md, request-cycle/README.md, driving-case.md, orchestration.md). Las 11 páginas que el chequeo de cierre marcaba contra 66e6a02 (need 105) las actualizó T5, fuera de scope_in, solo en verified.",
-      "fix": "Tras el commit del slice, sellar verified al nuevo commit."
+      "observed": "Tras el commit 30d1037 del humano, docs check marcaba 17 páginas desactualizadas; T6 las revisó contra el diff y solo cambió verified a 30d1037 (sin commit). docs check sale 0.",
+      "fix": "Incluir esas 17 líneas de verified en un commit de vigencia."
     },
     {
       "id": "F2",

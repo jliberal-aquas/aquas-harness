@@ -1,0 +1,14 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que escribió el implementer en T1 (tools/internal/guard/bash.go, guard.go y guard_test.go, tools/internal/canon/agents.go y agents_test.go, tools/cmd/aquas/main_test.go, tools/internal/guard/testdata/probe/) contra los estándares del arnés (eje standards) y contra el diseño de S2 en feature.json y el need 136 (eje spec), incluida la tabla de decisiones esperadas de TestGuardProbe. Hallazgos hard solo para reglas escritas o criterios rotos. PROHIBIDO usar Python sin excepción.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+  "depends_on": ["T1"],
+  "inputs": [
+    "product/work/needs/136.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need136/task-T1.json",
+    "product/work/turns/20261130-230738/need136/result-T1.json"
+  ]
+}

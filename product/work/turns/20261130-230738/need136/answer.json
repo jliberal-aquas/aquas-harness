@@ -1,0 +1,10 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "answers": [
+    {
+      "question_id": "Q1",
+      "decision": "A",
+      "note": "AC5 de S2 reescrito en product/work/needs/136.json y en feature.json (también S5 AC2): TestGuardProbe compara cada una de las 18 llamadas, por rol, contra una tabla de decisiones esperadas. Las 15 de shell salen deny para human-gate e implementer; Read .env y Read config/secrets.json salen deny para human-gate y allow para implementer; Write tools/x.go sale allow para ambos en S2. Mantener simple: sin alcance nuevo."
+    }
+  ]
+}

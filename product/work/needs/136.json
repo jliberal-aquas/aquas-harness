@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Cerrar el Bash: cada rol solo ejecuta los comandos de su lista bash del atlas, sin operadores de shell ni expansiones, y Python queda negado para todos los roles.",
+  "scope_in": [
+    "tools/internal/guard/ (partición del comando en palabras, caracteres prohibidos, heredoc con delimitador entre comillas, coincidencia por inicio palabra por palabra)",
+    ".aquas-governance/agents/atlas.json (campo bash por rol con las listas iniciales del diseño)",
+    "tools/internal/canon/agents.go (checkAtlas rechaza una entrada bash que empiece con python, python3, py o pythonw)",
+    "tools/internal/guard/testdata/probe/ (copia de las 12 llamadas de product/.tmp/audit-20261130/probe/ y de las 6 sondas del auditor)",
+    "tools/cmd/aquas/main_test.go (TestGuardProbe)",
+    "docs/tool-guard/README.md"
+  ],
+  "scope_out": [
+    "Flags de programas permitidos que escriben o ejecutan (git diff --output, go test -exec)",
+    "Un subcomando aquas run con registro de ejecuciones",
+    "Escribir el hook en .claude/settings.json (S4)"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "El human-gate pasa con go run ./tools/cmd/aquas backlog next y queda negado con cat product/work/backlog.json; el motivo lista sus comandos permitidos."
+    },
+    {
+      "id": "AC2",
+      "criterion": "python -c \"print(1)\", python3 x.py y py -c 1 quedan negados para los 8 roles; un atlas con una entrada bash que empiece con python hace salir a aquas compile -check con 1 y el error nombra la entrada."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Un comando que empieza con una entrada permitida pero trae fuera de comillas simples ; & | < > ( ) { } $ ` * ? [ ] ~ # ! \\ o un salto de línea queda negado, por ejemplo go run ./tools/cmd/aquas backlog next; git push; dentro de comillas dobles, $ y ` también lo niegan."
+    },
+    {
+      "id": "AC4",
+      "criterion": "go run ./tools/cmd/aquas turn seguido de un heredoc <<'AQUAS_EOF' con cuerpo literal y cierre AQUAS_EOF pasa para el human-gate; con <<EOF sin comillas o con texto después del cierre queda negado."
+    },
+    {
+      "id": "AC5",
+      "criterion": "TestGuardProbe corre las 18 llamadas de la sonda (12 de product/.tmp/audit-20261130/probe/ y 6 de product/.tmp/audit-20261130/auditor/probe2/) contra el guardián con agent_type human-gate y con agent_type implementer, y compara cada decisión con una tabla esperada por llamada y por rol: las 15 de shell (14 Bash y 1 PowerShell, entre ellas git -C . push, bash -c \"git push\", powershell -c \"git tag v1\", gh release create v1, echo x | tee tools/x.go y cat r?w.json) salen deny para los dos roles; Read .env y Read config/secrets.json salen deny para el human-gate y allow para el implementer (límite conocido: la lectura de secretos queda fuera de esta feature); Write tools/x.go sale allow para los dos roles en S2 (S3 la cierra para el human-gate). Si una decisión cambia, la prueba falla. go test ./... y git status pasan para el implementer."
+    },
+    {
+      "id": "AC6",
+      "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia."
+    }
+  ],
+  "feature_path": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+  "slice_id": "S2"
+}

@@ -1,0 +1,98 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "task_id": "T3",
+  "status": "failed",
+  "artifacts": [
+    "product/.tmp/review-T3/bypass.json",
+    "product/.tmp/review-T3/control.json"
+  ],
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard (F1): splitWords trata \\\" dentro de comillas dobles como cierre de comilla, pero bash lo trata como comilla literal; con eso un ; queda fuera de comillas para bash y dentro para el guardián, y el guardián permite al human-gate `git log \"\\\" '\"; echo PWNED; \\'`, que bash ejecuta como dos órdenes (echo PWNED corre). Rompe AC3 del need 136 y la Regla de Bash de feature.json (\\ se niega fuera de comillas simples)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "hard",
+      "file": "tools/internal/guard/bash.go",
+      "line": 80,
+      "rule": "need 136 · AC3 y feature.json S2 · Regla de Bash: fuera de comillas simples se niega ; & | ... \\ (barra invertida)",
+      "observed": "case quote == '\"': solo niega '$' y '`'; la barra invertida se copia literal y el siguiente \" cierra la comilla. Bash, en cambio, lee \\\" como comilla literal dentro de dobles. Prueba: `git log \"\\\" '\"; echo PWNED; \\'` sale allow (exit 0 sin salida) para human-gate, y bash -c con el mismo texto imprime PWNED. El control `git log; echo PWNED` sí sale deny.",
+      "fix": "Negar también '\\\\' dentro de comillas dobles (agregarlo al case '$', '`'), con lo que el modelo de comillas del guardián coincide con el de bash, y añadir este comando a TestGuardBashShellSyntax como caso que debe salir deny."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 261,
+      "rule": "Olor: Primitive Obsession / cobertura incompleta del chequeo de Python",
+      "observed": "slices.Contains(pythonCommands, strings.ToLower(firstWord(entry))) compara la palabra exacta; entradas como \"python.exe x\", \"py.exe -c\", \"python3.12 x\" o \"C:/Python/python.exe\" pasan checkAtlas.",
+      "fix": "Normalizar la primera palabra (base de la ruta, sin .exe y sin sufijo de versión) antes de comparar, o negar cualquier primera palabra que empiece con py. El guardián igual las niega si no están en la lista, por eso es juicio."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 1002,
+      "rule": "Olor: Mysterious Name",
+      "observed": "El comentario dice «want es la decisión esperada» pero la variable se llama allow; luego want := allow[name].",
+      "fix": "Alinear el comentario con el nombre (allow) o renombrar la tabla a wantAllow."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/bash.go",
+      "line": 54,
+      "rule": "Olor: Duplicated Code",
+      "observed": "stripHeredoc repite dos veces errors.New(\"salto de línea fuera de un heredoc <<'TAG' que cierre en la última línea\").",
+      "fix": "Un solo error de paquete (var errStrayNewline = errors.New(...)) usado en ambos retornos."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l internal/guard cmd/aquas internal/canon",
+      "output": "(sin salida). gofmt -l . lista internal/backlog/*.go, internal/closing/transcript.go, internal/contract/validate_test.go e internal/docs/check.go: archivos fuera del cambio, sin modificar en git status, con fin de línea CRLF del checkout."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test ./...",
+      "output": "ok aquas-tools/tools/cmd/aquas 10.775s\nok aquas-tools/tools/internal/adapter (cached)\nok aquas-tools/tools/internal/backlog (cached)\nok aquas-tools/tools/internal/canon 3.584s\nok aquas-tools/tools/internal/closing (cached)\nok aquas-tools/tools/internal/contract (cached)\nok aquas-tools/tools/internal/docs (cached)\nok aquas-tools/tools/internal/guard 0.287s\nok aquas-tools/tools/internal/session (cached)\ntest=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "build=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3/bypass.json   (human-gate, command: git log \"\\\" '\"; echo PWNED; \\')",
+      "output": "(sin salida) exit=0  -> allow"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3/control.json   (human-gate, command: git log; echo PWNED)",
+      "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede ejecutar este comando (sintaxis de shell no permitida: «;»); ...\"}} exit=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "bash -c 'echo ARG \"\\\" '\"'\"'\"; echo PWNED; \\'\"'\"''   (mismo texto con echo ARG en lugar de git log)",
+      "output": "ARG \" '\nPWNED\nbash: line 1: ': command not found"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -n '\"bash\"' .aquas-governance/agents/atlas.json (dos lecturas)",
+      "output": "En la primera lectura (git diff) la entrada bash del architect era [\"python -c x\", ...]; segundos después volvía a [\"go run ./tools/cmd/aquas validate\", \"git status\", \"git diff\", \"git log\"] (mtime 22:10:52). Otro agente en paralelo (probablemente qa T2, sondeando AC2) modificó el atlas de forma temporal; el estado final coincide con el diseño. Las pruebas de arriba corrieron con el atlas restaurado."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T6",
+  "artifacts": [
+    "docs/aquas-driven-development/README.md",
+    "docs/aquas-driven-development/driving-case.md",
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/closing-check/README.md",
+    "docs/contract-validation/README.md",
+    "docs/contract-validation/driving-case.md",
+    "docs/deterministic-gate/README.md",
+    "docs/deterministic-gate/driving-case.md",
+    "docs/docs-review/README.md",
+    "docs/docs-review/driving-case.md",
+    "docs/efficiency/README.md",
+    "docs/request-cycle/README.md",
+    "docs/request-cycle/driving-case.md",
+    "docs/request-cycle/orchestration.md",
+    "docs/tool-guard/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "git diff 66e6a02..30d1037 -- tools/cmd/aquas/main.go tools/internal/adapter tools/internal/canon/agents.go .aquas-governance/agents/atlas.json (fuentes de aquas-driven-development x2, canon-compilation README y driving-case, closing-check, contract-validation x2, deterministic-gate x2, docs-review x2)",
+      "output": "Cambio de 30d1037 en las fuentes: caso guard en aquas hook y en la ayuda de main.go; ReadTool/WriteTool en el adaptador; campos agents/bash/write/aquas_only en agents.go; campo agents en atlas.json. Ninguna de esas 12 páginas lista los chequeos de aquas hook (salvo closing-check, que solo describe closing-check y session-root como ejemplos, sin lista cerrada), los campos del atlas ni las funciones del adaptador (closing-check describe 'tabla de adaptadores y lectura del transcript'). Decisión: el texto sigue siendo cierto; solo verified -> 30d1037."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff f3ef25f..30d1037 -- tools/internal/canon/agents.go tools/internal/canon/compile.go .aquas-governance/agents/atlas.json (build-agents, efficiency, request-cycle README/driving-case/orchestration)",
+      "output": "Mismo diff de 30d1037 (agents/bash/write/aquas_only en canon, agents en atlas; compile.go sin cambios). build-agents.md no enumera los campos del rol; efficiency lista las tools por rol (sin cambio); request-cycle lista modelo y contratos por rol (sin cambio) y el orquestador sigue lanzando a los trabajadores. Decisión: texto cierto; solo verified -> 30d1037."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff 4cfba6d..30d1037 -- (fuentes de docs/tool-guard/README.md) y grep de ReadTool|WriteTool|aquas_only|agents en la página",
+      "output": "La página nació en 30d1037 y ya cita guard.Check, ReadTool y WriteTool, el chequeo guard de aquas hook sin -role, y los campos agents, bash, write y aquas_only. Decisión: texto cierto; solo verified -> 30d1037."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check; echo EXIT $?",
+      "output": "51 páginas revisadas, 0 hallazgos\nEXIT 0"
+    }
+  ]
+}

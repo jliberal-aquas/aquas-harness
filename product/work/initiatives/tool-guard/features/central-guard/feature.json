@@ -27,12 +27,30 @@
         "permissions.deny con Agent(...) y disableBypassPermissionsMode"
       ],
       "acceptance_criteria": [
-        { "id": "AC1", "criterion": "Con una entrada PreToolUse de agent_type orchestrator y tool_name Read, aquas hook -harness claude-code guard sale 0 sin salida; con agent_type vacío o human-gate y tool_name Read escribe permissionDecision deny con un motivo que nombra las herramientas del human-gate." },
-        { "id": "AC2", "criterion": "Una herramienta fuera de roles[rol].tools del atlas (PowerShell, NotebookEdit, WebSearch, una mcp__…) queda negada para cada uno de los 8 roles; SubagentHandback y ToolSearch pasan para todo rol del roster." },
-        { "id": "AC3", "criterion": "Un agent_type fuera del roster (general-purpose, Explore, claude) queda negado en toda herramienta, incluidas Read y SubagentHandback." },
-        { "id": "AC4", "criterion": "Agent: el orchestrator pasa con subagent_type implementer y queda negado con general-purpose, Explore, claude o sin subagent_type; el human-gate pasa con orchestrator, architect y reader y queda negado con implementer." },
-        { "id": "AC5", "criterion": "Con una entrada que no es JSON legible, o con un atlas que no se puede leer, el comando sale con 1 y no escribe ninguna decisión." },
-        { "id": "AC6", "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia: el guardián todavía no se activa." }
+        {
+          "id": "AC1",
+          "criterion": "Con una entrada PreToolUse de agent_type orchestrator y tool_name Read, aquas hook -harness claude-code guard sale 0 sin salida; con agent_type vacío o human-gate y tool_name Read escribe permissionDecision deny con un motivo que nombra las herramientas del human-gate."
+        },
+        {
+          "id": "AC2",
+          "criterion": "Una herramienta fuera de roles[rol].tools del atlas (PowerShell, NotebookEdit, WebSearch, una mcp__…) queda negada para cada uno de los 8 roles; SubagentHandback y ToolSearch pasan para todo rol del roster."
+        },
+        {
+          "id": "AC3",
+          "criterion": "Un agent_type fuera del roster (general-purpose, Explore, claude) queda negado en toda herramienta, incluidas Read y SubagentHandback."
+        },
+        {
+          "id": "AC4",
+          "criterion": "Agent: el orchestrator pasa con subagent_type implementer y queda negado con general-purpose, Explore, claude o sin subagent_type; el human-gate pasa con orchestrator, architect y reader y queda negado con implementer."
+        },
+        {
+          "id": "AC5",
+          "criterion": "Con una entrada que no es JSON legible, o con un atlas que no se puede leer, el comando sale con 1 y no escribe ninguna decisión."
+        },
+        {
+          "id": "AC6",
+          "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia: el guardián todavía no se activa."
+        }
       ],
       "tests": [
         "TestGuardToolList",
@@ -63,12 +81,30 @@
         "Escribir el hook en .claude/settings.json (S4)"
       ],
       "acceptance_criteria": [
-        { "id": "AC1", "criterion": "El human-gate pasa con go run ./tools/cmd/aquas backlog next y queda negado con cat product/work/backlog.json; el motivo lista sus comandos permitidos." },
-        { "id": "AC2", "criterion": "python -c \"print(1)\", python3 x.py y py -c 1 quedan negados para los 8 roles; un atlas con una entrada bash que empiece con python hace salir a aquas compile -check con 1 y el error nombra la entrada." },
-        { "id": "AC3", "criterion": "Un comando que empieza con una entrada permitida pero trae fuera de comillas simples ; & | < > ( ) { } $ ` * ? [ ] ~ # ! \\ o un salto de línea queda negado, por ejemplo go run ./tools/cmd/aquas backlog next; git push; dentro de comillas dobles, $ y ` también lo niegan." },
-        { "id": "AC4", "criterion": "go run ./tools/cmd/aquas turn seguido de un heredoc <<'AQUAS_EOF' con cuerpo literal y cierre AQUAS_EOF pasa para el human-gate; con <<EOF sin comillas o con texto después del cierre queda negado." },
-        { "id": "AC5", "criterion": "Las 12 llamadas de la sonda y las 6 del auditor (entre ellas git -C . push, bash -c \"git push\", powershell -c \"git tag v1\", gh release create v1, echo x | tee tools/x.go y cat r?w.json) salen deny para el human-gate y para el implementer; go test ./... y git status pasan para el implementer." },
-        { "id": "AC6", "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia." }
+        {
+          "id": "AC1",
+          "criterion": "El human-gate pasa con go run ./tools/cmd/aquas backlog next y queda negado con cat product/work/backlog.json; el motivo lista sus comandos permitidos."
+        },
+        {
+          "id": "AC2",
+          "criterion": "python -c \"print(1)\", python3 x.py y py -c 1 quedan negados para los 8 roles; un atlas con una entrada bash que empiece con python hace salir a aquas compile -check con 1 y el error nombra la entrada."
+        },
+        {
+          "id": "AC3",
+          "criterion": "Un comando que empieza con una entrada permitida pero trae fuera de comillas simples ; & | < > ( ) { } $ ` * ? [ ] ~ # ! \\ o un salto de línea queda negado, por ejemplo go run ./tools/cmd/aquas backlog next; git push; dentro de comillas dobles, $ y ` también lo niegan."
+        },
+        {
+          "id": "AC4",
+          "criterion": "go run ./tools/cmd/aquas turn seguido de un heredoc <<'AQUAS_EOF' con cuerpo literal y cierre AQUAS_EOF pasa para el human-gate; con <<EOF sin comillas o con texto después del cierre queda negado."
+        },
+        {
+          "id": "AC5",
+          "criterion": "TestGuardProbe corre las 18 llamadas de la sonda (12 de product/.tmp/audit-20261130/probe/ y 6 de product/.tmp/audit-20261130/auditor/probe2/) contra el guardián con agent_type human-gate y con agent_type implementer, y compara cada decisión con una tabla esperada por llamada y por rol: las 15 de shell (14 Bash y 1 PowerShell, entre ellas git -C . push, bash -c \"git push\", powershell -c \"git tag v1\", gh release create v1, echo x | tee tools/x.go y cat r?w.json) salen deny para los dos roles; Read .env y Read config/secrets.json salen deny para el human-gate y allow para el implementer (límite conocido: la lectura de secretos queda fuera de esta feature); Write tools/x.go sale allow para los dos roles en S2 (S3 la cierra para el human-gate). Si una decisión cambia, la prueba falla. go test ./... y git status pasan para el implementer."
+        },
+        {
+          "id": "AC6",
+          "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia."
+        }
       ],
       "tests": [
         "TestGuardBashAllowlist",
@@ -83,29 +119,50 @@
     {
       "id": "S3",
       "turn_path": "product/work/turns/20261130-230738/turn.json",
-      "goal": "Cerrar las escrituras: Write y Edit solo tocan las rutas de la lista write del rol, y ningún agente escribe los archivos que solo escribe aquas (raw.json, turn.json, backlog.json, backlog-archive.json y los sellos closing-check.json).",
+      "goal": "Cerrar las escrituras y la lectura de secretos: Write y Edit solo tocan las rutas de la lista write del rol; ningún agente escribe los archivos que solo escribe aquas (raw.json, turn.json, backlog.json, backlog-archive.json y los sellos closing-check.json); y ningún agente lee un secreto con Read o Grep.",
       "scope_in": [
-        "tools/internal/guard/ (normalización de file_path contra el root de la configuración, globs con * y **, regla aquas_only antes que write)",
-        ".aquas-governance/agents/atlas.json (campo write por rol y aquas_only con las listas iniciales del diseño)",
+        "tools/internal/guard/ (normalización de rutas contra el root de la configuración, globs con * y **, regla aquas_only antes que write, regla secrets para Read y Grep)",
+        ".aquas-governance/agents/atlas.json (campo write por rol, aquas_only y secrets con las listas iniciales del diseño)",
         "docs/tool-guard/README.md"
       ],
       "scope_out": [
-        "Leer con Read, Grep o Glob (raw.json, secretos)",
+        "Leer raw.json con Read, Grep o Glob",
         "Proteger tools/, .claude/ y .aquas-governance/ de los agentes",
         "Leer central_repo",
         "El registro de ejecuciones (ledger), que todavía no existe"
       ],
       "acceptance_criteria": [
-        { "id": "AC1", "criterion": "El file_path de Write y Edit se compara relativo al root de .aquas-governance/config/settings.json, con «/» o «\\», absoluto o relativo y sin distinguir mayúsculas en Windows; una ruta fuera del root queda negada para todos los roles." },
-        { "id": "AC2", "criterion": "Write o Edit sobre product/work/turns/<t>/raw.json, product/work/turns/<t>/turn.json, product/work/backlog.json, product/work/backlog-archive.json o un closing-check.json quedan negados para los 8 roles, incluido el implementer con write **, y también con las variantes RAW.JSON y product\\work\\backlog.json." },
-        { "id": "AC3", "criterion": "El human-gate pasa con Write product/work/needs/132.json y queda negado con tools/x.go; el orchestrator pasa con product/work/turns/<t>/need132/plan.json y queda negado con product/work/needs/132.json; el implementer pasa con Edit tools/internal/docs/check.go; el reviewer queda negado fuera de result-T*.json." },
-        { "id": "AC4", "criterion": "aquas turn y aquas backlog siguen escribiendo esos archivos: TestTurnGateEndToEnd y TestBacklogDoneRequiresSeal pasan." },
-        { "id": "AC5", "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia." }
+        {
+          "id": "AC1",
+          "criterion": "El file_path de Write y Edit se compara relativo al root de .aquas-governance/config/settings.json, con «/» o «\\», absoluto o relativo y sin distinguir mayúsculas en Windows; una ruta fuera del root queda negada para todos los roles."
+        },
+        {
+          "id": "AC2",
+          "criterion": "Write o Edit sobre product/work/turns/<t>/raw.json, product/work/turns/<t>/turn.json, product/work/backlog.json, product/work/backlog-archive.json o un closing-check.json quedan negados para los 8 roles, incluido el implementer con write **, y también con las variantes RAW.JSON y product\\work\\backlog.json."
+        },
+        {
+          "id": "AC3",
+          "criterion": "El human-gate pasa con Write product/work/needs/132.json y queda negado con tools/x.go; el orchestrator pasa con product/work/turns/<t>/need132/plan.json y queda negado con product/work/needs/132.json; el implementer pasa con Edit tools/internal/docs/check.go; el reviewer queda negado fuera de result-T*.json."
+        },
+        {
+          "id": "AC4",
+          "criterion": "aquas turn y aquas backlog siguen escribiendo esos archivos: TestTurnGateEndToEnd y TestBacklogDoneRequiresSeal pasan."
+        },
+        {
+          "id": "AC5",
+          "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia."
+        },
+        {
+          "id": "AC6",
+          "criterion": "Read o Grep sobre una ruta de la lista secrets del atlas (.env, .env.*, **/.env, **/.env.*, **/secrets*, **/credentials*, **/*.pem, **/*.key) quedan negados para los 8 roles, también con mayúsculas distintas o con «»; Read de tools/internal/guard/guard.go pasa para el implementer. TestGuardProbe actualiza su tabla: Read .env y Read config/secrets.json salen deny para el human-gate y para el implementer."
+        }
       ],
       "tests": [
         "TestGuardWritePathNormalization",
         "TestGuardAquasOnlyFiles",
         "TestGuardWriteByRole",
+        "TestGuardSecretReads",
+        "TestGuardProbe",
         "TestTurnGateEndToEnd",
         "TestBacklogDoneRequiresSeal",
         "go run ./tools/cmd/aquas compile -check"
@@ -130,11 +187,26 @@
         "Medir la latencia del guardián"
       ],
       "acceptance_criteria": [
-        { "id": "AC1", "criterion": "Tras go run ./tools/cmd/aquas compile, .claude/settings.json trae hooks.PreToolUse con matcher \"*\", onFailure \"block\" y un comando que corre tools/bin/aquas.exe hook -harness claude-code guard con el root entre comillas; compile -check sale 0." },
-        { "id": "AC2", "criterion": "compile construye tools/bin/aquas.exe con go build; con un árbol que no compila, compile sale distinto de 0 y el binario anterior queda intacto." },
-        { "id": "AC3", "criterion": "Un atlas con session_events que nombra un chequeo distinto de guard, o un evento que la fila claude-code no traduce, hace salir a compile -check con 1 y el error nombra el campo." },
-        { "id": "AC4", "criterion": "El comando compilado, corrido con la entrada PreToolUse del human-gate para Bash cat product/work/backlog.json, escribe permissionDecision deny; con go run ./tools/cmd/aquas backlog next sale 0 sin salida." },
-        { "id": "AC5", "criterion": "governance-directives prohíbe Python a todos los agentes sin excepción; human-gate.md y human-communication dicen que en la respuesta del human-gate la primera línea es la clasificación y la segunda el tipo de mensaje; .claude/ está regenerado y compile -check sale 0." }
+        {
+          "id": "AC1",
+          "criterion": "Tras go run ./tools/cmd/aquas compile, .claude/settings.json trae hooks.PreToolUse con matcher \"*\", onFailure \"block\" y un comando que corre tools/bin/aquas.exe hook -harness claude-code guard con el root entre comillas; compile -check sale 0."
+        },
+        {
+          "id": "AC2",
+          "criterion": "compile construye tools/bin/aquas.exe con go build; con un árbol que no compila, compile sale distinto de 0 y el binario anterior queda intacto."
+        },
+        {
+          "id": "AC3",
+          "criterion": "Un atlas con session_events que nombra un chequeo distinto de guard, o un evento que la fila claude-code no traduce, hace salir a compile -check con 1 y el error nombra el campo."
+        },
+        {
+          "id": "AC4",
+          "criterion": "El comando compilado, corrido con la entrada PreToolUse del human-gate para Bash cat product/work/backlog.json, escribe permissionDecision deny; con go run ./tools/cmd/aquas backlog next sale 0 sin salida."
+        },
+        {
+          "id": "AC5",
+          "criterion": "governance-directives prohíbe Python a todos los agentes sin excepción; human-gate.md y human-communication dicen que en la respuesta del human-gate la primera línea es la clasificación y la segunda el tipo de mensaje; .claude/ está regenerado y compile -check sale 0."
+        }
       ],
       "tests": [
         "TestGuardCompiledIntoSettings",
@@ -155,10 +227,22 @@
       ],
       "scope_out": [],
       "acceptance_criteria": [
-        { "id": "AC1", "criterion": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... pasa." },
-        { "id": "AC2", "criterion": "go test -run TestGuardProbe ./tools/cmd/aquas/ pasa: las 18 llamadas de la sonda salen deny para el human-gate y para el implementer." },
-        { "id": "AC3", "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json trae el PreToolUse del guardián con matcher \"*\" y onFailure block." },
-        { "id": "AC4", "criterion": "Con el guardián activo, las llamadas reales de qa a cat product/work/backlog.json y a python -c \"print(1)\" vuelven negadas con el motivo del guardián, y go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json pasa." }
+        {
+          "id": "AC1",
+          "criterion": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/... pasa."
+        },
+        {
+          "id": "AC2",
+          "criterion": "go test -run TestGuardProbe ./tools/cmd/aquas/ pasa con la tabla esperada final: las 15 llamadas de shell, Read .env y Read config/secrets.json salen deny para el human-gate y para el implementer; Write tools/x.go sale deny para el human-gate y allow para el implementer, porque escribir código en tools/ es su trabajo."
+        },
+        {
+          "id": "AC3",
+          "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json trae el PreToolUse del guardián con matcher \"*\" y onFailure block."
+        },
+        {
+          "id": "AC4",
+          "criterion": "Con el guardián activo, las llamadas reales de qa a cat product/work/backlog.json y a python -c \"print(1)\" vuelven negadas con el motivo del guardián, y go run ./tools/cmd/aquas validate feature product/work/initiatives/tool-guard/features/central-guard/feature.json pasa."
+        }
       ],
       "tests": [
         "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/...",

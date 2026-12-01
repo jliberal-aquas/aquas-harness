@@ -1,0 +1,114 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "auditor",
+  "task_id": "T4",
+  "status": "done",
+  "findings": [
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in",
+      "observed": "tools/bin/ sigue sin seguimiento en git (?? tools/bin/) y fuera de .gitignore (git check-ignore sale 1). No es un resto de need136: la carpeta tools/ tiene fecha de modificación 2026-11-29 22:10:02, anterior a este need, lo que cuadra con que tools/bin/ ya existía al inicio de la sesión, como informa el orquestador. El binario de adentro se regeneró a las 22:15:33 (el reviewer declara go build -o bin/ en result-T3.json). No está en scope_in y no lo borré: no lo creé yo.",
+      "fix": "Dejar tools/bin/ fuera del git add del commit de S2. La entrada en .gitignore le toca a S4."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/efficiency/README.md",
+      "line": 13,
+      "rule": "scope_in",
+      "observed": "16 páginas de docs/ fuera de docs/tool-guard/ tienen una sola línea cambiada (verified a 30d1037). Origen ya confirmado: las declara product/work/turns/20261130-230738/need135/result-T6.json (17 rutas docs/ y el commit 30d1037). Pertenecen a la fila 135, no a S2. Comparten el árbol sin commit con S2.",
+      "fix": "Ninguno en código. Al hacer el commit, saber que esas 16 líneas son de la fila 135."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 98,
+      "rule": "AC2",
+      "observed": "AC2 dice que compile -check sale con 1. Con go run el shell ve 1 (go run imprime «exit status 2» y sale 1; así lo midió QA en result-T2.json: compile=1). El binario directo sale con 2 (medido en la primera vuelta de esta auditoría). Es la convención previa de main.go, que S2 no cambió (git diff HEAD de main.go: vacío).",
+      "fix": "Ninguno en código. Si importa el número exacto, precisar en el criterio que se mide con go run."
+    },
+    {
+      "id": "F5",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/guard/testdata/probe/pwsh.jsonl",
+      "line": 1,
+      "rule": "scope_in: tools/internal/guard/testdata/probe/",
+      "observed": "16 de las 18 copias son idénticas al original. pwsh.jsonl y shc.jsonl corrigen un escape de comilla que en el original no era JSON válido. El comando que queda es el que nombra AC5 (powershell -c \"git tag v1\"). El implementer lo declaró en su evidencia.",
+      "fix": "Ninguno; queda anotado que no es copia literal."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "CIERRE DE F1 (hard de la primera vuelta): grep -n \"comillas dobles\" docs/tool-guard/README.md; lectura de tools/internal/guard/bash.go línea 84; hook con el comando git log \"a\\\" ; echo PWNED \" para human-gate",
+      "output": "README.md:86 ahora dice: «Dentro de comillas dobles se niegan `$`, `` ` `` y la barra invertida». bash.go:84: case '$', '`', '\\\\' devuelve error «dentro de comillas dobles». El hook niega con el motivo «\\» dentro de comillas dobles. Página y código coinciden: F1 CERRADO. El código no cambió desde la primera vuelta (bash.go 22:13:20, guard.go 22:11:26); solo cambió la página (22:21:05)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-230738/need136/<result-T1-r1|result-T1-r2|result-T1|result-T2|result-T3-r1|result-T3>.json",
+      "output": "Los 6: «válido ... (result)», exit=0."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "<binario de ./tools/cmd/aquas compilado ahora en el scratchpad> hook -harness claude-code guard < entrada PreToolUse (agent_type human-gate, Bash)",
+      "output": "go run ./tools/cmd/aquas backlog next -> sin salida, exit=0 (allow). cat product/work/backlog.json -> permissionDecision deny, motivo: human-gate no puede ejecutar \"cat product/work/backlog.json\"; sus comandos permitidos son: go run ./tools/cmd/aquas turn, go run ./tools/cmd/aquas backlog, go run ./tools/cmd/aquas validate, git status, git log, git diff, git add, git commit."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "mismo hook, 8 roles (human-gate, orchestrator, architect, auditor, implementer, qa, reviewer, reader) x {python -c \"print(1)\", python3 x.py, py -c 1}, contando permissionDecision deny",
+      "output": "deny=24 de 24."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test -count=1 -v -run TestAtlasRejectsPythonCommand ./internal/canon; lectura de la prueba (git diff HEAD -- tools/internal/canon/agents_test.go)",
+      "output": "--- PASS: TestAtlasRejectsPythonCommand (0.13s). La prueba corre el compile con las entradas python, python3 x.py, py -c y pythonw, y exige un error que contenga la entrada. Código de salida: QA lo midió con el atlas real (result-T2.json: error ... bash \"python -c x\" empieza con python ...; compile=1; atlas restaurado con md5 igual). En esta vuelta no repetí la prueba sobre una copia del canon: el permiso para copiar .claude al scratchpad fue negado; agents.go no cambió desde la primera vuelta, donde sí la reproduje. Ver F4 sobre 1 frente a 2."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "mismo hook, human-gate: «go run ./tools/cmd/aquas backlog next; git push», «git log \"$HOME\"», «git log \"`id`\"»; luego «git status x<c>y» con cada uno de ; & | < > ( ) { } $ ` * ? [ ] ~ # ! \\ y salto de línea; y «git log 'a;b|c'»",
+      "output": "Los 3 primeros deny: sintaxis de shell no permitida: «;» / «$» dentro de comillas dobles / «`» dentro de comillas dobles. Caracteres: deny=20 de 20. Dentro de comillas simples («git log 'a;b|c'»): sin salida, exit=0 (allow), como pide el criterio."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test -count=1 -v -run 'TestGuardBashAllowlist|TestGuardBashPythonDenied|TestAtlasRejectsPythonCommand|TestGuardBashShellSyntax|TestGuardBashHeredoc|TestGuardProbe' ./...",
+      "output": "--- PASS: TestGuardProbe (0.47s)\n--- PASS: TestAtlasRejectsPythonCommand (0.13s)\n--- PASS: TestGuardBashAllowlist (0.00s)\n--- PASS: TestGuardBashPythonDenied (0.00s)\n--- PASS: TestGuardBashShellSyntax (0.00s)\n--- PASS: TestGuardBashHeredoc (0.00s)\nok cmd/aquas, canon, guard"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "mismo hook, human-gate, «go run ./tools/cmd/aquas turn» + heredoc",
+      "output": "<<'AQUAS_EOF' con cuerpo {\"a\": 1} y cierre AQUAS_EOF: sin salida, exit=0 (allow). <<EOF sin comillas: deny. Línea «git push» después del cierre: deny. Motivo de los dos: salto de línea fuera de un heredoc <<'TAG' que cierre en la última línea."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test -count=1 -v -run TestGuardProbe ./cmd/aquas (contando líneas --- PASS); ls tools/internal/guard/testdata/probe; lectura de la tabla en tools/cmd/aquas/main_test.go",
+      "output": "37 líneas PASS: la prueba y 36 subpruebas (18 llamadas x 2 roles). 18 archivos .jsonl. La tabla fija secretEnv y secretSecrets en deny human-gate / allow implementer, writeW en allow/allow y el resto en deny/deny; la prueba exige exactamente 18 archivos y falla si una decisión cambia. Rojo real: declarado por el implementer y repetido por QA restaurando guard.go de HEAD."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "mismo hook, agent_type implementer: «go test ./...» y «git status»; además cd tools; go test -count=1 ./...; go vet ./...; gofmt -l internal/guard internal/canon cmd",
+      "output": "Los dos comandos: sin salida, exit=0 (allow). go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard, session (test=0). vet=0. gofmt sin salida."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; git diff --stat HEAD -- .claude/; git status --short .claude",
+      "output": "compile=0; 39 líneas, las 39 «sin cambios». git diff y git status de .claude/: vacíos. .claude/settings.json no cambia."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "51 páginas revisadas, 14 hallazgos, exit status 1. Los 14 son «desactualizada: las fuentes cambiaron después de 30d1037 (sin commit: ...)»: docs/canon-compilation (3), closing-check (2), efficiency (2), request-cycle (3), tool-guard (4). Mismo conteo que en la primera vuelta; ninguno nuevo por la corrección de F1. Falla porque las fuentes de S2 (atlas.json, agents.go, guard.go, bash.go) están sin commit; no es criterio de este need y se resuelve con el commit y el ajuste de verified."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "VEREDICTO DE ALCANCE: git status --short; git diff HEAD --stat; git diff HEAD -- .aquas-governance/agents/atlas.json tools/internal/canon/agents.go tools/internal/guard/guard.go docs/tool-guard/README.md; lectura completa de tools/internal/guard/bash.go; git diff HEAD --stat -- tools/cmd/aquas/main.go tools/internal/adapter .claude",
+      "output": "DENTRO de scope_in: los 6 puntos están completos (guard: partición en palabras, caracteres prohibidos, heredoc con delimitador entre comillas y coincidencia palabra por palabra; atlas.json: campo bash en 7 roles; agents.go: checkAtlas rechaza python, python3, py y pythonw; testdata/probe: 18 archivos; main_test.go: TestGuardProbe; docs/tool-guard/README.md: regla de Bash, ya alineada con el código). NO toca scope_out: .claude/ sin diff (el hook no se escribió en settings.json); main.go y adapter sin diff (no hay subcomando aquas run); el guardián no revisa flags de programas permitidos (la página lo declara como límite conocido); no hay regla de rutas de Write/Edit (writeW sale allow para los dos roles). Fuera de scope_in en el árbol, pero ajeno a S2: tools/bin/ (F2, anterior a este need) y 16 páginas de docs/ con verified 30d1037 (F3, de la fila 135); además los contratos de product/work/ del propio flujo."
+    }
+  ]
+}

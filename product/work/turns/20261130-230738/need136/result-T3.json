@@ -1,0 +1,92 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "task_id": "T3",
+  "status": "done",
+  "artifacts": [
+    "product/.tmp/review-T3/bypass.json",
+    "product/.tmp/review-T3-r2/heredoc-quote.json",
+    "product/.tmp/review-T3-r2/dq-newline.json",
+    "product/.tmp/review-T3-r2/ok-dq.json",
+    "product/.tmp/review-T3-r2/ok-heredoc.json"
+  ],
+  "findings": [
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 261,
+      "rule": "Olor: Primitive Obsession / cobertura incompleta del chequeo de Python",
+      "observed": "slices.Contains(pythonCommands, strings.ToLower(firstWord(entry))) compara la palabra exacta; \"python.exe x\", \"py.exe -c\", \"python3.12 x\" o \"C:/Python/python.exe\" pasan checkAtlas. Sigue igual que en la primera vuelta.",
+      "fix": "Normalizar la primera palabra (base de la ruta, sin .exe ni sufijo de versión) antes de comparar. El guardián igual niega lo que no esté en la lista, por eso es juicio."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 1002,
+      "rule": "Olor: Mysterious Name",
+      "observed": "El comentario dice «want es la decisión esperada» pero la variable se llama allow; luego want := allow[name]. Sigue igual.",
+      "fix": "Alinear el comentario con el nombre (allow) o renombrar la tabla a wantAllow."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/guard/bash.go",
+      "line": 54,
+      "rule": "Olor: Duplicated Code",
+      "observed": "stripHeredoc repite en las líneas 54 y 58 errors.New(\"salto de línea fuera de un heredoc <<'TAG' que cierre en la última línea\"). Sigue igual.",
+      "fix": "Un solo error de paquete (var errStrayNewline = errors.New(...)) usado en ambos retornos."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3/bypass.json   (F1 de la primera vuelta: human-gate, git log \"\\\" '\"; echo PWNED; \\')",
+      "output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede ejecutar este comando («\\\\» dentro de comillas dobles); ...\"}} exit=0  -> F1 cerrado (antes: allow). bash.go:84 niega '$', '`' y '\\\\' dentro de comillas dobles; el caso vive en TestGuardBashShellSyntax."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3-r2/heredoc-quote.json   (cabecera con comilla simple abierta antes de <<'AQUAS_EOF', cuerpo que la cierra y trae ; git push)",
+      "output": "permissionDecision deny: «comilla sin cerrar» exit=0. La cabecera sin el sufijo debe quedar balanceada; si el sufijo <<'TAG' quedara dentro de una comilla para bash, la cabecera quedaría abierta y se niega."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3-r2/dq-newline.json   (salto de línea dentro de comillas dobles seguido de ; git push y heredoc final)",
+      "output": "permissionDecision deny: «salto de línea fuera de un heredoc <<'TAG' que cierre en la última línea» exit=0"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go run ./tools/cmd/aquas hook -harness claude-code guard < product/.tmp/review-T3-r2/ok-dq.json ; ... < ok-heredoc.json   (controles que deben pasar: git commit -m \"a; b | c\" y turn con heredoc <<'AQUAS_EOF' cuyo cuerpo trae $( ) ` \\ ;)",
+      "output": "(sin salida) exit=0 en los dos -> allow"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; gofmt -l internal/guard cmd/aquas internal/canon",
+      "output": "(sin salida). gofmt -l . lista solo internal/backlog/*.go, internal/closing/transcript.go, internal/contract/validate_test.go e internal/docs/check.go: fuera del cambio y sin modificar en git status."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go vet ./...",
+      "output": "(sin salida) vet=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go test ./... ; go test -count=1 ./internal/guard ./internal/canon ./cmd/aquas",
+      "output": "ok cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard, session (test=0)\nok aquas-tools/tools/internal/guard 0.433s\nok aquas-tools/tools/internal/canon 2.431s\nok aquas-tools/tools/cmd/aquas 8.216s\ntest=0"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "cd tools; go build -o bin/ ./cmd/...",
+      "output": "build=0"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check > product/.tmp/review-T3-r2/compile.txt; echo compile=$?; grep -vc 'sin cambios' compile.txt; git diff --stat .claude/settings.json",
+      "output": "compile=0\n0\n(git diff --stat .claude/settings.json vacío)"
+    }
+  ]
+}
