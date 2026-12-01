@@ -1,0 +1,115 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T5",
+  "role": "auditor",
+  "status": "done",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result <archivo> sobre los 9 result de inputs (T1-r1, T1, T2, T3-r1, T3, T4, T6, T7, T8)",
+      "output": "Los 9 salen «válido ... (result)». Ningún result inválido."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "Read .claude/settings.json ; git diff HEAD -- .claude/settings.json ; go test -count=1 -v -run \"TestGuardCompiledIntoSettings|TestRunExitCodes\" ./tools/internal/canon/ ./tools/cmd/aquas/",
+      "output": "settings.json real: hooks.PreToolUse con un solo elemento, matcher \"*\", handler type command, onFailure \"block\" y command «\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/bin/aquas.exe\" hook -root \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" -harness claude-code guard». --- PASS: TestGuardCompiledIntoSettings (0.58s). --- PASS: TestRunExitCodes/compile_check (0.02s): main_test.go:204 corre {compile, -root, repoRoot, -check} contra el repo real y exige 0, así que compile -check sale 0 hoy. Juicio (b): CUMPLE. El comando corre tools/bin/aquas.exe con el subcomando hook, -harness claude-code y el chequeo guard, y el root va entre comillas dos veces (ruta del binario y -root). El -root \"<root>\" intercalado no es comportamiento extra: sin él el binario no ubica el atlas cuando la sesión abre en otra carpeta; el criterio describe qué corre, no una cadena literal contigua."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run \"TestCompileBuildsGuardBinary|TestCompileKeepsBinaryOnBuildFailure|TestCompileBuildHonorsContext\" ./tools/internal/canon/ ; git diff HEAD -- tools/internal/canon/compile.go tools/internal/canon/io.go",
+      "output": "--- PASS: TestCompileBuildsGuardBinary (0.76s); --- PASS: TestCompileKeepsBinaryOnBuildFailure (0.83s); --- PASS: TestCompileBuildHonorsContext (0.02s); ok aquas-tools/tools/internal/canon. Código leído: buildBinary hace go build -o tools/bin/aquas.exe.tmp y root.Rename solo si el build pasa; Run devuelve el error antes de sync (main lo convierte en salida 2, distinto de 0). Coincide con la evidencia de qa en result-T2 (md5 20e1f35d... igual antes y después, compile_exit=2, sin .tmp), que no pude repetir: go build y go run compile no están en la lista del auditor."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run TestInvalidSessionEventFails ./tools/internal/canon/ ; lectura de checkSessionEvents en git diff HEAD -- tools/internal/canon/agents.go",
+      "output": "PASS las 4 subpruebas: other_check check=false, other_check check=true, unknown_event check=false, unknown_event check=true; el error contiene session_events. Evidencia de los trabajadores: result-T1 «error: agents/atlas.json: session_events: el chequeo \"closing-check\" no existe (único: guard) / exit status 2 / exit=1» con go run; result-T2 exit=2 con el binario, y mutación que hace fallar la prueba. Juicio (c): CUMPLE, con reserva anotada en F1. Invocado como lo nombra el need (go run ./tools/cmd/aquas compile -check, la forma de AC1) el proceso sale con 1 y el error nombra el campo. El binario directo sale con 2 por la convención previa de main.go (error de compile = 2, desactualizado = 1), la misma con la que se aceptó el criterio gemelo de S2. Ninguna prueba fija el código de salida de este caso; solo el error de Run."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v -run \"TestCompiledGuardCommandDenies|TestRealAtlasGuardDecisions\" ./tools/cmd/aquas/ ; Read tools/cmd/aquas/need_test.go y live_guard_test.go",
+      "output": "--- PASS: TestCompiledGuardCommandDenies (1.74s): compila en una raíz temporal, toma el command de .claude/settings.json, ejecuta ese binario con la entrada PreToolUse del human-gate; cat product/work/backlog.json contiene \"permissionDecision\":\"deny\" y go run ./tools/cmd/aquas backlog next da salida vacía sin error. --- PASS: TestRealAtlasGuardDecisions con 7 subpruebas contra el atlas real (human-gate cat backlog = deny; backlog next = allow). Coincide con result-T2 (JSON de deny completo, exit=0; backlog next 0 bytes, exit=0)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff HEAD -- .aquas-governance .claude ; go test -count=1 -run TestRunExitCodes ./tools/cmd/aquas/",
+      "output": "Canon: governance-directives/rules.md regla 14 «Ningún agente usa Python, sin excepción: ni python, python3, py, pythonw ni scripts .py...»; human-gate.md punto 2 «dos líneas: la primera es la clasificación...; la segunda es el tipo de mensaje con su resultado»; human-communication/SKILL.md sección 4 «En la respuesta del human-gate, la primera línea es la clasificación del mensaje del humano y la segunda es el tipo de mensaje». Los tres cambios aparecen idénticos en .claude/rules/governance-directives/rules.md, .claude/agents/human-gate.md y .claude/output-styles/human-communication.md, y .claude/settings.json trae el hook. compile -check sale 0 (TestRunExitCodes/compile_check PASS)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 -v -run \"TestNeedBuild|TestTurnAssignsID|TestNeedFor|TestEncodeNeed|TestBuildNeed|TestRealAtlasGuardDecisions\" ./tools/cmd/aquas/ ./tools/internal/backlog/ ; Read tools/internal/backlog/need.go ; git diff HEAD -- tools/cmd/aquas/main.go tools/internal/backlog/io.go .aquas-governance/agents/atlas.json",
+      "output": "--- PASS: TestNeedBuild (bytes exactos del need con feature_path y slice_id; fila pendiente e inexistente salen 1 sin escribir; certificación sin slice_id; validate need pasa). --- PASS: TestTurnAssignsID (imprime «turn_id: AAAAMMDD-HHMMSS», turn.json y raw.json con ese id). PASS TestNeedFor (3), TestEncodeNeed, TestBuildNeed (3). PASS human-gate_need_build y human-gate_validate_need = allow contra el atlas real, cuya lista bash del human-gate trae «go run ./tools/cmd/aquas need». Evidencia de trabajadores que no pude repetir (need build no está en mi lista): result-T1 y result-T2 «IDENTICAL_138 / IDENT138» byte a byte; result-T4 need build 138 con el guardián activo y git diff --no-index sin diferencias, need build 139 «rechazado: la fila no está en curso» exit 1 sin escribir; result-T2 con la fila 139 en curso en una copia: need escrito, sin slice_id, válido. Juicio (d): BASTA para cerrar S4, con un pendiente anotado en F2. La entrega literal del need de S5 no puede ocurrir dentro de este need: el backlog admite una sola fila en curso y la 139 arranca cuando la 138 cierre. Cada pieza del camino tiene evidencia: los comandos están en la lista y el guardián los permite, y need build arma y valida un need de certificación."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./... ; go vet ./... ; gofmt -l <12 archivos Go cambiados> ; gofmt -l tools",
+      "output": "go test: ok cmd/aquas 11.710s, adapter, backlog, canon, closing, contract, docs, guard, session; ningún FAIL. go vet: sin salida. gofmt -l de los 12 cambiados lista solo tools/internal/backlog/io.go: tiene 362 líneas con CRLF del checkout y el bloque nuevo en LF (finales mezclados); gofmt -l tools lista los mismos 12 archivos con CRLF que result-T1 y result-T3 ya reportaron. Es del eje de estándares; no afecta ningún criterio."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "Revisión (e) de los hallazgos hard: git diff HEAD -- tools/internal/canon/io.go tools/internal/backlog/io.go ; Read need.go, need_test.go (cmd), live_guard_test.go, guard_test.go ; gofmt -l io.go agents_test.go compile_test.go skills_test.go",
+      "output": "F1 corregido: buildBinary(ctx, root *os.Root, rootPath) usa root.MkdirAll, root.Rename y root.Remove; solo -o lleva ruta del sistema. F2 corregido: exec.CommandContext(ctx, ...) y Run(ctx, ...); TestCompileBuildHonorsContext PASS. F3 corregido: tools/internal/backlog/need_test.go con TestNeedFor, TestEncodeNeed y TestBuildNeed, PASS. F4 corregido: need.go solo tiene needFor y encodeNeed, puros; BuildNeed está en tools/internal/backlog/io.go. F11 corregido: gofmt -l no lista io.go, agents_test.go, compile_test.go ni skills_test.go de canon. F15 corregido: live_guard_test.go es una tabla de 7 casos con t.Errorf(\"guard(%s) = %q, want %q ...\") y t.Fatalf, sin t.Logf. F16 corregido: entradas escritas en la tabla, sin product/.tmp, sin t.Skip, sin tools/bin/aquas.exe. result-T8 (reviewer) cierra con done y solo judgement."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "Revisión (a) de alcance: git status --short ; git diff HEAD --stat ; git diff HEAD --stat -- .claude/hooks .aquas-governance/config tools/internal/closing tools/internal/session tools/internal/guard tools/internal/adapter go.mod go.sum",
+      "output": "VEREDICTO DE ALCANCE: CABE. 29 archivos modificados y 8 rutas nuevas. scope_out intacto: no hay hook Stop nuevo; hookCommand (go run -C \"{root}\" ...) de closing-check y session-root no cambió, solo se alineó el espacio; nada mide latencia; el segundo git diff --stat sale vacío (closing, session, guard, adapter, config y dependencias sin tocar). Fuera de scope_in literal, todo justificado por un criterio: (1) .gitignore con tools/bin/: AC2, el binario lo construye cada máquina y lleva ruta absoluta. (2) tools/internal/canon/io.go (buildBinary): AC2; scope_in lo nombra bajo compile.go y el borde de disco del paquete vive en io.go. (3) tools/internal/backlog/need.go, io.go y need_test.go: AC6; scope_in nombra tools/cmd/aquas/ para need build, y la lógica quedó en backlog para reutilizar load, find, contract.Validate y writeFileAtomic (hallazgos F3 y F4 del reviewer). (4) «go run ./tools/cmd/aquas need» en la lista bash del human-gate: AC6, sin esa entrada el guardián le niega need build. (5) docs de otras capacidades: 8 páginas solo cambian verified de 4d897ce a 33b83d2; build-agents.md y choose-harnesses.md corrigen una frase que AC1 volvió falsa (settings.json ya no trae solo agent). Lo exige docs check, no un criterio; no agrega comportamiento. (6) agents_test.go, compile_test.go, skills_test.go y main_test.go: siguen la firma Run(ctx, ...) y copian el módulo para que compile construya. (7) settingsRoot rechaza session_events sin root: necesario para AC1. product/work/backlog.json, needs/138.json y turns/ los escribió aquas y el human-gate, no los trabajadores."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "Revisión (f) y (g): git diff HEAD -- docs/tool-guard/README.md ; go run ./tools/cmd/aquas docs check (NO reejecutado: no está en la lista bash del auditor)",
+      "output": "(f) docs/tool-guard/README.md explica lo que cambió: apartado nuevo «Activar y binario» (session_events, PreToolUse con matcher \"*\" y onFailure block, comando con el root entre comillas, rechazo de session_events inválido, go build a temporal, -check no construye, tools/bin/ sin versionar) y apartado «Armar el need» (need build, fila fuera de curso sale 1, turn_id UTC). Dos imprecisiones anotadas en F4. (g) NO CONFIRMADO por mí. Única evidencia: result-T7 «54 hallazgos en 51 páginas, todos desactualizada ... (sin commit: ...)» y result-T4 «ninguno (commit ...)». Después de T7 solo corrió T8, que no escribió archivos del repositorio fuera de su result."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 104,
+      "rule": "AC3",
+      "observed": "El criterio dice «hace salir a compile -check con 1». Con go run ./tools/cmd/aquas compile -check sale 1 (result-T1: «exit status 2 / exit=1»); el binario tools/bin/aquas.exe, que ahora existe por este mismo need, sale 2 (result-T2). Ninguna prueba fija el código de salida de este caso: TestInvalidSessionEventFails solo mira el error de Run.",
+      "fix": "Decidir cuál vale y escribirlo: o el criterio dice «sale distinto de 0» (o «2 con el binario»), o se agrega un caso a TestRunExitCodes con un atlas de session_events inválido y el código esperado."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/needs/138.json",
+      "line": 42,
+      "rule": "AC6",
+      "observed": "«Con el guardián activo, el human-gate entrega el need de S5 usando solo comandos de su lista» no tiene evidencia del hecho literal: la fila 139 está pendiente y need build 139 sale 1. La evidencia es por piezas: el guardián permite al human-gate need build y validate need (TestRealAtlasGuardDecisions contra el atlas real) y need build arma un need de certificación válido con la fila 139 en curso en una copia (result-T2).",
+      "fix": "Al abrir la fila 139, registrar como evidencia de S5 la entrega real: backlog start 139, need build 139 y validate need product/work/needs/139.json corridos por el human-gate bajo el guardián, sin ninguna negación. Si algo se niega, es un error contra la fila 138."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": ".aquas-governance/canon/governance-directives/rules.md",
+      "line": 29,
+      "rule": "AC5",
+      "observed": "La regla 14 agrega «Para JSON o texto usa Go, node o las herramientas del arnés». Ningún rol tiene node en su lista bash del atlas, así que el guardián niega a todos la alternativa que la regla recomienda. El criterio solo pide la prohibición.",
+      "fix": "Quitar «node» de la frase (dejar Go y las herramientas del arnés) o quitar la frase entera; recompilar .claude/."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "line": 150,
+      "rule": "scope_in: docs/tool-guard/README.md",
+      "observed": "La línea 150 dice «tools/internal/backlog/need.go: BuildNeed, detrás de aquas need build», pero tras corregir F4 del reviewer BuildNeed vive en tools/internal/backlog/io.go y need.go solo tiene needFor y encodeNeed; io.go de backlog no está en sources. Además el apartado «Armar el need» abre con «Antes de activar el guardián, el human-gate solo puede correr comandos de su lista», cuando esa restricción rige con el guardián activo.",
+      "fix": "Línea 150: «tools/internal/backlog/need.go e io.go: needFor arma el need y BuildNeed lo lee, valida y escribe»; agregar tools/internal/backlog/io.go a sources; cambiar la frase a «Con el guardián activo, el human-gate solo puede correr comandos de su lista»."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/io.go",
+      "line": 364,
+      "rule": "go-engineering · Comprobación final: gofmt -l sin salida (eje del revisor; se anota, no se juzga aquí)",
+      "observed": "gofmt -l lista tools/internal/backlog/io.go: 362 líneas terminan en CRLF y el bloque nuevo BuildNeed (líneas 364 a 407) en LF. T4, T6 y T8 no incluyeron este archivo en su gofmt -l.",
+      "fix": "Que el revisor o el implementer decidan: unificar los finales de línea del archivo, o tratar el CRLF del checkout de los 12 archivos en una tarea aparte."
+    }
+  ]
+}

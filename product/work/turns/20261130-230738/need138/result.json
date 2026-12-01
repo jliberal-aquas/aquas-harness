@@ -1,0 +1,144 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/io.go",
+    "tools/internal/canon/guard_test.go",
+    "tools/internal/backlog/need.go",
+    "tools/internal/backlog/io.go",
+    "tools/internal/backlog/need_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/need_test.go",
+    "tools/cmd/aquas/live_guard_test.go",
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/canon/governance-directives/rules.md",
+    ".aquas-governance/agents/human-gate.md",
+    ".aquas-governance/skills/human-communication/SKILL.md",
+    ".claude/settings.json",
+    ".gitignore",
+    "docs/tool-guard/README.md",
+    "docs/canon-compilation/build-agents.md",
+    "docs/canon-compilation/choose-harnesses.md",
+    "product/work/turns/20261130-230738/need138/plan.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas compile (T4, activación real); lectura de .claude/settings.json por el orquestador; go test -count=1 ./... con TestRunExitCodes/compile_check y TestGuardCompiledIntoSettings (T5 auditor)",
+      "output": ".claude/settings.json: hooks.PreToolUse = [{matcher: \"*\", hooks: [{type: \"command\", onFailure: \"block\", command: \"\\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/bin/aquas.exe\\\" hook -root \\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\\\" -harness claude-code guard\"}]}]. compile -check sale 0 (result-T4, result-T7; TestRunExitCodes/compile_check pasa en la reejecución del auditor). El flag -root intercalado es necesario para ubicar el atlas; auditor (b): cumple."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -run 'TestCompileBuildsGuardBinary|TestCompileKeepsBinaryOnBuildFailure|TestCompileBuildHonorsContext' ./tools/internal/canon/ (T1, T2, T5); prueba adversarial de QA con main.go roto",
+      "output": "Las 3 pruebas pasan (rojo previo registrado en result-T1-r1/result-T1). QA: con main.go roto, compile sale 2 y el md5 de tools/bin/aquas.exe no cambia, sin .tmp residual; el binario viejo sigue negando (result-T2). go build escribe a aquas.exe.tmp vía os.Root y renombra solo si pasa."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -run TestInvalidSessionEventFails ./tools/internal/canon/ (4 subpruebas) y mutación de checkSessionEvents por QA",
+      "output": "Chequeo distinto de guard y evento no traducido por claude-code: compile -check falla y el error nombra session_events, con check true y false. Con checkSessionEvents mutado a return nil, las 4 subpruebas fallan (result-T2). Código de salida: 1 vía go run, 2 con el binario directo (convención previa de main.go); auditor F1 judgement."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -run 'TestCompiledGuardCommandDenies|TestRealAtlasGuardDecisions' ./tools/cmd/aquas/ (T1, T7, T8, T5); comando compilado con bash -c en root con espacios (QA)",
+      "output": "human-gate Bash cat product/work/backlog.json -> permissionDecision deny con sus comandos permitidos; go run ./tools/cmd/aquas backlog next -> exit 0, 0 bytes. TestRealAtlasGuardDecisions (7 casos contra el atlas real) pasa; rojo real mostrado cambiando un esperado (result-T7)."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep de la regla en .aquas-governance/canon/governance-directives/rules.md, human-gate.md y human-communication/SKILL.md (T1, T2); go run ./tools/cmd/aquas compile -check (T4, T7); go run ./tools/cmd/aquas docs check (orquestador)",
+      "output": "Regla 14: ningún agente usa Python sin excepción; human-gate.md y human-communication: primera línea clasificación, segunda tipo de mensaje. .claude/ regenerado (.claude/rules/governance-directives/rules.md, .claude/agents/human-gate.md, .claude/output-styles/human-communication.md modificados); compile -check sale 0. docs check: 51 páginas, 55 hallazgos, todos «sin commit» (el chequeo de cierre los ignora)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -run 'TestNeedBuild|TestTurnAssignsID' ./tools/cmd/aquas/ y TestBuildNeed ./tools/internal/backlog/; con el guardián activo: go run ./tools/cmd/aquas need build 138, git diff --no-index contra la copia previa, need build 139 (T4); guard con entradas del human-gate (T4, TestRealAtlasGuardDecisions)",
+      "output": "need build 138 deja product/work/needs/138.json idéntico byte a byte (git diff --no-index sin salida); need build 139 sale 1 «rechazado: la fila no está en curso» y no escribe; fila de certificación sin slice_id valida (QA). aquas turn sin turn_id crea 20261201-022748 = date -u (QA). Guardián activo: human-gate Bash go run ./tools/cmd/aquas need build 138 y validate need -> allow. La entrega literal del need de S5 queda para cuando la fila 139 esté en curso (auditor F2 judgement)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "rule": "AC3 del need 138: compile -check sale con 1",
+      "observed": "Con un atlas inválido el binario sale con 2 (convención previa: error de compile = 2); con go run el proceso sale con 1.",
+      "fix": "Ajustar el texto del criterio a «distinto de 0» o fijar el código en TestRunExitCodes."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/backlog.json",
+      "rule": "AC6: con el guardián activo, el human-gate entrega el need de S5 usando solo comandos de su lista",
+      "observed": "S5 (fila 139) no está en curso; hay evidencia por piezas (comando permitido, need idéntico para 138, certificación válida), no la entrega real.",
+      "fix": "Registrar la entrega real del need 139 al abrir la fila de S5."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": ".aquas-governance/canon/governance-directives/rules.md",
+      "rule": "Coherencia entre la regla de Python y las listas bash del atlas",
+      "observed": "La regla 14 recomienda node para JSON, pero ningún rol tiene node en su lista bash: el guardián se lo niega a todos.",
+      "fix": "Quitar la mención de node o decidir si algún rol lo necesita."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": ".claude/settings.json",
+      "rule": "Riesgo operativo del hook con onFailure block",
+      "observed": "En Windows el hook corre en Git Bash si está instalado y si no en PowerShell (https://code.claude.com/docs/en/hooks); en PowerShell la ruta entre comillas solo se imprime y el guardián no actuaría. En un clon nuevo sin tools/bin/aquas.exe (ignorado en .gitignore) el hook bloquea toda llamada hasta correr aquas compile fuera del arnés.",
+      "fix": "Documentar el arranque fuera del arnés; evaluar en otra fila un comando de hook que no dependa del shell."
+    }
+  ],
+  "self_check": [
+    {
+      "id": "P1",
+      "holds": true,
+      "answer": "Cada criterio cita pruebas con nombre y salida real (result-T1, T2, T4, T7, T9) y el auditor (result-T5) reejecutó go test ./... con los 9 paquetes ok y compile_check pasando; yo leí .claude/settings.json y corrí docs check."
+    },
+    {
+      "id": "P2",
+      "holds": true,
+      "answer": "T1 registró el rojo de cada prueba nueva; QA mutó checkSessionEvents y vio fallar las 4 subpruebas; T4 vio TestCompileBuildHonorsContext fallar antes del cambio; T7 cambió un esperado y vio fallar TestRealAtlasGuardDecisions."
+    },
+    {
+      "id": "P3",
+      "holds": true,
+      "answer": "Hard del reviewer F1-F4 (vuelta 1) corregidos por T1 r2 y confirmados en result-T3; F11 corregido en T4; F15-F16 corregidos en T7 y confirmados en result-T8. Reviewer (standards) y auditor (evidencia/alcance) corrieron en tareas separadas; sus hallazgos se devolvieron sin mezclarlos."
+    },
+    {
+      "id": "P4",
+      "holds": true,
+      "answer": "No se inventaron valores: el formato del need se comparó byte a byte con 138.json hecho a mano; lo no comprobable (entrega real del need de S5) queda como F2 en vez de afirmarse."
+    },
+    {
+      "id": "P5",
+      "holds": true,
+      "answer": "El shell de los hooks en Windows y la ubicación de onFailure se citan con https://code.claude.com/docs/en/hooks (result-T1, result-T4)."
+    },
+    {
+      "id": "P6",
+      "holds": true,
+      "answer": "result-T5: veredicto de alcance CABE; scope_out intacto; lo fuera de scope_in literal (.gitignore, backlog/need.go e io.go, entrada need del human-gate, marcas de vigencia) justificado por AC2, AC6 y docs check."
+    },
+    {
+      "id": "P7",
+      "holds": true,
+      "answer": "No aplica: el status es done, no failed, y no es una certification."
+    },
+    {
+      "id": "P8",
+      "holds": true,
+      "answer": "No aplica: el status no es blocked y no hay preguntas."
+    },
+    {
+      "id": "P9",
+      "holds": true,
+      "answer": "docs/tool-guard/README.md explica la activación, el binario construido por compile, need build y turn_id automático (result-T4, auditor (f)); T9 corrigió la ubicación de BuildNeed y la frase «Con el guardián activo»; build-agents.md y choose-harnesses.md ya mencionan el PreToolUse."
+    }
+  ]
+}

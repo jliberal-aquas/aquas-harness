@@ -4,6 +4,7 @@ package canon
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -66,12 +67,17 @@ type harness struct {
 	// hookCommand es la plantilla del comando de hook; {root}, {harness} y {args}
 	// se reemplazan al compilar. {root} sale del campo root de la configuración.
 	hookCommand string
+	// binaryCommand es la plantilla del comando de session_events: corre el binario que compile
+	// construye (binaryPath), sin pagar go run en cada llamada. Mismos marcadores que hookCommand.
+	binaryCommand string
 }
 
 // hookEvent es un evento del arnés; matcher, si no está vacío, limita el hook a esa herramienta.
+// onFailure, si no está vacío, dice qué hace el arnés cuando el hook falla (block bloquea la llamada).
 type hookEvent struct {
-	name    string
-	matcher string
+	name      string
+	matcher   string
+	onFailure string
 }
 
 // harnesses es la tabla de arneses soportados. Soportar otro arnés es agregar
@@ -89,12 +95,17 @@ var harnesses = map[string]harness{
 		events: map[string][]hookEvent{
 			"finish": {{name: "Stop"}, {name: "PreToolUse", matcher: "SubagentHandback"}},
 			"prompt": {{name: "UserPromptSubmit"}},
+			"tool":   {{name: "PreToolUse", matcher: "*", onFailure: "block"}},
 		},
 		// go run -C cambia a la raíz del repositorio antes de compilar y correr aquas; no usa
 		// ${CLAUDE_PROJECT_DIR} porque es la carpeta donde se abrió la sesión, que puede ser otra.
-		hookCommand: `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} {args}`,
+		hookCommand:   `go run -C "{root}" ./tools/cmd/aquas hook -harness {harness} {args}`,
+		binaryCommand: `"{root}/` + binaryPath + `" hook -root "{root}" -harness {harness} {args}`,
 	},
 }
+
+// binaryPath es el binario aquas que compile construye con go build, relativo a la raíz.
+const binaryPath = "tools/bin/aquas.exe"
 
 // settingsKey es el archivo de configuración, ya unido, que declara los arneses.
 const settingsKey = string(kindConfig) + "/settings.json"
@@ -137,7 +148,7 @@ func Merged(rootPath string) (map[string][]byte, error) {
 
 // Run compila las capas para cada arnés declarado; con check no escribe nada.
 // stale = true si algún archivo difiere; si algo no compila, no escribe ninguno.
-func Run(rootPath string, check bool, w io.Writer) (stale bool, err error) {
+func Run(ctx context.Context, rootPath string, check bool, w io.Writer) (stale bool, err error) {
 	root, err := os.OpenRoot(rootPath)
 	if err != nil {
 		return false, fmt.Errorf("no pude abrir la raíz %q: %w", rootPath, err)
@@ -169,6 +180,12 @@ func Run(rootPath string, check bool, w io.Writer) (stale bool, err error) {
 	}
 	if err := errors.Join(errs...); err != nil {
 		return false, err // nada se escribe si algún arnés no compila
+	}
+	// -check no construye: promete no escribir nada y solo compara los archivos.
+	if !check && needsBinary(built[atlasKey]) {
+		if err := buildBinary(ctx, root, rootPath); err != nil {
+			return false, err // un árbol que no compila deja el binario anterior y no escribe nada
+		}
 	}
 	for _, name := range names {
 		s, err := sync(root, files[name], harnesses[name].owned(), check, w)

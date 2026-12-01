@@ -2,10 +2,14 @@ package canon
 
 import (
 	"bytes"
+	"context"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"fmt"
 	"os"
+	"os/exec"
 	"path"
+	"path/filepath"
 )
 
 // Toda operación de disco pasa por os.Root: ninguna ruta, enlace simbólico
@@ -83,4 +87,24 @@ func encodeObject(v map[string]any) ([]byte, error) {
 		return nil, err
 	}
 	return append(out, '\n'), nil
+}
+
+// buildBinary construye binaryPath con go build en un archivo temporal y solo lo reemplaza si el
+// build pasa: con un árbol que no compila el binario anterior queda intacto. Solo -o recibe una ruta del sistema.
+func buildBinary(ctx context.Context, root *os.Root, rootPath string) error {
+	if err := root.MkdirAll(path.Dir(binaryPath), 0o755); err != nil {
+		return fmt.Errorf("creando la carpeta de %s: %w", binaryPath, err)
+	}
+	tmp := binaryPath + ".tmp"
+	cmd := exec.CommandContext(ctx, "go", "build", "-o", filepath.Join(rootPath, filepath.FromSlash(tmp)), "./tools/cmd/aquas")
+	cmd.Dir = rootPath
+	if msg, err := cmd.CombinedOutput(); err != nil {
+		_ = root.Remove(tmp) // limpieza de mejor esfuerzo; el error que importa es el del build
+		return fmt.Errorf("go build de %s falló; el binario anterior queda intacto: %w\n%s", binaryPath, err, msg)
+	}
+	if err := root.Rename(tmp, binaryPath); err != nil {
+		_ = root.Remove(tmp) // limpieza de mejor esfuerzo; el error que importa es el de Rename
+		return fmt.Errorf("reemplazando %s: %w", binaryPath, err)
+	}
+	return nil
 }

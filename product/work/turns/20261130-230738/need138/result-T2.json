@@ -1,0 +1,62 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T2",
+  "role": "qa",
+  "status": "done",
+  "artifacts": [
+    "product/.tmp/qa-t2/",
+    "product/.tmp/qa t2 sp/"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v -run 'TestGuardCompiledIntoSettings|TestCompileBuildsGuardBinary|TestCompileKeepsBinaryOnBuildFailure|TestInvalidSessionEventFails|TestCompiledGuardCommandDenies|TestNeedBuild|TestTurnAssignsID' ./tools/internal/canon/ ./tools/cmd/aquas/",
+      "output": "--- PASS: TestGuardCompiledIntoSettings (0.60s)\n--- PASS: TestCompileBuildsGuardBinary (0.84s)\n--- PASS: TestCompileKeepsBinaryOnBuildFailure (0.93s)\n--- PASS: TestInvalidSessionEventFails (0.08s)\nok aquas-tools/tools/internal/canon 2.731s\n--- PASS: TestNeedBuild (0.33s)\n--- PASS: TestTurnAssignsID (0.08s)\n--- PASS: TestCompiledGuardCommandDenies (1.94s)\nok aquas-tools/tools/cmd/aquas 2.631s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "bash product/.tmp/qa-t2/run.sh  (copia del repo en la carpeta 'product/.tmp/qa t2 sp' con espacios, settings root apuntando ahi; aquas compile y compile -check; imprime hooks.PreToolUse)",
+      "output": "compile_exit=0\ncheck_exit=0\ntools/bin/aquas.exe construido (7216128 bytes)\n[{\"hooks\":[{\"command\":\"\\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/product/.tmp/qa t2 sp/tools/bin/aquas.exe\\\" hook -root \\\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/product/.tmp/qa t2 sp\\\" -harness claude-code guard\",\"onFailure\":\"block\",\"type\":\"command\"}],\"matcher\":\"*\"}]\nEvaluacion de la redaccion: cumple en sustancia, no como cadena literal. El comando corre tools/bin/aquas.exe (ruta absoluta entre comillas) con hook y -harness claude-code guard, y el root entre comillas; pero inserta -root \"<root>\" entre hook y -harness, asi que 'hook -harness claude-code guard' no aparece contiguo. Es necesario (el guardian necesita el root para leer el atlas) y el comando funciona con espacios. Real repo: compile -check sale 1 hasta la activacion (esperado)."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "bash product/.tmp/qa-t2/run2.sh (en la copia con espacios: md5sum tools/bin/aquas.exe; agrega 'func broken( {' a main.go; aquas compile; md5sum; ls tools/bin)",
+      "output": "20e1f35d71c3047e1bc88e9e1ac961e8 *tools/bin/aquas.exe\ncompile_exit=2\ntools\\cmd\\aquas\\main.go:527:14: syntax error: unexpected {, expected )\n20e1f35d71c3047e1bc88e9e1ac961e8 *tools/bin/aquas.exe\nls tools/bin: aquas.exe (sin .tmp)\nEl binario anterior sigue negando: {\"hookSpecificOutput\":{...\"permissionDecision\":\"deny\"..."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "en product/.tmp/qa-t2 copia del atlas con session_events {\"tool\":\"closing-check\"}, {\"bogus\":\"guard\"} y {\"tool\":\"guard\",\"bogus\":\"guard\"}; aq.exe compile -check -root product/.tmp/qa-t2",
+      "output": "error: agents/atlas.json: session_events: el chequeo \"closing-check\" no existe (único: guard)  exit=2\nerror: agents/atlas.json: session_events: el arnés \"claude-code\" no traduce el evento \"bogus\"  exit=2\nerror: agents/atlas.json: session_events: el arnés \"claude-code\" no traduce el evento \"bogus\"  exit=2\nNota: el binario sale con 2 ante un atlas invalido (convencion previa de main.go: error de compile -> 2, desactualizado -> 1); a traves de go run el proceso sale con 1. Es distinto de 0 y el error nombra session_events. Se anota la diferencia con el '1' literal del criterio."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "Mutacion en copia 'product/.tmp/qa t2 sp': checkSessionEvents devuelve nil siempre; go test -count=1 -run 'TestInvalidSessionEventFails|TestGuardCompiledIntoSettings' ./tools/internal/canon/",
+      "output": "--- FAIL: TestInvalidSessionEventFails/other_check: Run(check=false) = <nil>, want error que nombre session_events\n--- FAIL: TestInvalidSessionEventFails/other_check#01: Run(check=true) = <nil>\n--- FAIL: TestInvalidSessionEventFails/unknown_event: Run(check=false) = <nil>\n--- FAIL: TestInvalidSessionEventFails/unknown_event#01: Run(check=true) = <nil>\nFAIL\nConclusion: hoy la prueba detecta de verdad los dos casos de AC3 (chequeo distinto de guard y evento no traducido), con check false y true. El 'pasaba en rojo' de T1 era accidente del campo desconocido; con el campo aceptado la prueba falla si se quita la validacion."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "bash product/.tmp/qa-t2/run2.sh: el comando de settings.json de la copia con espacios, via bash -c, con la entrada PreToolUse del human-gate",
+      "output": "Bash 'cat product/work/backlog.json': {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede ejecutar \\\"cat product/work/backlog.json\\\"; sus comandos permitidos son: go run ./tools/cmd/aquas turn, ... backlog, ... need, ... validate, git status, git log, git diff, git add, git commit\"}} exit=0\nBash 'go run ./tools/cmd/aquas backlog next': salida 0 bytes, exit=0\nstdin 'no json': error: la entrada de Claude Code no es un JSON legible ... exit=1 (falla cerrado; con onFailure block bloquea)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "grep -n \"^14\\.\" .aquas-governance/canon/governance-directives/rules.md; grep -n clasificaci .aquas-governance/agents/human-gate.md .aquas-governance/skills/human-communication/SKILL.md; go run ./tools/cmd/aquas compile -check (repo real); git status --short .claude",
+      "output": "rules.md:29: 14. Ningún agente usa Python, sin excepción: ni python, python3, py, pythonw ni scripts .py. ...\nhuman-gate.md:10: 2. Empiezas cada respuesta con dos líneas: la primera es la clasificación ...; la segunda es el tipo de mensaje con su resultado (TIPO + resultado ...)\nSKILL.md:58: En la respuesta del human-gate, la primera línea es la clasificación del mensaje del humano y la segunda es el tipo de mensaje (TIPO + resultado).\nreal_check=1 (esperado: .claude/ del repo real sin regenerar; git status --short .claude vacío, no toqué nada). En la copia temporal con compile ya ejecutado, compile -check sale 0. Pendiente para la tarea de activación: regenerar .claude/ real y que compile -check salga 0."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go build -o product/.tmp/qa-t2/aq.exe ./tools/cmd/aquas; aq.exe need build -root product/.tmp/qa-t2 <fila> con copia de backlog y feature; cmp con product/work/needs/138.json; filas 138 en curso, 139 pendiente, 999 inexistente, 142 pendiente; luego 139 en curso (certificación), S99 inexistente, ruta inexistente",
+      "output": "138: need escrito en product/work/needs/138.json exit=0; cmp contra product/work/needs/138.json: IDENT138 (byte a byte)\n139 pendiente: rechazado: la fila no está en curso exit=1 (sin escribir)\n999: rechazado: no hay fila abierta con ese id exit=1\n142 pendiente: rechazado: la fila no está en curso exit=1\n139 en curso (S5 certificación): need escrito exit=0; grep -c slice_id = 0; aq.exe validate need: válido (need)\nslice S99 inexistente: rechazado: ...feature.json no tiene el slice S99 exit=1 sin escribir\nfeature.json inexistente: error: openat ... exit=2 sin escribir\nNota: el schema de backlog solo admite una fila en curso y una ruta de feature válida, por eso se probó una a la vez."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "date -u +%Y%m%d-%H%M%S; aq.exe turn -root product/.tmp/qa-t2 < env1.json (sin turn_id); idem con turn {} y con turn_id \"\"",
+      "output": "date -u: 20261201-022748\nturn sin turn_id: 'turn_id: 20261201-022748' exit=0, creó solo product/.tmp/qa-t2/product/work/turns/20261201-022748 (UTC, formato AAAAMMDD-HHMMSS)\nturn {}: imprime turn_id y luego 'rechazado: ... missing properties status, classification, refinement, response' exit=1 (rechazo por el schema, esperado)\nturn_id \"\": 'rechazado: /turn_id: '' does not match pattern' exit=1 (un turn_id vacio explicito se rechaza, no se reemplaza)\nParte «con el guardián activo, el human-gate entrega el need de S5 usando solo comandos de su lista»: NO COMPROBADA aquí; el guardián no está activo. Solo se comprobó que 'go run ./tools/cmd/aquas need' está en la lista del human-gate (motivo del deny de AC4 lo lista) y que need build funciona."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 ./tools/...",
+      "output": "ok adapter, backlog, canon, closing, contract, docs, guard, session\nFAIL aquas-tools/tools/cmd/aquas: único fallo '--- FAIL: TestRunExitCodes/compile_check' (compile -check sobre el repo real sale 1 por .claude/ sin regenerar; aceptado por la tarea)"
+    }
+  ]
+}

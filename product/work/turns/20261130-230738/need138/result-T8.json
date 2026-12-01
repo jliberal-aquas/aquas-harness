@@ -1,0 +1,98 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T8",
+  "role": "reviewer",
+  "status": "done",
+  "artifacts": [
+    "tools/cmd/aquas/live_guard_test.go"
+  ],
+  "findings": [
+    {
+      "id": "F15",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 43,
+      "rule": "go-engineering · Pruebas: comparar dentro de la función Test con un mensaje que diga entrada, resultado y esperado (hallazgo hard de T6)",
+      "observed": "RESUELTO. Prueba en tabla de 7 casos; if got != want { t.Errorf(\"guard(%s) = %q, want %q (salida %q)\", in, got, want, out.String()) } y t.Fatalf si el código de salida no es 0. Sin t.Logf.",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F16",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 19,
+      "rule": "go-engineering · Pruebas: t.TempDir() para archivos temporales (hallazgo hard de T6)",
+      "observed": "RESUELTO. Las entradas PreToolUse están escritas en la tabla (líneas 19-25); ya no lee product/.tmp/need138/ ni escribe archivos; sin t.Skip. Usa repoRoot (main_test.go:18) solo para leer el atlas versionado, que es el objeto de la prueba.",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F17",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 27,
+      "rule": "Olor: omisión silenciosa a mitad de la prueba (judgement de T6)",
+      "observed": "RESUELTO. No queda ningún t.Skip.",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F18",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 31,
+      "rule": "Olor: dependencia del binario y del arnés vivos (judgement de T6)",
+      "observed": "RESUELTO en lo del binario: llama en proceso a run([]string{\"hook\", \"-root\", repoRoot, \"-harness\", \"claude-code\", \"guard\"}, ...); ya no usa tools/bin/aquas.exe. Sigue leyendo el atlas real, pero eso es lo que la prueba fija a propósito.",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F19",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 35,
+      "rule": "Olor: aserción que puede pasar sin probar (Mysterious Name / comparación por texto)",
+      "observed": "got := \"allow\"; if strings.Contains(out.String(), `\"permissionDecision\":\"deny\"`) { got = \"deny\" }. Todo lo que no contenga ese texto exacto cuenta como allow: si el formato de salida cambia (espacios, otra decisión como ask), los 6 casos allow siguen en PASS sin haber comprobado nada; solo el caso deny lo notaría.",
+      "fix": "Decodificar out con encoding/json a un struct con hookSpecificOutput.permissionDecision y comparar ese valor (vacío = allow), o comparar la salida completa esperada por caso."
+    },
+    {
+      "id": "F20",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 1,
+      "rule": "Olor: Mysterious Name",
+      "observed": "El archivo se llama live_guard_test.go pero ya no prueba nada en vivo; contiene TestRealAtlasGuardDecisions.",
+      "fix": "Renombrar a real_atlas_guard_test.go (o mover la prueba a main_test.go junto a las demás pruebas de hook)."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "gofmt -l \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/cmd/aquas/live_guard_test.go\"",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./tools/...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v -run TestRealAtlasGuardDecisions ./tools/cmd/aquas",
+      "output": "--- PASS: TestRealAtlasGuardDecisions (0.26s) con 7 subpruebas PASS: human-gate_cat_backlog, human-gate_backlog_next, implementer_grep_without_path, human-gate_need_build, human-gate_validate_need, orchestrator_validate_result, orchestrator_write_result. ok aquas-tools/tools/cmd/aquas 0.508s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 ./tools/...",
+      "output": "ok cmd/aquas 13.266s; ok adapter 0.347s; ok backlog 1.642s; ok canon 7.168s; ok closing 2.643s; ok contract 0.530s; ok docs 1.634s; ok guard 0.337s; ok session 0.312s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short tools/cmd/aquas/live_guard_test.go",
+      "output": "?? tools/cmd/aquas/live_guard_test.go (sin seguimiento, revisado completo). Paso 4 de la comprobación final (go build -o bin/ ./cmd/...) NO CONFIRMADO: go build no está en la lista de comandos del revisor; go vet y go test compilan el paquete sin error."
+    }
+  ]
+}

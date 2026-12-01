@@ -1,4 +1,18 @@
 {
   "agent": "human-gate",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"D:/Sillicon Saint/AQUAS/Projects/aquas-harness/tools/bin/aquas.exe\" hook -root \"D:/Sillicon Saint/AQUAS/Projects/aquas-harness\" -harness claude-code guard",
+            "onFailure": "block",
+            "type": "command"
+          }
+        ],
+        "matcher": "*"
+      }
+    ]
+  },
   "outputStyle": "human-communication"
 }

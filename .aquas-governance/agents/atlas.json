@@ -1,6 +1,7 @@
 {
   "default_agent": "human-gate",
   "outside_root_events": { "prompt": "session-root" },
+  "session_events": { "tool": "guard" },
   "aquas_only": ["product/work/turns/*/raw.json", "product/work/turns/*/turn.json", "product/work/backlog.json", "product/work/backlog-archive.json", "**/closing-check.json"],
   "secrets": [".env", ".env.*", "**/.env", "**/.env.*", "**/secrets*", "**/credentials*", "**/*.pem", "**/*.key"],
   "roles": {
@@ -11,7 +12,7 @@
       "harness": ["claude-code"],
       "skills": ["grill-with-docs", "human-gate"],
       "tools": ["Agent", "Bash", "Write", "Skill", "SendMessage"],
-      "bash": ["go run ./tools/cmd/aquas turn", "go run ./tools/cmd/aquas backlog", "go run ./tools/cmd/aquas validate", "git status", "git log", "git diff", "git add", "git commit"],
+      "bash": ["go run ./tools/cmd/aquas turn", "go run ./tools/cmd/aquas backlog", "go run ./tools/cmd/aquas need", "go run ./tools/cmd/aquas validate", "git status", "git log", "git diff", "git add", "git commit"],
       "write": ["product/work/needs/*.json", "product/work/initiatives/*/initiative.json", "product/work/initiatives/*/features/*/feature.json", "product/work/turns/*/need*/answer*.json", "product/.tmp/**"],
       "contracts": ["raw", "turn", "need", "answer"],
       "agents": ["reader", "architect", "orchestrator"]

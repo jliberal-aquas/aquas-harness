@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T8",
+  "role": "reviewer",
+  "goal": "Confirmar si quedaron cerrados los hallazgos hard F15 y F16 de product/work/turns/20261130-230738/need138/result-T6.json tras la reescritura de tools/cmd/aquas/live_guard_test.go por T7 (TestRealAtlasGuardDecisions), y revisar ese archivo contra los estándares del arnés (skill go-engineering, sección Pruebas). Solo ese archivo. El guardián está activo: tu Bash solo acepta tu lista, sin cd ni operadores. Clasifica cada hallazgo hard o judgement, eje standards o spec, con archivo, línea y arreglo. No cambies código. Python prohibido sin excepción. Tu result va en product/work/turns/20261130-230738/need138/result-T8.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC4", "AC6"],
+  "inputs": [
+    "product/work/turns/20261130-230738/need138/result-T6.json",
+    "product/work/turns/20261130-230738/need138/result-T7.json"
+  ],
+  "depends_on": ["T7"]
+}

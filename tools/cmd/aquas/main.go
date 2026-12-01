@@ -5,7 +5,8 @@
 //
 //	aquas compile [-root carpeta] [-check]   compila el canon en cada arnés declarado
 //	aquas backlog <acción> [-root carpeta]   opera el backlog: add, next, start, pause, reorder, cancel, done
-//	aquas turn [-root carpeta] [-to-current] registra un turno (sobre por stdin) y devuelve el backlog y el siguiente ítem
+//	aquas turn [-root carpeta] [-to-current] registra un turno (sobre por stdin; sin turn_id lo crea) y devuelve el backlog y el siguiente ítem
+//	aquas need build [-root carpeta] <fila>  arma y valida el need de la fila en curso desde su feature.json
 //	aquas docs check [-root carpeta]         revisa la documentación de capacidades en docs/
 //	aquas validate [-root carpeta] <tipo> <archivo>
 //	                                         valida un contrato JSON contra su schema
@@ -18,6 +19,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -27,6 +29,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"aquas-tools/tools/internal/adapter"
 	"aquas-tools/tools/internal/backlog"
@@ -48,7 +51,8 @@ const usage = `uso:
   aquas backlog reorder [-root carpeta] -before <id2> <id>
   aquas backlog cancel [-root carpeta] <id>
   aquas backlog done [-root carpeta] <id>
-  aquas turn [-root carpeta] [-to-current]   (el sobre {"message", "turn"} entra por stdin)
+  aquas turn [-root carpeta] [-to-current]   (el sobre {"message", "turn"} entra por stdin; sin turn_id en "turn", lo crea con la hora UTC AAAAMMDD-HHMMSS)
+  aquas need build [-root carpeta] <fila>    (escribe product/work/needs/<fila>.json desde el slice de la fila en curso y lo valida)
   aquas compile [-root carpeta] [-check]
   aquas docs check [-root carpeta]
   aquas validate [-root carpeta] <tipo> <archivo>
@@ -70,6 +74,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return backlogCmd(args[1], args[2:], stdout, stderr)
 	case args[0] == "turn":
 		return turnCmd(args[1:], stdin, stdout, stderr)
+	case args[0] == "need" && len(args) > 1 && args[1] == "build":
+		return needBuild(args[2:], stdout, stderr)
 	case args[0] == "compile":
 		return compile(args[1:], stdout, stderr)
 	case args[0] == "docs" && len(args) > 1 && args[1] == "check":
@@ -92,7 +98,7 @@ func compile(args []string, stdout, stderr io.Writer) int {
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	stale, err := canon.Run(*root, *check, stdout)
+	stale, err := canon.Run(context.Background(), *root, *check, stdout)
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
@@ -399,6 +405,14 @@ func turnCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
+	in, created, err := assignTurnID(in, time.Now())
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	if created != "" {
+		fmt.Fprintln(stdout, "turn_id:", created)
+	}
 	schemas, err := loadSchemas(*root)
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
@@ -418,6 +432,63 @@ func turnCmd(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2
 	}
+	return 0
+}
+
+// assignTurnID agrega turn_id (hora UTC AAAAMMDD-HHMMSS) al objeto "turn" del sobre si no lo trae, al principio
+// para no cambiar el orden de los demás campos. Devuelve el sobre y el id creado, o vacío si no hizo falta.
+// Un sobre que no es un objeto legible pasa tal cual: aquas turn lo rechaza con su propio error.
+func assignTurnID(in []byte, now time.Time) ([]byte, string, error) {
+	var env struct {
+		Message string          `json:"message"`
+		Turn    json.RawMessage `json:"turn"`
+	}
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(in, &env) != nil || json.Unmarshal(env.Turn, &fields) != nil || fields == nil {
+		return in, "", nil
+	}
+	if _, ok := fields["turn_id"]; ok {
+		return in, "", nil
+	}
+	id := now.UTC().Format("20060102-150405")
+	rest := bytes.TrimSpace(bytes.TrimSpace(env.Turn)[1:])
+	sep := ","
+	if string(rest) == "}" {
+		sep = ""
+	}
+	env.Turn = json.RawMessage(`{"turn_id":"` + id + `"` + sep + string(rest))
+	out, err := json.Marshal(env)
+	return out, id, err
+}
+
+// needBuild arma el need de la fila en curso: 0 bien, 1 fila rechazada (nada se escribe), 2 no se pudo ejecutar.
+func needBuild(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("aquas need build", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	root := fs.String("root", ".", "carpeta raíz del repositorio (de ahí salen los schemas y product/work/)")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	id, err := strconv.Atoi(fs.Arg(0))
+	if fs.NArg() != 1 || err != nil {
+		fmt.Fprintln(stderr, "uso: aquas need build [-root carpeta] <fila>")
+		return 2
+	}
+	schemas, err := loadSchemas(*root)
+	if err != nil {
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	name, err := backlog.BuildNeed(context.Background(), *root, schemas, id)
+	if err != nil {
+		if errors.Is(err, backlog.ErrRejected) {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		fmt.Fprintln(stderr, "error:", err)
+		return 2
+	}
+	fmt.Fprintf(stdout, "need escrito en %s\n", name)
 	return 0
 }
 

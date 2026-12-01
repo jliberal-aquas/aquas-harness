@@ -360,3 +360,48 @@ func readOptional(root *os.Root, name string) ([]byte, error) {
 	}
 	return data, err
 }
+
+// BuildNeed arma product/work/needs/<id>.json como copia del slice de la fila en curso, con feature_path y
+// slice_id (sin slice_id si el slice es de certificación), lo valida contra el schema need y devuelve su ruta.
+// Con una fila que no está en curso no escribe nada.
+func BuildNeed(ctx context.Context, rootPath string, schemas map[string][]byte, id int) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	root, err := os.OpenRoot(rootPath)
+	if err != nil {
+		return "", err
+	}
+	defer root.Close()
+	s, err := load(root, schemas)
+	if err != nil {
+		return "", err
+	}
+	i, ok := s.find(id)
+	if !ok {
+		return "", errNotFound
+	}
+	it := s.open[i]
+	if it.Status != statusInProgress {
+		return "", errNotInProgress
+	}
+	if it.Path == "" || it.Slice == "" {
+		return "", errNoSlice
+	}
+	data, err := root.ReadFile(it.Path)
+	if err != nil {
+		return "", err
+	}
+	out, err := needFor(it, data)
+	if err != nil {
+		return "", err
+	}
+	if err := contract.Validate(schemas, "need", out); err != nil {
+		return "", fmt.Errorf("%w: need de la fila %d: %v", ErrRejected, id, err)
+	}
+	name := fmt.Sprintf("product/work/needs/%d.json", id)
+	if err := writeFileAtomic(root, name, out); err != nil {
+		return "", err
+	}
+	return name, nil
+}

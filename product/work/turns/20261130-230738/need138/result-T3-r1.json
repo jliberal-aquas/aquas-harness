@@ -1,0 +1,143 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T3",
+  "role": "reviewer",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "5 hallazgos hard: F1 (buildBinary toca disco sin os.Root), F2 (buildBinary corre go build sin context), F3 (BuildNeed sin prueba en su paquete), F4 (BuildNeed mezcla disco y lógica fuera de io.go), F5 (go test ./... falla en TestRunExitCodes/compile_check). Más 5 judgement (F6 a F10)."
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/canon/io.go",
+      "line": 96,
+      "rule": "go-engineering · Arquitectura: acceso a disco confinado a una carpeta: usar os.Root en vez de unir rutas a mano",
+      "observed": "out := filepath.Join(rootPath, filepath.FromSlash(binaryPath)); os.MkdirAll(filepath.Dir(out), 0o755); os.Rename(tmp, out); os.Remove(tmp). El mismo archivo abre con «Toda operación de disco pasa por os.Root» y writeFileAtomic (línea 25) usa root.MkdirAll.",
+      "fix": "Pasar el *os.Root que ya abre Run a buildBinary y usar root.MkdirAll(path.Dir(binaryPath)), root.Rename(binaryPath+\".tmp\", binaryPath) y root.Remove; la única ruta del sistema que queda es el argumento -o de go build."
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/canon/io.go",
+      "line": 99,
+      "rule": "go-engineering · Concurrencia: context.Context va como primer parámetro (ctx) de toda función que hace entrada o salida, o tarda",
+      "observed": "func buildBinary(rootPath string) error { ... exec.Command(\"go\", \"build\", \"-o\", tmp, \"./tools/cmd/aquas\") ... }: lanza un proceso que tarda segundos, sin ctx ni forma de cancelarlo.",
+      "fix": "buildBinary(ctx context.Context, ...) con exec.CommandContext(ctx, ...); Run recibe ctx y main pasa context.Background(), como ya hace needBuild con backlog.BuildNeed."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/need.go",
+      "line": 30,
+      "rule": "go-engineering · Pruebas: toda función con lógica tiene prueba en _test.go del mismo paquete",
+      "observed": "BuildNeed y encodeNeed solo se prueban de punta a punta desde tools/cmd/aquas/need_test.go (TestNeedBuild); tools/internal/backlog no tiene ninguna prueba que las llame.",
+      "fix": "Agregar en tools/internal/backlog una prueba en tabla de BuildNeed (slice normal con slice_id, certificación sin slice_id, fila pendiente y fila inexistente con ErrRejected y sin escribir) usando t.TempDir()."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/backlog/need.go",
+      "line": 34,
+      "rule": "go-engineering · Arquitectura: el núcleo decide con datos en memoria; el disco, la red y la terminal quedan en el borde (archivo io.go o paquete propio)",
+      "observed": "BuildNeed hace os.OpenRoot, root.ReadFile(it.Path) y writeFileAtomic en need.go, junto con la elección del slice y el armado del need. En el paquete, las demás funciones públicas que abren la raíz viven en io.go (líneas 155, 209, 226, 297).",
+      "fix": "Dejar en need.go una función pura needFor(it Item, featureData []byte) ([]byte, error) que elige el slice y codifica, y mover a io.go la parte de BuildNeed que abre la raíz, lee feature.json, valida y escribe."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/cmd/aquas/main_test.go",
+      "rule": "go-engineering · Comprobación final: paso 3, go test ./... → todo ok",
+      "observed": "--- FAIL: TestRunExitCodes/compile_check: compile -check sobre el repo real lista .claude/settings.json, .claude/agents/human-gate.md, .claude/output-styles/human-communication.md y .claude/rules/governance-directives/rules.md como desactualizados. No es un defecto del código: el canon cambió y .claude/ no se regeneró porque la activación quedó para otra tarea del plan.",
+      "fix": "Correr go run ./tools/cmd/aquas compile (sin -check) en la tarea de activación y volver a correr go test ./...; no cambiar el código de T1 por esto."
+    },
+    {
+      "id": "F6",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 443,
+      "rule": "Olor: Duplicated Code",
+      "observed": "checkSessionEvents (443-457) repite línea a línea checkOutsideRoot (409-428) cambiando solo el mapa, el nombre del campo y el chequeo único; checkOutsideRoot sigue con su propio bucle de arneses declarados (411-416) aunque ahora existe declaredHarnesses. sessionHooks (461-478) repite también el bucle de layerSettingsTargets (494-504).",
+      "fix": "Una sola función checkEvents(field string, events map[string]string, only string) []error que usen ambos chequeos, con declaredHarnesses; y un ayudante que arme el mapa hooks a partir de (events, plantilla, h) para sessionHooks y layerSettingsTargets."
+    },
+    {
+      "id": "F7",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 481,
+      "rule": "Olor: Duplicated Code (segunda lectura del atlas)",
+      "observed": "needsBinary vuelve a hacer json.Unmarshal de built[atlasKey], que targets ya parseó y validó, y convierte un error de parseo en «false» en silencio.",
+      "fix": "Decidir la construcción con el atlas ya parseado (por ejemplo, que targets o Run lo obtengan una vez y miren len(a.SessionEvents)), sin una segunda lectura que oculte errores."
+    },
+    {
+      "id": "F8",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents.go",
+      "line": 474,
+      "rule": "Olor: Repeated Switches / colisión silenciosa en el mapa de hooks",
+      "observed": "hooks[he.name] = []any{entry} dentro de un range sobre el mapa a.SessionEvents: si dos eventos neutrales traducen al mismo evento del arnés (finish y tool traducen ambos a PreToolUse), el último en un orden no determinista pisa al otro. checkSessionEvents no lo impide.",
+      "fix": "Recorrer slices.Sorted(maps.Keys(a.SessionEvents)) y agregar (append) entradas a hooks[he.name] en vez de reemplazarlas; o rechazar en checkSessionEvents dos eventos que traducen al mismo nombre."
+    },
+    {
+      "id": "F9",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main.go",
+      "line": 459,
+      "rule": "Olor: Primitive Obsession (JSON armado como texto y valor especial «»)",
+      "observed": "env.Turn = json.RawMessage(`{\"turn_id\":\"` + id + `\"` + sep + string(rest)) arma JSON concatenando bytes tras recortar la primera llave; y el segundo resultado \"\" significa «no hizo falta crear id».",
+      "fix": "Si el orden de campos importa, documentar en una línea por qué no basta con fields[\"turn_id\"] y json.Marshal; y devolver un bool created en vez de usar \"\" como señal."
+    },
+    {
+      "id": "F10",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/guard_test.go",
+      "line": 110,
+      "rule": "Olor: Mysterious Name (subpruebas con nombre repetido)",
+      "observed": "t.Run(name, ...) dentro de for _, check := range []bool{false, true}: las dos subpruebas de cada caso se llaman igual (Go agrega #01), y un fallo no dice cuál de los dos modos falló.",
+      "fix": "t.Run(fmt.Sprintf(\"%s check=%v\", name, check), ...)."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC2",
+      "command": "gofmt -l . (desde la raíz del módulo, go.mod en la raíz del repo) ; y gofmt -l sobre copias sin CR de tools/internal/canon/agents.go y tools/cmd/aquas/main_test.go",
+      "output": "gofmt -l . lista 12 archivos, entre ellos los cambiados internal/canon/agents.go y cmd/aquas/main_test.go; ambos tienen CRLF (file: «with CRLF line terminators», core.autocrlf=true) y gofmt -d solo difiere en finales de línea. Sobre copias con tr -d '\\r': sin salida. compile.go, io.go, guard_test.go, need.go, main.go, need_test.go, agents_test.go: sin salida. Formato correcto salvo CRLF del checkout."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go vet ./...",
+      "output": "sin salida; vet exit=0"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./...",
+      "output": "--- FAIL: TestRunExitCodes (0.08s)\n    --- FAIL: TestRunExitCodes/compile_check (0.02s)\nFAIL\taquas-tools/tools/cmd/aquas\nstderr: el arnés está desactualizado: ejecuta aquas compile sin -check (desactualizado .claude/settings.json, .claude/rules/governance-directives/rules.md, ...)\nok aquas-tools/tools/internal/adapter\nok aquas-tools/tools/internal/backlog\nok aquas-tools/tools/internal/canon\nok aquas-tools/tools/internal/closing\nok aquas-tools/tools/internal/contract\nok aquas-tools/tools/internal/docs\nok aquas-tools/tools/internal/guard\nok aquas-tools/tools/internal/session"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go build -o <scratchpad>/bin/ ./tools/cmd/... (fuera del repo para no escribir en tools/bin)",
+      "output": "build exit=0, sin errores"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD --stat -- go.mod go.sum",
+      "output": "sin salida: no cambiaron dependencias, govulncheck y go fix no aplican"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "lectura de git diff HEAD -- tools/internal/canon/compile.go tools/internal/canon/agents.go",
+      "output": "architecture-directives se cumplen: el evento neutral tool se traduce solo en la fila claude-code de la tabla harnesses (PreToolUse, matcher *, onFailure block) y binaryCommand vive en la misma fila; session_events se valida en checkAtlas (checkSessionEvents) y se renderiza en sessionHooks, ambos en canon; la lógica del guardián sigue en el binario aquas (hook ... guard). buildBinary escribe a tools/bin/aquas.exe.tmp y solo hace Rename si go build pasa (io.go 93-110). need build reutiliza load, find, contract.Validate y writeFileAtomic del paquete backlog: no duplica la validación."
+    }
+  ]
+}

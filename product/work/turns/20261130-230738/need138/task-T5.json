@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T5",
+  "role": "auditor",
+  "goal": "Auditar el need 138 (slice S4 de central-guard): para cada criterio AC1 a AC6 del need, decide si los result de los trabajadores traen evidencia real (comando y salida) que lo prueba, y rechaza todo criterio dado por cumplido sin ella; reejecuta lo que puedas con tu lista de Bash (el guardián está activo: sin cd ni operadores). Revisa también: (a) alcance: que lo cambiado (git status y git diff) cabe en scope_in del need y nada toca scope_out (hook Stop, comandos de closing-check y session-root, latencia); anota los cambios fuera de scope_in literal (por ejemplo .gitignore con tools/bin/, docs de otras capacidades con su marca de vigencia, tools/internal/backlog/need.go e io.go, la entrada \"go run ./tools/cmd/aquas need\" en la lista bash del human-gate) y di si se justifican por un criterio; (b) AC1: el comando compilado es \"<root>/tools/bin/aquas.exe\" hook -root \"<root>\" -harness claude-code guard; juzga si cumple «corre tools/bin/aquas.exe hook -harness claude-code guard con el root entre comillas»; (c) AC3: el criterio dice «sale con 1»; el binario sale con 2 y go run con 1 (nota de QA); juzga; (d) AC6: «con el guardián activo, el human-gate entrega el need de S5 usando solo comandos de su lista»: la fila de S5 (139) no está en curso, así que la evidencia es need build 138 permitido e idéntico más need build 139 rechazado; juzga si basta o qué queda pendiente; (e) que los hallazgos hard de las revisiones (result-T3-r1.json F1 a F4, result-T3.json F11, result-T6.json F15 y F16) quedaron corregidos según result-T1.json, result-T4.json, result-T7.json y result-T8.json; (f) que docs/tool-guard/README.md explica lo que cambió este need; (g) el estado de go run ./tools/cmd/aquas docs check (solo «sin commit» se acepta). Da un veredicto de alcance explícito. Python prohibido sin excepción. Escribe con Write, nunca heredoc. Tu result va en product/work/turns/20261130-230738/need138/result-T5.json, validado con go run ./tools/cmd/aquas validate result <archivo>: done si todo criterio tiene evidencia, failed con esperado y observado si alguno no.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+  "inputs": [
+    "product/work/needs/138.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need138/result-T1-r1.json",
+    "product/work/turns/20261130-230738/need138/result-T1.json",
+    "product/work/turns/20261130-230738/need138/result-T2.json",
+    "product/work/turns/20261130-230738/need138/result-T3-r1.json",
+    "product/work/turns/20261130-230738/need138/result-T3.json",
+    "product/work/turns/20261130-230738/need138/result-T4.json",
+    "product/work/turns/20261130-230738/need138/result-T6.json",
+    "product/work/turns/20261130-230738/need138/result-T7.json",
+    "product/work/turns/20261130-230738/need138/result-T8.json"
+  ],
+  "depends_on": ["T8"]
+}

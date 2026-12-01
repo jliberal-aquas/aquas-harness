@@ -1,0 +1,13 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Probar el slice S4 de central-guard (need 138) contra AC1 a AC6 usando result-T1.json. El guardián todavía NO está activo en el repo: no corras go run ./tools/cmd/aquas compile sin -check sobre el repo real (eso lo activa y lo hace otra tarea). (1) Reejecuta las 7 pruebas del slice (TestGuardCompiledIntoSettings, TestCompileBuildsGuardBinary, TestCompileKeepsBinaryOnBuildFailure, TestInvalidSessionEventFails, TestCompiledGuardCommandDenies, TestNeedBuild, TestTurnAssignsID) y go test ./tools/... ; el único fallo aceptado es TestRunExitCodes/compile_check por .claude/ sin regenerar (lo anota T1). (2) Confirma que el rojo fue real: con git stash no (no borres ni escondas cambios ajenos); en su lugar razona desde la evidencia de rojo de T1 y, si dudas de una prueba, rompe la condición en una copia en product/.tmp/ o con un caso propio en t.TempDir() y muestra que falla. Ojo: T1 dice que TestInvalidSessionEventFails pasaba en rojo por accidente; comprueba si hoy la prueba detecta de verdad un session_events con chequeo distinto de guard y uno con evento no traducido (ambos casos de AC3). (3) Modo adversarial: busca un caso que rompa la promesa. Ideas: need build con una fila inexistente, una fila de certificación (debe salir sin slice_id), una fila in_progress cuyo slice no existe, comparación byte a byte con product/work/needs/137.json y 138.json (hechos a mano) usando un root temporal en product/.tmp/ para no sobrescribir los reales; aquas turn sin turn_id con formato AAAAMMDD-HHMMSS en UTC; build roto que deja el binario intacto; el comando compilado con root con espacios (el root real tiene espacios) corrido con bash como lo correría Claude Code. (4) Evalúa AC1: el comando compilado es \"<root>/tools/bin/aquas.exe\" hook -root \"<root>\" -harness claude-code guard; di si cumple «corre tools/bin/aquas.exe hook -harness claude-code guard con el root entre comillas» y por qué. Python prohibido sin excepción; para JSON usa node o Go. Escribe archivos con Write, nunca con heredoc; no pongas nombres de archivos de secretos en comandos Bash. No borres lo que no creaste. Tu result va en product/work/turns/20261130-230738/need138/result-T2.json, validado con go run ./tools/cmd/aquas validate result <archivo>, con evidencia por criterio (comando y salida reales) y status failed con esperado y observado si algo rompe un criterio.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+  "inputs": [
+    "product/work/needs/138.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need138/result-T1.json"
+  ],
+  "depends_on": ["T1"]
+}

@@ -10,7 +10,7 @@ sources:
   - .aquas-governance/agents/human-gate.md
   - .aquas-governance/skills/human-gate/SKILL.md
   - .aquas-governance/skills/orchestrate/SKILL.md
-verified: 4d897ce
+verified: 33b83d2
 ---
 
 # Eficiencia del arranque

@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió T1 en el slice S4 de central-guard contra los estándares del arnés (reglas en .claude/rules/, en especial architecture-directives: la lógica vive una vez en el binario aquas, la tabla de arneses traduce el evento neutral, las fuentes se editan solo en .aquas-governance/ y tools/). Archivos: tools/internal/canon/compile.go, agents.go, io.go, agents_test.go, guard_test.go; tools/internal/backlog/need.go; tools/cmd/aquas/main.go, main_test.go, need_test.go (usa git diff y git status para ver lo cambiado). Mira en particular: que el go build escriba a un temporal y solo reemplace si pasa; que session_events y su chequeo vivan en la tabla de arneses y no repartidos; que need build no duplique lógica que ya existe en el paquete de validación o en backlog; nombres en inglés y prosa en castellano; simplicidad (YAGNI). Clasifica cada hallazgo como hard (rompe una regla escrita o un criterio, cita la regla) o judgement, con eje standards o spec, archivo, línea y arreglo. No cambies código. Python prohibido sin excepción. Tu result va en product/work/turns/20261130-230738/need138/result-T3.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC6"],
+  "inputs": [
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need138/result-T1.json"
+  ],
+  "depends_on": ["T1"]
+}

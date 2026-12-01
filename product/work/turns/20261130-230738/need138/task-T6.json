@@ -1,0 +1,12 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T6",
+  "role": "reviewer",
+  "goal": "Revisar contra los estándares del arnés el código Go que cambió T4 del slice S4 (need 138): el reorden de imports de F11 en tools/internal/canon (io.go, agents_test.go, compile_test.go, skills_test.go), la ampliación de TestBuildNeed en tools/internal/backlog/need_test.go (F14) y el archivo nuevo tools/cmd/aquas/live_guard_test.go, que corre el binario con entradas de product/.tmp/need138/ y se omite si no existen. Di si F11 quedó cerrado (gofmt -l sobre esos archivos) y juzga en particular si live_guard_test.go debe quedar en el repo: una prueba que depende de archivos temporales sin seguimiento y que se omite en silencio es un olor o rompe una regla escrita; cita la regla si es hard. El guardián ya está activo: tu Bash solo acepta tu lista (validate, git status/diff/log, go test, go vet, gofmt -l), sin cd ni operadores. Clasifica cada hallazgo hard o judgement, eje standards o spec, con archivo, línea y arreglo. No cambies código. Python prohibido sin excepción. Tu result va en product/work/turns/20261130-230738/need138/result-T6.json, validado con go run ./tools/cmd/aquas validate result <archivo>.",
+  "acceptance_criteria": ["AC1", "AC4", "AC6"],
+  "inputs": [
+    "product/work/turns/20261130-230738/need138/result-T3.json",
+    "product/work/turns/20261130-230738/need138/result-T4.json"
+  ],
+  "depends_on": ["T4"]
+}

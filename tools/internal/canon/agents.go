@@ -26,6 +26,8 @@ type atlas struct {
 	// abierta en la carpeta de una capa.
 	OutsideRootEvents map[string]string `json:"outside_root_events"`
 	Roles             map[string]role   `json:"roles"`
+	// SessionEvents asocia un evento neutral (tool) con el chequeo central que corre en toda la sesión y sus subagentes.
+	SessionEvents map[string]string `json:"session_events"`
 	// AquasOnly son los globs que ningún agente escribe: solo los escribe aquas.
 	AquasOnly []string `json:"aquas_only"`
 	// Secrets son los globs de rutas que ningún agente lee con Read ni Grep; aceptan archivos y carpetas.
@@ -52,6 +54,9 @@ type role struct {
 // sessionRootCheck es el único chequeo que el atlas puede declarar para una sesión abierta
 // en la carpeta de una capa.
 const sessionRootCheck = "session-root"
+
+// guardCheck es el único chequeo que el atlas puede declarar en session_events.
+const guardCheck = "guard"
 
 // closingCheck es el único chequeo central que el atlas puede declarar.
 const closingCheck = "closing-check"
@@ -138,6 +143,9 @@ func agentTargets(name string, h harness, outs map[string]*output, built map[str
 		return nil, fmt.Errorf("%s: el agente por defecto %q no declara el arnés %q", atlasKey, a.DefaultAgent, name)
 	}
 	cfg := map[string]any{"agent": a.DefaultAgent}
+	if hooks := sessionHooks(name, h, a, hookRoot); len(hooks) > 0 {
+		cfg["hooks"] = hooks
+	}
 	style, err := outputStyleTarget(h, outs, built)
 	if err != nil {
 		return nil, err
@@ -171,6 +179,9 @@ func settingsRoot(a atlas, harnessName string, built map[string][]byte) (string,
 	}
 	if len(a.OutsideRootEvents) > 0 {
 		return "", fmt.Errorf("falta «root» en %s: la guarda de la carpeta de arranque lo necesita para fijar la raíz", settingsKey)
+	}
+	if len(a.SessionEvents) > 0 {
+		return "", fmt.Errorf("falta «root» en %s: session_events lo necesita para ubicar el binario", settingsKey)
 	}
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
 		if r := a.Roles[id]; slices.Contains(r.Harness, harnessName) && len(r.Events) > 0 {
@@ -210,6 +221,7 @@ func checkAtlas(a atlas, outs map[string]*output, built map[string][]byte) error
 		errs = append(errs, fmt.Errorf("default_agent %q no es un rol del atlas", a.DefaultAgent))
 	}
 	errs = append(errs, checkOutsideRoot(a)...)
+	errs = append(errs, checkSessionEvents(a)...)
 	for _, id := range slices.Sorted(maps.Keys(a.Roles)) {
 		r := a.Roles[id]
 		bad := func(format string, args ...any) {
@@ -413,6 +425,68 @@ func checkOutsideRoot(a atlas) []error {
 		}
 	}
 	return errs
+}
+
+// declaredHarnesses devuelve los arneses que declara algún rol del atlas.
+func declaredHarnesses(a atlas) map[string]bool {
+	declared := map[string]bool{}
+	for _, r := range a.Roles {
+		for _, h := range r.Harness {
+			declared[h] = true
+		}
+	}
+	return declared
+}
+
+// checkSessionEvents rechaza un session_events con un evento que un arnés declarado no traduce
+// o con un chequeo distinto de guard.
+func checkSessionEvents(a atlas) []error {
+	var errs []error
+	declared := declaredHarnesses(a)
+	for _, ev := range slices.Sorted(maps.Keys(a.SessionEvents)) {
+		for _, h := range slices.Sorted(maps.Keys(declared)) {
+			if hr, known := harnesses[h]; known && len(hr.events[ev]) == 0 {
+				errs = append(errs, fmt.Errorf("session_events: el arnés %q no traduce el evento %q", h, ev))
+			}
+		}
+		if check := a.SessionEvents[ev]; check != guardCheck {
+			errs = append(errs, fmt.Errorf("session_events: el chequeo %q no existe (único: %s)", check, guardCheck))
+		}
+	}
+	return errs
+}
+
+// sessionHooks arma el campo hooks del settings.json raíz: un hook por evento de session_events, que corre
+// el binario construido por compile. Claude Code aplica ese archivo al hilo principal y a cada subagente.
+func sessionHooks(name string, h harness, a atlas, hookRoot string) map[string]any {
+	hooks := map[string]any{}
+	for _, ev := range slices.Sorted(maps.Keys(a.SessionEvents)) {
+		cmd := strings.NewReplacer("{root}", hookRoot, "{harness}", name, "{args}", a.SessionEvents[ev]).Replace(h.binaryCommand)
+		for _, he := range h.events[ev] {
+			handler := map[string]any{"type": "command", "command": cmd}
+			if he.onFailure != "" {
+				handler["onFailure"] = he.onFailure
+			}
+			entry := map[string]any{"hooks": []any{handler}}
+			if he.matcher != "" {
+				entry["matcher"] = he.matcher
+			}
+			hooks[he.name] = append(hooksOf(hooks, he.name), entry)
+		}
+	}
+	return hooks
+}
+
+// hooksOf devuelve las entradas ya armadas para un evento del arnés, para sumar sin pisar otro evento neutral que traduzca igual.
+func hooksOf(hooks map[string]any, name string) []any {
+	cur, _ := hooks[name].([]any)
+	return cur
+}
+
+// needsBinary dice si el atlas declara session_events: entonces compile construye el binario del hook.
+func needsBinary(atlasData []byte) bool {
+	var a atlas
+	return json.Unmarshal(atlasData, &a) == nil && len(a.SessionEvents) > 0
 }
 
 // layerSettingsTargets arma, por cada capa que aporta archivos, el settings.json de la guarda

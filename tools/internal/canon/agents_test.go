@@ -2,6 +2,7 @@ package canon
 
 import (
 	"bytes"
+	"context"
 	"os"
 	"path/filepath"
 	"strings"
@@ -114,7 +115,7 @@ func TestInvalidRosterFails(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			dir := tree(t, roster(c.changes))
-			_, err := Run(dir, false, &bytes.Buffer{})
+			_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
 				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
 			}
@@ -199,7 +200,7 @@ func TestHookRootComesFromSettings(t *testing.T) {
 		t.Errorf("reader.md no debe depender de CLAUDE_PROJECT_DIR:\n%s", reader)
 	}
 	noRoot := tree(t, eventsRoster(map[string]string{govSettings: `{"harness": ["claude-code"]}`}))
-	_, err := Run(noRoot, false, &bytes.Buffer{})
+	_, err := Run(context.Background(), noRoot, false, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), `falta «root»`) {
 		t.Fatalf("got %v, want error containing %q", err, "falta «root»")
 	}
@@ -244,7 +245,7 @@ func TestInvalidEventOrCheckFails(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			dir := tree(t, eventsRoster(c.changes))
-			_, err := Run(dir, false, &bytes.Buffer{})
+			_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
 				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
 			}
@@ -288,7 +289,7 @@ func TestOutputStyleDriftDetected(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	stale, err := Run(dir, true, &out)
+	stale, err := Run(context.Background(), dir, true, &out)
 	if err != nil || !stale || !strings.Contains(out.String(), "desactualizado  .claude/output-styles/human-communication.md") {
 		t.Errorf("Run(check) = %v, %v, want deriva en el estilo:\n%s", stale, err, out.String())
 	}
@@ -368,7 +369,7 @@ func TestInvalidOutsideRootEventFails(t *testing.T) {
 				changes[k] = v
 			}
 			dir := tree(t, eventsRoster(changes))
-			_, err := Run(dir, false, &bytes.Buffer{})
+			_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 			if err == nil || !strings.Contains(err.Error(), c.wantErr) {
 				t.Fatalf("got %v, want error containing %q", err, c.wantErr)
 			}
@@ -386,6 +387,19 @@ func TestHumanGateToolsCompiled(t *testing.T) {
 	src := os.DirFS(filepath.Join("..", "..", "..", ".aquas-governance"))
 	if err := os.CopyFS(filepath.Join(dir, ".aquas-governance"), src); err != nil {
 		t.Fatal(err)
+	}
+	// compile construye tools/bin/aquas.exe: necesita el módulo y el código de aquas.
+	if err := os.CopyFS(filepath.Join(dir, "tools"), os.DirFS(filepath.Join("..", ".."))); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"go.mod", "go.sum"} {
+		b, err := os.ReadFile(filepath.Join("..", "..", "..", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), b, 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
 	run(t, dir)
 	gate := read(t, dir, ".claude/agents/human-gate.md")
@@ -442,7 +456,7 @@ func TestWorkerToolsRule(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			dir := tree(t, roster(map[string]string{".aquas-governance/agents/atlas.json": c.atlas}))
-			_, err := Run(dir, false, &bytes.Buffer{})
+			_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 			if c.wantErr == nil {
 				if err != nil {
 					t.Fatalf("got %v, want no error", err)
@@ -463,7 +477,7 @@ func TestAtlasRejectsPythonCommand(t *testing.T) {
 	for _, entry := range []string{"python", "python3 x.py", "py -c", "pythonw"} {
 		atlas := strings.Replace(rosterAtlas, `"tools": ["Read", "Grep"]`, `"tools": ["Read", "Bash"], "bash": ["git status", "`+entry+`"]`, 1)
 		dir := tree(t, roster(map[string]string{".aquas-governance/agents/atlas.json": atlas}))
-		_, err := Run(dir, false, &bytes.Buffer{})
+		_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 		if err == nil || !strings.Contains(err.Error(), entry) {
 			t.Errorf("bash %q: error = %v, want uno que nombre la entrada", entry, err)
 		}

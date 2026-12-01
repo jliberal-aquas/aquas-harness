@@ -25,6 +25,9 @@
 ## Simplicidad
 13. Simplicidad: nada ambiguo ni sobrecomplicado; si no puedes explicar algo de forma sencilla, no lo entiendes lo suficiente. La eficiencia es un control: se aplica o no se aplica; nunca es motivo de prioridad.
 
+## Herramientas
+14. Ningún agente usa Python, sin excepción: ni `python`, `python3`, `py`, `pythonw` ni scripts `.py`. Para JSON o texto usa Go, `node` o las herramientas del arnés.
+
 # Reglas solo del repositorio central
 
 1. Todo cambio en `canon/` obliga a recompilar los archivos del arnés antes del commit.

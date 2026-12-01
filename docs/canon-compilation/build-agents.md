@@ -2,7 +2,7 @@
 sources:
   - tools/internal/canon/agents.go
   - tools/internal/canon/compile.go
-verified: 4d897ce
+verified: 33b83d2
 ---
 
 # Armar agentes
@@ -152,7 +152,7 @@ El atlas decide qué agentes existen y con qué modelo; las directrices, qué ha
 - `checkOutsideRoot` valida `outside_root_events` del atlas (evento que el arnés traduce y chequeo `session-root`), y `layerSettingsTargets` escribe un `settings.json` con el hook `UserPromptSubmit` en la carpeta `.claude/` de cada capa (por ejemplo `.aquas-governance/.claude/settings.json`). Detalle en [Eficiencia del arranque](../efficiency/README.md).
 - La descripción va entre comillas dobles con escape de JSON, que YAML acepta, para que dos puntos o comillas no rompan la cabecera.
 - Los schemas se leen de `config/contracts/<tipo>.schema.json`, ya fusionados; si el schema cita otro con `$ref`, el agente no ve el citado.
-- `.claude/settings.json` se escribe completo: solo trae `agent`. Lo que cada persona quiera aparte va en `.claude/settings.local.json`, que el compilador no mira.
+- `.claude/settings.json` se escribe completo: trae `agent` y, si el atlas declara `session_events`, el hook `PreToolUse` del guardián (y `aquas compile` construye `tools/bin/aquas.exe`; detalle en [Guardián de herramientas](../tool-guard/README.md)). Lo que cada persona quiera aparte va en `.claude/settings.local.json`, que el compilador no mira.
 
 </details>
 

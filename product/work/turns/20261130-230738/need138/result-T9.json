@@ -1,0 +1,29 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T9",
+  "artifacts": ["docs/tool-guard/README.md", "tools/internal/backlog/io.go"],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "gofmt -l tools/internal/backlog (antes)",
+      "output": "tools\\internal\\backlog\\backlog.go, backlog_test.go, io.go, io_test.go listados; io.go mezclaba 362 líneas CRLF con 45 LF (las de BuildNeed)"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "gofmt -w tools/internal/backlog/io.go; gofmt -l tools/internal/backlog; go test -count=1 ./tools/internal/backlog/... ./tools/internal/docs/...",
+      "output": "io.go ya no aparece (quedan backlog.go, backlog_test.go, io_test.go, que son CRLF de checkout y no los toqué). ok aquas-tools/tools/internal/backlog 1.188s; ok aquas-tools/tools/internal/docs 1.176s"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "Edit de docs/tool-guard/README.md + go run ./tools/cmd/aquas docs check",
+      "output": "Frase ahora «Con el guardián activo, el human-gate...»; línea 150 dice que BuildNeed vive en tools/internal/backlog/io.go y need.go arma el need con needFor; sources incluye io.go. docs check: 51 páginas revisadas, 55 hallazgos, todos «sin commit»"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff --stat tools/internal/backlog/io.go docs/tool-guard/README.md",
+      "output": "docs/tool-guard/README.md | 25 ++++++++++++++++++++----; tools/internal/backlog/io.go | 45 ++++++++++++++++++++++++++++++++++++++++++++; 2 files changed, 66 insertions(+), 4 deletions(-)"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T1",
+  "role": "implementer",
+  "status": "done",
+  "artifacts": [
+    "tools/internal/canon/compile.go",
+    "tools/internal/canon/agents.go",
+    "tools/internal/canon/io.go",
+    "tools/internal/canon/guard_test.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/internal/backlog/need.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/need_test.go",
+    "tools/cmd/aquas/main_test.go",
+    ".aquas-governance/agents/atlas.json",
+    ".aquas-governance/agents/human-gate.md",
+    ".aquas-governance/canon/governance-directives/rules.md",
+    ".aquas-governance/skills/human-communication/SKILL.md",
+    "docs/tool-guard/README.md",
+    ".gitignore"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/canon/ -run 'TestGuardCompiledIntoSettings|TestCompileBuildsGuardBinary|TestCompileKeepsBinaryOnBuildFailure|TestInvalidSessionEventFails' (ANTES del cambio, rojo)",
+      "output": "--- FAIL: TestGuardCompiledIntoSettings (0.02s)\n    guard_test.go:37: Run: agents/atlas.json: json: cannot unmarshal JSON string into Go canon.atlas: unknown object member name \"session_events\"\n--- FAIL: TestCompileBuildsGuardBinary (0.02s)\n    guard_test.go:73: Run: agents/atlas.json: json: cannot unmarshal JSON string into Go canon.atlas: unknown object member name \"session_events\"\n--- FAIL: TestCompileKeepsBinaryOnBuildFailure (0.02s)\n    guard_test.go:86: Run: agents/atlas.json: json: cannot unmarshal JSON string into Go canon.atlas: unknown object member name \"session_events\"\nFAIL\nFAIL\taquas-tools/tools/internal/canon\t0.424s"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 -v -run 'TestGuardCompiledIntoSettings|TestCompiledGuardCommandDenies' ./tools/internal/canon/ ./tools/cmd/aquas/ (DESPUES, verde)",
+      "output": "--- PASS: TestGuardCompiledIntoSettings (0.66s)\nok  \taquas-tools/tools/internal/canon\n--- PASS: TestCompiledGuardCommandDenies (1.91s)\nok  \taquas-tools/tools/cmd/aquas\nLa prueba comprueba hooks.PreToolUse con matcher \"*\", onFailure \"block\" y command `\"/repo con espacio/tools/bin/aquas.exe\" hook -root \"/repo con espacio\" -harness claude-code guard`, y que Run(check=true) queda al dia (sin stale). compile -check sobre el repo real sale 1 hasta la activacion: esperado, el canon cambio y .claude/ no se regenero a pedido de la tarea."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/canon/ -run TestCompileKeepsBinaryOnBuildFailure (ANTES del cambio, rojo)",
+      "output": "--- FAIL: TestCompileKeepsBinaryOnBuildFailure (0.02s)\n    guard_test.go:86: Run: agents/atlas.json: json: cannot unmarshal JSON string into Go canon.atlas: unknown object member name \"session_events\"\nFAIL\nFAIL\taquas-tools/tools/internal/canon\t0.424s"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test -count=1 -v -run 'TestCompileBuildsGuardBinary|TestCompileKeepsBinaryOnBuildFailure' ./tools/internal/canon/ (DESPUES, verde)",
+      "output": "--- PASS: TestCompileBuildsGuardBinary (0.87s)\n--- PASS: TestCompileKeepsBinaryOnBuildFailure (0.91s)\nPASS\nok  \taquas-tools/tools/internal/canon\t2.831s\nBuild-Binary: go build -o tools/bin/aquas.exe.tmp y os.Rename solo si pasa; con main.go roto Run devuelve error, el contenido de tools/bin/aquas.exe no cambia y no queda .tmp. Decision: compile -check NO construye, solo compara archivos, porque promete no escribir nada."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/canon/ -run TestInvalidSessionEventFails (ANTES del cambio)",
+      "output": "PASS en rojo por accidente: con el campo desconocido el error ya decia 'unknown object member name \"session_events\"'. La prueba solo es significativa con el campo aceptado; el caso valido (TestGuardCompiledIntoSettings) fallaba por esa causa. La verificacion real esta en el verde de abajo."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test -count=1 -v -run TestInvalidSessionEventFails ./tools/internal/canon/ ; go run ./tools/cmd/aquas compile -check -root <copia con session_events {\"tool\":\"closing-check\"}> (DESPUES, verde)",
+      "output": "--- PASS: TestInvalidSessionEventFails (0.10s)  [casos: chequeo distinto de guard y evento 'bogus', con check=false y check=true; el error contiene session_events]\nerror: agents/atlas.json: session_events: el chequeo \"closing-check\" no existe (único: guard)\nexit status 2\nexit=1\nNota: el binario aquas sale con 2 ante un atlas invalido (convencion existente de compile, igual que TestInvalidOutsideRootEventFails); go run lo muestra como 1. No lo cambie."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/cmd/aquas/ -run TestCompiledGuardCommandDenies (ANTES del cambio, rojo)",
+      "output": "--- FAIL: TestCompiledGuardCommandDenies (0.61s)\n    need_test.go:232: settings.json sin PreToolUse: <nil>\n        {\n          \"agent\": \"human-gate\",\n          \"outputStyle\": \"human-communication\"\n        }\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t1.073s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v -run TestCompiledGuardCommandDenies ./tools/cmd/aquas/ (DESPUES, verde)",
+      "output": "--- PASS: TestCompiledGuardCommandDenies (1.91s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\t2.701s\nLa prueba copia .aquas-governance y el codigo a un root temporal (settings root apuntando ahi), corre aquas compile (que construye el binario), toma el comando de .claude/settings.json y lo ejecuta con la entrada PreToolUse del human-gate: Bash 'cat product/work/backlog.json' -> contiene \"permissionDecision\":\"deny\"; Bash 'go run ./tools/cmd/aquas backlog next' -> salida vacia y exit 0."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas compile -check ; git diff --stat .claude/settings.json (estado actual, sin regenerar a proposito)",
+      "output": "desactualizado  .claude/agents/human-gate.md\ndesactualizado  .claude/output-styles/human-communication.md\ndesactualizado  .claude/rules/governance-directives/rules.md\ndesactualizado  .claude/settings.json\nstderr: el arnés está desactualizado: ejecuta aquas compile sin -check\nreal_check_exit=1\n(git diff --stat .claude/settings.json: vacio). Esperado segun la tarea: el canon cambio (regla 14 de Python, dos lineas del human-gate, session_events) y .claude/ lo regenera la tarea de activacion. TestRunExitCodes/compile_check (compile -check en el repo real debe dar 0) falla por esa misma razon y se arregla al regenerar."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "git diff --stat -- .aquas-governance/canon .aquas-governance/agents/human-gate.md .aquas-governance/skills/human-communication/SKILL.md",
+      "output": "Regla 14 en governance-directives/rules.md: 'Ningun agente usa Python, sin excepcion: ni python, python3, py, pythonw ni scripts .py.' human-gate.md punto 2: 'dos lineas: la primera es la clasificacion ...; la segunda es el tipo de mensaje con su resultado (TIPO + resultado ...)'. human-communication SKILL.md seccion 4: 'En la respuesta del human-gate, la primera linea es la clasificacion del mensaje del humano y la segunda es el tipo de mensaje (TIPO + resultado).' La parte '.claude/ regenerado y compile -check sale 0' queda para la tarea de activacion."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test ./tools/cmd/aquas/ -run 'TestNeedBuild|TestTurnAssignsID' (ANTES del cambio, rojo)",
+      "output": "--- FAIL: TestNeedBuild (0.15s)\n    need_test.go:64: need build 1: 2 subcomando desconocido \"need build -root ... 1\"\n--- FAIL: TestTurnAssignsID (0.03s)\n    need_test.go:129: turn sin turn_id: 1\n        stdout: siguiente: ninguno\n        stderr: rechazado: el turno no cumple los schemas raw y turn: turn: ... missing property 'turn_id'\nFAIL\nFAIL\taquas-tools/tools/cmd/aquas\t1.073s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 -v -run 'TestNeedBuild|TestTurnAssignsID' ./tools/cmd/aquas/ (DESPUES, verde)",
+      "output": "--- PASS: TestNeedBuild (0.41s)\n--- PASS: TestTurnAssignsID (0.07s)\nPASS\nok  \taquas-tools/tools/cmd/aquas\nNeedBuild: bytes exactos esperados para S1, fila pendiente y fila inexistente salen 1 sin escribir, certificacion sin slice_id, y validate need pasa. TurnAssignsID: imprime 'turn_id: AAAAMMDD-HHMMSS' y escribe turn.json y raw.json con ese id."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas need build -root <copia con feature.json y las filas 138 y 139> 138 ; cmp contra product/work/needs/138.json ; need build 139",
+      "output": "need escrito en product/work/needs/138.json\nexit=0\nIDENTICAL_138 (cmp: identico byte a byte al need hecho a mano)\nrechazado: la fila no está en curso\nexit status 1\nexit139=1  (la fila 139 pendiente no escribio need: ls product/work/needs solo trae 138.json)\nLa parte 'con el guardian activo el human-gate entrega el need de S5 usando solo comandos de su lista' queda para la tarea de activacion: ya agregue 'go run ./tools/cmd/aquas need' a su lista bash en atlas.json."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go vet ./... ; gofmt -l <archivos nuevos y editados por mi> ; go test -count=1 ./... ; go run ./tools/cmd/aquas docs check",
+      "output": "vet=0\ngofmt de mis archivos nuevos o editados (need_test.go, guard_test.go, need.go, compile.go, io.go, main.go): sin salida. gofmt -l tools lista 12 archivos que ya estaban asi antes de mis cambios (terminan en CRLF en el arbol de trabajo por autocrlf; p. ej. agents.go, backlog.go): no son mios.\ngo test ./...: ok adapter, backlog, canon, closing, contract, docs, guard, session; FAIL solo TestRunExitCodes/compile_check (esperado, ver AC5).\ndocs check: 59 hallazgos, todos 'desactualizada' (fuentes cambiadas despues del commit verificado, incluidas paginas de otras capacidades y el commit 33b83d2 ya hecho); el unico hallazgo de contenido de docs/tool-guard/README.md (primera mencion de Slice sin enlace) lo corregi. El 'verified:' de las paginas lo sube quien commitee."
+    }
+  ]
+}

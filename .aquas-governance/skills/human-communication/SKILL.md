@@ -55,6 +55,7 @@ Brevedad significa elegir qué decir. No significa comprimir cómo se dice: lo q
 - 
 ## 4 - Tipo de mensaje: primera línea
 Primera línea = TIPO + resultado en una oración. Ej.: «TERMINADO: el informe quedó publicado y verificado».
+En la respuesta del human-gate, la primera línea es la clasificación del mensaje del humano y la segunda es el tipo de mensaje (TIPO + resultado).
 - INFORMACIÓN: avance que no requiere respuesta.
 - HALLAZGO: dato nuevo que cambia algo.
 - DECISIÓN: pide una elección o un dato. No da ni quita autoridad al agente.

@@ -2,6 +2,7 @@ package canon
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -47,7 +48,7 @@ func read(t *testing.T, dir, name string) string {
 func run(t *testing.T, dir string) string {
 	t.Helper()
 	var out bytes.Buffer
-	if _, err := Run(dir, false, &out); err != nil {
+	if _, err := Run(context.Background(), dir, false, &out); err != nil {
 		t.Fatalf("Run: %v\n%s", err, out.String())
 	}
 	return out.String()
@@ -114,7 +115,7 @@ func TestUnknownHarnessFails(t *testing.T) {
 	dir := tree(t, map[string]string{
 		govSettings: `{"harness": ["claude-code", "inventado"]}`,
 	})
-	_, err := Run(dir, false, &bytes.Buffer{})
+	_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), `"inventado"`) {
 		t.Fatalf("se esperaba error por arnés desconocido, llegó: %v", err)
 	}
@@ -126,7 +127,7 @@ func TestMissingHarnessFails(t *testing.T) {
 		govSettings:                          `{"os": "windows"}`,
 		".aquas-governance/canon/x/rules.md": "G",
 	})
-	if _, err := Run(dir, false, &bytes.Buffer{}); err == nil {
+	if _, err := Run(context.Background(), dir, false, &bytes.Buffer{}); err == nil {
 		t.Fatal("se esperaba error si la configuración no declara harness")
 	}
 }
@@ -174,7 +175,7 @@ func TestInvalidJSONFailsWithPath(t *testing.T) {
 	dir := tree(t, map[string]string{
 		".product-governance/config/settings.json": `{"a": }`,
 	})
-	_, err := Run(dir, false, &bytes.Buffer{})
+	_, err := Run(context.Background(), dir, false, &bytes.Buffer{})
 	if err == nil || !strings.Contains(err.Error(), ".product-governance/config/settings.json") {
 		t.Fatalf("se esperaba error con la ruta del archivo, llegó: %v", err)
 	}
@@ -189,7 +190,7 @@ func TestSecondRunChangesNothingAndCheckPasses(t *testing.T) {
 	})
 	run(t, dir)
 	var out bytes.Buffer
-	stale, err := Run(dir, true, &out)
+	stale, err := Run(context.Background(), dir, true, &out)
 	if err != nil || stale {
 		t.Fatalf("check debía pasar: stale=%v err=%v\n%s", stale, err, out.String())
 	}
@@ -201,7 +202,7 @@ func TestCheckDetectsStaleWithoutWriting(t *testing.T) {
 		".aquas-governance/canon/x/rules.md": "G",
 		".claude/rules/x/rules.md":           "viejo",
 	})
-	stale, err := Run(dir, true, &bytes.Buffer{})
+	stale, err := Run(context.Background(), dir, true, &bytes.Buffer{})
 	if err != nil || !stale {
 		t.Fatalf("check debía detectar diferencia: stale=%v err=%v", stale, err)
 	}
@@ -231,7 +232,7 @@ func TestOrphansOnlyInOwnedDirs(t *testing.T) {
 
 // TestRootWithoutLayersFails comprueba que una raíz sin capas da error.
 func TestRootWithoutLayersFails(t *testing.T) {
-	if _, err := Run(t.TempDir(), false, &bytes.Buffer{}); err == nil {
+	if _, err := Run(context.Background(), t.TempDir(), false, &bytes.Buffer{}); err == nil {
 		t.Fatal("se esperaba error con una raíz vacía")
 	}
 }

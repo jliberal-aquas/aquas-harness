@@ -580,6 +580,7 @@ func TestSessionRootGuardEndToEnd(t *testing.T) {
 	for _, l := range []string{".aquas-governance", ".product-governance"} {
 		copyTree(t, filepath.Join(repoRoot, l), filepath.Join(root, l))
 	}
+	copyModule(t, root) // compile construye tools/bin/aquas.exe
 	rootSlash := filepath.ToSlash(root)
 	settings := filepath.Join(root, ".aquas-governance", "config", "settings.json")
 	if err := os.WriteFile(settings, []byte(`{"harness": ["claude-code"], "root": "`+rootSlash+`"}`), 0o644); err != nil {

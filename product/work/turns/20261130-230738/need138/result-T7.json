@@ -1,0 +1,37 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T7",
+  "role": "implementer",
+  "status": "done",
+  "artifacts": [
+    "tools/cmd/aquas/live_guard_test.go",
+    "docs/canon-compilation/choose-harnesses.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestRealAtlasGuardDecisions ./tools/cmd/aquas (con el esperado de human-gate cat backlog cambiado temporalmente a allow)",
+      "output": "--- FAIL: TestRealAtlasGuardDecisions/human-gate_cat_backlog: guard({\"hook_event_name\":\"PreToolUse\",\"agent_type\":\"human-gate\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat product/work/backlog.json\"}}) = \"deny\", want \"allow\" ... FAIL aquas-tools/tools/cmd/aquas 0.440s"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -run TestRealAtlasGuardDecisions ./tools/cmd/aquas (esperado restaurado)",
+      "output": "ok  \taquas-tools/tools/cmd/aquas\t0.431s"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 ./...",
+      "output": "ok cmd/aquas 10.872s; ok adapter, backlog, canon, closing, contract, docs, guard, session. La prueba es en tabla (7 casos), en proceso con run y -root repoRoot, sin leer product/.tmp/, sin tools/bin/aquas.exe, sin t.Skip."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "gofmt -l tools/cmd/aquas/live_guard_test.go ; go vet ./... ; go run ./tools/cmd/aquas compile -check",
+      "output": "gofmt y vet sin salida; compile -check: todas las líneas «sin cambios», salida 0."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go run ./tools/cmd/aquas docs check",
+      "output": "54 hallazgos en 51 páginas, todos «desactualizada ... (sin commit: ...)»; choose-harnesses.md solo con «sin commit» (la marca de vigencia es el commit, se renueva al confirmar). Línea 72 ahora dice que settings.json trae agente, outputStyle y hooks.PreToolUse del guardián."
+    }
+  ]
+}

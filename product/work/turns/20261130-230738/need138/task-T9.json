@@ -1,0 +1,11 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T9",
+  "role": "implementer",
+  "goal": "Corregir dos hallazgos judgement del auditor (product/work/turns/20261130-230738/need138/result-T5.json), sin tocar nada más. F4: en docs/tool-guard/README.md, cerca de la línea 150, BuildNeed vive en tools/internal/backlog/io.go (no en need.go): corrige la frase y agrega tools/internal/backlog/io.go a sources si la página declara need.go; y cambia «Antes de activar el guardián, el human-gate solo puede correr comandos de su lista» por la idea correcta («Con el guardián activo, ...»). F5: tools/internal/backlog/io.go tiene finales de línea mezclados; déjalo con un solo tipo de final de línea, el mismo que usan los demás .go del paquete, de modo que gofmt -l tools/internal/backlog no lo liste. El guardián está activo: tu Bash solo acepta tu lista, sin cd ni operadores; escribe con Write/Edit. Comprueba: gofmt -l tools/internal/backlog sin salida, go test -count=1 ./tools/internal/backlog/... ./tools/internal/docs/... ok, go run ./tools/cmd/aquas docs check solo con líneas «sin commit», git diff --stat de lo que tocaste. Python prohibido sin excepción. Nunca heredoc. No leas secretos, no publiques, no borres lo que no creaste. Tu result va en product/work/turns/20261130-230738/need138/result-T9.json, validado con go run ./tools/cmd/aquas validate result <archivo>, con evidencia bajo AC5 (página) y AC6 (need build).",
+  "acceptance_criteria": ["AC5", "AC6"],
+  "inputs": [
+    "product/work/turns/20261130-230738/need138/result-T5.json"
+  ],
+  "depends_on": ["T5"]
+}

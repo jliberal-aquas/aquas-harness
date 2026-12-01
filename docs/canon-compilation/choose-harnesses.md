@@ -69,7 +69,7 @@ flowchart TD
   style c3 fill:#ffd54f,color:#000
 ```
 
-La configuración va a `.claude/aquas/` y no a `.claude/settings.json`: ese archivo lo arma [Armar agentes](build-agents.md) desde el atlas, solo con lo que Claude Code necesita para abrir la sesión: su agente por defecto y, si existe la skill `human-communication`, su estilo de salida (`outputStyle`).
+La configuración va a `.claude/aquas/` y no a `.claude/settings.json`: ese archivo lo arma [Armar agentes](build-agents.md) desde el atlas, solo con lo que Claude Code necesita para abrir la sesión: su agente por defecto, si existe la skill `human-communication`, su estilo de salida (`outputStyle`), y los hooks `hooks.PreToolUse` del guardián.
 
 ## Tabla de arneses
 

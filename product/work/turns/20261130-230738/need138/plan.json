@@ -1,0 +1,86 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "tasks": [
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T1",
+      "role": "implementer",
+      "goal": "Implementar S4 de central-guard sin activar el guardián en el repositorio: hook PreToolUse en la fila claude-code, go build de tools/bin/aquas.exe, session_events en el atlas, reglas de canon, need build, turn_id automático y página de la capacidad; rojo comprobado y luego verde. Detalle en task-T1.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "inputs": ["product/work/needs/138.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json"],
+      "depends_on": []
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T2",
+      "role": "qa",
+      "goal": "Reejecutar las pruebas de S4, confirmar que el rojo fue real y buscar en modo adversarial un caso que rompa la compilación del hook, el build del binario o need build. Detalle en task-T2.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "inputs": ["product/work/needs/138.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need138/result-T1.json"],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T3",
+      "role": "reviewer",
+      "goal": "Revisar el código Go de T1 contra los estándares del arnés. Detalle en task-T3.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC6"],
+      "inputs": ["product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need138/result-T1.json"],
+      "depends_on": ["T1"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T4",
+      "role": "implementer",
+      "goal": "Activar el guardián con la compilación real y probar en vivo AC1, AC4, AC5 y AC6 (need build 138 con el comando del human-gate permitido) y el Grep del implementer sin path. Detalle en task-T4.json.",
+      "acceptance_criteria": ["AC1", "AC4", "AC5", "AC6"],
+      "inputs": ["product/work/needs/138.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need138/result-T1.json", "product/work/turns/20261130-230738/need138/result-T2.json", "product/work/turns/20261130-230738/need138/result-T3.json"],
+      "depends_on": ["T2", "T3"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T5",
+      "role": "auditor",
+      "goal": "Auditar evidencia por criterio y alcance del need 138. Detalle en task-T5.json.",
+      "acceptance_criteria": ["AC1", "AC2", "AC3", "AC4", "AC5", "AC6"],
+      "inputs": ["product/work/needs/138.json", "product/work/initiatives/tool-guard/features/central-guard/feature.json", "product/work/turns/20261130-230738/need138/result-T1.json", "product/work/turns/20261130-230738/need138/result-T2.json", "product/work/turns/20261130-230738/need138/result-T3.json", "product/work/turns/20261130-230738/need138/result-T4.json", "product/work/turns/20261130-230738/need138/result-T6.json", "product/work/turns/20261130-230738/need138/result-T7.json", "product/work/turns/20261130-230738/need138/result-T8.json"],
+      "depends_on": ["T8"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T6",
+      "role": "reviewer",
+      "goal": "Revisar el código Go que cambió T4 (F11, F14 y live_guard_test.go). Detalle en task-T6.json.",
+      "acceptance_criteria": ["AC1", "AC4", "AC6"],
+      "inputs": ["product/work/turns/20261130-230738/need138/result-T3.json", "product/work/turns/20261130-230738/need138/result-T4.json"],
+      "depends_on": ["T4"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T7",
+      "role": "implementer",
+      "goal": "Corregir los hard F15 y F16 de T6 (live_guard_test.go) y la línea falsa de choose-harnesses.md. Detalle en task-T7.json.",
+      "acceptance_criteria": ["AC4", "AC5", "AC6"],
+      "inputs": ["product/work/turns/20261130-230738/need138/result-T4.json", "product/work/turns/20261130-230738/need138/result-T6.json"],
+      "depends_on": ["T6"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T8",
+      "role": "reviewer",
+      "goal": "Confirmar el cierre de F15 y F16 en live_guard_test.go. Detalle en task-T8.json.",
+      "acceptance_criteria": ["AC4", "AC6"],
+      "inputs": ["product/work/turns/20261130-230738/need138/result-T6.json", "product/work/turns/20261130-230738/need138/result-T7.json"],
+      "depends_on": ["T7"]
+    },
+    {
+      "turn_path": "product/work/turns/20261130-230738/turn.json",
+      "id": "T9",
+      "role": "implementer",
+      "goal": "Corregir los judgement F4 (docs/tool-guard/README.md) y F5 (finales de línea de tools/internal/backlog/io.go) del auditor. Detalle en task-T9.json.",
+      "acceptance_criteria": ["AC5", "AC6"],
+      "inputs": ["product/work/turns/20261130-230738/need138/result-T5.json"],
+      "depends_on": ["T5"]
+    }
+  ]
+}

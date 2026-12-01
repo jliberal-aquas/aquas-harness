@@ -1,0 +1,104 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "task_id": "T6",
+  "role": "reviewer",
+  "status": "failed",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "2 hallazgos hard, ambos en tools/cmd/aquas/live_guard_test.go: F15 (la prueba no compara nada: solo t.Logf, nunca falla) y F16 (lee entradas de product/.tmp/need138/, carpeta ignorada por git, en vez de t.TempDir o datos en la prueba; en un checkout limpio se omite siempre). F11 y F14 quedaron resueltos. Judgement: F17, F18."
+  },
+  "findings": [
+    {
+      "id": "F11",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/io.go",
+      "line": 4,
+      "rule": "go-engineering · Comprobación final: paso 1, gofmt -l . → sin salida (hallazgo hard de T3)",
+      "observed": "RESUELTO. El bloque import tiene \"bytes\" antes de \"context\" en io.go, agents_test.go, compile_test.go y skills_test.go; gofmt -l sobre los seis archivos Go de T4 no da salida.",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F14",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/backlog/need_test.go",
+      "line": 87,
+      "rule": "Olor: aserción que no prueba lo que dice (judgement de T3)",
+      "observed": "RESUELTO. os.Stat(filepath.Join(root, \"product\", \"work\", \"needs\", strconv.Itoa(tt.id)+\".json\")) comprueba la ruta de cada caso (1, 2 y 99).",
+      "fix": "Nada que hacer."
+    },
+    {
+      "id": "F15",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 28,
+      "rule": "go-engineering · Pruebas: comparar dentro de la función Test con un mensaje que diga entrada, resultado y esperado",
+      "observed": "out, err := cmd.CombinedOutput(); t.Logf(\"%s: err=%v salida=%q ...\") es lo único que hace con el resultado: no hay valor esperado ni t.Errorf. Si el guardián permitiera a1 (cat del backlog) o negara c1, la prueba seguiría en PASS. Es un script de inspección manual guardado como prueba.",
+      "fix": "Borrar live_guard_test.go. Si se quiere fijar el comportamiento, una prueba en tabla con la entrada JSON en el código y la decisión esperada (deny/allow) por caso, comparada con t.Errorf(\"guard(%s) = %q, want %q\", ...)."
+    },
+    {
+      "id": "F16",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 15,
+      "rule": "go-engineering · Pruebas: t.TempDir() para archivos temporales",
+      "observed": "dir := filepath.Join(repoRoot, \"product\", \".tmp\", \"need138\") lee archivos temporales del repositorio real; .gitignore:1 ignora product/.tmp/, así que en un checkout limpio o en otra máquina las entradas no existen y la prueba hace t.Skip en silencio (líneas 18 y 23). go test ./... queda en ok sin haber probado nada.",
+      "fix": "Borrar el archivo, o poner las entradas en la tabla de la prueba (o en testdata/ versionado) y los archivos que haga falta escribir en t.TempDir(); sin t.Skip por falta de datos propios."
+    },
+    {
+      "id": "F17",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 23,
+      "rule": "Olor: omisión silenciosa a mitad de la prueba",
+      "observed": "t.Skip(\"sin entradas de prueba\") dentro del bucle: si falta, por ejemplo, c1.json, a1, a2 y b ya corrieron y la prueba se reporta como SKIP, ocultando que corrió a medias.",
+      "fix": "Se resuelve con F15/F16; si la prueba queda, que la falta de un dato propio sea t.Fatal."
+    },
+    {
+      "id": "F18",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/live_guard_test.go",
+      "line": 14,
+      "rule": "Olor: dependencia del binario y del arnés vivos",
+      "observed": "bin := filepath.Join(repoRoot, \"tools\", \"bin\", \"aquas.exe\") usa el binario ya compilado (puede estar desfasado del código que se prueba; solo existe con la extensión de Windows) y la configuración real de .aquas-governance, no una raíz armada por la prueba.",
+      "fix": "Probar el guardián en proceso (la función run de main con -root apuntando a un t.TempDir con un atlas mínimo), como hacen las demás pruebas de cmd/aquas."
+    }
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "gofmt -l tools/internal/canon/io.go tools/internal/canon/agents_test.go tools/internal/canon/compile_test.go tools/internal/canon/skills_test.go tools/internal/backlog/need_test.go tools/cmd/aquas/live_guard_test.go",
+      "output": "sin salida (F11 cerrado; los archivos están en LF según los avisos de git diff)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go vet ./tools/...",
+      "output": "sin salida"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test -count=1 ./tools/...",
+      "output": "ok cmd/aquas 11.043s; ok adapter, backlog, canon, closing, contract, docs, guard, session"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test -count=1 -v -run \"TestLiveGuardInputs|TestBuildNeed\" ./tools/cmd/aquas ./tools/internal/backlog",
+      "output": "TestLiveGuardInputs: siete líneas t.Logf (a1 deny; a2, b, c1, c2, d1, d2 salida vacía) y --- PASS, sin ninguna comparación. TestBuildNeed: fila_en_curso, fila_pendiente, fila_inexistente PASS."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short ; lectura de .gitignore",
+      "output": "?? tools/cmd/aquas/live_guard_test.go (sin seguimiento, revisado completo); product/.tmp/ no aparece porque .gitignore:1 lo ignora: las entradas de TestLiveGuardInputs no viajan con el repositorio. tools/bin/aquas.exe tampoco aparece (ignorado)."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git diff HEAD -- tools/internal/canon/io.go tools/internal/canon/agents_test.go tools/internal/canon/compile_test.go tools/internal/canon/skills_test.go",
+      "output": "imports: \"bytes\" y luego \"context\" en los cuatro; resto del cambio (Run con ctx, buildBinary) ya revisado en T3 sin hallazgos nuevos."
+    }
+  ]
+}

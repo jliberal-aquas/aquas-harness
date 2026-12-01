@@ -8,8 +8,12 @@ sources:
   - tools/internal/adapter/adapter.go
   - tools/internal/adapter/claudecode.go
   - tools/internal/canon/agents.go
+  - tools/internal/canon/compile.go
+  - tools/internal/canon/io.go
+  - tools/internal/backlog/need.go
+  - tools/internal/backlog/io.go
   - .aquas-governance/agents/atlas.json
-verified: 4d897ce
+verified: 33b83d2
 ---
 
 # Guardián de herramientas
@@ -18,14 +22,15 @@ verified: 4d897ce
 
 ## Estás aquí
 
-Esta es la vista completa de la [capacidad](../../GLOSSARY.md), para un [arnés](../../GLOSSARY.md) como Claude Code y un [atlas](../../GLOSSARY.md) que declara los [roles](../../GLOSSARY.md). Está construida pero todavía no activada: ningún hook la llama. Cada caja se explica en un apartado de esta página:
+Esta es la vista completa de la [capacidad](../../GLOSSARY.md), para un [arnés](../../GLOSSARY.md) como Claude Code y un [atlas](../../GLOSSARY.md) que declara los [roles](../../GLOSSARY.md). `aquas compile` la activa: escribe el hook en `.claude/settings.json` y construye el binario que ese hook corre. Cada caja se explica en un apartado de esta página:
 
 ```mermaid
 flowchart LR
-  A[Declarar listas] --> B[Adaptar arnés] --> C[Decidir]
+  A[Declarar listas] --> B[Activar] --> C[Adaptar arnés] --> D[Decidir]
 ```
 
 - [Declarar listas](#declarar-listas): el atlas dice qué herramientas y qué subagentes puede usar cada rol.
+- [Activar](#activar-y-binario): `aquas compile` escribe el hook y construye `tools/bin/aquas.exe`.
 - [Adaptar arnés](#adaptar-arnés): el [adaptador](../../GLOSSARY.md) traduce la llamada de Claude Code y escribe la negación.
 - [Decidir](#decidir): `guard.Check` aplica las reglas en un orden fijo.
 
@@ -67,6 +72,16 @@ flowchart TD
 ### Declarar listas
 
 En el atlas, cada rol declara `tools` y, si puede lanzar subagentes, `agents`: los tipos permitidos. `default_agent` es el rol de la sesión principal, que Claude Code reporta con `agent_type` vacío. Cada rol con `Bash` declara `bash`: la lista de comandos que puede ejecutar. Cada rol con `Write` o `Edit` declara `write`: los globs de rutas que puede escribir. Arriba, `aquas_only` lista lo que ningún agente escribe y `secrets` lo que ningún agente lee. `aquas compile` rechaza una entrada `bash` que empiece con `python`, `python3`, `py` o `pythonw`.
+
+### Activar y binario
+
+El atlas declara `session_events: {"tool": "guard"}`. `aquas compile` traduce el evento neutral `tool` a `PreToolUse` con matcher `"*"` y `onFailure: "block"`, y lo escribe en el `.claude/settings.json` raíz, que cubre al hilo principal y a cada subagente. El comando corre `tools/bin/aquas.exe hook -root "<root>" -harness claude-code guard`, con el `root` de `config/settings.json` entre comillas. `aquas compile` rechaza un `session_events` con un chequeo distinto de `guard` o con un evento que el arnés no traduce, y el error nombra el campo.
+
+`aquas compile` construye ese binario con `go build` en un archivo temporal y solo lo reemplaza si el build pasa. Con un árbol que no compila sale con error y el binario anterior queda intacto, así el hook sigue decidiendo mientras el agente arregla el código y no se paga `go run` en cada llamada. `aquas compile -check` no construye: solo compara los archivos, porque promete no escribir nada. `tools/bin/` no se versiona: lo construye cada máquina con `aquas compile`, y sin binario el hook bloquea toda llamada, así que en un clon nuevo hay que correr `aquas compile` fuera del arnés.
+
+### Armar el need
+
+Con el guardián activo, el `human-gate` solo puede correr comandos de su lista. `aquas need build <fila>` escribe `product/work/needs/<fila>.json` como copia del [slice](../../GLOSSARY.md) de la fila en curso, con `feature_path` y `slice_id` (sin `slice_id` para el slice de certificación), y lo valida contra el schema `need`. Con una fila que no está en curso sale con 1 y no escribe. `aquas turn` crea el `turn_id` con la hora UTC `AAAAMMDD-HHMMSS` cuando el sobre no lo trae, y lo imprime en la línea `turn_id:`.
 
 ### Adaptar arnés
 
@@ -131,7 +146,9 @@ flowchart TD
 - `tools/internal/guard/io.go`: recorre una carpeta en disco para decidir un `Grep`; es lo único del guardián que toca disco.
 - `tools/internal/adapter/`: `ReadTool` y `WriteTool`; las herramientas de flujo viven en la fila `claude-code`.
 - `tools/cmd/aquas/main.go`: el chequeo `guard` de `aquas hook`; no admite `-role`.
-- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write`, `aquas_only` y `secrets`, y rechaza Python en `bash`.
+- `tools/internal/canon/agents.go`: el atlas acepta `agents`, `bash`, `write`, `aquas_only`, `secrets` y `session_events`, rechaza Python en `bash` y escribe el hook en el settings raíz.
+- `tools/internal/canon/compile.go` e `io.go`: la fila `claude-code` traduce `tool` a `PreToolUse`; `buildBinary` construye `tools/bin/aquas.exe` sin pisar el anterior si falla.
+- `tools/internal/backlog/io.go`: `BuildNeed`, detrás de `aquas need build`; `need.go` arma el need del slice con `needFor`.
 - Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.
 
 </details>
