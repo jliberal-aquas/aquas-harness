@@ -49,6 +49,14 @@
     {
       "kind": "error",
       "summary": "La certificación de turn-gate (S6, AC6) exige TestTurnGateEndToEnd en tools/cmd/aquas/main_test.go y ningún slice la escribió; se registra como bug de S3 y la fila 116 se pausa."
+    },
+    {
+      "kind": "need",
+      "summary": "Fila 130 (inbox): menos agentes por fila; p. ej. un cambio sin Go no pasa por el reviewer, o qa y auditor son un solo paso."
+    },
+    {
+      "kind": "need",
+      "summary": "Fila 131 (inbox): abrir y cerrar una fila con un solo comando aquas (registrar, start, need validado; y sello, done, commit autorizado, vigencia de docs, siguiente fila), para que el human-gate no gaste 8 a 10 llamadas por fila."
     }
   ],
   "error_evidence": {

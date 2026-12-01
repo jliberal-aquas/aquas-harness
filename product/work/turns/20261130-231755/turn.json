@@ -1,0 +1,16 @@
+{
+  "turn_id": "20261130-231755",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "answer",
+      "summary": "Cerrar la fila 105 (closing-check S2)."
+    },
+    {
+      "kind": "answer",
+      "summary": "Pausar las filas de entrada 130 y 131 para que el guardián central (fila 132) quede primero."
+    }
+  ],
+  "refinement": [],
+  "response": "Fila 105 cerrada y archivada. aquas backlog rechazó pausar 130 y 131 (un inbox no se pausa) y rechazó iniciar 132 porque el siguiente es 130. Propuesta al humano: cancelar 130 y 131 y volver a agregarlas con backlog add -type inbox -turn 20261129-213532 detrás del guardián; el raw.json del turno no se toca."
+}

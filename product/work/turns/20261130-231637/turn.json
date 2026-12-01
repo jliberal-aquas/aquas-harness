@@ -1,0 +1,12 @@
+{
+  "turn_id": "20261130-231637",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "order",
+      "summary": "Ejecutar el handoff de la auditoría: construir el guardián central (bloqueo previo por agente) y sus pruebas, empezando por resolver el estado del backlog."
+    }
+  ],
+  "refinement": [],
+  "response": "Leí el handoff. Antes de refinar el guardián central (fila de entrada 132) hacen falta dos decisiones del humano sobre el backlog: cerrar o pausar la fila 105 (closing-check S2, en curso), y cómo dejar el guardián delante de las filas de entrada 130 y 131. Recomendación: cerrar 105 tras el commit del humano y pausar 130 y 131."
+}

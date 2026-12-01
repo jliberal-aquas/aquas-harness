@@ -1,0 +1,12 @@
+{
+  "turn_id": "20261201-000427",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "answer",
+      "summary": "Opción A: cancelar las filas de entrada 130 y 131 y volver a agregarlas detrás del guardián central."
+    }
+  ],
+  "refinement": [],
+  "response": "Filas 130 y 131 canceladas y vueltas a agregar como 133 y 134 (turno 20261129-213532). La fila 132, del guardián central, es la siguiente; se inicia y se consulta al architect."
+}
