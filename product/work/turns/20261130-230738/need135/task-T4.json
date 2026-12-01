@@ -1,0 +1,35 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "id": "T4",
+  "role": "auditor",
+  "goal": "Auditar el slice S1 de central-guard: cada criterio AC1-AC6 tiene evidencia de comando real que lo prueba en los result de T1, T2 y T3; el rojo fue real; nada de scope_out se tocó (regla de Bash, rutas de Write/Edit, hook en .claude/settings.json, permissions.deny) y no hay cambios fuera de scope_in (revisar git status y git diff); docs/tool-guard/README.md explica lo que cambió este need. Dar un veredicto de alcance explícito. Nota: result-T3 trae el hallazgo hard F1 (AtlasKey exportada); result-T1 es la segunda vuelta del implementer que lo corrige (atlasKey) y result-T1-r1 la primera; comprueba que F1 quedó corregido. Segunda vuelta: T5 actualizó la vigencia de 11 páginas viejas (fuera de scope_in, exigido por el chequeo de cierre); comprueba que solo tocó verified o texto justificado por el diff, y que result-T3 está ya en done.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4",
+    "AC5",
+    "AC6"
+  ],
+  "depends_on": [
+    "T1",
+    "T2",
+    "T3",
+    "T5"
+  ],
+  "inputs": [
+    "product/work/needs/135.json",
+    "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+    "product/work/turns/20261130-230738/need135/task-T1.json",
+    "product/work/turns/20261130-230738/need135/result-T1.json",
+    "product/work/turns/20261130-230738/need135/task-T2.json",
+    "product/work/turns/20261130-230738/need135/result-T2.json",
+    "product/work/turns/20261130-230738/need135/task-T3.json",
+    "product/work/turns/20261130-230738/need135/result-T3.json",
+    "product/work/turns/20261130-230738/need135/result-T1-r1.json",
+    "product/work/turns/20261130-230738/need135/result-T3-r1.json",
+    "product/work/turns/20261130-230738/need135/task-T5.json",
+    "product/work/turns/20261130-230738/need135/result-T5.json",
+    "product/work/turns/20261130-230738/need135/result-T4-r1.json"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "goal": "Construir el guardián central sin activarlo: aquas hook -harness claude-code guard niega toda herramienta fuera de la lista del rol y todo tipo de subagente que el rol no puede lanzar, y falla cerrado ante una entrada que no puede leer.",
+  "scope_in": [
+    "tools/internal/guard/ (paquete nuevo: NewPolicy, Check, resolución del rol con default_agent, regla de herramientas, regla de Agent)",
+    "tools/internal/adapter/adapter.go y claudecode.go (readClaudeCodeTool, writeClaudeCodeTool, herramientas de flujo SubagentHandback y ToolSearch)",
+    "tools/cmd/aquas/main.go (caso guard en runHook y en la ayuda)",
+    ".aquas-governance/agents/atlas.json (campo agents por rol) y tools/internal/canon/agents.go (el struct role acepta agents, bash y write; el atlas acepta aquas_only)",
+    "docs/tool-guard/README.md (página de la capacidad con las fuentes nuevas)"
+  ],
+  "scope_out": [
+    "Revisar el contenido de los comandos de Bash (S2)",
+    "Revisar las rutas de Write y Edit (S3)",
+    "Escribir el hook en .claude/settings.json (S4)",
+    "permissions.deny con Agent(...) y disableBypassPermissionsMode"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Con una entrada PreToolUse de agent_type orchestrator y tool_name Read, aquas hook -harness claude-code guard sale 0 sin salida; con agent_type vacío o human-gate y tool_name Read escribe permissionDecision deny con un motivo que nombra las herramientas del human-gate."
+    },
+    {
+      "id": "AC2",
+      "criterion": "Una herramienta fuera de roles[rol].tools del atlas (PowerShell, NotebookEdit, WebSearch, una mcp__…) queda negada para cada uno de los 8 roles; SubagentHandback y ToolSearch pasan para todo rol del roster."
+    },
+    {
+      "id": "AC3",
+      "criterion": "Un agent_type fuera del roster (general-purpose, Explore, claude) queda negado en toda herramienta, incluidas Read y SubagentHandback."
+    },
+    {
+      "id": "AC4",
+      "criterion": "Agent: el orchestrator pasa con subagent_type implementer y queda negado con general-purpose, Explore, claude o sin subagent_type; el human-gate pasa con orchestrator, architect y reader y queda negado con implementer."
+    },
+    {
+      "id": "AC5",
+      "criterion": "Con una entrada que no es JSON legible, o con un atlas que no se puede leer, el comando sale con 1 y no escribe ninguna decisión."
+    },
+    {
+      "id": "AC6",
+      "criterion": "go run ./tools/cmd/aquas compile -check sale 0 y .claude/settings.json no cambia: el guardián todavía no se activa."
+    }
+  ],
+  "feature_path": "product/work/initiatives/tool-guard/features/central-guard/feature.json",
+  "slice_id": "S1"
+}

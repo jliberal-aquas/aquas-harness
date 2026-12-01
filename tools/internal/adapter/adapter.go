@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"aquas-tools/tools/internal/closing"
+	"aquas-tools/tools/internal/guard"
 )
 
 // harnessAdapter es el par de funciones de un arnés: leer su entrada y escribir su respuesta.
@@ -20,11 +21,14 @@ type harnessAdapter struct {
 	// readPrompt lee el cwd de una sesión que recibe un mensaje; writePrompt bloquea ese mensaje con los problemas.
 	readPrompt  func(r io.Reader) (string, error)
 	writePrompt func(w io.Writer, problems []string) error
+	// readTool lee la llamada a herramienta de PreToolUse; writeTool escribe el deny o nada.
+	readTool  func(r io.Reader) (guard.Call, error)
+	writeTool func(w io.Writer, d guard.Decision) error
 }
 
 // adapters es la tabla de adaptadores, una fila por arnés soportado (igual que canon.harnesses).
 var adapters = map[string]harnessAdapter{
-	"claude-code": {read: readClaudeCode, write: writeClaudeCode, readPrompt: readClaudeCodePrompt, writePrompt: writeClaudeCodePrompt},
+	"claude-code": {read: readClaudeCode, write: writeClaudeCode, readPrompt: readClaudeCodePrompt, writePrompt: writeClaudeCodePrompt, readTool: readClaudeCodeTool, writeTool: writeClaudeCodeTool},
 }
 
 // lookup devuelve el adaptador del arnés o un error que lista los soportados.
@@ -72,4 +76,22 @@ func WritePrompt(harness string, w io.Writer, problems []string) error {
 		return err
 	}
 	return a.writePrompt(w, problems)
+}
+
+// ReadTool lee la llamada a herramienta que el arnés está por ejecutar, en formato neutral.
+func ReadTool(harness string, r io.Reader) (guard.Call, error) {
+	a, err := lookup(harness)
+	if err != nil {
+		return guard.Call{}, err
+	}
+	return a.readTool(r)
+}
+
+// WriteTool escribe el deny de la decisión, o no escribe nada si la llamada se permite.
+func WriteTool(harness string, w io.Writer, d guard.Decision) error {
+	a, err := lookup(harness)
+	if err != nil {
+		return err
+	}
+	return a.writeTool(w, d)
 }

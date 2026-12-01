@@ -26,6 +26,8 @@ type atlas struct {
 	// abierta en la carpeta de una capa.
 	OutsideRootEvents map[string]string `json:"outside_root_events"`
 	Roles             map[string]role   `json:"roles"`
+	// AquasOnly son los globs que ningún agente escribe: solo los escribe aquas.
+	AquasOnly []string `json:"aquas_only"`
 }
 
 // role es un agente del roster tal como lo declara el atlas.
@@ -37,6 +39,10 @@ type role struct {
 	Skills      []string `json:"skills"`
 	Tools       []string `json:"tools"`
 	Contracts   []string `json:"contracts"`
+	// Bash y Write son las listas de comandos y de rutas que el guardián revisa; Agents, los subagentes que puede lanzar.
+	Bash   []string `json:"bash"`
+	Write  []string `json:"write"`
+	Agents []string `json:"agents"`
 	// Events asocia un evento neutral (finish) con el chequeo central que corre.
 	Events map[string]string `json:"events"`
 }

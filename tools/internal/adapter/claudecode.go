@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	"aquas-tools/tools/internal/closing"
+	"aquas-tools/tools/internal/guard"
 )
 
 // stopInput son los campos de Stop y SubagentStop que el adaptador usa
@@ -206,4 +208,49 @@ func writeClaudeCodePrompt(w io.Writer, problems []string) error {
 	enc := json.NewEncoder(w)
 	enc.SetEscapeHTML(false)
 	return enc.Encode(blockOutput{Decision: "block", Reason: strings.Join(problems, "\n")})
+}
+
+// claudeCodeFlowTools son las herramientas que Claude Code da a todo agente para su flujo
+// (https://code.claude.com/docs/en/tools-reference): entregar el reporte y cargar herramientas diferidas.
+var claudeCodeFlowTools = []string{"SubagentHandback", "ToolSearch"}
+
+// toolInput son los campos de PreToolUse que el guardián usa (https://code.claude.com/docs/en/hooks).
+type toolInput struct {
+	AgentType string `json:"agent_type"`
+	ToolName  string `json:"tool_name"`
+	ToolInput struct {
+		Command      string `json:"command"`
+		FilePath     string `json:"file_path"`
+		SubagentType string `json:"subagent_type"`
+	} `json:"tool_input"`
+}
+
+// readClaudeCodeTool lee agent_type, tool_name y los campos de tool_input que el guardián revisa.
+func readClaudeCodeTool(r io.Reader) (guard.Call, error) {
+	var t toolInput
+	if err := json.NewDecoder(r).Decode(&t); err != nil {
+		return guard.Call{}, fmt.Errorf("la entrada de Claude Code no es un JSON legible: %w", err)
+	}
+	return guard.Call{
+		Role:         t.AgentType,
+		Tool:         t.ToolName,
+		Command:      t.ToolInput.Command,
+		Path:         t.ToolInput.FilePath,
+		SubagentType: t.ToolInput.SubagentType,
+		Flow:         slices.Contains(claudeCodeFlowTools, t.ToolName),
+	}, nil
+}
+
+// writeClaudeCodeTool escribe el deny de PreToolUse con el motivo, o nada si la llamada se permite.
+func writeClaudeCodeTool(w io.Writer, d guard.Decision) error {
+	if d.Allow {
+		return nil
+	}
+	var o denyOutput
+	o.HookSpecificOutput.HookEventName = preToolUse
+	o.HookSpecificOutput.PermissionDecision = "deny"
+	o.HookSpecificOutput.PermissionDecisionReason = d.Reason
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	return enc.Encode(o)
 }

@@ -1,0 +1,82 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T1",
+  "artifacts": [
+    "tools/internal/guard/guard.go",
+    "tools/internal/guard/guard_test.go",
+    "tools/internal/adapter/adapter.go",
+    "tools/internal/adapter/claudecode.go",
+    "tools/internal/adapter/claudecode_test.go",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/canon/agents.go",
+    ".aquas-governance/agents/atlas.json",
+    "docs/tool-guard/README.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/cmd/aquas/... -run 'TestGuard|TestReadClaudeCodeTool|TestHookGuard|TestNewPolicy' (antes del cambio)",
+      "output": "guard y adapter: build failed (undefined: Policy, NewPolicy, Check, Call); TestHookGuardUnreadableInputFails: FAIL stderr: error: chequeo desconocido \"guard\" (soportados: closing-check, session-root)"
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/cmd/aquas/... (TestGuardRoleResolution, TestHookGuardUnreadableInputFails)",
+      "output": "ok aquas-tools/tools/cmd/aquas 6.843s; ok aquas-tools/tools/internal/adapter; ok aquas-tools/tools/internal/guard (orchestrator Read: salida 0 vacía; human-gate y agent_type vacío Read: permissionDecision deny con las herramientas del human-gate)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/guard/... -run 'TestGuardToolList|TestGuardFlowTools' (antes del cambio)",
+      "output": "guard: build failed (undefined: Policy, NewPolicy, Check, Call)"
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/guard/...",
+      "output": "ok aquas-tools/tools/internal/guard 0.285s (PowerShell, NotebookEdit, WebSearch y mcp__ negadas para los 8 roles; SubagentHandback y ToolSearch pasan para los 8)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/guard/... -run TestGuardUnknownRole (antes del cambio)",
+      "output": "guard: build failed (undefined: Policy, NewPolicy, Check, Call)"
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/guard/...",
+      "output": "ok aquas-tools/tools/internal/guard 0.285s (general-purpose, Explore y claude negados en Read, Bash, SubagentHandback y ToolSearch)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/guard/... -run TestGuardAgentTypes (antes del cambio)",
+      "output": "guard: build failed (undefined: Policy, NewPolicy, Check, Call)"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go test ./tools/internal/guard/...",
+      "output": "ok aquas-tools/tools/internal/guard 0.285s (TestGuardAgentTypes: orchestrator pasa con implementer y niega general-purpose, Explore, claude y vacío; human-gate pasa con orchestrator, architect, reader y niega implementer)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/cmd/aquas/... -run TestHookGuardUnreadableInputFails (antes del cambio)",
+      "output": "FAIL: exit = 1 con chequeo desconocido \"guard\" en los casos que debían pasar o negar (los de salida 1 no podían distinguirse del error por chequeo desconocido)"
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "go test ./tools/cmd/aquas/... -run TestHookGuardUnreadableInputFails -v",
+      "output": "ok aquas-tools/tools/cmd/aquas: casos unreadable_input y unreadable_atlas salen 1, stdout vacío y stderr con el error"
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; echo exit=$?; git diff --stat .claude/settings.json",
+      "output": "todas las líneas «sin cambios», incluida .claude/settings.json; exit=0; git diff --stat .claude/settings.json sin salida. También exit=0 con el atlas probado temporalmente con aquas_only, bash y write (revertido)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "grep -rn AtlasKey tools/internal/guard; go test ./tools/...; go vet ./tools/...; go run ./tools/cmd/aquas compile -check",
+      "output": "F1 corregido: guard.AtlasKey renombrada a atlasKey (sin referencias externas). grep sin coincidencias de AtlasKey; go test ./tools/... todo ok (guard, adapter, canon, cmd/aquas); go vet exit 0; compile -check exit 0, todo sin cambios."
+    }
+  ],
+  "findings": [],
+  "questions": []
+}

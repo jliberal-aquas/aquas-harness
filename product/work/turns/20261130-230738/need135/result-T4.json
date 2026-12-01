@@ -1,0 +1,103 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "artifacts": [],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result <archivo> para result-T1-r1, result-T1, result-T2, result-T3-r1, result-T3, result-T5 y result-T4-r1",
+      "output": "Los 7 salen «válido ... (result)» con rc=0. result-T3.json está ahora en status done: sus hallazgos F2 a F6 son todos judgement y su evidencia de AC2 declara corregido el F1 de la primera vuelta."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "printf '{\"hook_event_name\":\"PreToolUse\",\"agent_type\":\"<a>\",\"tool_name\":\"Read\",\"tool_input\":{}}' | aquas.exe hook -root <root> -harness claude-code guard (binario recién construido con go build en el scratchpad, en esta segunda vuelta; a = orchestrator, vacío, human-gate)",
+      "output": "orchestrator: sin salida, rc=0. Vacío y human-gate: {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede usar Read; sus herramientas son: Agent, Bash, Write, Skill, SendMessage\"}} rc=0. Igual que en la primera vuelta y que result-T2."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git ls-tree -r --name-only HEAD -- tools/internal/guard; git grep -n -E 'ReadTool|WriteTool|guardCheckName|readClaudeCodeTool|guard\\.(Call|Decision|NewPolicy|Check)' HEAD -- tools (evidencia de la primera vuelta, reutilizada: HEAD sigue en 4cfba6d)",
+      "output": "Rojo real, comprobado por el contenido de HEAD y no por una ejecución: ls-tree devuelve 0 archivos (el paquete guard no existía) y git grep no encuentra ningún símbolo que las pruebas nuevas usan. Es coherente con el rojo que declara result-T1 (build failed: undefined Policy, NewPolicy, Check, Call; chequeo desconocido \"guard\"). El rojo no se volvió a ejecutar."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "bucle de 8 roles x {PowerShell, NotebookEdit, WebSearch, mcp__x__y, SubagentHandback, ToolSearch} contra aquas.exe hook -harness claude-code guard (vuelto a correr en esta vuelta)",
+      "output": "human-gate, orchestrator, architect, auditor, implementer, qa, reader y reviewer: PowerShell=deny NotebookEdit=deny WebSearch=deny mcp__x__y=deny SubagentHandback=pass ToolSearch=pass. 48 de 48 casos como pide el criterio."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "bucle de agent_type {general-purpose, Explore, claude} x {Read, Bash, SubagentHandback, ToolSearch, Agent} contra aquas.exe hook -harness claude-code guard (vuelto a correr)",
+      "output": "Los 15 casos: deny con rc=0. Incluye Read y SubagentHandback."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "tool_name Agent con tool_input.subagent_type variable contra aquas.exe hook -harness claude-code guard (vuelto a correr)",
+      "output": "orchestrator>implementer=pass; orchestrator>general-purpose=deny; orchestrator>Explore=deny; orchestrator>claude=deny; orchestrator sin subagent_type=deny; human-gate>orchestrator=pass; human-gate>architect=pass; human-gate>reader=pass; human-gate>implementer=deny."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "printf 'not json' | aquas.exe hook -root <root> -harness claude-code guard; la entrada válida con -root en una carpeta vacía y en una con .aquas-governance/agents/atlas.json = '{bad' (vuelto a correr)",
+      "output": "not json: rc=1, stdout 0 bytes, stderr «error: la entrada de Claude Code no es un JSON legible: invalid character 'o' in literal null (expecting 'u')». Carpeta vacía: rc=1, stdout 0 bytes, stderr «error: falta agents/atlas.json en el canon». Atlas '{bad': rc=1, stdout 0 bytes, stderr «error: .aquas-governance/agents/atlas.json: JSON inválido: jsontext: invalid character 'b' at start of value after offset 1»."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; git status --short .claude; git diff --stat HEAD -- .claude; grep -n 'PreToolUse\\|guard\\|disableBypass\\|deny' .claude/settings.json",
+      "output": "compile -check: todas las líneas «sin cambios», rc=0. git status y git diff de .claude: sin salida. grep en .claude/settings.json: sin coincidencias (rc=1): no hay hook PreToolUse, ni guard, ni permissions.deny, ni disableBypassPermissionsMode. El guardián no está activado."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "cd tools; go test -count=1 ./...; go vet ./...; gofmt -l internal/guard internal/adapter cmd/aquas internal/canon/agents.go; grep -rn AtlasKey --include=*.go .",
+      "output": "go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard y session; rc=0. go vet rc=0 y gofmt sin salida: coincide con la evidencia de result-T3. F1 de la primera vuelta del reviewer corregido: guard.go:14 declara const atlasKey (no exportada); grep de AtlasKey solo devuelve skillsAtlasKey del paquete canon."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git diff HEAD -U0 -- docs; por cada una de las 11 páginas: git log --format='%h %s' <verified anterior>..66e6a02 -- <sus sources> y git diff --stat del mismo rango; git diff 66e6a02^..66e6a02 -- tools/cmd/aquas/main.go tools/internal/docs/io.go; go run ./tools/cmd/aquas docs check",
+      "output": "T5 comprobado. El diff de docs/ son 11 archivos con 1 línea cada uno, y la línea es siempre «verified: <anterior>» por «verified: 66e6a02» (anteriores: d2d1948 en 7 páginas, f3ef25f en 3, 33aea54 en 1). Ningún otro texto cambió y docs/tool-guard/README.md no lo tocó T5. El cambio está justificado: entre el verified anterior y 66e6a02, el único commit que toca las fuentes de cada página es 66e6a02. En 8 páginas la única fuente cambiada es main.go, 1 línea (docs.Run recibe true: el comando se comporta igual). En las 2 de docs-review cambia además docs/io.go, que agrega el parámetro uncommitted; el texto sigue cierto porque el comando sigue contando los cambios sin commit. En docs/closing-check/README.md cambian closing.go, orchestrator.go y closing-check.json (D7 y P9), y la página ya los nombra en sus líneas 35, 36, 117, 133 y 156. docs check: rc=1, 51 páginas revisadas, 29 hallazgos; ninguno nombra el commit 66e6a02 y los 29 son «sin commit» por las fuentes de este need (ver F3)."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short; git diff HEAD --stat; git diff HEAD -- .aquas-governance/agents/atlas.json; grep -n 'Command\\|Path' tools/internal/guard/guard.go; fechas de modificación de los artifacts de T1; lectura de docs/tool-guard/README.md",
+      "output": "Veredicto de alcance: dentro de scope_in, con una sola excepción declarada (las 11 páginas de T5, solo el campo verified). El código no cambió desde la primera vuelta de esta auditoría: el último archivo modificado es guard.go a las 21:46:48 y la primera vuelta se escribió a las 21:50. Cambios de código: atlas.json (solo el campo agents en human-gate y orchestrator), main.go y main_test.go, adapter.go, claudecode.go y claudecode_test.go, canon/agents.go, el paquete nuevo tools/internal/guard y docs/tool-guard/README.md. scope_out intacto: Command y Path aparecen en guard.go solo como campos del struct Call (líneas 20 y 21) y Check no los usa, así que no hay regla de Bash ni de rutas; el atlas no trae bash, aquas_only ni session_events; .claude/ sin cambios; sin permissions.deny. Lo demás en git status son registros del proceso: product/work/backlog.json, backlog-archive.json, needs/135.json y turns/. Sobrante: tools/bin/aquas.exe (ver F1). docs/tool-guard/README.md explica lo que cambió este need: las listas del atlas, el adaptador, el orden de decisión de guard.Check, la falla cerrada y que la capacidad «está construida pero todavía no activada: ningún hook la llama»."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in",
+      "observed": "git status sigue mostrando tools/bin/ sin seguimiento, con aquas.exe de 7126016 bytes reconstruido a las 21:51. .gitignore solo ignora product/.tmp/ y el archivo no está en scope_in. Sale del go build -o bin/ ./cmd/... que result-T3 declara haber corrido; no es comportamiento nuevo. Un git add de todo lo subiría al commit.",
+      "fix": "No incluir tools/bin/ en el commit de este need: borrarlo o dejarlo fuera del git add."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-230738/need135/result-T2.json",
+      "rule": "AC1",
+      "observed": "La task T2 pedía confirmar que el rojo del implementer fue real y result-T2 no trae evidencia de eso. El rojo quedó comprobado en esta auditoría por el contenido de HEAD, no por una ejecución.",
+      "fix": "Que qa agregue al result la evidencia de la reproducción del rojo cuando la task lo pida."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "line": 9,
+      "rule": "scope_in",
+      "observed": "go run ./tools/cmd/aquas docs check sale 1 con 29 hallazgos, todos «desactualizada ... (sin commit: ...)» por las fuentes de este need que aún no tienen commit. Afectan a 17 páginas: docs/tool-guard/README.md (verified: 4cfba6d), las 11 que T5 llevó a 66e6a02 y 5 que T5 no tocó (docs/canon-compilation/build-agents.md, docs/efficiency/README.md y docs/request-cycle/README.md, driving-case.md y orchestration.md). El chequeo de cierre no cuenta los cambios sin commit, pero tras el commit de este need esas 17 páginas saldrán desactualizadas contra ese commit.",
+      "fix": "Tras el commit de este need, comparar esas 17 páginas con el diff y actualizar su verified, como en los commits «docs: vigencia de las páginas»."
+    },
+    {
+      "id": "F4",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-230738/need135/result-T5.json",
+      "rule": "AC6",
+      "observed": "La task T5 pedía, por página, el diff <su verified>..66e6a02 de sus fuentes y la decisión. result-T5 trae una sola evidencia para las 11 páginas y solo del rango 66e6a02^..66e6a02. La conclusión es correcta: esta auditoría comprobó con git log, página por página, que 66e6a02 es el único commit que toca sus fuentes en cada rango.",
+      "fix": "Que el implementer registre el rango real de cada página, o el git log que prueba que un solo commit lo cubre."
+    }
+  ]
+}

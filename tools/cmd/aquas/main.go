@@ -10,7 +10,7 @@
 //	aquas validate [-root carpeta] <tipo> <archivo>
 //	                                         valida un contrato JSON contra su schema
 //	aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>
-//	                                         corre un chequeo central (closing-check con -role, session-root) para un hook del arnés
+//	                                         corre un chequeo central (closing-check con -role, session-root, guard) para un hook del arnés
 //
 // Códigos de salida: 0 bien; 1 hallazgos, desactualizado, contrato inválido o fila rechazada;
 // 2 no se pudo ejecutar. Excepción: hook sale con 1 cuando no puede ejecutarse, porque en
@@ -34,6 +34,7 @@ import (
 	"aquas-tools/tools/internal/closing"
 	"aquas-tools/tools/internal/contract"
 	"aquas-tools/tools/internal/docs"
+	"aquas-tools/tools/internal/guard"
 	"aquas-tools/tools/internal/session"
 )
 
@@ -51,7 +52,7 @@ const usage = `uso:
   aquas compile [-root carpeta] [-check]
   aquas docs check [-root carpeta]
   aquas validate [-root carpeta] <tipo> <archivo>
-  aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <chequeo>`
+  aquas hook [-root carpeta] -harness <arnés> [-role <rol>] <closing-check|session-root|guard>`
 
 // main elige el subcomando y traduce su resultado a código de salida.
 func main() {
@@ -161,6 +162,7 @@ func validate(args []string, stdout, stderr io.Writer) int {
 const (
 	closingCheckName     = "closing-check"
 	sessionRootCheckName = "session-root"
+	guardCheckName       = "guard"
 )
 
 // hookCmd corre un chequeo central para el hook de un arnés: lee su entrada, despacha
@@ -198,8 +200,13 @@ func runHook(ctx context.Context, root, harnessName, role string, rest []string,
 			return fmt.Errorf("%s: %s no usa -role", hookUsage, sessionRootCheckName)
 		}
 		return sessionRootHook(root, harnessName, stdin, stdout)
+	case guardCheckName:
+		if role != "" {
+			return fmt.Errorf("%s: %s no usa -role", hookUsage, guardCheckName)
+		}
+		return guardHook(root, harnessName, stdin, stdout)
 	}
-	return fmt.Errorf("chequeo desconocido %q (soportados: %s, %s)", rest[0], closingCheckName, sessionRootCheckName)
+	return fmt.Errorf("chequeo desconocido %q (soportados: %s, %s, %s)", rest[0], closingCheckName, sessionRootCheckName, guardCheckName)
 }
 
 // sessionRootHook bloquea el mensaje si la sesión no está abierta en el root de la configuración.
@@ -426,4 +433,22 @@ func printSummary(w io.Writer, sum backlog.Summary) {
 	}
 	line, _ := json.Marshal(sum.Next) // Item solo tiene campos simples: no falla
 	fmt.Fprintln(w, "siguiente: "+string(line))
+}
+
+// guardHook lee la llamada a herramienta, la decide con la política del atlas y escribe el deny si lo hay.
+// Ante cualquier error no escribe decisión: sale 1 y el hook compilado con onFailure block bloquea la llamada.
+func guardHook(root, harnessName string, stdin io.Reader, stdout io.Writer) error {
+	call, err := adapter.ReadTool(harnessName, stdin)
+	if err != nil {
+		return err
+	}
+	merged, err := canon.Merged(root)
+	if err != nil {
+		return err
+	}
+	policy, err := guard.NewPolicy(merged)
+	if err != nil {
+		return err
+	}
+	return adapter.WriteTool(harnessName, stdout, guard.Check(policy, call))
 }

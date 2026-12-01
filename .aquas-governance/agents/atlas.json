@@ -9,7 +9,8 @@
       "harness": ["claude-code"],
       "skills": ["grill-with-docs", "human-gate"],
       "tools": ["Agent", "Bash", "Write", "Skill", "SendMessage"],
-      "contracts": ["raw", "turn", "need", "answer"]
+      "contracts": ["raw", "turn", "need", "answer"],
+      "agents": ["reader", "architect", "orchestrator"]
     },
     "orchestrator": {
       "description": "Recibe solo el contrato need, arma el plan de tareas, las despacha a los trabajadores y devuelve un result. Nunca habla con el humano.",
@@ -19,6 +20,7 @@
       "skills": ["orchestrate"],
       "tools": ["Agent", "Bash", "Read", "Write", "Edit", "Glob", "Grep"],
       "contracts": ["plan", "task", "result"],
+      "agents": ["architect", "implementer", "qa", "reviewer", "auditor", "reader"],
       "events": { "finish": "closing-check" }
     },
     "architect": {

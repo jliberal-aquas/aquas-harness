@@ -2,7 +2,7 @@
 sources:
   - tools/cmd/aquas/main.go
   - tools/internal/backlog/turn.go
-verified: d2d1948
+verified: 66e6a02
 ---
 
 # Caso conductor: un turno que llega con un slice en curso

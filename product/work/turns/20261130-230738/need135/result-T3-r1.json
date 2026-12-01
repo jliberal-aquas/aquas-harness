@@ -1,0 +1,23 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cd tools; gofmt -l .", "output": "internal/backlog/backlog.go, internal/backlog/backlog_test.go, internal/backlog/io.go, internal/backlog/io_test.go, internal/closing/transcript.go, internal/contract/validate_test.go, internal/docs/check.go. Ninguno es artifact de T1 ni tiene diff contra HEAD (git diff HEAD --name-only sobre ellos sin salida): fuera del alcance. Los artifacts Go de T1 no aparecen."},
+    {"criterion_id": "AC1", "command": "cd tools; go vet ./...", "output": "sin salida; exit=0"},
+    {"criterion_id": "AC1", "command": "cd tools; go test -count=1 ./...", "output": "ok cmd/aquas 7.026s; ok internal/adapter 0.336s; ok internal/backlog 1.393s; ok internal/canon 2.360s; ok internal/closing 2.446s; ok internal/contract 0.477s; ok internal/docs 1.582s; ok internal/guard 0.292s; ok internal/session 0.314s"},
+    {"criterion_id": "AC1", "command": "cd tools; go build -o bin/ ./cmd/...", "output": "sin salida; exit=0"},
+    {"criterion_id": "AC1", "command": "git diff HEAD --stat -- tools/go.mod tools/go.sum", "output": "sin salida: no cambiaron dependencias, govulncheck no aplica"},
+    {"criterion_id": "AC2", "command": "grep -rn AtlasKey --include=*.go tools", "output": "solo tools/internal/guard/guard.go (líneas 14, 46, 48, 55, 58) y guard_test.go del mismo paquete; tools/internal/canon/agents.go:17 ya tiene const atlasKey = string(kindAgents) + \"/atlas.json\""}
+  ],
+  "findings": [
+    {"id": "F1", "axis": "standards", "severity": "hard", "file": "tools/internal/guard/guard.go", "line": 14, "rule": "go-engineering · Paquetes y nombres: exportar solo lo que otro paquete usa hoy", "observed": "const AtlasKey = \"agents/atlas.json\" es exportada y ningún otro paquete la usa (solo guard.go y guard_test.go del mismo paquete).", "fix": "Renombrarla a atlasKey (no exportada)."},
+    {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/adapter/claudecode.go", "line": 245, "rule": "Olor: Duplicated Code", "observed": "writeClaudeCodeTool repite el armado de denyOutput (HookEventName preToolUse, PermissionDecision \"deny\", Reason) y el encoder con SetEscapeHTML(false) que ya hace writeClaudeCode en la rama PreToolUse.", "fix": "Extraer una función writeDeny(w, reason) y llamarla desde writeClaudeCode y writeClaudeCodeTool."},
+    {"id": "F3", "axis": "standards", "severity": "judgement", "file": "tools/internal/guard/guard.go", "line": 50, "rule": "Olor: Duplicated Code", "observed": "NewPolicy define su propio struct del atlas y su propia clave, aparte de canon.atlas/canon.atlasKey, y lo lee sin RejectUnknownMembers: dos lectores del mismo archivo con reglas distintas.", "fix": "Posible: que canon exponga la política ya leída (o la clave) y guard la consuma; si se mantiene aparte para no depender de canon, documentarlo en un comentario."},
+    {"id": "F4", "axis": "standards", "severity": "judgement", "file": "tools/internal/guard/guard.go", "line": 20, "rule": "Olor: Speculative Generality", "observed": "Call.Command y Call.Path (y su lectura en readClaudeCodeTool) no los usa Check en este tramo; son para S2 y S3.", "fix": "Agregarlos cuando S2/S3 los usen, o aceptarlos si el diseño de la feature los fija en S1."},
+    {"id": "F5", "axis": "standards", "severity": "judgement", "file": "tools/cmd/aquas/main_test.go", "line": 962, "rule": "Olor: Mysterious Name", "observed": "TestHookGuardUnreadableInputFails también prueba casos que pasan y que niegan (orchestrator reads, human-gate reads, empty agent reads).", "fix": "Renombrar a TestHookGuard."},
+    {"id": "F6", "axis": "standards", "severity": "judgement", "file": "tools/cmd/aquas/main.go", "line": 179, "rule": "go-engineering · Errores: todo borde con otro proceso (hook) recupera el pánico", "observed": "hookCmd (sin cambios en este diff) no tiene recover; guardHook es un camino nuevo por ese borde. Brecha previa, no introducida por T1.", "fix": "Fuera de este cambio: agregar un recover en hookCmd que responda con salida 1."}
+  ],
+  "failure": {"expected": "cero hallazgos hard", "observed": "1 hallazgo hard: F1 (AtlasKey exportada sin uso fuera del paquete guard)."}
+}

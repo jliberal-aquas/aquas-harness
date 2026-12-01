@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"aquas-tools/tools/internal/closing"
+	"aquas-tools/tools/internal/guard"
 )
 
 // fixtureInput lee un fixture de entrada y fija la ruta del transcript, que
@@ -281,6 +282,41 @@ func TestSubagentTranscript(t *testing.T) {
 	for _, tt := range tests {
 		if got := subagentTranscript(tt.in); got != tt.want {
 			t.Errorf("%s: subagentTranscript = %q, want %q", tt.name, got, tt.want)
+		}
+	}
+}
+
+// TestReadClaudeCodeTool comprueba que el adaptador lea agent_type, tool_name y tool_input, marque las herramientas de flujo y escriba el deny.
+func TestReadClaudeCodeTool(t *testing.T) {
+	in := `{"hook_event_name":"PreToolUse","agent_type":"qa","tool_name":"Bash","tool_input":{"command":"go test ./...","file_path":"a/b.go","subagent_type":"reader"}}`
+	got, err := ReadTool("claude-code", strings.NewReader(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := guard.Call{Role: "qa", Tool: "Bash", Command: "go test ./...", Path: "a/b.go", SubagentType: "reader"}
+	if got != want {
+		t.Errorf("ReadTool = %+v, want %+v", got, want)
+	}
+	flow, err := ReadTool("claude-code", strings.NewReader(`{"tool_name":"SubagentHandback"}`))
+	if err != nil || !flow.Flow {
+		t.Errorf("SubagentHandback = %+v, %v, want Flow", flow, err)
+	}
+	if c, _ := ReadTool("claude-code", strings.NewReader(`{"tool_name":"Read"}`)); c.Flow {
+		t.Error("Read no es herramienta de flujo")
+	}
+	if _, err := ReadTool("claude-code", strings.NewReader("no es json")); err == nil {
+		t.Error("una entrada que no es JSON no falló")
+	}
+	var out bytes.Buffer
+	if err := WriteTool("claude-code", &out, guard.Decision{Allow: true}); err != nil || out.Len() != 0 {
+		t.Errorf("allow escribió %q, %v", out.String(), err)
+	}
+	if err := WriteTool("claude-code", &out, guard.Decision{Reason: "no"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range []string{`"hookEventName":"PreToolUse"`, `"permissionDecision":"deny"`, `"permissionDecisionReason":"no"`} {
+		if !strings.Contains(out.String(), w) {
+			t.Errorf("deny %q no contiene %q", out.String(), w)
 		}
 	}
 }

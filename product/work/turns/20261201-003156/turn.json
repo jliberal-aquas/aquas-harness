@@ -1,0 +1,12 @@
+{
+  "turn_id": "20261201-003156",
+  "status": "refining",
+  "classification": [
+    {
+      "kind": "order",
+      "summary": "Hacer el commit del trabajo pendiente (fila 105) y seguir con la opción recomendada A: mover las filas que van delante del guardián central."
+    }
+  ],
+  "refinement": [],
+  "response": "Commits 66e6a02 (fila 105) y 4cfba6d (registros del guardián). Filas 118 a 122 y 106 a 115 canceladas y vueltas a agregar como 142 a 156 detrás del guardián. Las filas de entrada del turno 20261129-213532 quedaron canceladas (130, 131, 133, 134, 140, 141) porque next siempre prioriza un inbox; se vuelven a agregar al cerrar la certificación del guardián (fila 139). Fila 135 (tool-guard S1) en curso; need 135 validado y entregado al orquestador."
+}

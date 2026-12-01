@@ -1,0 +1,31 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "implementer",
+  "status": "done",
+  "task_id": "T5",
+  "artifacts": [
+    "docs/aquas-driven-development/README.md",
+    "docs/aquas-driven-development/driving-case.md",
+    "docs/canon-compilation/README.md",
+    "docs/canon-compilation/driving-case.md",
+    "docs/closing-check/README.md",
+    "docs/contract-validation/README.md",
+    "docs/contract-validation/driving-case.md",
+    "docs/deterministic-gate/README.md",
+    "docs/deterministic-gate/driving-case.md",
+    "docs/docs-review/README.md",
+    "docs/docs-review/driving-case.md"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC6",
+      "command": "git diff 66e6a02^..66e6a02 -- tools/cmd/aquas/main.go tools/internal/docs/io.go tools/internal/closing .aquas-governance/config/closing-check.json",
+      "output": "Diff leído. main.go: solo docs.Run recibe el argumento true (docsCheck, comportamiento CLI igual). docs/io.go: Run y gitChanges ganan parámetro uncommitted; el CLI sigue contando cambios sin commit. closing: D7 y P9, que docs/closing-check/README.md ya documenta (esa página se editó en 66e6a02). Ninguna otra fuente de las 11 páginas cambió en 66e6a02. Decisión: el texto sigue siendo cierto en las 11; solo se cambió verified a 66e6a02."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas docs check 2>&1 | grep -E \"commit 66e6a02\"; echo rc=$?",
+      "output": "rc=1 (sin hallazgos que nombren el commit 66e6a02; quedan solo hallazgos «sin commit» de cambios sin commit de este need)"
+    }
+  ]
+}

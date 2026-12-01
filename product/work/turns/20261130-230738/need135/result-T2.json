@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "qa",
+  "status": "done",
+  "task_id": "T2",
+  "evidence": [
+    {"criterion_id":"AC1","command":"printf '<PreToolUse JSON>' | aquas.exe hook -harness claude-code guard  (orchestrator/Read; agent_type vacio/Read; sin agent_type/Read; human-gate/Read)","output":"orchestrator Read: sin salida, exit=0. agent_type vacio, ausente y human-gate con Read: {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede usar Read; sus herramientas son: Agent, Bash, Write, Skill, SendMessage\"}} exit=0"},
+    {"criterion_id":"AC2","command":"bucle sobre 8 roles x {PowerShell, NotebookEdit, WebSearch, mcp__x__y, SubagentHandback, ToolSearch}, contando 'deny' en la salida","output":"Los 8 roles (human-gate, orchestrator, architect, auditor, implementer, qa, reader, reviewer): PowerShell=1 NotebookEdit=1 WebSearch=1 mcp__x__y=1 (denegadas); SubagentHandback=0 ToolSearch=0 (pasan)"},
+    {"criterion_id":"AC3","command":"bucle sobre agent_type {general-purpose, Explore, claude} x {Read, SubagentHandback, Bash}","output":"general-purpose/Read=1 general-purpose/SubagentHandback=1 general-purpose/Bash=1 Explore/Read=1 Explore/SubagentHandback=1 Explore/Bash=1 claude/Read=1 claude/SubagentHandback=1 claude/Bash=1 (1=deny)"},
+    {"criterion_id":"AC4","command":"Agent con subagent_type variable para orchestrator y human-gate","output":"orchestrator>implementer=0 (pasa) orchestrator>general-purpose=1 >Explore=1 >claude=1 >none=1 (negados). human-gate>orchestrator=0 >architect=0 >reader=0 (pasan) human-gate>implementer=1 (negado)"},
+    {"criterion_id":"AC5","command":"aquas.exe hook -harness claude-code guard con stdin 'not json', stdin vacio, atlas con '{bad' (-root copia en product/.tmp/badroot) y atlas ausente","output":"not json: stderr 'error: la entrada de Claude Code no es un JSON legible...' exit=1, stdout vacio. vacio: 'EOF' exit=1. atlas invalido: 'error: .aquas-governance/agents/atlas.json: JSON invalido...' exit=1. atlas ausente: 'error: falta agents/atlas.json en el canon' exit=1. Ninguna escribio decision en stdout."},
+    {"criterion_id":"AC6","command":"go run ./tools/cmd/aquas compile -check; echo exit; git diff --stat .claude/settings.json","output":"todas las lineas 'sin cambios' incluida .claude/settings.json; compile=0; git diff --stat .claude/settings.json sin salida"},
+    {"criterion_id":"AC1","command":"go test ./tools/internal/guard/... ./tools/internal/adapter/... ./tools/internal/canon/... ./tools/cmd/aquas/...","output":"ok aquas-tools/tools/internal/guard; ok .../adapter; ok .../canon; ok aquas-tools/tools/cmd/aquas 9.424s"}
+  ],
+  "findings": [],
+  "artifacts": []
+}

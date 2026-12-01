@@ -1,0 +1,89 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "artifacts": [],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result <archivo> para result-T1-r1, result-T1, result-T2, result-T3-r1 y result-T3",
+      "output": "Los 5 salen «válido ... (result)» con exit=0. result-T3 sigue en status failed por F1; su corrección se comprueba abajo."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "printf '{\"hook_event_name\":\"PreToolUse\",\"agent_type\":\"<a>\",\"tool_name\":\"Read\",\"tool_input\":{}}' | aquas.exe hook -root <root> -harness claude-code guard (binario recién construido con go build; a = orchestrator, vacío, human-gate, y sin el campo agent_type)",
+      "output": "orchestrator: sin salida, exit=0. Vacío, human-gate y campo ausente: {\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"human-gate no puede usar Read; sus herramientas son: Agent, Bash, Write, Skill, SendMessage\"}} exit=0. Coincide con result-T2."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "git ls-tree -r --name-only HEAD -- tools/internal/guard; git grep -n -E 'ReadTool|WriteTool|guardCheckName|readClaudeCodeTool|guard\\.(Call|Decision|NewPolicy|Check)' HEAD -- tools; git show HEAD:tools/cmd/aquas/main.go | grep -n 'chequeo desconocido'",
+      "output": "Rojo real, comprobado por el contenido de HEAD: ls-tree devuelve 0 archivos (el paquete guard no existía); git grep sin coincidencias, exit=1 (ningún símbolo que las pruebas nuevas usan existía); main.go:202 en HEAD solo soporta closing-check y session-root. Es coherente con el rojo que declara result-T1 (build failed: undefined Policy, NewPolicy, Check, Call; chequeo desconocido \"guard\"). No se pudo volver a ejecutar el rojo: la copia de HEAD al scratchpad fue denegada por permisos."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "bucle de 8 roles x {PowerShell, NotebookEdit, WebSearch, mcp__x__y, SubagentHandback, ToolSearch} contra aquas.exe hook -harness claude-code guard",
+      "output": "human-gate, orchestrator, architect, auditor, implementer, qa, reader y reviewer: PowerShell=deny NotebookEdit=deny WebSearch=deny mcp__x__y=deny SubagentHandback=pass ToolSearch=pass, todos exit=0. 48 de 48 casos como pide el criterio; coincide con result-T2."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "bucle de agent_type {general-purpose, Explore, claude} x {Read, Bash, SubagentHandback, ToolSearch, Agent} contra aquas.exe hook -harness claude-code guard",
+      "output": "Los 15 casos: deny, exit=0. Incluye Read y SubagentHandback."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "tool_name Agent con subagent_type variable contra aquas.exe hook -harness claude-code guard",
+      "output": "orchestrator>implementer=pass; orchestrator>general-purpose=deny; >Explore=deny; >claude=deny; sin subagent_type=deny. human-gate>orchestrator=pass; >architect=pass; >reader=pass; human-gate>implementer=deny. agent_type vacío: >orchestrator=pass, >implementer=deny. Todos exit=0."
+    },
+    {
+      "criterion_id": "AC5",
+      "command": "printf 'not json' | aquas.exe hook -root <root> -harness claude-code guard; la misma entrada válida con -root en una carpeta vacía y en una con .aquas-governance/agents/atlas.json = '{bad'",
+      "output": "not json: exit=1, stdout 0 bytes, stderr «error: la entrada de Claude Code no es un JSON legible: invalid character 'o' in literal null (expecting 'u')». Carpeta vacía: exit=1, stdout 0 bytes, stderr «error: falta agents/atlas.json en el canon». Atlas '{bad': exit=1, stdout 0 bytes, stderr «error: .aquas-governance/agents/atlas.json: JSON inválido: ...»."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go run ./tools/cmd/aquas compile -check; git diff --stat HEAD -- .claude; git status --short .claude; grep -n 'PreToolUse\\|guard\\|disableBypass\\|deny' .claude/settings.json",
+      "output": "compile -check: las 39 líneas «sin cambios», incluida .claude/settings.json; exit=0. git diff y git status de .claude: sin salida. grep en .claude/settings.json: sin coincidencias (exit=1): no hay hook PreToolUse, ni guard, ni permissions.deny, ni disableBypassPermissionsMode."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "go test -count=1 ./tools/...; go vet ./tools/...; grep -rn AtlasKey tools --include=*.go",
+      "output": "go test: ok en cmd/aquas, adapter, backlog, canon, closing, contract, docs, guard y session; exit=0. Con -v en guard pasan TestGuardToolList, TestGuardRoleResolution, TestGuardUnknownRole, TestGuardFlowTools, TestGuardAgentTypes y TestNewPolicyMissingAtlas. go vet exit=0. F1 de result-T3 corregido: guard.go:14 declara const atlasKey (no exportada); las únicas coincidencias de grep son skillsAtlasKey en el paquete canon, ninguna AtlasKey exportada."
+    },
+    {
+      "criterion_id": "AC6",
+      "command": "git status --short; git diff HEAD --stat; git diff HEAD -- .aquas-governance tools; lectura completa de tools/internal/guard/guard.go, guard_test.go y docs/tool-guard/README.md",
+      "output": "Veredicto de alcance: dentro de scope_in. Cambios de código: atlas.json (solo el campo agents en human-gate y orchestrator, con las listas del diseño), main.go y main_test.go, adapter.go, claudecode.go y claudecode_test.go, canon/agents.go (Bash, Write, Agents en role; AquasOnly en atlas), paquete nuevo tools/internal/guard y docs/tool-guard/README.md. scope_out intacto: guard.Check no mira Command ni Path (sin regla de Bash ni de rutas); el atlas no trae bash, write, aquas_only ni session_events; .claude/ sin cambios; sin permissions.deny. Lo demás en git status son registros del proceso, no del implementer: product/work/backlog.json y backlog-archive.json, product/work/needs/135.json y product/work/turns/. Queda un sobrante: tools/bin/aquas.exe (ver F1). El README describe las tres piezas, el orden de decisión de Check, la falla cerrada y dice que el guardián todavía no está activado."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/bin/aquas.exe",
+      "rule": "scope_in",
+      "observed": "git status muestra tools/bin/ sin seguimiento con aquas.exe de 7126016 bytes. No lo ignora .gitignore (solo ignora product/.tmp/) y no está en scope_in. Sale del paso 4 de la skill go-engineering (go build -o bin/ ./cmd/...), que result-T3 declara haber corrido; no es comportamiento nuevo. Un git add de todo lo subiría al commit.",
+      "fix": "No incluir tools/bin/ en el commit de este need: borrarlo o dejarlo fuera del git add. El binario de compile es del tramo S4."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-230738/need135/result-T2.json",
+      "rule": "AC1",
+      "observed": "La task T2 pedía confirmar que el rojo del implementer fue real; result-T2 no trae ninguna evidencia de eso. El rojo quedó comprobado en esta auditoría por el contenido de HEAD, no por una ejecución.",
+      "fix": "Que qa agregue al result la evidencia de la reproducción del rojo cuando la task lo pida."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "docs/tool-guard/README.md",
+      "line": 9,
+      "rule": "scope_in",
+      "observed": "La task T1 pedía evidencia de go run ./tools/cmd/aquas docs check y result-T1 no la trae. Al correrlo sale 1 con 40 hallazgos, todos «desactualizada»; los 6 de docs/tool-guard/README.md son porque sus fuentes están sin commit (verified: 4cfba6d). No es un criterio del need y el resto son páginas de otras capacidades cuyas fuentes cambiaron.",
+      "fix": "Tras el commit de este need, actualizar verified de las páginas afectadas, como en los commits «docs: vigencia de las páginas»."
+    }
+  ]
+}

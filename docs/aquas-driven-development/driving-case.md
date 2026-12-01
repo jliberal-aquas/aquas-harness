@@ -3,7 +3,7 @@ sources:
   - tools/cmd/aquas/main.go
   - tools/internal/backlog/backlog.go
   - tools/internal/backlog/io.go
-verified: d2d1948
+verified: 66e6a02
 ---
 
 # Caso conductor: dos features, la segunda depende de la primera

@@ -1,0 +1,21 @@
+{
+  "turn_path": "product/work/turns/20261130-230738/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {"criterion_id": "AC1", "command": "cd tools; gofmt -l internal/guard internal/adapter cmd/aquas internal/canon/agents.go", "output": "sin salida; exit=0 (los artifacts Go de T1 están formateados)"},
+    {"criterion_id": "AC1", "command": "cd tools; go vet ./...", "output": "sin salida; exit=0"},
+    {"criterion_id": "AC1", "command": "cd tools; go test -count=1 ./...", "output": "ok cmd/aquas 7.805s; ok internal/adapter 0.331s; ok internal/backlog 1.572s; ok internal/canon 2.688s; ok internal/closing 2.757s; ok internal/contract 0.475s; ok internal/docs 1.643s; ok internal/guard 0.283s; ok internal/session 0.310s; exit=0"},
+    {"criterion_id": "AC1", "command": "cd tools; go build -o bin/ ./cmd/...", "output": "sin salida; exit=0"},
+    {"criterion_id": "AC1", "command": "git diff HEAD --stat -- tools/go.mod tools/go.sum", "output": "sin salida: no cambiaron dependencias, govulncheck no aplica"},
+    {"criterion_id": "AC2", "command": "cd tools; grep -rniw atlaskey --include=*.go .", "output": "F1 de la vuelta 1 corregido: internal/guard/guard.go:14 const atlasKey = \"agents/atlas.json\" (no exportada), usada en guard.go:46,48,55,58 y guard_test.go:17. No queda ningún identificador AtlasKey exportado."}
+  ],
+  "findings": [
+    {"id": "F2", "axis": "standards", "severity": "judgement", "file": "tools/internal/adapter/claudecode.go", "line": 245, "rule": "Olor: Duplicated Code", "observed": "writeClaudeCodeTool repite el armado de denyOutput y el encoder con SetEscapeHTML(false) que ya hace writeClaudeCode en la rama PreToolUse (líneas 177-179 frente a 249-254).", "fix": "Extraer una función writeDeny(w, reason) y llamarla desde writeClaudeCode y writeClaudeCodeTool."},
+    {"id": "F3", "axis": "standards", "severity": "judgement", "file": "tools/internal/guard/guard.go", "line": 46, "rule": "Olor: Duplicated Code", "observed": "guard define su propia clave atlasKey y su propio struct del atlas, aparte de canon.atlasKey/canon.atlas, y lo lee sin RejectUnknownMembers: dos lectores del mismo archivo con reglas distintas.", "fix": "Posible: que canon exponga la política ya leída y guard la consuma; si se mantiene aparte para no depender de canon, documentarlo en un comentario."},
+    {"id": "F4", "axis": "standards", "severity": "judgement", "file": "tools/internal/guard/guard.go", "line": 20, "rule": "Olor: Speculative Generality", "observed": "Call.Command y Call.Path no los usa Check en este tramo; son para S2 y S3.", "fix": "Agregarlos cuando S2/S3 los usen, o aceptarlos si el diseño de la feature los fija en S1."},
+    {"id": "F5", "axis": "standards", "severity": "judgement", "file": "tools/cmd/aquas/main_test.go", "line": 962, "rule": "Olor: Mysterious Name", "observed": "TestHookGuardUnreadableInputFails también prueba casos que pasan y que niegan (orchestrator, human-gate, agent_type vacío).", "fix": "Renombrar a TestHookGuard."},
+    {"id": "F6", "axis": "standards", "severity": "judgement", "file": "tools/cmd/aquas/main.go", "rule": "go-engineering · Errores: todo borde con otro proceso (hook) recupera el pánico", "observed": "main.go no contiene ningún recover; guardHook es un camino nuevo por el borde del hook. Brecha previa, no introducida por T1.", "fix": "Fuera de este cambio: agregar un recover en hookCmd que responda con salida 1."}
+  ]
+}

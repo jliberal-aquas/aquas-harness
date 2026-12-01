@@ -957,3 +957,41 @@ func addSite(t *testing.T, root string) {
 		t.Fatal(err)
 	}
 }
+
+// TestHookGuardUnreadableInputFails comprueba el guardián de punta a punta: pasa, niega y falla cerrado con salida 1 sin decisión.
+func TestHookGuardUnreadableInputFails(t *testing.T) {
+	tool := func(agent, name string) string {
+		return `{"hook_event_name":"PreToolUse","agent_type":"` + agent + `","tool_name":"` + name + `","tool_input":{}}`
+	}
+	cases := []struct {
+		name    string
+		root    string
+		in      string
+		want    int
+		wantOut string
+	}{
+		{"orchestrator reads", repoRoot, tool("orchestrator", "Read"), 0, ""},
+		{"human-gate reads", repoRoot, tool("human-gate", "Read"), 0, `"permissionDecision":"deny"`},
+		{"empty agent reads", repoRoot, tool("", "Read"), 0, `"permissionDecision":"deny"`},
+		{"unreadable input", repoRoot, "no es json", 1, ""},
+		{"unreadable atlas", t.TempDir(), tool("orchestrator", "Read"), 1, ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var out, errOut bytes.Buffer
+			args := []string{"hook", "-root", c.root, "-harness", "claude-code", "guard"}
+			if got := run(args, strings.NewReader(c.in), &out, &errOut); got != c.want {
+				t.Fatalf("exit = %d, want %d\nstdout: %s\nstderr: %s", got, c.want, out.String(), errOut.String())
+			}
+			if c.wantOut == "" && out.Len() != 0 {
+				t.Errorf("stdout debe estar vacío, got %q", out.String())
+			}
+			if c.wantOut != "" && !strings.Contains(out.String(), c.wantOut) {
+				t.Errorf("stdout %q no contiene %q", out.String(), c.wantOut)
+			}
+			if c.want == 1 && errOut.Len() == 0 {
+				t.Error("stderr debe traer el error")
+			}
+		})
+	}
+}
