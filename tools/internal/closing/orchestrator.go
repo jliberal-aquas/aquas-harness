@@ -1,6 +1,8 @@
 package closing
 
 import (
+	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -8,6 +10,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"aquas-tools/tools/internal/docs"
 )
 
 // orchestratorWritable son las carpetas donde el orchestrator puede escribir.
@@ -33,13 +37,14 @@ type evidence struct {
 	CriterionID string `json:"criterion_id"`
 }
 
-// orchestratorChecks corre D1 a D6 del orchestrator: contratos del turno, evidencia,
-// auditor, reviewer, últimos result y transcript.
-func orchestratorChecks(t *turn) []Problem {
+// orchestratorChecks corre D1 a D7 del orchestrator: contratos del turno, evidencia,
+// auditor, reviewer, últimos result, transcript y documentación.
+func orchestratorChecks(ctx context.Context, t *turn) []Problem {
 	var out []Problem
 	if t.dir != "" {
 		out = append(out, t.turnContracts()...)
 		out = append(out, t.turnVerdicts()...)
+		out = append(out, t.docsProblems(ctx)...)
 	}
 	return append(out, transcriptProblems(t, orchestratorWritable)...)
 }
@@ -153,6 +158,26 @@ func (t *turn) turnVerdicts() []Problem {
 		}
 	}
 	return out
+}
+
+// docsProblems es D7: solo con result done corre aquas docs check sin contar cambios sin commit
+// (la revisión humana de las páginas es P9) y devuelve su salida exacta o el error de ejecución.
+func (t *turn) docsProblems(ctx context.Context) []Problem {
+	var res struct {
+		Status string `json:"status"`
+	}
+	if json.Unmarshal(t.read(t.dir+"/result.json"), &res) != nil || res.Status != "done" {
+		return nil
+	}
+	var buf bytes.Buffer
+	n, err := docs.Run(ctx, t.rootDir, false, &buf)
+	if err != nil {
+		return []Problem{{Text: fmt.Sprintf("D7 aquas docs check no pudo ejecutarse: %v", err), Fixable: true}}
+	}
+	if n == 0 {
+		return nil
+	}
+	return []Problem{{Text: "D7 aquas docs check: " + strings.TrimSpace(buf.String()), Fixable: true}}
 }
 
 // taskNum devuelve el número de un id de tarea («T12» es 12); 0 si no tiene esa forma.

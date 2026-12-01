@@ -72,6 +72,7 @@ func turnRoot(t *testing.T, changes map[string]string) string {
 			t.Fatal(err)
 		}
 	}
+	copySite(t, root)
 	for name, content := range changes {
 		p := filepath.Join(dst, name)
 		if content == "" {
@@ -120,7 +121,7 @@ func selfCheck(ids []string, holds bool, answer string) string {
 	return "[" + strings.Join(parts, ",") + "]"
 }
 
-var allIDs = []string{"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"}
+var allIDs = []string{"P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8", "P9"}
 
 // orchResult arma un result de orchestrator con el estado y el self_check dados.
 func orchResult(status, self string) string {
@@ -250,8 +251,8 @@ func TestSelfCheckMustMatchChecklist(t *testing.T) {
 		want   []string // vacío = debe pasar
 	}{
 		{"complete", orchResult("done", selfCheck(allIDs, true, "ok")), nil},
-		{"missing P8", orchResult("done", selfCheck(allIDs[:7], true, "ok")), []string{"P8", "cada pregunta blocked es solo del humano"}},
-		{"extra P9", orchResult("done", selfCheck(append(slices.Clone(allIDs), "P9"), true, "ok")), []string{"P9"}},
+		{"missing P9", orchResult("done", selfCheck(allIDs[:8], true, "ok")), []string{"P9", "la página de la capacidad explica lo que cambió este need"}},
+		{"extra P10", orchResult("done", selfCheck(append(slices.Clone(allIDs), "P10"), true, "ok")), []string{"P10"}},
 		{"duplicate P1", orchResult("done", selfCheck(append(slices.Clone(allIDs), "P1"), true, "ok")), []string{"P1"}},
 		{"empty answer", orchResult("done", selfCheck(allIDs, true, "")), []string{"answer"}},
 		{"holds false in done", orchResult("done", selfCheck(allIDs, false, "no")), []string{"holds", "P1"}},
@@ -287,14 +288,14 @@ func TestRetryBlocksOnlyFixable(t *testing.T) {
 		self   string
 		retry  bool
 		wantD6 bool
-		wantP8 bool
+		wantP9 bool
 	}{
 		{"no retry done", "done", selfCheck(allIDs, true, "ok"), false, true, false},
 		{"no retry failed", "failed", selfCheck(allIDs, true, "ok"), false, true, false},
 		{"retry done", "done", selfCheck(allIDs, true, "ok"), true, true, false},
 		{"retry failed", "failed", selfCheck(allIDs, true, "ok"), true, false, false},
-		{"retry done fixable", "done", selfCheck(allIDs[:7], true, "ok"), true, true, true},
-		{"retry failed fixable", "failed", selfCheck(allIDs[:7], true, "ok"), true, false, true},
+		{"retry done fixable", "done", selfCheck(allIDs[:8], true, "ok"), true, true, true},
+		{"retry failed fixable", "failed", selfCheck(allIDs[:8], true, "ok"), true, false, true},
 	}
 	for _, c := range cases {
 		root := turnRoot(t, map[string]string{"result.json": orchResult(c.status, c.self)})
@@ -306,8 +307,8 @@ func TestRetryBlocksOnlyFixable(t *testing.T) {
 		if c.wantD6 && !strings.Contains(got, "failure.observed") {
 			t.Errorf("%s: D6 debe ordenar nombrarlo en failure.observed:\n%s", c.name, got)
 		}
-		if has := strings.Contains(got, "P8"); has != c.wantP8 {
-			t.Errorf("%s: P8 presente = %v, want %v:\n%s", c.name, has, c.wantP8, got)
+		if has := strings.Contains(got, "P9"); has != c.wantP9 {
+			t.Errorf("%s: P9 presente = %v, want %v:\n%s", c.name, has, c.wantP9, got)
 		}
 		if c.name == "retry failed" && (len(v.Problems) != 0 || v.Dir != "") {
 			t.Errorf("%s: sin problemas y Dir vacío, got %+v Dir %q", c.name, v.Problems, v.Dir)
@@ -520,5 +521,75 @@ func TestCheckSkipsOtherAgent(t *testing.T) {
 		if !c.wantBlock && (len(v.Problems) != 0 || v.Dir != "") {
 			t.Errorf("Agent %q: no debe haber problemas ni sello: %+v", c.agent, v)
 		}
+	}
+}
+
+// copySite copia el sitio de documentación válido del fixture a la raíz de prueba.
+func copySite(t *testing.T, root string) {
+	t.Helper()
+	for _, name := range []string{"GLOSSARY.md", "docs/README.md"} {
+		b, err := os.ReadFile(filepath.Join("testdata", "site", filepath.FromSlash(name)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		dst := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(dst, b, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestOrchestratorDocsCheck comprueba D7: con result done corre aquas docs check y bloquea con
+// la línea exacta del hallazgo o con el error de ejecución; con failed no corre; con Retry sigue bloqueando.
+func TestOrchestratorDocsCheck(t *testing.T) {
+	brokenPage := "# Índice\n\n[roto](no-existe.md)\n"
+	cases := []struct {
+		name    string
+		status  string
+		retry   bool
+		page    string // contenido de docs/README.md; vacío = el del fixture
+		noGloss bool
+		want    string // vacío = sin D7
+	}{
+		{"valid site passes", "done", false, "", false, ""},
+		{"finding blocks", "done", false, brokenPage, false, "D7 aquas docs check: docs/README.md"},
+		{"finding blocks with retry", "done", true, brokenPage, false, "D7 aquas docs check: docs/README.md"},
+		{"failed skips D7", "failed", false, brokenPage, false, ""},
+		{"missing glossary", "done", false, "", true, "D7 aquas docs check no pudo ejecutarse: "},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			self := selfCheck(allIDs, true, "ok")
+			root := turnRoot(t, map[string]string{"result.json": orchResult(c.status, self)})
+			if c.page != "" {
+				if err := os.WriteFile(filepath.Join(root, "docs", "README.md"), []byte(c.page), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if c.noGloss {
+				if err := os.Remove(filepath.Join(root, "GLOSSARY.md")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			v := check(t, root, Input{Message: resultMsg, Retry: c.retry})
+			got := texts(v)
+			if c.want == "" {
+				if strings.Contains(got, "D7") {
+					t.Errorf("no debe haber D7, got:\n%s", got)
+				}
+				return
+			}
+			if !strings.Contains(got, c.want) {
+				t.Errorf("falta %q en los problemas:\n%s", c.want, got)
+			}
+			for _, p := range v.Problems {
+				if strings.HasPrefix(p.Text, "D7") && !p.Fixable {
+					t.Errorf("D7 debe ser Fixable: %q", p.Text)
+				}
+			}
+		})
 	}
 }

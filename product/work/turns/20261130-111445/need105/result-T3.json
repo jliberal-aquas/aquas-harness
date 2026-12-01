@@ -1,0 +1,80 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "reviewer",
+  "status": "done",
+  "task_id": "T3",
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD -- tools/internal/docs/io.go (comentario de Run, líneas 32-34)",
+      "output": "// Run revisa docs/ y el glosario bajo root y escribe un hallazgo por línea; devuelve cuántos hubo.\n// Con uncommitted false, los cambios sin commit no cuentan como desactualización.\nfunc Run(ctx context.Context, rootPath string, uncommitted bool, w io.Writer) (int, error) {\nF1 corregido: 2 líneas. Todas las funciones nuevas o cambiadas del diff (addSite, copySite, TestOrchestratorDocsCheck, orchestratorChecks, docsProblems, TestRunIgnoresUncommitted, Run, gitChanges) tienen comentario de 2 líneas o menos."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista internal/adapter/claudecode.go, claudecode_test.go, internal/backlog/backlog.go, backlog_test.go, io.go, io_test.go, internal/canon/agents.go, internal/closing/transcript.go, internal/contract/validate_test.go, internal/docs/check.go. Ninguno está en git diff HEAD -- tools/ (9 archivos cambiados): preexistente, fuera del alcance."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...; echo vet_exit=$?",
+      "output": "vet_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./...; echo test_exit=$?",
+      "output": "ok cmd/aquas 8.199s; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session\ntest_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o \"$TEMP/aquasrev2/\" ./cmd/...; echo build_exit=$?  (fuera de tools/bin/ por orden de la task)",
+      "output": "build_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD --stat -- tools/go.mod tools/go.sum",
+      "output": "(sin salida: dependencias sin cambios; govulncheck no aplica)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/orchestrator.go",
+      "line": 169,
+      "rule": "Olor Duplicated Code",
+      "observed": "docsProblems repite el bloque de turnVerdicts (línea 88): json.Unmarshal(t.read(t.dir+\"/result.json\"), &res) != nil || res.Status != \"done\".",
+      "fix": "Extraer un método (p. ej. t.resultDone() bool) y llamarlo desde turnVerdicts y docsProblems."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 218,
+      "rule": "Olor Mysterious Name",
+      "observed": "real, err := os.ReadFile(\"../../../.claude/agents/orchestrator.md\") tapa la función integrada real y no dice qué guarda.",
+      "fix": "Renombrar a compiled u orchestratorMD."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 927,
+      "rule": "Olor Speculative Generality / alcance del skip",
+      "observed": "addSite hace t.Skip si no hay git y se llama desde TestHookCommand y sealedRoot: sin git se saltan pruebas del hook que no dependen de D7.",
+      "fix": "Aceptable si git es requisito del arnés; si no, decirlo en el comentario de addSite."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/docs/io.go",
+      "line": 34,
+      "rule": "Olor Primitive Obsession (parámetro bool posicional)",
+      "observed": "docs.Run(ctx, root, true, stdout) y docs.Run(ctx, t.rootDir, false, &buf): el true/false no dice qué controla en la llamada.",
+      "fix": "Opcional: comentario en la llamada (/* uncommitted */ true) o un tipo con nombre; no bloquea."
+    }
+  ]
+}

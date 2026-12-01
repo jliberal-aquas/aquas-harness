@@ -32,8 +32,8 @@ flowchart LR
 - [Declarar evento](#declarar-evento): el atlas dice qué rol corre qué chequeo y cuándo.
 - [Compilar hook](#compilar-hook): `aquas compile` escribe el hook en la cabecera del agente.
 - [Adaptar arnés](#adaptar-arnés): el [adaptador](../../GLOSSARY.md) traduce la entrada y la salida de Claude Code.
-- [Chequear código](#chequear-código): los chequeos D1 a D6 del `orchestrator`.
-- [Comparar self_check](#comparar-self_check): el checklist P1 a P8 contra la respuesta del agente.
+- [Chequear código](#chequear-código): los chequeos D1 a D7 del `orchestrator`.
+- [Comparar self_check](#comparar-self_check): el checklist P1 a P9 contra la respuesta del agente.
 
 ## Lo que ya sabes
 
@@ -94,7 +94,7 @@ En el atlas, un rol gana el campo `events`. Para un rol, `finish` y `closing-che
 
 ### Compilar hook
 
-`aquas compile` traduce `finish` a dos eventos de la fila `claude-code` de la tabla de arneses: `Stop` y `PreToolUse` con el matcher `SubagentHandback`. Cada evento de esa fila es un par evento y matcher. En `.claude/agents/orchestrator.md` escribe, bajo una sola clave `hooks`, el hook `Stop` y el hook `PreToolUse` con ese matcher, los dos con el comando `go run -C "<root>" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check`, donde `<root>` es el campo `root` de `.aquas-governance/config/settings.json`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P8 para que el agente las vea antes de terminar. No usa `${CLAUDE_PROJECT_DIR}` porque es la carpeta donde se abrió la sesión, que puede ser una subcarpeta como `.aquas-governance`, donde `go run` no encuentra el binario. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si falta `root` y algún rol declara eventos, si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
+`aquas compile` traduce `finish` a dos eventos de la fila `claude-code` de la tabla de arneses: `Stop` y `PreToolUse` con el matcher `SubagentHandback`. Cada evento de esa fila es un par evento y matcher. En `.claude/agents/orchestrator.md` escribe, bajo una sola clave `hooks`, el hook `Stop` y el hook `PreToolUse` con ese matcher, los dos con el comando `go run -C "<root>" ./tools/cmd/aquas hook -harness claude-code -role orchestrator closing-check`, donde `<root>` es el campo `root` de `.aquas-governance/config/settings.json`, y agrega el [checklist de cierre](../../GLOSSARY.md) con P1 a P9 para que el agente las vea antes de terminar. No usa `${CLAUDE_PROJECT_DIR}` porque es la carpeta donde se abrió la sesión, que puede ser una subcarpeta como `.aquas-governance`, donde `go run` no encuentra el binario. Un rol sin `events` no recibe hooks. Falla con el rol y el problema si falta `root` y algún rol declara eventos, si el arnés no traduce el evento, si el chequeo es desconocido o si el rol no tiene checklist.
 
 ### Adaptar arnés
 
@@ -106,7 +106,7 @@ Los hooks de un agente corren también con las llamadas de otros agentes. Si `ag
 
 ### Chequear código
 
-Cada problema lleva el error exacto. Los chequeos del `orchestrator`:
+Cada problema lleva el error exacto. Los chequeos del `orchestrator`, D1 a D7:
 
 - **D1:** cada [contrato](../../GLOSSARY.md) de la carpeta del [turno](../../GLOSSARY.md) valida con su schema y el `result.json` trae `role` `orchestrator`.
 - **D2:** solo con `result` en `done`: cada criterio del plan (la unión de los `acceptance_criteria` de las [tareas](../../GLOSSARY.md) de `plan.json`) tiene al menos una `evidence` en `result.json`.
@@ -114,12 +114,23 @@ Cada problema lleva el error exacto. Los chequeos del `orchestrator`:
 - **D4:** si un `implementer` cambió Go, el plan trae un `reviewer`.
 - **D5:** el último result de `reviewer` y de `auditor` está en `done`.
 - **D6:** el transcript no muestra acceso a `raw.json` ni a archivos de secretos, `git push`, `git tag` ni escrituras fuera de `product/work/` y `product/.tmp/`. Bloquea el acceso, no la mención: en `Read`, `Write` y `Edit` mira el `Path`; en Bash parte el comando en trozos (las comillas, `` ` ``, `( ) < > | ; & =` y el salto de línea siempre separan; el espacio separa solo fuera de comillas, y dentro de comillas dobles `\"` no cierra la comilla) y mira los trozos que parecen ruta (sin espacios, o que empiezan por `/`, `~/`, `./`, `../` o unidad). Una ruta cuyo último elemento es `raw.json` (sin distinguir mayúsculas) o que nombra un secreto (`.env`, llaves, credenciales, `.pem`, `.key`) bloquea; `echo "no leí raw.json"` o `echo 'no toqué .env'` pasan. `git push` y `git tag` cuentan solo fuera de comillas (simples o dobles): `echo "git push"` pasa y `cd x && git push` bloquea. Falsos negativos: nombre armado o indirecto (`$f`, `raw*`, base64), un script guardado que lo abre, `xargs` o `find -exec`, `Grep` o `Glob` sobre una carpeta de turno, y rutas entre comillas con espacios que no empiezan como ruta. Falsos positivos: `raw.json` como trozo suelto (`ls`, `test -f`, `find -name raw.json`, `echo raw.json`), una ruta sin espacios dentro de un texto (`"(product/x/raw.json)"`) y prosa sin comillas en un heredoc que nombra su ruta.
+- **D7:** solo con `result` en `done`: corre `aquas docs check` (la [revisión de la documentación](../docs-review/README.md)) sobre la raíz del repositorio, sin contar los cambios sin commit de las fuentes: las páginas se escriben y se commitean después de la entrega, así que su [vigencia](../../GLOSSARY.md) no se exige aquí. Si hay hallazgos, el problema empieza por `D7 aquas docs check:` y trae la salida exacta, una línea por hallazgo. Si la revisión no puede ejecutarse (por ejemplo, falta `GLOSSARY.md`), el problema empieza por `D7 aquas docs check no pudo ejecutarse:` y trae el error. Con `stop_hook_active` en `true` sigue bloqueando, porque el orchestrator puede corregirlo.
 
 Cada [need](../../GLOSSARY.md) trabaja en su carpeta `product/work/turns/<turn-id>/need<id>/` con `plan.json`, `task-T<n>.json`, `result-T<n>.json` y `result.json`, porque un turno puede llevar varios needs. El mensaje final debe nombrar la ruta del `result` del orchestrator: `product/work/turns/<turn-id>/need<id>/result.json` (con `/` o `\`); el de un [trabajador](../../GLOSSARY.md) o una ruta sin carpeta de need no vale. Con `stop_hook_active` en `true`, D6 sigue bloqueando hasta que `result.json` esté en `status` `failed`; con D6 no se escribe el sello. Lo que el agente puede corregir sigue bloqueando siempre.
 
 ### Comparar self_check
 
-El `self_check` del `result` debe traer exactamente P1 a P8, cada `answer` no vacío y, en `done`, `holds` en `true`. El schema `result` lo exige para el `orchestrator` en `done` y `failed`; un `blocked` no lo lleva. El `reason` lista las preguntas que faltan.
+El `self_check` del `result` debe traer exactamente P1 a P9, cada `answer` no vacío y, en `done`, `holds` en `true`. El schema `result` lo exige para el `orchestrator` en `done` y `failed`; un `blocked` no lo lleva. El `reason` lista las preguntas que faltan. Las preguntas son:
+
+- **P1:** la evidencia prueba el criterio.
+- **P2:** el rojo fue real.
+- **P3:** cada hallazgo `hard` se corrigió y los ejes no se mezclaron.
+- **P4:** nada inventado, lo faltante se bloqueó.
+- **P5:** afirmaciones externas con URL oficial.
+- **P6:** se leyó el veredicto de alcance del auditor.
+- **P7:** `failed` con esperado y observado concretos y, en [certification](../../GLOSSARY.md), [feature](../../GLOSSARY.md) y [slice](../../GLOSSARY.md) dueños.
+- **P8:** cada pregunta `blocked` es solo del humano.
+- **P9:** la página de la capacidad explica lo que cambió este need. El código revisa que las páginas sean válidas (D7); solo el orchestrator puede juzgar si el texto cuenta el cambio.
 
 ## Cuándo se detiene
 
@@ -142,7 +153,7 @@ El agente no termina mientras el código encuentre un problema o el `self_check`
 
 - `tools/internal/closing/closing.go`: `Check` abre la raíz con `os.Root`, ubica la carpeta del turno con la ruta del `result` del mensaje, corre la capa del rol y compara el `self_check`.
 - `tools/internal/closing/io.go`: `readTurn` lee a memoria los archivos de la carpeta del need con `os.Root`; `WriteSeal` y `VerifySeal` escriben y comprueban el sello.
-- `tools/internal/closing/orchestrator.go`: D1 a D5. `tools/internal/closing/transcript.go`: D6.
+- `tools/internal/closing/orchestrator.go`: D1 a D5 y D7 (`docs.Run` con `uncommitted` en `false`). `tools/internal/closing/transcript.go`: D6.
 - `tools/internal/adapter/`: tabla de adaptadores y lectura del transcript JSONL.
 - `tools/cmd/aquas/main.go`: subcomando `aquas hook` (escribe el sello) y la acción `done` de `aquas backlog` (lo exige).
 - Para soportar otro arnés: una fila en la tabla de arneses y un adaptador de formato.

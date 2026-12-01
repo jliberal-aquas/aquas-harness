@@ -29,9 +29,9 @@ var codeDirs = []struct{ dir, suffix string }{
 	{".aquas-governance/skills", "/SKILL.md"},
 }
 
-// Run lee docs/ y el glosario bajo root, revisa todo y escribe un hallazgo por línea.
-// Devuelve cuántos hallazgos hubo; err solo si no se pudo leer o consultar git.
-func Run(ctx context.Context, rootPath string, w io.Writer) (int, error) {
+// Run revisa docs/ y el glosario bajo root y escribe un hallazgo por línea; devuelve cuántos hubo.
+// Con uncommitted false, los cambios sin commit no cuentan como desactualización.
+func Run(ctx context.Context, rootPath string, uncommitted bool, w io.Writer) (int, error) {
 	root, err := os.OpenRoot(rootPath)
 	if err != nil {
 		return 0, fmt.Errorf("no pude abrir la raíz %q: %w", rootPath, err)
@@ -43,7 +43,7 @@ func Run(ctx context.Context, rootPath string, w io.Writer) (int, error) {
 		return 0, err
 	}
 	site.Stale = func(verified string, sources []string) ([]string, error) {
-		return gitChanges(ctx, rootPath, verified, sources)
+		return gitChanges(ctx, rootPath, verified, sources, uncommitted)
 	}
 
 	findings := Check(site)
@@ -117,8 +117,8 @@ func listCode(root *os.Root) ([]string, error) {
 }
 
 // gitChanges lista los commits y cambios sin commit que tocaron sources
-// después de verified. Error si verified no es un commit del repositorio.
-func gitChanges(ctx context.Context, root, verified string, sources []string) ([]string, error) {
+// después de verified (los segundos solo con uncommitted). Error si verified no es un commit del repositorio.
+func gitChanges(ctx context.Context, root, verified string, sources []string, uncommitted bool) ([]string, error) {
 	if _, err := git(ctx, root, "rev-parse", "--verify", "--quiet", verified+"^{commit}"); err != nil {
 		return nil, fmt.Errorf("%q no es un commit de este repositorio", verified)
 	}
@@ -127,10 +127,12 @@ func gitChanges(ctx context.Context, root, verified string, sources []string) ([
 	if err != nil {
 		return nil, err
 	}
-	args = append([]string{"status", "--porcelain", "--"}, sources...)
-	pending, err := git(ctx, root, args...)
-	if err != nil {
-		return nil, err
+	pending := ""
+	if uncommitted {
+		args = append([]string{"status", "--porcelain", "--"}, sources...)
+		if pending, err = git(ctx, root, args...); err != nil {
+			return nil, err
+		}
 	}
 	var out []string
 	for _, l := range strings.Split(logged+pending, "\n") {

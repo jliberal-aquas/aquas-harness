@@ -1,0 +1,89 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "auditor",
+  "status": "done",
+  "task_id": "T4",
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "go run ./tools/cmd/aquas validate result product/work/turns/20261130-111445/need105/<f>.json, uno por archivo: result-T1, result-T2, result-T3, result-T1-r1, result-T3-r1",
+      "output": "Los cinco: «válido ... (result)», exit=0. Segunda vuelta: result-T1 done, result-T2 done, result-T3 done con 4 hallazgos judgement (F2-F5) y ninguno hard. El hard F1 de la primera vuelta (comentario de docs.Run de 3 líneas) está corregido: git diff HEAD -- tools/internal/docs/io.go muestra el comentario de Run en 2 líneas."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "go test ./tools/internal/closing -count=1 -run 'TestOrchestratorDocsCheck|TestSelfCheckMustMatchChecklist' -v (reejecutado por el auditor)",
+      "output": "--- PASS: TestOrchestratorDocsCheck: valid_site_passes, finding_blocks, finding_blocks_with_retry, failed_skips_D7, missing_glossary, todos PASS. ok aquas-tools/tools/internal/closing 1.056s. Coincide con result-T1 y result-T2."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "Prueba propia del auditor en una copia temporal (product/.tmp/audit-need105-t4/tools/internal/closing/audit_test.go, el repositorio no se tocó): go test ./tools/internal/closing -run TestAudit -v. Casos TestAuditExactLine y TestAuditBlockedSkipsD7.",
+      "output": "done + enlace roto, retry=false: fixable=true text=\"D7 aquas docs check: docs/README.md:3: enlace roto: \\\"no-existe.md\\\" no existe\\n1 páginas revisadas, 1 hallazgos\". retry=true: mismo texto, fixable=true (sigue bloqueando). Sin GLOSSARY.md: fixable=true text=\"D7 aquas docs check no pudo ejecutarse: falta GLOSSARY.md en la raíz: ahí se definen los términos\". blocked + enlace roto: único problema «D1 result.json: no cumple result.schema.json ... missing property 'questions'», ningún D7. --- PASS los dos. Cubre la línea exacta del hallazgo y el caso blocked, que las pruebas del repositorio no ejercitan."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "go test ./tools/internal/docs -count=1 -run 'TestRunIgnoresUncommitted|TestRunDetectsChangeAfterVerified' -v (reejecutado por el auditor)",
+      "output": "--- PASS: TestRunDetectsChangeAfterVerified (0.69s); --- PASS: TestRunIgnoresUncommitted (0.58s); ok aquas-tools/tools/internal/docs 1.544s. Coincide con result-T1 y result-T2."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "Prueba propia TestAuditUncommitted en la copia temporal: repositorio git real con docs/cap/README.md (sources a.go, verified = HEAD), a.go modificado sin commit; se corre el chequeo de cierre del orchestrator (Check) y el binario compilado del árbol actual (aquas docs check -root <repo>) sobre el mismo repositorio.",
+      "output": "ANTES del cambio: aquas docs check exit=0 «2 páginas revisadas, 0 hallazgos»; problemas del cierre=0. git status: «M a.go». DESPUES: problemas del cierre=0 (ningún D7). DESPUES: aquas docs check exit=1: «docs/cap/README.md:1: desactualizada: las fuentes cambiaron después de 1814537 (sin commit: M a.go)» «2 páginas revisadas, 1 hallazgos». --- PASS: TestAuditUncommitted (1.20s). Prueba el criterio al nivel de D7, no solo de docs.Run."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "go test ./tools/internal/closing ./tools/internal/canon -count=1 -run 'TestSelfCheckMustMatchChecklist|TestChecklistRenderedInAgent' -v; awk de la sección Checklist de cierre de .claude/agents/orchestrator.md",
+      "output": "--- PASS: TestSelfCheckMustMatchChecklist/missing_P9 (espera «P9» y «la página de la capacidad explica lo que cambió este need») y extra_P10; --- PASS: TestChecklistRenderedInAgent. orchestrator.md líneas 43-51: P1 a P9; 51: «- **P9** la página de la capacidad explica lo que cambió este need». .aquas-governance/config/closing-check.json trae P9 con esa misma pregunta."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; echo vet_exit=$?; go test ./tools/...; echo test_exit=$?; go run ./tools/cmd/aquas compile -check; echo compile_check_exit=$?",
+      "output": "vet_exit=0. ok cmd/aquas 6.431s; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session; test_exit=0. compile_check_exit=0 con 0 líneas distintas de «sin cambios»: .claude/ coincide con lo que genera aquas compile."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go run ./tools/cmd/aquas docs check; echo docs_exit=$?; grep -v \"sin commit\" sobre la salida; conteo por fuente",
+      "output": "docs_exit=1; «50 páginas revisadas, 16 hallazgos». Los 16 son «desactualizada ... (sin commit: M <fuente>)»; sin ellos solo queda la línea de resumen. Fuentes: tools/cmd/aquas/main.go (11), tools/internal/docs/io.go (2), closing.go (1), orchestrator.go (1), .aquas-governance/config/closing-check.json (1): todas fuentes de este need. Ningún enlace roto, término sin explicar ni código sin página. El need lo declara en constraints: no es hard y se resuelve con el commit que autoriza el humano. «aquas docs check pasa» se sostiene solo con esa salvedad: hoy el comando sale con 1."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -n '^- \\*\\*P[1-9]:\\|^- \\*\\*D7' docs/closing-check/README.md; grep -c D7 docs/closing-check/README.md",
+      "output": "117: «- **D7:** solo con `result` en `done`: corre `aquas docs check` ...»; 125-133: P1 a P9, una viñeta cada una; D7 aparece en 5 líneas. La página describe los dos prefijos de D7, que no cuenta cambios sin commit y que sigue bloqueando con stop_hook_active."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "VEREDICTO DE ALCANCE: git status --short; git diff HEAD --stat; git diff HEAD de cada artifact; git status --short -- product/work/initiatives tools/bin; ls -la tools/bin; grep -rln 'D7\\|docsProblems' tools --include=*.go",
+      "output": "DENTRO DEL ALCANCE, sin hallazgos hard. (1) Los 13 archivos modificados y los 2 nuevos de testdata/site/ son exactamente los artifacts de result-T1 y todos caen en scope_in. (2) .claude/: solo orchestrator.md (+1 línea P9) y aquas/closing-check.json (+P9); compile -check sale 0, o sea son salida de aquas compile, no edición a mano. (3) aquas docs check sin flag nueva: main.go cambia una sola línea (docs.Run(..., true, stdout)); docsCheck sigue con el único flag -root. (4) D7 solo en el orchestrator: roleChecks tiene una sola entrada, «orchestrator»; D7 vive solo en tools/internal/closing/orchestrator.go y sus pruebas. (5) El orchestrator no commitea ni sube verified: docsProblems solo lee. (6) El código no revisa el texto de las páginas: P9 es una pregunta del checklist. (7) tools/bin/aquas.exe tiene fecha 2026-11-30 15:16, anterior al plan del need (19:25): no se tocó. (8) feature.json sin cambios en git status. Fuera de los artifacts quedan product/work/backlog.json, needs/105.json, need105/ y product/.tmp/ (declarados ajenos por la task) y, no declarados, product/work/turns/20261129-213532/turn.json (modificado 19:34:01, gana dos entradas kind need de las filas 130 y 131 del inbox) y su raw.json (no leído): son estado de trabajo del turno, no figuran en ningún result de trabajador; quién los escribió es NO CONFIRMADO."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 562,
+      "rule": "AC1",
+      "observed": "AC1 dice «con result.json en failed o blocked D7 no corre», y TestOrchestratorDocsCheck solo tiene el caso failed; ningún result de trabajador ejecutó blocked. El código lo cumple (res.Status != \"done\" devuelve nil) y el auditor lo comprobó con una prueba propia en una copia temporal, pero el repositorio no guarda esa prueba. La lista tests del slice S2 tampoco la pide.",
+      "fix": "Agregar el caso {\"blocked skips D7\", \"blocked\", false, brokenPage, false, \"\"} a la tabla de TestOrchestratorDocsCheck."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "line": 547,
+      "rule": "AC2",
+      "observed": "AC2 habla de «no produce problema D7» en un repositorio git con un cambio sin commit, y las pruebas del repositorio lo cubren solo en docs.Run (TestRunIgnoresUncommitted) más la lectura de que D7 llama docs.Run con false. Ninguna prueba guardada corre el chequeo de cierre sobre un repositorio git con una fuente sin commit; el auditor lo comprobó aparte y se cumple. Además el caso «finding blocks» solo exige el prefijo «D7 aquas docs check: docs/README.md», no la línea completa del hallazgo.",
+      "fix": "Opcional: un caso en closing_test.go con git init, página vigente y fuente modificada que espere cero D7, y exigir «docs/README.md:3: enlace roto» en el caso del enlace roto."
+    },
+    {
+      "id": "F3",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "product/work/turns/20261130-111445/need105/result-T1.json",
+      "rule": "AC4",
+      "observed": "Varias evidence de result-T1 traen salida resumida en prosa en vez de la salida literal (p. ej. «casos ...: todos PASS», «ok cmd/aquas; ok adapter; ...»), y una trae como command una descripción («(corrección F1) comentario de docs.Run ... fundido de 3 a 2 líneas»), no un comando. El contrato valida y el auditor reejecutó cada comando con el mismo resultado, así que los criterios se sostienen.",
+      "fix": "Pegar la salida literal del comando y dejar en command solo el comando ejecutado."
+    }
+  ]
+}

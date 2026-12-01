@@ -48,6 +48,7 @@ Al terminar, el chequeo de cierre exige `self_check` en tu result: una entrada p
 - **P6** se leyó el veredicto de alcance del auditor
 - **P7** failed con esperado y observado concretos y, en certification, feature y slice dueños
 - **P8** cada pregunta blocked es solo del humano
+- **P9** la página de la capacidad explica lo que cambió este need
 
 ## Contratos que produces
 

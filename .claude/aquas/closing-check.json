@@ -31,6 +31,10 @@
     {
       "id": "P8",
       "question": "cada pregunta blocked es solo del humano"
+    },
+    {
+      "id": "P9",
+      "question": "la página de la capacidad explica lo que cambió este need"
     }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "goal": "El orchestrator no puede terminar en done si la documentación de docs/ tiene hallazgos: D7 corre la revisión de aquas docs check dentro del chequeo de cierre y le muestra el error exacto; y su checklist gana P9 para juzgar si la página de la capacidad explica lo que cambió el need, que el código no puede ver.",
+  "scope_in": [
+    "tools/internal/docs/io.go: parámetro uncommitted de docs.Run; con false, gitChanges omite git status",
+    "tools/cmd/aquas/main.go: docsCheck llama docs.Run con true",
+    "tools/internal/closing/orchestrator.go: D7 solo con result.json en done, Problem Fixable con la salida o el error exactos",
+    "tools/internal/closing/closing.go: roleChecks recibe ctx",
+    ".aquas-governance/config/closing-check.json: P9 «la página de la capacidad explica lo que cambió este need»",
+    "tools/internal/closing/testdata/site/ (GLOSSARY.md y docs/README.md) copiado por turnRoot y por TestHookCommand; testdata/turn/result.json y allIDs ganan P9",
+    "docs/closing-check/README.md: D7 y P1 a P9, con la skill capability-docs",
+    "aquas compile para regenerar .claude/agents/orchestrator.md"
+  ],
+  "scope_out": [
+    "Que el orchestrator haga commits o suba verified en las páginas",
+    "Flag nueva en aquas docs check: su comportamiento no cambia",
+    "D7 en implementer, qa o human-gate (feature closing-check-roles)",
+    "Revisar el texto de las páginas por código: eso es P9",
+    "Editar a mano cualquier archivo de .claude/"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "criterion": "Con result.json en done y docs/ con un enlace roto, el chequeo de cierre del orchestrator bloquea con un problema que empieza por «D7 aquas docs check:» y trae la línea exacta del hallazgo; con stop_hook_active true sigue bloqueando. Sin GLOSSARY.md en la raíz bloquea con «D7 aquas docs check no pudo ejecutarse:» y el error. Con el sitio válido no hay problema D7, y con result.json en failed o blocked D7 no corre."
+    },
+    {
+      "id": "AC2",
+      "criterion": "En un repositorio git con una página de capacidad vigente, un cambio sin commit en una de sus fuentes no produce problema D7, y aquas docs check sobre ese mismo repositorio sigue reportándolo con «sin commit:» y saliendo con 1."
+    },
+    {
+      "id": "AC3",
+      "criterion": "El chequeo de cierre exige P1 a P9 en el self_check del orchestrator: un self_check sin P9 bloquea nombrando P9 y su pregunta «la página de la capacidad explica lo que cambió este need»; aquas compile escribe P9 en la sección Checklist de cierre de .claude/agents/orchestrator.md."
+    },
+    {
+      "id": "AC4",
+      "criterion": "docs/closing-check/README.md describe D7 y P1 a P9; go vet ./tools/..., go test ./tools/..., aquas compile -check y aquas docs check pasan."
+    }
+  ],
+  "constraints": [
+    "Las fuentes se editan solo en .aquas-governance/ y tools/; .claude/ se regenera con aquas compile.",
+    "En la verificación, aquas docs check puede salir con 1 solo por avisos «desactualizada (sin commit)»: no es hard, se resuelve con el commit que autoriza el humano. Ten en cuenta que D7 hará lo mismo dentro del chequeo de cierre de este need: si eso bloquea tu propio cierre, devuelve blocked con la salida exacta en vez de forzarlo.",
+    "Toda ruta con «D:/Sillicon Saint» va entre comillas dobles; temporales en product/.tmp/; un comando por archivo, sin ciclos for.",
+    "No commitear; no tocar tools/bin/."
+  ],
+  "feature_path": "product/work/initiatives/closing-check/features/closing-check/feature.json",
+  "slice_id": "S2"
+}

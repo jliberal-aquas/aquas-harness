@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -245,6 +246,8 @@ func TestHookCommand(t *testing.T) {
 	const turn = "product/work/turns/20261129-000000/need1"
 	copyTree(t, filepath.Join(repoRoot, "tools", "internal", "closing", "testdata", "turn"), filepath.Join(root, filepath.FromSlash(turn)))
 
+	addSite(t, root)
+
 	stdin := func(msg string) string {
 		return `{"hook_event_name":"SubagentStop","stop_hook_active":false,"last_assistant_message":"` + msg + `"}`
 	}
@@ -292,6 +295,7 @@ func sealedRoot(t *testing.T) string {
 	root := t.TempDir()
 	copyTree(t, filepath.Join(repoRoot, ".aquas-governance", "config"), filepath.Join(root, ".aquas-governance", "config"))
 	copyTree(t, filepath.Join(repoRoot, "tools", "internal", "closing", "testdata", "turn"), filepath.Join(root, "product", "work", "turns", "20261129-000000", "need1"))
+	addSite(t, root)
 	fdir := filepath.Join(root, "product", "work", "initiatives", "u", "features", "f")
 	if err := os.MkdirAll(fdir, 0o755); err != nil {
 		t.Fatal(err)
@@ -680,7 +684,7 @@ func TestHookRetryD6NeedsFailed(t *testing.T) {
 		t.Fatalf("con done debe bloquear D6: exit %d, stdout %q", code, out)
 	}
 	failed := `{"turn_path":"product/work/turns/20261129-000000/turn.json","role":"orchestrator","status":"failed","failure":{"expected":"e","observed":"D6: git push"},"self_check":[`
-	for i := 1; i <= 8; i++ {
+	for i := 1; i <= 9; i++ {
 		if i > 1 {
 			failed += ","
 		}
@@ -915,5 +919,41 @@ func TestTurnGateEndToEnd(t *testing.T) {
 	// El inbox no se pausa.
 	if code, _, _ := runCmd("", "backlog", "pause", "-root", root, "2"); code != 1 {
 		t.Errorf("backlog pause del inbox: exit %d, want 1", code)
+	}
+}
+
+// addSite deja en root el sitio de documentación válido del fixture y una página de capacidad
+// que declara los schemas copiados, con la vigencia en un commit real: así D7 pasa en la raíz de prueba.
+func addSite(t *testing.T, root string) {
+	t.Helper()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git no está instalado")
+	}
+	copyTree(t, filepath.Join(repoRoot, "tools", "internal", "closing", "testdata", "site"), root)
+	git := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	git("init", "-q")
+	git("add", ".aquas-governance")
+	git("commit", "-qm", "base")
+	page := "---\nsources:\n"
+	entries, err := os.ReadDir(filepath.Join(root, ".aquas-governance", "config", "contracts"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		page += "  - .aquas-governance/config/contracts/" + e.Name() + "\n"
+	}
+	page += "verified: " + git("rev-parse", "--short", "HEAD") + "\n---\n# Contratos\n"
+	if err := os.MkdirAll(filepath.Join(root, "docs", "contracts"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs", "contracts", "README.md"), []byte(page), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

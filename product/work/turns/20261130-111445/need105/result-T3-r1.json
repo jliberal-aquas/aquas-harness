@@ -1,0 +1,89 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "reviewer",
+  "status": "failed",
+  "task_id": "T3",
+  "failure": {
+    "expected": "cero hallazgos hard",
+    "observed": "1 hallazgo hard: F1 (comentario de docs.Run de 3 líneas). Además 4 judgement: F2, F3, F4, F5."
+  },
+  "evidence": [
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; gofmt -l .",
+      "output": "Lista internal/adapter/claudecode.go, claudecode_test.go, internal/backlog/backlog.go, backlog_test.go, io.go, io_test.go, internal/canon/agents.go, internal/closing/transcript.go, internal/contract/validate_test.go, internal/docs/check.go. Ninguno es un archivo cambiado por T1 (no aparecen en git diff HEAD -- tools/); preexistente, fuera del alcance de esta revisión."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go vet ./...; echo vet_exit=$?",
+      "output": "vet_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go test ./...; echo test_exit=$?",
+      "output": "ok cmd/aquas 9.593s; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session\ntest_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "cd tools; go build -o \"$TEMP/aquasrev/\" ./cmd/...; echo build_exit=$?  (fuera de tools/bin/ por orden de la task)",
+      "output": "build_exit=0"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "git diff HEAD --stat -- tools/go.mod tools/go.sum",
+      "output": "(sin salida: dependencias sin cambios; govulncheck no aplica)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "hard",
+      "file": "tools/internal/docs/io.go",
+      "line": 32,
+      "rule": "go-engineering · Documentación: toda función tiene encima un comentario de máximo 2 líneas",
+      "observed": "El comentario de Run pasó de 2 a 3 líneas al agregar «// Con uncommitted false, los cambios sin commit de las fuentes no cuentan como desactualización.»",
+      "fix": "Fundir en 2 líneas, p. ej. «// Run revisa docs/ y el glosario bajo root y escribe un hallazgo por línea; con uncommitted false ignora cambios sin commit. // Devuelve cuántos hallazgos hubo; err solo si no se pudo leer o consultar git.»"
+    },
+    {
+      "id": "F2",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/orchestrator.go",
+      "line": 166,
+      "rule": "Olor Duplicated Code",
+      "observed": "docsProblems repite literalmente el bloque de turnVerdicts (línea 85): struct anónimo Status + json.Unmarshal(t.read(t.dir+\"/result.json\")) + res.Status != \"done\".",
+      "fix": "Extraer un método (p. ej. t.resultDone() bool) y llamarlo desde turnVerdicts y docsProblems."
+    },
+    {
+      "id": "F3",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/canon/agents_test.go",
+      "line": 218,
+      "rule": "Olor Mysterious Name",
+      "observed": "real, err := os.ReadFile(\"../../../.claude/agents/orchestrator.md\") tapa la función integrada real y no dice qué guarda.",
+      "fix": "Renombrar a compiled u orchestratorMD."
+    },
+    {
+      "id": "F4",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/cmd/aquas/main_test.go",
+      "line": 929,
+      "rule": "Olor Speculative Generality / alcance del skip",
+      "observed": "addSite hace t.Skip si no hay git, y se llama desde TestHookCommand y sealedRoot: sin git se saltan pruebas enteras del hook que no dependen de D7. Por lo demás el helper es correcto: t.Helper, t.TempDir vía root, git real, la página declara los schemas copiados para que D7 no reporte código sin página.",
+      "fix": "Aceptable si git es requisito del arnés; si no, documentarlo en el comentario de addSite."
+    },
+    {
+      "id": "F5",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/docs/io.go",
+      "line": 35,
+      "rule": "Olor Primitive Obsession (parámetro bool posicional)",
+      "observed": "docs.Run(ctx, root, true, stdout) y docs.Run(ctx, t.rootDir, false, &buf): el true/false no dice qué controla en la llamada.",
+      "fix": "Opcional: comentario en la llamada (/* uncommitted */ true) o un tipo con nombre; no bloquea."
+    }
+  ]
+}

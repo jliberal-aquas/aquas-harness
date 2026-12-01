@@ -1,0 +1,19 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T3",
+  "role": "reviewer",
+  "goal": "Revisar el código Go que cambió el implementador en el slice S2 de closing-check (tools/internal/docs/io.go, tools/cmd/aquas/main.go, tools/internal/closing/orchestrator.go, tools/internal/closing/closing.go y sus pruebas y testdata; ver git diff -- tools/ y git status) contra los estándares del arnés: lógica central en el binario aquas, simplicidad (YAGNI, sin banderas ni casos que nadie pidió; aquas docs check sin flag nueva), mensajes de error en castellano con el prefijo exacto, nombres en inglés, pruebas que fallarían sin el cambio. Clasifica cada hallazgo como hard (rompe regla escrita o criterio, con la regla citada) o judgement, con axis standards o spec. No modifiques archivos ni commitees; no toques tools/bin/. Result en product/work/turns/20261130-111445/need105/result-T3.json validado con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3"
+  ],
+  "inputs": [
+    "product/work/needs/105.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-111445/need105/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}

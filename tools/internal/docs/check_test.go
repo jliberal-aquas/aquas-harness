@@ -179,14 +179,14 @@ func TestRunDetectsChangeAfterVerified(t *testing.T) {
 	write("docs/cap/README.md", "---\nsources:\n  - a.go\nverified: "+head+"\n---\n# T\n")
 
 	var out bytes.Buffer
-	n, err := Run(context.Background(), dir, &out)
+	n, err := Run(context.Background(), dir, true, &out)
 	if err != nil || n != 0 {
 		t.Fatalf("got %d findings, err %v, want 0:\n%s", n, err, out.String())
 	}
 
 	write("a.go", "package a // cambio\n")
 	out.Reset()
-	n, err = Run(context.Background(), dir, &out)
+	n, err = Run(context.Background(), dir, true, &out)
 	if err != nil || n != 1 || !strings.Contains(out.String(), "sin commit:") {
 		t.Fatalf("got %d findings, err %v, want 1 uncommitted change:\n%s", n, err, out.String())
 	}
@@ -215,5 +215,51 @@ func TestCoverage(t *testing.T) {
 				t.Errorf("got:\n%s\nwant:\n%s", got, tt.want)
 			}
 		})
+	}
+}
+
+// TestRunIgnoresUncommitted usa un repositorio git real: un cambio sin commit en una fuente
+// no es hallazgo con uncommitted false y sale como «sin commit:» con true.
+func TestRunIgnoresUncommitted(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git no está instalado")
+	}
+	dir := t.TempDir()
+	write := func(name, content string) {
+		t.Helper()
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitRun := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	gitRun("init", "-q")
+	write("GLOSSARY.md", glossary)
+	write("a.go", "package a\n")
+	gitRun("add", ".")
+	gitRun("commit", "-qm", "base")
+	head := gitRun("rev-parse", "--short", "HEAD")
+	write("docs/cap/README.md", "---\nsources:\n  - a.go\nverified: "+head+"\n---\n# T\n")
+	write("a.go", "package a // cambio\n")
+
+	var out bytes.Buffer
+	n, err := Run(context.Background(), dir, false, &out)
+	if err != nil || n != 0 {
+		t.Fatalf("Run(uncommitted false) = %d, err %v, want 0 hallazgos:\n%s", n, err, out.String())
+	}
+	out.Reset()
+	n, err = Run(context.Background(), dir, true, &out)
+	if err != nil || n != 1 || !strings.Contains(out.String(), "sin commit:") {
+		t.Fatalf("Run(uncommitted true) = %d, err %v, want 1 «sin commit:»:\n%s", n, err, out.String())
 	}
 }

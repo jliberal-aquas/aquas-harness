@@ -1,0 +1,17 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T1",
+  "role": "implementer",
+  "goal": "Implementar el slice S2 de la feature closing-check según el design y el slice S2 de feature.json (scope_in, scope_out, tests). ORDEN OBLIGATORIO. (1) ROJO: escribe primero las pruebas de la lista tests del slice: TestOrchestratorDocsCheck y el caso «missing P9» de TestSelfCheckMustMatchChecklist (el caso de id de más pasa de P9 a P10) en tools/internal/closing/closing_test.go; TestRunIgnoresUncommitted en tools/internal/docs/check_test.go (repo git temporal con página de capacidad vigente y una fuente con cambio sin commit: con uncommitted false no hay hallazgo; con true sale «sin commit:»); P9 en TestChecklistRenderedInAgent (tools/internal/canon/agents_test.go); fixture tools/internal/closing/testdata/site/ (GLOSSARY.md y docs/README.md válidos) copiado por turnRoot y por TestHookCommand (tools/cmd/aquas/main_test.go); testdata/turn/result.json y allIDs ganan P9. Córrelas antes de tocar el código de producción y muestra el fallo real por aserción (no por error de compilación; si una firma nueva impide compilar, agrega primero el stub mínimo y muestra el fallo por aserción). (2) VERDE: tools/internal/docs/io.go: parámetro uncommitted en docs.Run; con false, gitChanges omite git status. tools/cmd/aquas/main.go: docsCheck llama docs.Run con true (aquas docs check no cambia de comportamiento ni gana flags). tools/internal/closing/closing.go: roleChecks recibe ctx. tools/internal/closing/orchestrator.go: D7 corre solo si result.json está en done; usa docs.Run con uncommitted false; si hay hallazgos devuelve un Problem Fixable que empieza por «D7 aquas docs check:» con la salida exacta (la línea del hallazgo); si docs.Run devuelve error (p. ej. sin GLOSSARY.md), Problem Fixable que empieza por «D7 aquas docs check no pudo ejecutarse:» con el error; sigue bloqueando con stop_hook_active true (Retry). .aquas-governance/config/closing-check.json: agrega P9 «la página de la capacidad explica lo que cambió este need». Lo más simple (YAGNI). (3) docs/closing-check/README.md: describe D7 y P1 a P9, siguiendo la skill capability-docs (.claude/skills/capability-docs/SKILL.md); actualiza la vigencia que exija aquas docs check. (4) Corre go run ./tools/cmd/aquas compile (nunca edites .claude/ a mano) y muestra con grep que .claude/agents/orchestrator.md trae P9 en «Checklist de cierre». (5) Corre y muestra con código de salida: go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check, go run ./tools/cmd/aquas docs check (avisos «desactualizada (sin commit)» no son hard; clasifícalos). Restricciones: fuentes solo en .aquas-governance/, tools/ y docs/; un comando por archivo, sin ciclos for; toda ruta con «D:/Sillicon Saint» entre comillas dobles; temporales solo en product/.tmp/; no commitear; no tocar tools/bin/; no editar feature.json; no leer product/work/turns/*/raw.json. Escribe tu result en product/work/turns/20261130-111445/need105/result-T1.json y valídalo con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/105.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json"
+  ],
+  "depends_on": []
+}

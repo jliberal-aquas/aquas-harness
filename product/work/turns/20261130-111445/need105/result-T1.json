@@ -1,0 +1,105 @@
+{
+ "turn_path": "product/work/turns/20261130-111445/turn.json",
+ "role": "implementer",
+ "status": "done",
+ "task_id": "T1",
+ "evidence": [
+  {
+   "criterion_id": "AC1",
+   "command": "cd tools; go test ./internal/closing -run TestOrchestratorDocsCheck (ROJO, antes del código de producción)",
+   "output": "--- FAIL: TestOrchestratorDocsCheck (0.26s)\n --- FAIL: TestOrchestratorDocsCheck/finding_blocks\n closing_test.go:586: falta \"D7 aquas docs check: docs/README.md\" en los problemas:\n --- FAIL: .../finding_blocks_with_retry (igual)\n --- FAIL: .../missing_glossary: falta \"D7 aquas docs check no pudo ejecutarse: \" en los problemas\nFAIL aquas-tools/tools/internal/closing"
+  },
+  {
+   "criterion_id": "AC1",
+   "command": "cd tools; go test ./internal/closing -run TestOrchestratorDocsCheck -v (VERDE)",
+   "output": "TestOrchestratorDocsCheck: casos valid site passes, finding blocks, finding blocks with retry, failed skips D7, missing glossary: todos PASS; go test ./... -> ok aquas-tools/tools/internal/closing"
+  },
+  {
+   "criterion_id": "AC2",
+   "command": "cd tools; go test ./internal/docs -run TestRunIgnoresUncommitted (ROJO)",
+   "output": "--- FAIL: TestRunIgnoresUncommitted (0.47s)\n check_test.go:258: Run(uncommitted false) = 1, err <nil>, want 0 hallazgos:\n docs/cap/README.md:1: desactualizada: las fuentes cambiaron después de 8d8f744 (sin commit: M a.go)\nFAIL aquas-tools/tools/internal/docs"
+  },
+  {
+   "criterion_id": "AC2",
+   "command": "cd tools; go test ./... (VERDE; incluye TestRunIgnoresUncommitted y TestRunDetectsChangeAfterVerified con true)",
+   "output": "ok aquas-tools/tools/internal/docs; ok aquas-tools/tools/cmd/aquas; aquas docs check real sigue saliendo 1 con 16 líneas «sin commit:»"
+  },
+  {
+   "criterion_id": "AC3",
+   "command": "cd tools; go test ./internal/closing -run TestSelfCheckMustMatchChecklist/missing_P9 (ROJO)",
+   "output": "--- FAIL: TestSelfCheckMustMatchChecklist/missing_P9\n closing_test.go:274: falta \"P9\" en los problemas:\n closing_test.go:274: falta \"la página de la capacidad explica lo que cambió este need\" en los problemas:"
+  },
+  {
+   "criterion_id": "AC3",
+   "command": "cd tools; go test ./internal/canon -run TestAtlasEventsCompileToStopHook (ROJO de P9 compilado)",
+   "output": "agents_test.go:193: orchestrator.md compilado: falta \"- **P9** la página de la capacidad explica lo que cambió este need\"\nFAIL aquas-tools/tools/internal/canon"
+  },
+  {
+   "criterion_id": "AC3",
+   "command": "go run ./tools/cmd/aquas compile; grep -n P9 .claude/agents/orchestrator.md (VERDE)",
+   "output": "escrito .claude/agents/orchestrator.md\nescrito .claude/aquas/closing-check.json\n51:- **P9** la página de la capacidad explica lo que cambió este need\n(go test ./tools/... todo ok)"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go vet ./tools/...; echo vet_exit=$?",
+   "output": "vet_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go test ./tools/...; echo test_exit=$?",
+   "output": "ok cmd/aquas; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session\ntest_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go run ./tools/cmd/aquas compile -check; echo compile_check_exit=$?",
+   "output": "compile_check_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go run ./tools/cmd/aquas docs check; echo docs_exit=$?",
+   "output": "50 páginas revisadas, 16 hallazgos\ndocs_exit=1\nLos 16 hallazgos son todos «desactualizada ... (sin commit: M <fuente>)»: las fuentes de este need están sin commit y el humano commitea. Ningún enlace roto, término sin explicar ni código sin página (los 3 hallazgos de mención sin enlace que salieron en docs/closing-check/README.md se corrigieron). No hard. Se resuelven subiendo verified tras el commit."
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "(corrección F1) comentario de docs.Run en tools/internal/docs/io.go fundido de 3 a 2 líneas",
+   "output": "// Run revisa docs/ y el glosario bajo root y escribe un hallazgo por línea; devuelve cuántos hubo.\n// Con uncommitted false, los cambios sin commit no cuentan como desactualización."
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go vet ./tools/...; echo vet_exit=$? (tras F1)",
+   "output": "vet_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go test ./tools/...; echo test_exit=$? (tras F1)",
+   "output": "ok cmd/aquas; ok adapter; ok backlog; ok canon; ok closing; ok contract; ok docs; ok session\ntest_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go run ./tools/cmd/aquas compile -check; echo compile_check_exit=$? (tras F1)",
+   "output": "todas las líneas \"sin cambios\"; compile_check_exit=0"
+  },
+  {
+   "criterion_id": "AC4",
+   "command": "go run ./tools/cmd/aquas docs check; echo docs_exit=$? (tras F1)",
+   "output": "50 páginas revisadas, 16 hallazgos, todos «desactualizada ... (sin commit: M <fuente>)», no hard\ndocs_exit=1"
+  }
+ ],
+ "artifacts": [
+  ".aquas-governance/config/closing-check.json",
+  ".claude/agents/orchestrator.md",
+  ".claude/aquas/closing-check.json",
+  "docs/closing-check/README.md",
+  "tools/cmd/aquas/main.go",
+  "tools/cmd/aquas/main_test.go",
+  "tools/internal/canon/agents_test.go",
+  "tools/internal/closing/closing.go",
+  "tools/internal/closing/closing_test.go",
+  "tools/internal/closing/orchestrator.go",
+  "tools/internal/closing/testdata/turn/result.json",
+  "tools/internal/closing/testdata/site/GLOSSARY.md",
+  "tools/internal/closing/testdata/site/docs/README.md",
+  "tools/internal/docs/check_test.go",
+  "tools/internal/docs/io.go"
+ ]
+}

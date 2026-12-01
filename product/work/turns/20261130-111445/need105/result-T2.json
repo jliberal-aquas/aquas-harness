@@ -1,0 +1,15 @@
+{
+ "turn_path": "product/work/turns/20261130-111445/turn.json",
+ "role": "qa",
+ "status": "done",
+ "task_id": "T2",
+ "evidence": [
+  {"criterion_id":"AC1","command":"go test -run 'TestOrchestratorDocsCheck|TestSelfCheckMustMatchChecklist' -v ./tools/internal/closing","output":"--- PASS: TestOrchestratorDocsCheck; subcasos valid_site_passes, finding_blocks, finding_blocks_with_retry (retry=true, espera 'D7 aquas docs check: docs/README.md'), failed_skips_D7, missing_glossary (espera 'D7 aquas docs check no pudo ejecutarse: '); ok aquas-tools/tools/internal/closing. orchestrator.go:163-180 solo corre D7 con done."},
+  {"criterion_id":"AC2","command":"go test ./tools/... -run 'TestRunIgnoresUncommitted|TestRunDetectsChangeAfterVerified' -v","output":"--- PASS: TestRunDetectsChangeAfterVerified; --- PASS: TestRunIgnoresUncommitted (Run(uncommitted=false)=0 hallazgos con fuente modificada sin commit; Run(true)=1 con 'sin commit:'). D7 llama docs.Run(..., false, ...) (orchestrator.go:173)."},
+  {"criterion_id":"AC2","command":"repo git temporal product/.tmp/qa-t2b con docs/cap/README.md (verified=HEAD, source a.go) y a.go modificado sin commit; go run ./tools/cmd/aquas docs check -root <repo>; echo exit=$?","output":"docs/cap/README.md:1: desactualizada: las fuentes cambiaron después de 621a8e3 (sin commit: M a.go)\n1 páginas revisadas, 11 hallazgos\nexit=1 (los otros 10 hallazgos son ruido de contratos copiados al repo temporal, ajenos al caso)"},
+  {"criterion_id":"AC3","command":"go test ./tools/... -run 'TestChecklistRenderedInAgent' -v; grep -n P9 .aquas-governance/config/closing-check.json; sección Checklist de .claude/agents/orchestrator.md | grep P9","output":"--- PASS: TestChecklistRenderedInAgent; missing_P9 PASS dentro de TestSelfCheckMustMatchChecklist; closing-check.json:11 { \"id\": \"P9\", \"question\": \"la página de la capacidad explica lo que cambió este need\" }; orchestrator.md: - **P9** la página de la capacidad explica lo que cambió este need"},
+  {"criterion_id":"AC4","command":"grep -c D7 docs/closing-check/README.md; grep -c P<n> para n=1..9","output":"D7: 5; P1:4 P2:1 P3:1 P4:1 P5:1 P6:1 P7:1 P8:1 P9:4 (todos >=1)"},
+  {"criterion_id":"AC4","command":"go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check","output":"vet=0; test=0 (8 paquetes ok); compile=0 (todo 'sin cambios'); docs=1 con '50 páginas revisadas, 16 hallazgos', todos 'desactualizada ... (sin commit: M ...)' (grep -v 'sin commit' no deja hallazgos): avisos, no hard."},
+  {"criterion_id":"AC1","command":"git show HEAD:tools/internal/closing/orchestrator.go | grep -c D7; git show HEAD:tools/internal/docs/io.go | grep -ci uncommitted; git diff HEAD --stat -- tools","output":"0 y 0: D7 y el parámetro uncommitted no existían en HEAD; el diff añade 218 líneas en 9 archivos. El rojo de result-T1 son aserciones (closing_test.go:586 'falta D7 aquas docs check: docs/README.md'; check_test.go:258 'Run(uncommitted false) = 1 ... want 0'; closing_test.go:274 'falta P9'), no errores de compilación."}
+ ]
+}

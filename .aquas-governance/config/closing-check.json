@@ -7,6 +7,7 @@
     { "id": "P5", "question": "afirmaciones externas con URL oficial" },
     { "id": "P6", "question": "se leyó el veredicto de alcance del auditor" },
     { "id": "P7", "question": "failed con esperado y observado concretos y, en certification, feature y slice dueños" },
-    { "id": "P8", "question": "cada pregunta blocked es solo del humano" }
+    { "id": "P8", "question": "cada pregunta blocked es solo del humano" },
+    { "id": "P9", "question": "la página de la capacidad explica lo que cambió este need" }
   ]
 }

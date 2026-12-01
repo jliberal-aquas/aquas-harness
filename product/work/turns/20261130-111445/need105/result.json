@@ -1,0 +1,96 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "role": "orchestrator",
+  "status": "done",
+  "artifacts": [
+    ".aquas-governance/config/closing-check.json",
+    ".claude/agents/orchestrator.md",
+    ".claude/aquas/closing-check.json",
+    "docs/closing-check/README.md",
+    "tools/cmd/aquas/main.go",
+    "tools/cmd/aquas/main_test.go",
+    "tools/internal/canon/agents_test.go",
+    "tools/internal/closing/closing.go",
+    "tools/internal/closing/closing_test.go",
+    "tools/internal/closing/orchestrator.go",
+    "tools/internal/closing/testdata/turn/result.json",
+    "tools/internal/closing/testdata/site/GLOSSARY.md",
+    "tools/internal/closing/testdata/site/docs/README.md",
+    "tools/internal/docs/check_test.go",
+    "tools/internal/docs/io.go",
+    "product/work/turns/20261130-111445/need105/plan.json",
+    "product/work/turns/20261130-111445/need105/result-T1.json",
+    "product/work/turns/20261130-111445/need105/result-T2.json",
+    "product/work/turns/20261130-111445/need105/result-T3.json",
+    "product/work/turns/20261130-111445/need105/result-T4.json"
+  ],
+  "evidence": [
+    {
+      "criterion_id": "AC1",
+      "command": "cd tools; go test ./internal/closing -run TestOrchestratorDocsCheck (rojo en T1, verde reejecutado por T2 y T4)",
+      "output": "ROJO: closing_test.go:586: falta \"D7 aquas docs check: docs/README.md\" en los problemas (finding_blocks, finding_blocks_with_retry, missing_glossary FAIL). VERDE: valid site passes, finding blocks, finding blocks with retry, failed skips D7, missing glossary: PASS."
+    },
+    {
+      "criterion_id": "AC1",
+      "command": "T4: copia temporal en product/.tmp/audit-need105-t4/ con enlace roto, sin GLOSSARY.md y result en blocked",
+      "output": "D7 aquas docs check: docs/README.md:3: enlace roto: \"no-existe.md\" no existe (Fixable, igual con retry). Sin GLOSSARY.md: D7 aquas docs check no pudo ejecutarse: falta GLOSSARY.md en la raíz: ahí se definen los términos. Con blocked: sin problema D7."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "cd tools; go test ./internal/docs -run TestRunIgnoresUncommitted (rojo en T1, verde en T2)",
+      "output": "ROJO: check_test.go:258: Run(uncommitted false) = 1, want 0 hallazgos: docs/cap/README.md:1: desactualizada ... (sin commit: M a.go). VERDE: false da 0 hallazgos; true da 1 con «sin commit:»."
+    },
+    {
+      "criterion_id": "AC2",
+      "command": "T2/T4: aquas docs check -root sobre repo git temporal con fuente sin commit; chequeo de cierre sobre el mismo repo (T4)",
+      "output": "aquas docs check: «sin commit: M a.go», exit 1. Chequeo de cierre del orchestrator sobre ese repo: 0 problemas."
+    },
+    {
+      "criterion_id": "AC3",
+      "command": "cd tools; go test ./internal/closing -run TestSelfCheckMustMatchChecklist/missing_P9; go run ./tools/cmd/aquas compile; grep -n P9 .claude/agents/orchestrator.md",
+      "output": "ROJO: closing_test.go:274: falta \"P9\" / falta \"la página de la capacidad explica lo que cambió este need\". VERDE: PASS. orchestrator.md:51: - **P9** la página de la capacidad explica lo que cambió este need"
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "grep -n -E \"D7|P9|P1 a P9\" docs/closing-check/README.md",
+      "output": "35: los chequeos D1 a D7 del orchestrator. 36: el checklist P1 a P9. 117: - **D7:** solo con result en done: corre aquas docs check ... sin contar los cambios sin commit ... 133: - **P9:** la página de la capacidad explica lo que cambió este need."
+    },
+    {
+      "criterion_id": "AC4",
+      "command": "go vet ./tools/...; go test ./tools/...; go run ./tools/cmd/aquas compile -check; go run ./tools/cmd/aquas docs check (T1 tras F1, T2, T4)",
+      "output": "vet_exit=0; test_exit=0 (cmd/aquas, adapter, backlog, canon, closing, contract, docs, session ok); compile_check_exit=0 todo «sin cambios»; docs check: 50 páginas, 16 hallazgos, todos «desactualizada (sin commit: M <fuente>)», exit 1: aviso no hard según constraints, se resuelve con el commit del humano."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "axis": "standards",
+      "severity": "judgement",
+      "file": "tools/internal/closing/orchestrator.go",
+      "line": 169,
+      "rule": "reviewer T3: duplicación",
+      "observed": "docsProblems repite la lectura del status de result.json que hace turnVerdicts.",
+      "fix": "Extraer un método común (p. ej. resultDone)."
+    },
+    {
+      "id": "F2",
+      "axis": "spec",
+      "severity": "judgement",
+      "file": "tools/internal/closing/closing_test.go",
+      "rule": "auditor T4: cobertura de AC1/AC2 en pruebas guardadas",
+      "observed": "TestOrchestratorDocsCheck no tiene caso blocked ni exige la línea completa; ninguna prueba guardada corre D7 sobre un repo git con fuente sin commit. El auditor lo comprobó a mano.",
+      "fix": "Agregar el caso blocked y un caso D7 con repo git sin commit."
+    }
+  ],
+  "self_check": [
+    {"id": "P1", "holds": true, "answer": "Cada AC tiene salida real de comando: pruebas nombradas en rojo y verde, grep de P9 y de D7, vet/test/compile -check con exit 0; el auditor T4 reejecutó y cerró los casos blocked y D7-sin-commit a mano."},
+    {"id": "P2", "holds": true, "answer": "T1 mostró fallos por aserción (closing_test.go:586, check_test.go:258, closing_test.go:274, agents_test.go:193); T2 confirmó que D7 y uncommitted no existen en HEAD."},
+    {"id": "P3", "holds": true, "answer": "El único hard (F1 del reviewer, comentario de docs.Run de 3 líneas) se devolvió a un implementador nuevo, se corrigió y la segunda revisión T3 lo confirmó sin hard. Hallazgos de reviewer (standards) y auditor (spec) se reportan separados, sin mezclar."},
+    {"id": "P4", "holds": true, "answer": "Nada inventado: la evidencia sale de los result validados. No faltó información para planificar."},
+    {"id": "P5", "holds": true, "answer": "No hubo afirmaciones externas; todo es código y docs del repositorio."},
+    {"id": "P6", "holds": true, "answer": "Leí el veredicto de T4: dentro del alcance; .claude/ solo por compile, docs check sin flag nueva, D7 solo en orchestrator, sin tools/bin/ ni feature.json. Anotó cambios ajenos en product/work/turns/20261129-213532/turn.json y raw.json que no son de este need."},
+    {"id": "P7", "holds": true, "answer": "No aplica: status done, no failed."},
+    {"id": "P8", "holds": true, "answer": "No aplica: no hay preguntas blocked."},
+    {"id": "P9", "holds": true, "answer": "docs/closing-check/README.md describe D7 (línea 117: solo en done, sin cambios sin commit, prefijos exactos, sigue con stop_hook_active) y P1 a P9 (líneas 123-133), y nombra orchestrator.go con docs.Run uncommitted false (línea 156)."}
+  ]
+}

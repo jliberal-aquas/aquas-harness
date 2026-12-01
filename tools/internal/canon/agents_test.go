@@ -215,6 +215,13 @@ func TestChecklistRenderedInAgent(t *testing.T) {
 			t.Errorf("reader.md: falta %q:\n%s", want, reader)
 		}
 	}
+	real, err := os.ReadFile("../../../.claude/agents/orchestrator.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "- **P9** la página de la capacidad explica lo que cambió este need"; !strings.Contains(string(real), want) {
+		t.Errorf("orchestrator.md compilado: falta %q", want)
+	}
 	if gate := read(t, dir, ".claude/agents/gate.md"); strings.Contains(gate, "Checklist de cierre") {
 		t.Errorf("un rol sin events no recibe checklist:\n%s", gate)
 	}

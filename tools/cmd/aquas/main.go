@@ -111,7 +111,7 @@ func docsCheck(args []string, stdout, stderr io.Writer) int {
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
-	n, err := docs.Run(context.Background(), *root, stdout)
+	n, err := docs.Run(context.Background(), *root, true, stdout)
 	if err != nil {
 		fmt.Fprintln(stderr, "error:", err)
 		return 2

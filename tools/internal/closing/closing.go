@@ -87,7 +87,7 @@ type turn struct {
 }
 
 // roleChecks es la capa de código de cada rol; un rol sin entrada no tiene chequeo de cierre.
-var roleChecks = map[string]func(t *turn) []Problem{
+var roleChecks = map[string]func(ctx context.Context, t *turn) []Problem{
 	"orchestrator": orchestratorChecks,
 }
 
@@ -123,7 +123,7 @@ func Check(ctx context.Context, root string, in Input, cfg Config) (Verdict, err
 	} else {
 		problems = append(problems, Problem{Text: "nombra la ruta de tu result en el mensaje final", Fixable: true})
 	}
-	problems = append(problems, layer(t)...)
+	problems = append(problems, layer(ctx, t)...)
 	if t.dir != "" {
 		problems = append(problems, selfCheckProblems(t.read(t.dir+"/result.json"), questions)...)
 	}

@@ -1,0 +1,20 @@
+{
+  "turn_path": "product/work/turns/20261130-111445/turn.json",
+  "id": "T2",
+  "role": "qa",
+  "goal": "Verificar el slice S2 de closing-check contra AC1-AC4 con result-T1. (AC1) Corre go test -run TestOrchestratorDocsCheck en tools/internal/closing y revisa que cubra: enlace roto bloquea con «D7 aquas docs check:» y la línea exacta, también con stop_hook_active/Retry; sin GLOSSARY.md bloquea con «D7 aquas docs check no pudo ejecutarse:»; sitio válido sin problema D7; failed y blocked no corren D7. (AC2) Corre TestRunIgnoresUncommitted y además, en un repo git temporal bajo product/.tmp/, confirma que go run ./tools/cmd/aquas docs check sobre ese repo sigue reportando «sin commit:» y sale con 1 mientras el chequeo D7 no lo reporta. (AC3) Corre el caso «missing P9» de TestSelfCheckMustMatchChecklist y TestChecklistRenderedInAgent; grep P9 en .aquas-governance/config/closing-check.json y en la sección Checklist de cierre de .claude/agents/orchestrator.md. (AC4) grep D7 y P1..P9 en docs/closing-check/README.md; corre tú mismo con código de salida go vet ./tools/..., go test ./tools/..., go run ./tools/cmd/aquas compile -check y go run ./tools/cmd/aquas docs check (avisos «desactualizada (sin commit)» no son hard). Confirma que el rojo fue real: la salida de rojo de result-T1 son esas pruebas fallando por aserción, y con git diff muestra que D7 y el parámetro uncommitted no existían en HEAD. Un comando por archivo; rutas con «D:/Sillicon Saint» entre comillas dobles; temporales en product/.tmp/; no modifiques archivos del repo, no commitees, no toques tools/bin/, no leas raw.json. Result en product/work/turns/20261130-111445/need105/result-T2.json validado con go run ./tools/cmd/aquas validate result.",
+  "acceptance_criteria": [
+    "AC1",
+    "AC2",
+    "AC3",
+    "AC4"
+  ],
+  "inputs": [
+    "product/work/needs/105.json",
+    "product/work/initiatives/closing-check/features/closing-check/feature.json",
+    "product/work/turns/20261130-111445/need105/result-T1.json"
+  ],
+  "depends_on": [
+    "T1"
+  ]
+}
